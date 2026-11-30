@@ -244,6 +244,7 @@
           </div>
           <EntryImages
             inputId="article-image"
+            shareImage={true}
             getBody={() => articleForm.data.body}
             setBody={(value) => (articleForm.data.body = value)}
             getTextarea={() => articleBody}

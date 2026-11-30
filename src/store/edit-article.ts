@@ -9,7 +9,7 @@ import {
 } from "../domain/edit-article.ts";
 import { articlePathTitle } from "../domain/public-article.ts";
 import { isReservedTitle } from "../domain/catalog.ts";
-import type { EntryImageDraft } from "../domain/entry-image.ts";
+import { entryImagesWithoutShare, type EntryImageDraft } from "../domain/entry-image.ts";
 import { deleteEntryImages, replaceEntryImages, type EntryImageObjects } from "./entry-images.ts";
 import { commitEntry, readStoredEntry, type StoredEntry } from "./entries.ts";
 import { entries } from "../db/schema.ts";
@@ -28,7 +28,7 @@ export type PublicArticle = {
   publishedAt: string;
 };
 
-export type ArticleImageError = "image_type" | "image_alt_length" | "image_store";
+export type ArticleImageError = "image_type" | "image_alt_length" | "image_store" | "og_image";
 
 export type ArticleEditResult =
   | { entry: StoredEntry }
@@ -76,7 +76,7 @@ export async function submitArticleFromEdit(
   return saved;
 }
 
-// Saves the diary form. Visibility follows the article form.
+// Saves the diary form. Visibility follows the article form. A diary stores no share image.
 export async function submitDiaryFromEdit(
   database: BetterSQLite3Database,
   form: EditArticleForm,
@@ -99,7 +99,12 @@ export async function submitDiaryFromEdit(
     updatedAt: now,
   });
   if (!images) return saved;
-  const written = await replaceEntryImages(database, saved.id, images, objects ?? failingObjects);
+  const written = await replaceEntryImages(
+    database,
+    saved.id,
+    entryImagesWithoutShare(images),
+    objects ?? failingObjects,
+  );
   if ("error" in written) {
     await deleteEntryImages(database, saved.id, objects);
     await database.delete(entries).where(eq(entries.id, saved.id));
@@ -164,7 +169,12 @@ export async function updateArticleFromEdit(
   const update = articleUpdateFromEditForm(form);
   if ("error" in update) return update;
   if (images) {
-    const written = await replaceEntryImages(database, id, images, objects ?? failingObjects);
+    const written = await replaceEntryImages(
+      database,
+      id,
+      current.kind === "article" ? images : entryImagesWithoutShare(images),
+      objects ?? failingObjects,
+    );
     if ("error" in written) return written;
   }
   const publishedAt =

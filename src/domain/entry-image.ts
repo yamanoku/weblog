@@ -11,6 +11,7 @@ export type EntryImageDraft = {
   id: string;
   alt: string;
   image: NoteImageBytes | null;
+  og: boolean;
 };
 
 const entryImageIdPattern =
@@ -32,14 +33,15 @@ export function entryImageMarkdown(alt: string, id: string): string {
 // The edit form sends an ordered list. A missing list means no images.
 export async function entryImagesFromField(
   value: unknown,
-): Promise<{ images: EntryImageDraft[] } | { error: NoteImageError | "image_alt_length" }> {
+): Promise<{ images: EntryImageDraft[] } | { error: NoteImageError | "image_alt_length" | "og_image" }> {
   if (value === undefined || value === null) return { images: [] };
   if (!Array.isArray(value)) return { error: "image_type" };
   const images: EntryImageDraft[] = [];
   const seen = new Set<string>();
   for (const item of value) {
     if (!item || typeof item !== "object" || Array.isArray(item)) return { error: "image_type" };
-    const record = item as { id?: unknown; alt?: unknown; data?: unknown };
+    const record = item as { id?: unknown; alt?: unknown; data?: unknown; og?: unknown };
+    if (record.og !== undefined && typeof record.og !== "boolean") return { error: "image_type" };
     if (typeof record.id !== "string" || !entryImageIdPattern.test(record.id) || seen.has(record.id)) {
       return { error: "image_type" };
     }
@@ -55,7 +57,13 @@ export async function entryImagesFromField(
       if ("error" in accepted) return accepted;
       image = accepted.image;
     }
-    images.push({ id: record.id, alt: alt.alt, image });
+    images.push({ id: record.id, alt: alt.alt, image, og: record.og === true });
   }
+  if (images.filter((image) => image.og).length > 1) return { error: "og_image" };
   return { images };
+}
+
+// Diary, bookmark, page, and note saves do not keep a share mark.
+export function entryImagesWithoutShare(images: EntryImageDraft[]): EntryImageDraft[] {
+  return images.map((image) => (image.og ? { ...image, og: false } : image));
 }

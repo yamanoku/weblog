@@ -2,17 +2,19 @@
   import { Link } from "@void/svelte";
   import { entryClass } from "../../domain/entry-kind-class.ts";
   import { markdownToHtml } from "../../domain/markdown-html.ts";
+  import ArticleShare from "../../ui/article-share.svelte";
   import Breadcrumb from "../../ui/breadcrumb.svelte";
   import EntryHeading from "../../ui/entry-heading.svelte";
   import RelatedPages from "../../ui/related-pages.svelte";
   import SameDay from "../../ui/same-day.svelte";
 
-  let { entry = null, thread = null, owner = false, refused = null, draft = false, headTitle = "weblog.yamanoku.net", sameDay = [], related = [] } = $props();
+  let { entry = null, thread = null, owner = false, refused = null, draft = false, headTitle = "weblog.yamanoku.net", sameDay = [], related = [], share = null } = $props();
 </script>
 
 <svelte:head>
   <title>{headTitle}</title>
 </svelte:head>
+<ArticleShare {share} />
 
 {#if thread}
   <Breadcrumb items={[

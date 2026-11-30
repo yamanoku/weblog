@@ -88,6 +88,7 @@ export const noteImages = sqliteTable(
     mediaType: text("media_type").notNull(),
     byteLength: integer("byte_length").notNull(),
     altText: text("alt_text").notNull(),
+    ogImage: integer("og_image").notNull().default(0),
   },
   (table) => [index("note_images_entry").on(table.entryId, table.position)],
 );

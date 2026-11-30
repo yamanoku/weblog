@@ -16,7 +16,7 @@ import {
   type BookmarkEditForm,
 } from "../domain/edit-bookmark.ts";
 import { articlePathTitle } from "../domain/public-article.ts";
-import type { EntryImageDraft } from "../domain/entry-image.ts";
+import { entryImagesWithoutShare, type EntryImageDraft } from "../domain/entry-image.ts";
 import { deleteEntryImages, replaceEntryImages, type EntryImageObjects } from "./entry-images.ts";
 import { readStoredEntry, type StoredEntry } from "./entries.ts";
 
@@ -28,7 +28,7 @@ export type OwnerBookmark = {
   updatedAt: string;
 };
 
-export type BookmarkImageError = "image_type" | "image_alt_length" | "image_store";
+export type BookmarkImageError = "image_type" | "image_alt_length" | "image_store" | "og_image";
 
 export type BookmarkEditResult =
   | { entry: StoredEntry }
@@ -104,7 +104,7 @@ export async function submitBookmarkFromEdit(
     viewPath: await bookmarkViewPath(database, id, bookmark.title, bookmark.visibility),
   });
   if (images) {
-    const written = await replaceEntryImages(database, id, images, objects ?? failingObjects);
+    const written = await replaceEntryImages(database, id, entryImagesWithoutShare(images), objects ?? failingObjects);
     if ("error" in written) {
       await deleteEntryImages(database, id, objects);
       await database.delete(entries).where(eq(entries.id, id));
@@ -130,7 +130,7 @@ export async function updateBookmarkFromEdit(
   const update = bookmarkUpdateFromEditForm(form);
   if ("error" in update) return update;
   if (images) {
-    const written = await replaceEntryImages(database, id, images, objects ?? failingObjects);
+    const written = await replaceEntryImages(database, id, entryImagesWithoutShare(images), objects ?? failingObjects);
     if ("error" in written) return written;
   }
   const publishedAt =

@@ -193,9 +193,14 @@ export const actions = {
       if (result.error === "invalid_posted_date") {
         throw new ValidationError({ posted: result.error });
       }
-      if (result.error === "image_store" || result.error === "image_type" || result.error === "image_alt_length") {
-        imageFailure(result.error);
-      }
+      if (
+      result.error === "image_store" ||
+      result.error === "image_type" ||
+      result.error === "image_alt_length" ||
+      result.error === "og_image"
+    ) {
+      imageFailure(result.error);
+    }
       throw new HTTPException(422, { message: result.error });
     }
     return c.redirect(savedEntryHref(result));

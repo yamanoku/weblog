@@ -87,7 +87,12 @@ export const action = defineHandler(async (c) => {
             noteImageObjects,
           );
   if ("error" in result) {
-    if (result.error === "image_store" || result.error === "image_type" || result.error === "image_alt_length") {
+    if (
+      result.error === "image_store" ||
+      result.error === "image_type" ||
+      result.error === "image_alt_length" ||
+      result.error === "og_image"
+    ) {
       imageFailure(result.error);
     }
     const status = result.error === "not_found" ? 404 : 422;

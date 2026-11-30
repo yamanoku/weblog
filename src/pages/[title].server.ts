@@ -1,11 +1,12 @@
 import { HTTPException } from "hono/http-exception";
 import { catalogRelatedPages, catalogSameDayLinks, isReservedTitle, publicEntryByTitle } from "../domain/catalog.ts";
 import { isDatedDiaryTitle } from "../domain/home-calendar.ts";
+import { articleShare } from "../domain/article-share.ts";
 import { publicAbsoluteHref, publicDocumentTitle } from "../domain/public-article.ts";
 import { defineHandler } from "void";
 import { verifiedOwner } from "../middleware/01.access.ts";
 import { editArticleDatabase } from "../store/edit-article.ts";
-import { entryImageViews } from "../store/entry-images.ts";
+import { articleOgImageId, entryImageViews } from "../store/entry-images.ts";
 import { resolveSpeakerDeckPlayers } from "../domain/speakerdeck.ts";
 import { gyazoIndexForBody } from "../store/gyazo-objects.ts";
 import { pageIconsForBody } from "../store/page-icons.ts";
@@ -41,6 +42,7 @@ export const loader = defineHandler(async (c) => {
       requestedTitle: entry ? "" : title,
       sameDay: entry && isDatedDiaryTitle(entry) ? catalogSameDayLinks(entry.title) : [],
       related: entry ? catalogRelatedPages(entry) : [],
+      share: entry ? articleShare(entry, null) : null,
     };
   }
   const entry = await readPublicEntryByPath(editArticleDatabase(), title);
@@ -61,6 +63,7 @@ export const loader = defineHandler(async (c) => {
       requestedTitle: title,
       sameDay: [],
       related: [],
+      share: null,
     };
   }
   if (owner && editableKind(entry.kind)) {
@@ -86,5 +89,9 @@ export const loader = defineHandler(async (c) => {
       ? await listSameDayLinks(editArticleDatabase(), entry.title)
       : [],
     related: await listRelatedPages(editArticleDatabase(), entry),
+    share: articleShare(
+      entry,
+      entry.kind === "article" ? await articleOgImageId(editArticleDatabase(), entry.id) : null,
+    ),
   };
 });

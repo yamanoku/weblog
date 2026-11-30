@@ -11,13 +11,14 @@ import { diaryFromEditForm, publicArticleFields } from "../domain/edit-article.t
 import { postedDateFromField } from "../domain/posted-date.ts";
 import { tokyoDateTitle } from "../domain/tokyo-date.ts";
 import { entryImageMarkdown, entryImagesFromField } from "../domain/entry-image.ts";
+import { articleShare } from "../domain/article-share.ts";
 import {
   acceptNoteImage,
   encodeNoteImage,
   noteActivityAttachment,
   noteImageIsPublic,
 } from "../domain/note-image.ts";
-import { entryImageViews, type EntryImageObjects } from "../store/entry-images.ts";
+import { articleOgImageId, entryImageViews, entryImagesForEdit, type EntryImageObjects } from "../store/entry-images.ts";
 import type { NoteImageBytes } from "../domain/note-image.ts";
 import {
   missingTitleCreateHref,
@@ -782,6 +783,70 @@ test("an article stores many images, allows an empty alt, and can place one in t
   const left = await database.select().from(noteImages).where(eq(noteImages.entryId, saved.id));
   assert.equal(left.length, 1);
   assert.equal(left[0]?.id, secondImage);
+  sqlite.close();
+});
+
+test("an article stores one share image and drops it when that image is removed", async () => {
+  const refused = await entryImagesFromField([
+    { id: firstImage, alt: "", og: true, data: encodeNoteImage(png) },
+    { id: secondImage, alt: "", og: true, data: encodeNoteImage(png) },
+  ]);
+  assert.deepEqual(refused, { error: "og_image" });
+  const accepted = acceptNoteImage(png);
+  assert.ok(!("error" in accepted));
+  const sqlite = applyShippedMigrations();
+  const database = drizzle(sqlite);
+  const images = memoryImages();
+  const saved = await submitArticleFromEdit(
+    database,
+    { title: "Share", body: "text", visibility: "public" },
+    [
+      { id: firstImage, alt: "", image: accepted.image, og: true },
+      { id: secondImage, alt: "side", image: accepted.image, og: false },
+    ],
+    images.objects,
+  );
+  assert.equal("error" in saved, false);
+  if ("error" in saved) return;
+  assert.equal(await articleOgImageId(database, saved.id), firstImage);
+  const listed = await entryImagesForEdit(database, saved.id);
+  assert.deepEqual(
+    listed.map((image) => image.og),
+    [true, false],
+  );
+  assert.equal(articleShare({ id: saved.id, title: "Share", kind: "article" }, firstImage)?.card, "summary_large_image");
+  const cleared = await updateArticleFromEdit(
+    database,
+    saved.id,
+    { title: "Share", body: "text", visibility: "public" },
+    "2026-11-30T00:00:00.000Z",
+    [{ id: secondImage, alt: "side", image: null, og: false }],
+    images.objects,
+  );
+  assert.equal("entry" in cleared, true);
+  assert.equal(await articleOgImageId(database, saved.id), null);
+  const doubled = await updateArticleFromEdit(
+    database,
+    saved.id,
+    { title: "Share", body: "text", visibility: "public" },
+    "2026-11-30T01:00:00.000Z",
+    [
+      { id: secondImage, alt: "side", image: null, og: true },
+      { id: firstImage, alt: "", image: accepted.image, og: true },
+    ],
+    images.objects,
+  );
+  assert.deepEqual(doubled, { error: "og_image" });
+  assert.equal(await articleOgImageId(database, saved.id), null);
+  const diary = await submitDiaryFromEdit(
+    database,
+    { title: "2026-11-30", body: "day", visibility: "public" },
+    [{ id: "cccccccc-cccc-4ccc-8ccc-ccccccccccc3", alt: "", image: accepted.image, og: true }],
+    images.objects,
+  );
+  assert.equal("error" in diary, false);
+  if ("error" in diary) return;
+  assert.equal(await articleOgImageId(database, diary.id), null);
   sqlite.close();
 });
 

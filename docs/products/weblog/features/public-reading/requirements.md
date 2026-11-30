@@ -68,6 +68,41 @@ Scenario: A verified owner sees an edit link on a public article, bookmark, or p
 - When: The owner opens each article, bookmark, and page view path and canonical URL, and also opens the note's canonical URL. An unverified caller opens the article view path.
 - Then: Each article, bookmark, and page response for the owner is 200 and, after the entry, includes a link whose text is `edit` and whose target is that entry's GET `/edit/{id}`. The note response does not include that link. The unverified article response is 200 and does not include the link. The stored body is unchanged.
 
+### Share an article page
+
+As a reader, I want the public HTML of an article to name one image, so that a preview of that page can show it.
+
+**Acceptance criteria:**
+
+Scenario: When an article has a share image, the page names that image with a large card
+
+- Given: A public article has a view path. One of its stored images is the share image. [Owner writing](../owner-writing/requirements.md) defines that mark.
+- When: An unauthenticated client requests the view path and the canonical URL, and does not ask for Activity Streams.
+- Then: Each response is 200 HTML. The head starts the share tags with `meta name="twitter:card"` and content `summary_large_image`. It also includes `meta property="og:title"` and `meta name="twitter:title"` with the document title, `meta property="og:type"` with content `article`, `meta property="og:url"` with `https://weblog.yamanoku.net/e/{id}`, and `meta property="og:image"` and `meta name="twitter:image"` with `https://weblog.yamanoku.net/note-images/{id}` for that image. It does not include `og:description` or `twitter:description`.
+
+Scenario: When an article has no share image, the page names the default image with a summary card
+
+- Given: A public article has a view path and no share image. It may still have other stored images.
+- When: An unauthenticated client requests the view path and the canonical URL, and does not ask for Activity Streams.
+- Then: Each response is 200 HTML. `twitter:card` has content `summary`. `og:image` and `twitter:image` are `https://weblog.yamanoku.net/default-og-image.png`. The title, type, and url tags match the article that has a share image. The response does not include a description tag.
+
+Scenario: Other public pages do not include the share tags
+
+- Given: A public diary, a public note, a public bookmark, and a public page exist.
+- When: An unauthenticated client requests each of those HTML pages and GET `/`.
+- Then: Those responses do not include `twitter:card`, `og:image`, or `og:title`.
+
+Scenario: A draft article shows the share tags only to the owner
+
+- Given: An article is draft. It may have a share image.
+- When: The verified owner requests its canonical URL and does not ask for Activity Streams. An unverified client requests that URL and the view path.
+- Then: The owner's response includes the same tags as a public article. A stored share image uses that image's URL. No share image uses the default image. The unverified response matches a missing entry and does not include those tags.
+
+Scenario: The default share image is the shipped PNG
+
+- When: A client requests `https://weblog.yamanoku.net/default-og-image.png`.
+- Then: The response is 200 and the body is the PNG shipped as `public/default-og-image.png`.
+
 ### Read the notes connected to a note
 
 As an unauthenticated reader, I want the canonical page of a note to list that note and the owner's replies together, oldest first, so that I can read the connected posts in one place.
@@ -502,6 +537,16 @@ Public HTML for a note keeps the stored lines.
 On a bookmark's view path and canonical page, an external URL that is not a media embed is shown beside the title. An `http` or `https` value that is a YouTube or Spotify media URL from the rule above, or a Speaker Deck URL whose player is known, or an X post URL from the rule above when the bookmark's Tokyo creation date is `2026-11-27` or later, is that embed, not an anchor. The article contains that embed after the heading, and the heading does not contain the iframe. Any other `http` or `https` value is an external link whose text is the URL, beside the title. Any other non-empty value is text, and it is not a link. The host does not insert that URL into the stored body.
 
 When the request is verified as the owner, the view path and the canonical page of a public article, a public bookmark, or a public page include, after the entry, a link whose visible text is `edit` and whose target is GET `/edit/{id}` for that entry. An unverified request omits that link. A public note omits it. The stored body does not change. Owner writing defines the edit screen that link opens.
+
+##### Share tags on an article
+
+A public article's view path and canonical URL, and the owner's canonical URL of a draft article, include share tags in the document head. A diary, a note, a bookmark, a page, GET `/`, a feed, and a title with no entry do not include them. An unverified response for a draft does not include them.
+
+The first of those tags is `meta name="twitter:card"`. When the article has a share image, its content is `summary_large_image`. When it does not, the content is `summary`.
+
+The other tags use the same values in both cases, except the image URL. `meta property="og:title"` and `meta name="twitter:title"` use the document title. `meta property="og:type"` is `article`. `meta property="og:url"` is `https://weblog.yamanoku.net/e/{id}`. `meta property="og:image"` and `meta name="twitter:image"` use one absolute image URL. These responses do not include `og:description` or `twitter:description`.
+
+When a share image is stored, that URL is `https://weblog.yamanoku.net/note-images/{id}` for that image. Otherwise it is `https://weblog.yamanoku.net/default-og-image.png`, the PNG shipped as `public/default-og-image.png`. A draft image stays off the public image URL.
 
 A stored bracket `[/project]` or `[/project/page title]` is a link to `https://scrapbox.io/project` or `https://scrapbox.io/project/` plus the percent-encoded page title. The link text is the page title, or the project name when the bracket has no page. The project name is the first path segment. This link is not an edge on this host. A bracket `[Title.icon]` outside inline code and fenced code is that page's icon, as the page-icon story says. Formulas and lines that start with `$` or `%` that remain in the body stay source text. The order of HTML for those is decided when that rendering's requirements are written.
 

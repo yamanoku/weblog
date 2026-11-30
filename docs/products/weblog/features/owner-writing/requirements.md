@@ -431,6 +431,48 @@ Scenario: Deleting a bookmark removes its images
 - When: The owner deletes that bookmark.
 - Then: A reader cannot retrieve those image bytes.
 
+### Choose the share image of an article
+
+As the owner, I want to mark one image attached to an article as the image used when that article is shared.
+
+**Acceptance criteria:**
+
+Scenario: When the owner checks one image, the other images are unchecked
+
+- Given: The article create form, or the edit form of a stored article, shows more than one image.
+- When: The owner checks the box labeled `OG画像にする` on one image, then checks it on another.
+- Then: Only the image checked last stays checked. The host has not stored that change yet.
+
+Scenario: When the owner saves one checked image, that image is the share image
+
+- Given: The request is verified as the owner. The article form shows acceptable images.
+- When: The owner checks one image and submits.
+- Then: That image is stored as the article's share image. The other images of that article are not the share image. [Public reading](../public-reading/requirements.md) names it on the article HTML.
+
+Scenario: When no image is checked, the article has no share image
+
+- Given: The request is verified as the owner. The article form shows images, and none is checked. The article may already have had a share image.
+- When: The owner submits.
+- Then: The article has no share image. The images that remain are still stored.
+
+Scenario: When the owner removes the checked image, the article has no share image
+
+- Given: An article's share image is one of the images on the form. The body may already contain its Markdown.
+- When: The owner removes that image and submits.
+- Then: That image is not stored. The article has no share image. The body remains the text the owner left in the field.
+
+Scenario: When more than one image is marked, the host does not save
+
+- Given: The request is verified as the owner. An article may already be stored.
+- When: The submitted image list marks more than one image as the share image.
+- Then: A create stores nothing. An update leaves the previous article, including its previous share image. The owner can tell this refusal from an empty body.
+
+Scenario: Diary, bookmark, note, and page forms do not offer the mark
+
+- Given: The owner opens the diary form, the bookmark form, the note form, and a page edit form.
+- When: The owner looks at those forms.
+- Then: Those forms do not show `OG画像にする`. A diary, a bookmark, a note, and a page do not store a share image. One mark sent with one of those saves is not stored. More than one mark is the same refusal as an article.
+
 ### See and delete saved notes on the edit screen
 
 As the owner, I want the edit screen to list saved notes so that I can check the body I posted and delete a note without opening an edit screen.
@@ -868,11 +910,11 @@ When the browser authentication service cannot verify the owner, a request under
 - **Edge:** Source immutable ID, title written in the body, and target immutable ID. The edges are replaced in the same update that stores the source body. An edge remains when it has no target.
 - **CLI token hash:** Used to verify a token the owner issued. The token value is not retained. Reissue invalidates the previous hash.
 - **Delivered record:** Shows that the entry was delivered at least once. The ActivityPub feature records it. This feature does not remove that record when visibility or kind changes, or when an undelivered entry is deleted. After deletion of a delivered ID, the record remains so the URL can return 410.
-- **Note image:** At most one still image for a note posted from the home field, plus the alternative text for that image. Neither is part of the body text. A reply does not get one from this field. Deleting the note removes it from public read. An article or a bookmark has zero or more images, each with its own id and optional alternative text. Those images are not part of the body unless the owner writes the Markdown. Deleting the bookmark removes them from public read.
+- **Note image:** At most one still image for a note posted from the home field, plus the alternative text for that image. Neither is part of the body text. A reply does not get one from this field. Deleting the note removes it from public read. An article or a bookmark has zero or more images, each with its own id and optional alternative text. Those images are not part of the body unless the owner writes the Markdown. Deleting the bookmark removes them from public read. An article may mark at most one of its images as the share image. A diary, a bookmark, a note, and a page do not.
 
 ### Relationships
 
-An entry has one immutable ID. It has one current title, except a note with an empty title. A past title is a former current title of that entry. An edge belongs to one source entry and points at zero or one target through the title written in the body. A bookmark's external URL is a field separate from that entry's body. A note that replies to another note stores that note's id and the id of the note that started the thread. A note that is not a reply leaves both empty. A note has zero or one image. When it has an image, it stores the alternative text for that image, and that image's id is the note's id. An article or a bookmark has zero or more images. Each of those images has its own id, a position, and alternative text that may be empty. The image belongs to that entry's immutable ID. Deleting one note does not change those two ids on another note. A CLI token hash is the owner's write credential and does not belong to an entry. A delivered record corresponds to one immutable ID.
+An entry has one immutable ID. It has one current title, except a note with an empty title. A past title is a former current title of that entry. An edge belongs to one source entry and points at zero or one target through the title written in the body. A bookmark's external URL is a field separate from that entry's body. A note that replies to another note stores that note's id and the id of the note that started the thread. A note that is not a reply leaves both empty. A note has zero or one image. When it has an image, it stores the alternative text for that image, and that image's id is the note's id. An article or a bookmark has zero or more images. Each of those images has its own id, a position, and alternative text that may be empty. An article has at most one share image among them. The image belongs to that entry's immutable ID. Deleting one note does not change those two ids on another note. A CLI token hash is the owner's write credential and does not belong to an entry. A delivered record corresponds to one immutable ID.
 
 ### Personal information
 

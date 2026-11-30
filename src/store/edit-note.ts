@@ -222,6 +222,7 @@ export async function submitNoteFromEdit(
         mediaType: image.mediaType,
         byteLength: image.bytes.byteLength,
         altText: imageAlt ?? "",
+        ogImage: 0,
       });
     }
   } catch {

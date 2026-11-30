@@ -102,7 +102,7 @@ sequenceDiagram
 
 閲覧用パスの比較キーは、正規化後のタイトルの空白を `_` に変えた文字列である。百分率符号化は URL を出すときだけ行う。符号化前のキーが同じタイトルは衝突である。衝突したエントリの `view_path` は NULL にし、公開 URL は正規 URL だけにする。
 
-次の比較キーは、API、編集画面、Gyazo 画像、人間向けフィード、インストールのマニフェストに使う。タイトルの比較キーがこれらと一致するときも、閲覧用パスは作らない。`manifest.webmanifest` は、[インストール](../install/requirements.ja.md) がそのパスで返す文書である。
+次の比較キーは、API、編集画面、Gyazo 画像、人間向けフィード、インストールのマニフェスト、article の既定の共有画像に使う。タイトルの比較キーがこれらと一致するときも、閲覧用パスは作らない。`manifest.webmanifest` は、[インストール](../install/requirements.ja.md) がそのパスで返す文書である。`default-og-image.png` は、[公開閲覧](../public-reading/requirements.ja.md) がそのパスで返す PNG である。
 
 - `e`
 - `edit`
@@ -118,6 +118,7 @@ sequenceDiagram
 - `login`
 - `.well-known`
 - `manifest.webmanifest`
+- `default-og-image.png`
 
 衝突または予約で閲覧用パスをやめた旧キーは、そのエントリの正規 URL へ 301 で移す。移転先のエントリが公開で、閲覧用パスが残っていれば、そちらへ 301 で移す。
 
@@ -191,7 +192,7 @@ GET `/edit` は、上に書いたブックマークの作成フォームと book
 
 bookmark の GET `/edit/{id}` は、`title`、`bookmarkUrl`、`body`、`visibility` を送る。POST `/edit/{id}` は、その項目を置き換え、種類は bookmark のままにする。public で本文が空のときは、空文字を保存する。空のタイトルは 422 `missing_title` を返す。外部 URL が無いときは 422 `missing_bookmark_url` を返す。visibility が不正なときは 422 `invalid_visibility` を返す。bookmark が public になったとき、`publishedAt` を付ける。public のままなら、その時刻を維持する。draft へ保存すると、`publishedAt` を消す。閲覧用パスは、article の更新と同じ規則に従う。
 
-article のフォーム、bookmark のフォーム、GET `/edit/{id}` は、`entryImages` を順に送る。各項目は id と alt を持つ。新しい画像は base64 のバイト列も持つ。id はブラウザが選ぶ小文字の UUID である。応答の前に、所有者は `/note-images/{id}` を本文へ置ける。バイト列は、先頭のバイトから JPEG、PNG、GIF、WebP と分かり、8 MiB 以下のときだけ受け付ける。空の alt は空文字で保存する。Unicode スカラー値が 1500 を超えると 422 `image_alt_length` で、直前のエントリは残す。バイト列の検査に落ちたファイルは 422 `image_type` または `image_too_large` で、既に出している画像へは足さない。ラベル `本文に入れる` は、カーソル位置へ `![alt](/note-images/{id})` を入れる。その alt の `]` と改行は空白にする。画像を外すと `entryImages` から落とす。本文は書き換えない。送った一覧が、そのエントリの画像を置き換える。別のエントリが既に持つ id は保存しない。保管に失敗したときは 503 `store_unavailable` で、新しいエントリは残さない。GET `/edit/images/{id}` は、確認できた所有者へバイト列を返す。下書きも含む。`Cache-Control` は `private, no-store` である。公開 URL は `GET /note-images/{id}` のままで、エントリが public のときだけバイト列を返す。CLI は `entryImages` を送らない。
+article のフォーム、bookmark のフォーム、GET `/edit/{id}` は、`entryImages` を順に送る。各項目は id と alt を持つ。新しい画像は base64 のバイト列も持つ。id はブラウザが選ぶ小文字の UUID である。応答の前に、所有者は `/note-images/{id}` を本文へ置ける。バイト列は、先頭のバイトから JPEG、PNG、GIF、WebP と分かり、8 MiB 以下のときだけ受け付ける。空の alt は空文字で保存する。Unicode スカラー値が 1500 を超えると 422 `image_alt_length` で、直前のエントリは残す。バイト列の検査に落ちたファイルは 422 `image_type` または `image_too_large` で、既に出している画像へは足さない。ラベル `本文に入れる` は、カーソル位置へ `![alt](/note-images/{id})` を入れる。その alt の `]` と改行は空白にする。画像を外すと `entryImages` から落とす。本文は書き換えない。送った一覧が、そのエントリの画像を置き換える。別のエントリが既に持つ id は保存しない。保管に失敗したときは 503 `store_unavailable` で、新しいエントリは残さない。GET `/edit/images/{id}` は、確認できた所有者へバイト列を返す。下書きも含む。`Cache-Control` は `private, no-store` である。公開 URL は `GET /note-images/{id}` のままで、エントリが public のときだけバイト列を返す。CLI は `entryImages` を送らない。article の作成フォームと、保存済みの種類が article である GET `/edit/{id}` では、各画像に `OG画像にする` というチェックボックスを出す。一つをチェックすると、他は外れる。チェックした項目だけ `og` が true である。diary、bookmark、page、note のフォームは、このチェックボックスを出さない。`entryImages` は、チェックした画像の `note_images` 行の `og_image` を 1 にし、同じエントリの他の行を 0 にする。diary、bookmark、page、note の保存は、項目の一つが `og` でも 0 にする。`og: true` が二つ以上なら 422 `og_image` である。新規は保存しない。更新は直前のエントリを残す。送った一覧に無い画像は、行と印を落とす。`entryImages` を送らない保存は、CLI を含め、保存済みの印を残す。
 
 削除は、選んだ bookmark の `bookmarkId` を POST `/edit?deleteBookmark` へ送る。保存済みの bookmark だけを消す。消すときは、その source の辺、過去タイトル、パス移転、`note_images` の行、キー `notes/{id}` の各オブジェクトも消す。`delivery_records` は消さない。記録があるときは `tombstones` に id と deleted_at を入れる。記録が無いときは tombstone を作らない。エントリ行は無く、tombstone がある。このとき公開の GET `/e/{id}` は 410 である。その応答は削除前の本文を含まない。bookmark でない ID は 404 である。無い ID も 404 である。どちらの 404 も行を消さない。
 

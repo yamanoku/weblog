@@ -2,10 +2,11 @@ import { HTTPException } from "hono/http-exception";
 import { defineHandler } from "void";
 import { catalogRelatedPages, catalogSameDayLinks, entryById } from "../../domain/catalog.ts";
 import { isDatedDiaryTitle } from "../../domain/home-calendar.ts";
+import { articleShare } from "../../domain/article-share.ts";
 import { publicDocumentTitle } from "../../domain/public-article.ts";
 import { verifiedOwner } from "../../middleware/01.access.ts";
 import { editArticleDatabase } from "../../store/edit-article.ts";
-import { entryImageViews } from "../../store/entry-images.ts";
+import { articleOgImageId, entryImageViews } from "../../store/entry-images.ts";
 import { resolveSpeakerDeckPlayers } from "../../domain/speakerdeck.ts";
 import { gyazoIndexForBody } from "../../store/gyazo-objects.ts";
 import { pageIconsForBody } from "../../store/page-icons.ts";
@@ -76,6 +77,7 @@ export const loader = defineHandler(async (c) => {
         headTitle: publicDocumentTitle(entry),
         sameDay: [],
         related: catalogRelatedPages(entry),
+        share: null,
       };
     }
     const showEdit = owner && editableKind(entry?.kind);
@@ -90,6 +92,7 @@ export const loader = defineHandler(async (c) => {
       headTitle: publicDocumentTitle(entry),
       sameDay: date ? catalogSameDayLinks(date) : [],
       related: entry ? catalogRelatedPages(entry) : [],
+      share: entry ? articleShare(entry, null) : null,
     };
   }
   const stored = await readStoredEntry(editArticleDatabase(), id);
@@ -104,6 +107,7 @@ export const loader = defineHandler(async (c) => {
       headTitle: publicDocumentTitle({ title: stored.title, id }),
       sameDay: [],
       related: await listRelatedPages(editArticleDatabase(), stored),
+      share: null,
     };
   }
   if (stored && (stored.visibility === "public" || (stored.visibility === "draft" && owner))) {
@@ -119,6 +123,10 @@ export const loader = defineHandler(async (c) => {
       headTitle: publicDocumentTitle({ title: stored.title, id }),
       sameDay: date ? await listSameDayLinks(editArticleDatabase(), date) : [],
       related: await listRelatedPages(editArticleDatabase(), stored),
+      share: articleShare(
+        stored,
+        stored.kind === "article" ? await articleOgImageId(editArticleDatabase(), stored.id) : null,
+      ),
     };
   }
   if (await hasTombstone(editArticleDatabase(), id)) {

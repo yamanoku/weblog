@@ -71,7 +71,7 @@ D1 は一つである。この設計は、二つ目のデータベースを足�
 
 ### `note_images`
 
-列は `id`、`entry_id`、`position`、`media_type`、`byte_length`、`alt_text` である。主キーは `id` である。`entry_id` は一意ではない。`position` は、そのエントリの中の順である。外部キーは無い。索引 `note_images_entry` は `entry_id`、次に `position` である。`alt_text` は代替テキストである。前後の空白は除いて保存する。article と bookmark では空でもよい。note は文を必須にする。画像のバイト列はこの行に置かない。バイト列は R2 のバインディング `STORAGE` にあり、キーは `notes/{id}` である。note では `id` がエントリ ID なので、既存のオブジェクトは `notes/{entryId}` のままである。このバインディングはバケット `gyazo-archives` ではない。`media_type` は `image/jpeg`、`image/png`、`image/gif`、`image/webp` のいずれかである。エントリを削除すると、これらの行を消し、そのあとオブジェクトを消す。
+列は `id`、`entry_id`、`position`、`media_type`、`byte_length`、`alt_text`、`og_image` である。`og_image` は整数であり、null ではなく、既定は 0 である。1 は、その画像が article の共有画像であることを示す。一つのエントリで 1 になる行は一枚までである。diary、bookmark、note、page は 0 を保存する。主キーは `id` である。`entry_id` は一意ではない。`position` は、そのエントリの中の順である。外部キーは無い。索引 `note_images_entry` は `entry_id`、次に `position` である。`alt_text` は代替テキストである。前後の空白は除いて保存する。article と bookmark では空でもよい。note は文を必須にする。画像のバイト列はこの行に置かない。バイト列は R2 のバインディング `STORAGE` にあり、キーは `notes/{id}` である。note では `id` がエントリ ID なので、既存のオブジェクトは `notes/{entryId}` のままである。このバインディングはバケット `gyazo-archives` ではない。`media_type` は `image/jpeg`、`image/png`、`image/gif`、`image/webp` のいずれかである。エントリを削除すると、これらの行を消し、そのあとオブジェクトを消す。
 
 ### `gyazo_objects`
 

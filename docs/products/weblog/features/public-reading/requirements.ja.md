@@ -68,6 +68,41 @@ Scenario: 所有者として確認できた場合、公開の article、bookmark
 - When: 所有者が、article、bookmark、page の閲覧用パスと正規 URL、および note の正規 URL を開く。確認できていない呼び出し手が、article の閲覧用パスを開く。
 - Then: 所有者への article、bookmark、page の各応答は 200 である。エントリのあとに、表示が `edit` で、行き先がそのエントリの GET `/edit/{id}` であるリンクを含む。note の応答は、そのリンクを含まない。確認できていない article の応答は 200 であり、そのリンクを含まない。保存された本文は変えない。
 
+### article のページを共有する
+
+閲覧者として、article の公開 HTML に画像を一つ名指ししてほしい。それによって、そのページのプレビューがその画像を出せる。
+
+**受け入れ条件:**
+
+Scenario: 共有画像がある article は、その画像を大きいカードで名指しする
+
+- Given: 公開の article に閲覧用パスがある。保存した画像の一枚が共有画像である。その印は [所有者の書き込み](../owner-writing/requirements.ja.md) が定める。
+- When: 未認証のクライアントが、Activity Streams を求めずに、閲覧用パスと正規 URL を要求する。
+- Then: 各応答は 200 の HTML である。head の共有タグは、`meta name="twitter:card"` と内容 `summary_large_image` から始まる。文書タイトルを内容にする `meta property="og:title"` と `meta name="twitter:title"`、内容 `article` の `meta property="og:type"`、`https://weblog.yamanoku.net/e/{id}` の `meta property="og:url"`、その画像の `https://weblog.yamanoku.net/note-images/{id}` を内容にする `meta property="og:image"` と `meta name="twitter:image"` も含む。`og:description` と `twitter:description` は含まない。
+
+Scenario: 共有画像が無い article は、既定の画像を summary カードで名指しする
+
+- Given: 公開の article に閲覧用パスがあり、共有画像は無い。他の保存画像はあってもよい。
+- When: 未認証のクライアントが、Activity Streams を求めずに、閲覧用パスと正規 URL を要求する。
+- Then: 各応答は 200 の HTML である。`twitter:card` の内容は `summary` である。`og:image` と `twitter:image` は `https://weblog.yamanoku.net/default-og-image.png` である。title、type、url のタグは、共有画像がある article と同じである。説明のタグは含まない。
+
+Scenario: 他の公開ページは共有タグを含まない
+
+- Given: 公開の diary、公開の note、公開の bookmark、公開の page がある。
+- When: 未認証のクライアントが、それらの HTML と GET `/` を要求する。
+- Then: それらの応答は `twitter:card`、`og:image`、`og:title` を含まない。
+
+Scenario: 下書きの article は、所有者にだけ共有タグを出す
+
+- Given: article が draft である。共有画像を持っていてもよい。
+- When: 確認できた所有者が、Activity Streams を求めずに正規 URL を要求する。未認証のクライアントが、その URL と閲覧用パスを要求する。
+- Then: 所有者の応答は、公開の article と同じタグを含む。共有画像があればその URL を使い、無ければ既定の画像を使う。未認証の応答は、無いエントリと同じであり、それらのタグを含まない。
+
+Scenario: 既定の共有画像は、同梱した PNG である
+
+- When: クライアントが `https://weblog.yamanoku.net/default-og-image.png` を要求する。
+- Then: 応答は 200 であり、本文は `public/default-og-image.png` として同梱した PNG である。
+
 ### note につながった投稿を読む
 
 未認証の閲覧者として、note の正規 URL で、その note と所有者の返信を古い順にまとめて読みたい。それによって、つながった投稿を一つのページで読める。
@@ -502,6 +537,16 @@ note の公開 HTML は、保存された行を残す。
 bookmark の閲覧用パスと正規 URL では、メディアの埋め込みでない外部 URL をタイトルの横に出す。値が上の規則の YouTube または Spotify のメディア URL である `http` または `https`、またはプレーヤーが分かっている Speaker Deck の URL、または bookmark の東京の作成日が `2026-11-27` 以降であるときの上の規則の X の投稿 URL なら、その埋め込みであり、アンカーではない。記事は、その埋め込みを見出しのあとに含み、見出しは iframe を含まない。それ以外の `http` または `https` は、テキストをその URL とした外部リンクであり、タイトルの横に出す。それ以外の空でない値は、リンクではないテキストである。この URL を、保存された本文へは挿入しない。
 
 所有者として確認できた要求では、公開 article、公開 bookmark、公開 page の閲覧用パスと正規 URL が、エントリのあとにリンクを出す。表示は `edit` である。行き先は、そのエントリの GET `/edit/{id}` である。確認できていない要求は、そのリンクを出さない。公開の note は出さない。保存された本文は変えない。リンク先の編集画面は、所有者の書き込みが定める。
+
+##### article の共有タグ
+
+公開 article の閲覧用パスと正規 URL、および下書き article の所有者向け正規 URL は、文書の head に共有タグを含む。diary、note、bookmark、page、GET `/`、フィード、エントリの無いタイトルは含まない。下書きへの未認証の応答も含まない。
+
+それらの先頭は `meta name="twitter:card"` である。共有画像があるとき、内容は `summary_large_image` である。無いとき、内容は `summary` である。
+
+残りのタグは、画像の URL を除き、両方で同じ値である。`meta property="og:title"` と `meta name="twitter:title"` は文書タイトルである。`meta property="og:type"` は `article` である。`meta property="og:url"` は `https://weblog.yamanoku.net/e/{id}` である。`meta property="og:image"` と `meta name="twitter:image"` は、一つの絶対 URL である。これらの応答は `og:description` と `twitter:description` を含まない。
+
+共有画像があるとき、その URL は、その画像の `https://weblog.yamanoku.net/note-images/{id}` である。無いときは `https://weblog.yamanoku.net/default-og-image.png` であり、これは `public/default-og-image.png` として同梱した PNG である。下書きの画像は、公開の画像 URL からは返さない。
 
 保存された `[/プロジェクト]` または `[/プロジェクト/ページ]` は、`https://scrapbox.io/プロジェクト` または `https://scrapbox.io/プロジェクト/` に百分率符号化したページ名を足した URL へのリンクである。表示はページ名であり、ページが無いときはプロジェクト名である。プロジェクト名は、最初のパス要素である。このリンクは、このホストの辺にしない。インラインコードとフェンスの外にある `[タイトル.icon]` は、ページアイコンのストーリーにある、そのページのアイコンである。本文に残った数式と、行頭の `$` と `%` は、ソースのテキストのまま見せる。それらを HTML にする順序は、その描画の Requirements を書くときに所有者が決める。
 

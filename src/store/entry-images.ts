@@ -1,5 +1,5 @@
 import type { BetterSQLite3Database } from "drizzle-orm/better-sqlite3";
-import { asc, eq, inArray } from "void/db";
+import { and, asc, eq, inArray } from "void/db";
 import { noteImages } from "../db/schema.ts";
 import { noteImagePath, type NoteImageBytes } from "../domain/note-image.ts";
 
@@ -17,6 +17,7 @@ type EntryImageWrite = {
   id: string;
   alt: string;
   image: NoteImageBytes | null;
+  og: boolean;
 };
 
 export async function entryImageViews(
@@ -45,13 +46,25 @@ export async function entryImageViews(
 export async function entryImagesForEdit(
   database: BetterSQLite3Database,
   entryId: string,
-): Promise<{ id: string; alt: string }[]> {
+): Promise<{ id: string; alt: string; og: boolean }[]> {
   const rows = await database
-    .select({ id: noteImages.id, altText: noteImages.altText })
+    .select({ id: noteImages.id, altText: noteImages.altText, ogImage: noteImages.ogImage })
     .from(noteImages)
     .where(eq(noteImages.entryId, entryId))
     .orderBy(asc(noteImages.position), asc(noteImages.id));
-  return rows.map((row) => ({ id: row.id, alt: row.altText }));
+  return rows.map((row) => ({ id: row.id, alt: row.altText, og: row.ogImage === 1 }));
+}
+
+export async function articleOgImageId(
+  database: BetterSQLite3Database,
+  entryId: string,
+): Promise<string | null> {
+  const rows = await database
+    .select({ id: noteImages.id })
+    .from(noteImages)
+    .where(and(eq(noteImages.entryId, entryId), eq(noteImages.ogImage, 1)))
+    .limit(1);
+  return rows[0]?.id ?? null;
 }
 
 export async function deleteEntryImages(
@@ -74,7 +87,8 @@ export async function replaceEntryImages(
   entryId: string,
   images: EntryImageWrite[],
   objects: EntryImageObjects,
-): Promise<{ ok: true } | { error: "image_type" | "image_store" }> {
+): Promise<{ ok: true } | { error: "image_type" | "image_store" | "og_image" }> {
+  if (images.filter((image) => image.og).length > 1) return { error: "og_image" };
   const current = await database
     .select()
     .from(noteImages)
@@ -107,6 +121,7 @@ export async function replaceEntryImages(
         mediaType: image.image?.mediaType ?? previous?.mediaType ?? "",
         byteLength: image.image?.bytes.byteLength ?? previous?.byteLength ?? 0,
         altText: image.alt,
+        ogImage: image.og ? 1 : 0,
       };
       if (previous) {
         await database.update(noteImages).set(values).where(eq(noteImages.id, image.id));

@@ -107,6 +107,7 @@
   <EntryImages
     initial={images}
     inputId="entry-image"
+    shareImage={entry.kind === "article"}
     getBody={() => editForm.data.body}
     setBody={(value) => (editForm.data.body = value)}
     getTextarea={() => bodyArea}

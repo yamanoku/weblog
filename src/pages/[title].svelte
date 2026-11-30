@@ -3,17 +3,19 @@
   import { markdownToHtml } from "../domain/markdown-html.ts";
   import { entryClass } from "../domain/entry-kind-class.ts";
   import { missingTitleCreateHref, publicArticleHref } from "../domain/public-article.ts";
+  import ArticleShare from "../ui/article-share.svelte";
   import Breadcrumb from "../ui/breadcrumb.svelte";
   import EntryHeading from "../ui/entry-heading.svelte";
   import RelatedPages from "../ui/related-pages.svelte";
   import SameDay from "../ui/same-day.svelte";
 
-  let { entry, owner = false, headTitle = "weblog.yamanoku.net", requestedTitle = "", sameDay = [], related = [] } = $props();
+  let { entry, owner = false, headTitle = "weblog.yamanoku.net", requestedTitle = "", sameDay = [], related = [], share = null } = $props();
 </script>
 
 <svelte:head>
   <title>{headTitle}</title>
 </svelte:head>
+<ArticleShare {share} />
 
 {#if entry}
   <Breadcrumb items={[

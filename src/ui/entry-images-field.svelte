@@ -8,6 +8,7 @@
     previewUrl: string;
     base64: string;
     stored: boolean;
+    og: boolean;
   };
 
   let {
@@ -18,15 +19,17 @@
     getTextarea,
     register,
     serverCode = "",
+    shareImage = false,
   } = $props();
 
   let items = $state<Item[]>(
-    initial.map((image: { id: string; alt: string }) => ({
+    initial.map((image: { id: string; alt: string; og?: boolean }) => ({
       id: image.id,
       alt: image.alt,
       previewUrl: `/edit/images/${image.id}`,
       base64: "",
       stored: true,
+      og: image.og === true,
     })),
   );
   let attachError = $state("");
@@ -37,6 +40,7 @@
     return items.map((item) => ({
       id: item.id,
       alt: item.alt.trim(),
+      og: shareImage ? item.og : false,
       ...(item.stored ? {} : { data: item.base64 }),
     }));
   }
@@ -76,6 +80,7 @@
       previewUrl: URL.createObjectURL(file),
       base64: encodeNoteImage(bytes),
       stored: false,
+      og: false,
     });
   }
 
@@ -103,6 +108,10 @@
     if (item && !item.stored && item.previewUrl.startsWith("blob:")) URL.revokeObjectURL(item.previewUrl);
     items = items.filter((candidate) => candidate.id !== id);
     altInputs.delete(id);
+  }
+
+  function setShare(id: string, checked: boolean) {
+    items = items.map((item) => ({ ...item, og: checked && item.id === id }));
   }
 
   function insertImage(item: Item) {
@@ -143,6 +152,7 @@
     if (code === "image_type") return "JPEG、PNG、GIF、WebP の画像だけ添付できます";
     if (code === "image_too_large") return "画像は 8 MiB までです";
     if (code === "image_alt_length") return "代替テキストは 1500 字までです";
+    if (code === "og_image") return "OG画像は1枚だけ選べます";
     return "投稿できませんでした";
   }
 
@@ -180,6 +190,21 @@
       <button class="dads-button" data-size="md" data-type="outline" type="button" onclick={() => insertImage(item)}>本文に入れる</button>
       <button class="dads-button" data-size="md" data-type="outline" type="button" onclick={() => removeImage(item.id)}>外す</button>
     </div>
+    {#if shareImage}
+      <div class="og-image">
+        <input
+          id="{inputId}-og-{item.id}"
+          type="checkbox"
+          checked={item.og}
+          onchange={(event) => {
+            const input = event.currentTarget;
+            if (!(input instanceof HTMLInputElement)) return;
+            setShare(item.id, input.checked);
+          }}
+        />
+        <label for="{inputId}-og-{item.id}">OG画像にする</label>
+      </div>
+    {/if}
   </div>
 {/each}
 {#if attachError || (serverCode && serverCode !== "image_alt_length")}

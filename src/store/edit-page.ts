@@ -2,13 +2,13 @@ import type { BetterSQLite3Database } from "drizzle-orm/better-sqlite3";
 import { and, eq } from "void/db";
 import { isReservedTitle } from "../domain/catalog.ts";
 import { pageUpdateFromEditForm, type PageEditForm } from "../domain/edit-page.ts";
-import type { EntryImageDraft } from "../domain/entry-image.ts";
+import { entryImagesWithoutShare, type EntryImageDraft } from "../domain/entry-image.ts";
 import { articlePathTitle } from "../domain/public-article.ts";
 import { entries } from "../db/schema.ts";
 import { replaceEntryImages, type EntryImageObjects } from "./entry-images.ts";
 import { readStoredEntry, type StoredEntry } from "./entries.ts";
 
-export type PageImageError = "image_type" | "image_alt_length" | "image_store";
+export type PageImageError = "image_type" | "image_alt_length" | "image_store" | "og_image";
 
 export type PageEditResult =
   | { entry: StoredEntry }
@@ -36,7 +36,7 @@ export async function updatePageFromEdit(
   const update = pageUpdateFromEditForm(form);
   if ("error" in update) return update;
   if (images) {
-    const written = await replaceEntryImages(database, id, images, objects ?? failingObjects);
+    const written = await replaceEntryImages(database, id, entryImagesWithoutShare(images), objects ?? failingObjects);
     if ("error" in written) return written;
   }
   const viewPath = await pageViewPath(database, id, update.title, current.visibility);
