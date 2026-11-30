@@ -89,6 +89,10 @@ Worker は、タイトルの経路より前に固定の経路を一致させる�
 | `POST /users/yamanoku/inbox` | inbox。 |
 | `POST /inbox` | 同じ inbox。どちらの inbox も、GET は 405 である。 |
 | `POST /entries` | CLI の作成。 |
+| `GET /entries/import` | 取り込みの走査カーソル。 |
+| `POST /entries/import/plan` | 多くて 80 ページの取り込み計画。 |
+| `POST /entries/import/pages` | ページ一つの取り込み。 |
+| `POST /entries/import/finish` | 取り込みの走査を完了にする。 |
 | `GET /entries` | 所有者の一覧。 |
 | `GET /entries/{id}` | 所有者の一件。 |
 | `POST /tokens` | Bearer によるトークンの再発行。 |

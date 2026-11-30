@@ -9,7 +9,8 @@
     "test": "vp test",
     "check": "vp check",
     "typecheck": "tsrs --noEmit --pretty false --listFiles",
-    "emit:clip": "tsrs -p packages/clip/tsconfig.clip.json --pretty false"
+    "emit:clip": "tsrs -p packages/clip/tsconfig.clip.json --pretty false",
+    "import:cosense": "node --experimental-strip-types src/cli/import-cosense.ts"
   },
   "dependencies": {
     "@microsoft/focusgroup-polyfill": "1.6.0",

@@ -4,14 +4,14 @@
 
 ## About this document
 
-The owner uses the CLI to move the 7655 pages that were in the project on 2026-11-03 onto this host. A target page that is not stored yet is saved as a public diary. `publishedAt` is the commit time. This run does not send an activity. A later run may replace a target page's body only when the local body still matches the last import and the source updated time is newer. A local edit is reported and left in place. A page created after that set is not stored. A link target that has no page is not stored either. After the move, the owner does not update the public project. The replace rules remain.
+The owner uses the CLI to move the 7663 pages that were in the project on 2026-12-01 onto this host. A target page that is not stored yet is saved as a public diary. `publishedAt` is the commit time. This run does not send an activity. A later run may replace a target page's body only when the local body still matches the last import and the source updated time is newer. A local edit is reported and left in place. A page created after that set is not stored. A link target that has no page is not stored either. After the move, the owner does not update the public project. The replace rules remain.
 
 The parent product is [weblog.yamanoku.net](../../product.md). Writes use the validation and the entry-and-edge update boundary in [Owner writing](../owner-writing/requirements.md).
 
 ### Scope
 
 - A CLI batch that reads the public project `https://scrapbox.io/yamanoku/`
-- Creating a public diary for a page among the 7655 pages that were in the project list on 2026-11-03, when that page is not stored yet
+- Creating a public diary for a page among the 7663 pages that were in the project list on 2026-12-01, when that page is not stored yet
 - Continuing an unfinished list walk, and rechecking the list after the walk has finished
 - Replacing a matching body, or reporting the Cosense page ID and leaving a local edit
 - Waiting and retrying when the source or the free store allowance does not accept the next page
@@ -26,7 +26,7 @@ The parent product is [weblog.yamanoku.net](../../product.md). Writes use the va
 - Copying image or file binaries, and uploading into the bucket `gyazo-archives`
 - Importing articles from `archives.yamanoku.net`
 - Two-way sync back to Cosense
-- A Cosense page created after the 2026-11-03 migration set
+- A Cosense page created after the 2026-12-01 migration set
 - A link target that is not in the page list. The link text stays in the body
 - Formulas, icons, and lines that start with `$` or `%`. Those stay the fetched strings in the body. Edge extraction is defined by owner writing
 - The UI framework and the ORM
@@ -48,7 +48,7 @@ Scenario: When the page is not stored yet, the host creates one public page
 
 Scenario: A page created after the migration set is not stored
 
-- Given: The CLI token is valid. The page's `created` value is greater than 1793661527. No entry stores that page ID.
+- Given: The CLI token is valid. The page's `created` value is greater than 1795149524. No entry stores that page ID.
 - When: The owner runs the import.
 - Then: No entry is created for that page ID. The command does not report that page ID as a refusal. The walk continues. Pages in the migration set are still handled as before.
 
@@ -169,7 +169,7 @@ The parent product sets no percentage target for availability or delivery succes
 
 The only source is the public project `https://scrapbox.io/yamanoku/`. Whether a page exists, and its `created` time, come from `https://scrapbox.io/api/pages/yamanoku`. Walk order follows `search/titles`, in the later section. Neither list's elements include the body lines. The fetch reads the plain text from `https://scrapbox.io/api/pages/yamanoku/{title}/text`. The stored body is that text converted to Markdown.
 
-The migration set is the 7655 pages that were in that project list on 2026-11-03. On that day, `https://scrapbox.io/api/pages/yamanoku?limit=1` reported `count` 7655. That `count` excludes pages with no content. The source is [api/pages/:projectname](https://scrapbox.io/scrapboxlab/api%2Fpages%2F:projectname). On that same list, all 7655 pages had a line count and a character count of at least 1. A page's `created` value is Unix seconds. The maximum was 1793661527, which is 2026-11-02T23:18:47Z. A page whose `created` value is later than that integer is not in the migration set. A title that is not in the page list is not in the set either. These 7655 pages are the pages to move. The number is not the daily row-write cap. The whole project is not imported inside one request to this host. Each stored page is its own committed write.
+The migration set is the 7663 pages that were in that project list on 2026-12-01. On that day, `https://scrapbox.io/api/pages/yamanoku?limit=1` reported `count` 7663. That `count` excludes pages with no content. The source is [api/pages/:projectname](https://scrapbox.io/scrapboxlab/api%2Fpages%2F:projectname). On that same list, all 7663 pages had a line count and a character count of at least 1. A page's `created` value is Unix seconds. The maximum was 1795149524, which is 2026-11-20T04:38:44Z. A page whose `created` value is later than that integer is not in the migration set. A title that is not in the page list is not in the set either. These 7663 pages are the pages to move. The earlier set was the 7655 pages listed on 2026-11-03, whose maximum `created` was 1793661527. That earlier integer is not the cutoff. The number is not the daily row-write cap. The whole project is not imported inside one request to this host. Each stored page is its own committed write.
 
 ##### The public project after the move
 

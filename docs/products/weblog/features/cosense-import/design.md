@@ -50,7 +50,7 @@ The command first calls `GET /entries/import`. A 401 stores nothing, does not ca
 
 The CLI then reads `https://scrapbox.io/api/pages/yamanoku`. `limit` is 1000. `skip` starts at 0 and increases by 1000. The read ends when a response has fewer pages than `limit`. `limit`, `skip`, and `created` are documented on [api/pages/:projectname](https://scrapbox.io/scrapboxlab/api%2Fpages%2F:projectname). The fields used are `id` and `created`. `created` is Unix seconds. When the number of pages collected differs from the response `count`, the CLI does not start the walk and completes no new page. HTTP 429 and 5xx use the same wait and retry as a text fetch.
 
-A migration-set page has `created` less than or equal to 1793661527. That integer is the requirements cutoff. In UTC it is 2026-11-02T23:18:47Z. A page ID absent from that completed read is outside the set. A page with a greater `created` is not sent to plan, its text is not fetched, and it is not posted. It produces no stdout line and is not recorded as completed. The walk continues at the next page.
+A migration-set page has `created` less than or equal to 1795149524. That integer is the requirements cutoff. In UTC it is 2026-11-20T04:38:44Z. A page ID absent from that completed read is outside the set. A page with a greater `created` is not sent to plan, its text is not fetched, and it is not posted. It produces no stdout line and is not recorded as completed. The walk continues at the next page.
 
 The CLI then reads `search/titles` from the start. It follows a non-empty `X-Following-Id` until the header is empty or absent. Pages stay in that response order. The CLI does not sort them again.
 
@@ -72,7 +72,7 @@ For each page in the migration set, the CLI sends the page ID and the list's `up
 
 The page route decides again. A stale plan cannot overwrite a local edit. An omitted body is not an empty body. The empty string is an empty body.
 
-A create post includes integer `sourceCreatedAt`. The value is the page list's `created` and is not stored. When the value is missing, or when it is greater than 1793661527, the Worker writes nothing. The response is 200 `outside_target`. The CLI does not report that page and does not record it as completed. A non-integer value is 422 `invalid_source_time`, and the CLI stops without moving the cursor. A replace of a page that already has an entry does not use this check.
+A create post includes integer `sourceCreatedAt`. The value is the page list's `created` and is not stored. When the value is missing, or when it is greater than 1795149524, the Worker writes nothing. The response is 200 `outside_target`. The CLI does not report that page and does not record it as completed. A non-integer value is 422 `invalid_source_time`, and the CLI stops without moving the cursor. A replace of a page that already has an entry does not use this check.
 
 A create sets kind to diary and visibility to public, leaves the bookmark URL empty, issues a new lowercase UUID with `crypto.randomUUID()` before the batch, and stores the page ID. The body is the text the CLI converted to Markdown. A first line that is only `YYYY-MM-DD` is omitted, together with one blank line after it. Any other first line remains, including when it equals the title. `published_at` is the commit time. The batch does not insert `delivery_records` and does not enqueue an activity.
 
@@ -236,7 +236,7 @@ The owner runs the subcommand and can stop it. The unfinished cursor is what all
 
 ### Also import pages that appear later
 
-The list can grow after this date. Creating those later pages on the next walk would take the set past the 7655 pages from 2026-11-03. The owner chose migration of those 7655 pages as the purpose. The selected check does not create a page whose `created` is after the requirements cutoff.
+The list can grow after this date. Creating those later pages on the next walk would take the set past the 7663 pages from 2026-12-01. The owner chose migration of those 7663 pages as the purpose, widening the 7655 pages from 2026-11-03. The selected check does not create a page whose `created` is after the requirements cutoff.
 
 ### Import the project inside one Worker request
 

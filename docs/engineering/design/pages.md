@@ -89,6 +89,10 @@ These handlers live under `routes/`. They are outside the browser move between S
 | `POST /users/yamanoku/inbox` | Inbox. |
 | `POST /inbox` | The same inbox. GET on either inbox is 405. |
 | `POST /entries` | CLI create. |
+| `GET /entries/import` | Import walk cursor. |
+| `POST /entries/import/plan` | Import plan for at most 80 pages. |
+| `POST /entries/import/pages` | Import one page. |
+| `POST /entries/import/finish` | Mark the import walk finished. |
 | `GET /entries` | The owner's list. |
 | `GET /entries/{id}` | The owner's get-one. |
 | `POST /tokens` | Reissue a token with a Bearer token. |
