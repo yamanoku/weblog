@@ -4,6 +4,8 @@ import { markdownToHtml } from "./markdown-html.ts";
 
 export const cardBodyLimit = 100;
 
+export const articleDescriptionLimit = 200;
+
 function collapse(value: string): string {
   return value.replaceAll("\r\n", "\n").replaceAll("\r", "\n").replace(/\s+/g, " ").trim();
 }
@@ -30,4 +32,11 @@ export function cardBodyExcerpt(body: string, kind: string): string {
   const chars = [...text];
   if (chars.length <= cardBodyLimit) return text;
   return `${chars.slice(0, cardBodyLimit).join("")}…`;
+}
+
+// Article share tags use the same visible text, without an ellipsis.
+export function articleDescription(body: string): string {
+  const chars = [...markdownText(body)];
+  if (chars.length <= articleDescriptionLimit) return chars.join("");
+  return chars.slice(0, articleDescriptionLimit).join("");
 }

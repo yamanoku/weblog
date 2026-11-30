@@ -78,13 +78,19 @@ Scenario: When an article has a share image, the page names that image with a la
 
 - Given: A public article has a view path. One of its stored images is the share image. [Owner writing](../owner-writing/requirements.md) defines that mark.
 - When: An unauthenticated client requests the view path and the canonical URL, and does not ask for Activity Streams.
-- Then: Each response is 200 HTML. The head starts the share tags with `meta name="twitter:card"` and content `summary_large_image`. It also includes `meta property="og:title"` and `meta name="twitter:title"` with the document title, `meta property="og:type"` with content `article`, `meta property="og:url"` with `https://weblog.yamanoku.net/e/{id}`, and `meta property="og:image"` and `meta name="twitter:image"` with `https://weblog.yamanoku.net/note-images/{id}` for that image. It does not include `og:description` or `twitter:description`.
+- Then: Each response is 200 HTML. The head starts the share tags with `meta name="twitter:card"` and content `summary_large_image`. It also includes `meta property="og:title"` and `meta name="twitter:title"` with the document title, `meta property="og:type"` with content `article`, `meta property="og:url"` with `https://weblog.yamanoku.net/e/{id}`, and `meta property="og:image"` and `meta name="twitter:image"` with `https://weblog.yamanoku.net/note-images/{id}` for that image. `meta property="og:description"` and `meta name="twitter:description"` follow the description rule below and use the same content.
 
 Scenario: When an article has no share image, the page names the default image with a summary card
 
 - Given: A public article has a view path and no share image. It may still have other stored images.
 - When: An unauthenticated client requests the view path and the canonical URL, and does not ask for Activity Streams.
-- Then: Each response is 200 HTML. `twitter:card` has content `summary`. `og:image` and `twitter:image` are `https://weblog.yamanoku.net/default-og-image.png`. The title, type, and url tags match the article that has a share image. The response does not include a description tag.
+- Then: Each response is 200 HTML. `twitter:card` has content `summary`. `og:image` and `twitter:image` are `https://weblog.yamanoku.net/default-og-image.png`. The title, type, url, and description tags match the article that has a share image.
+
+Scenario: The description is the first 200 characters of the visible body
+
+- Given: One public article's stored body renders to more than 200 Unicode scalar values of visible text. A second public article's visible text is shorter. A third public article has no visible text.
+- When: An unauthenticated client requests each view path and does not ask for Activity Streams.
+- Then: The long article's `og:description` and `twitter:description` are the first 200 Unicode scalar values of that visible text and add no ellipsis. The short article uses the whole visible text for both tags. The empty article omits both tags.
 
 Scenario: Other public pages do not include the share tags
 
@@ -544,7 +550,7 @@ A public article's view path and canonical URL, and the owner's canonical URL of
 
 The first of those tags is `meta name="twitter:card"`. When the article has a share image, its content is `summary_large_image`. When it does not, the content is `summary`.
 
-The other tags use the same values in both cases, except the image URL. `meta property="og:title"` and `meta name="twitter:title"` use the document title. `meta property="og:type"` is `article`. `meta property="og:url"` is `https://weblog.yamanoku.net/e/{id}`. `meta property="og:image"` and `meta name="twitter:image"` use one absolute image URL. These responses do not include `og:description` or `twitter:description`.
+The other tags use the same values in both cases, except the image URL. `meta property="og:title"` and `meta name="twitter:title"` use the document title. `meta property="og:type"` is `article`. `meta property="og:url"` is `https://weblog.yamanoku.net/e/{id}`. `meta property="og:image"` and `meta name="twitter:image"` use one absolute image URL. `meta property="og:description"` is the visible text of the stored body. That text is what article HTML would show: Markdown is rendered, tags are removed, an image contributes its alt text, and whitespace collapses to a single space. The content is at most 200 Unicode scalar values. A shorter text is used whole. The description does not add an ellipsis. `twitter:description` uses that same content. An empty result omits both description tags.
 
 When a share image is stored, that URL is `https://weblog.yamanoku.net/note-images/{id}` for that image. Otherwise it is `https://weblog.yamanoku.net/default-og-image.png`, the PNG shipped as `public/default-og-image.png`. A draft image stays off the public image URL.
 

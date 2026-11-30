@@ -78,13 +78,19 @@ Scenario: 共有画像がある article は、その画像を大きいカード�
 
 - Given: 公開の article に閲覧用パスがある。保存した画像の一枚が共有画像である。その印は [所有者の書き込み](../owner-writing/requirements.ja.md) が定める。
 - When: 未認証のクライアントが、Activity Streams を求めずに、閲覧用パスと正規 URL を要求する。
-- Then: 各応答は 200 の HTML である。head の共有タグは、`meta name="twitter:card"` と内容 `summary_large_image` から始まる。文書タイトルを内容にする `meta property="og:title"` と `meta name="twitter:title"`、内容 `article` の `meta property="og:type"`、`https://weblog.yamanoku.net/e/{id}` の `meta property="og:url"`、その画像の `https://weblog.yamanoku.net/note-images/{id}` を内容にする `meta property="og:image"` と `meta name="twitter:image"` も含む。`og:description` と `twitter:description` は含まない。
+- Then: 各応答は 200 の HTML である。head の共有タグは、`meta name="twitter:card"` と内容 `summary_large_image` から始まる。文書タイトルを内容にする `meta property="og:title"` と `meta name="twitter:title"`、内容 `article` の `meta property="og:type"`、`https://weblog.yamanoku.net/e/{id}` の `meta property="og:url"`、その画像の `https://weblog.yamanoku.net/note-images/{id}` を内容にする `meta property="og:image"` と `meta name="twitter:image"` も含む。`meta property="og:description"` と `meta name="twitter:description"` は、下の説明の規則に従い、同じ内容である。
 
 Scenario: 共有画像が無い article は、既定の画像を summary カードで名指しする
 
 - Given: 公開の article に閲覧用パスがあり、共有画像は無い。他の保存画像はあってもよい。
 - When: 未認証のクライアントが、Activity Streams を求めずに、閲覧用パスと正規 URL を要求する。
-- Then: 各応答は 200 の HTML である。`twitter:card` の内容は `summary` である。`og:image` と `twitter:image` は `https://weblog.yamanoku.net/default-og-image.png` である。title、type、url のタグは、共有画像がある article と同じである。説明のタグは含まない。
+- Then: 各応答は 200 の HTML である。`twitter:card` の内容は `summary` である。`og:image` と `twitter:image` は `https://weblog.yamanoku.net/default-og-image.png` である。title、type、url、説明のタグは、共有画像がある article と同じである。
+
+Scenario: 説明は、見える本文の先頭 200 字である
+
+- Given: 公開 article の保存本文は、見える文字が Unicode スカラー値で 200 を超える。別の公開 article の見える文字は、それより短い。三つ目の公開 article には、見える文字が無い。
+- When: 未認証のクライアントが、Activity Streams を求めずに、それぞれの閲覧用パスを要求する。
+- Then: 長い article の `og:description` と `twitter:description` は、その見える文字の先頭 200 スカラー値であり、省略記号は足さない。短い article は、両方のタグに見える文字の全体を使う。空の article は、両方のタグを出さない。
 
 Scenario: 他の公開ページは共有タグを含まない
 
@@ -544,7 +550,7 @@ bookmark の閲覧用パスと正規 URL では、メディアの埋め込みで
 
 それらの先頭は `meta name="twitter:card"` である。共有画像があるとき、内容は `summary_large_image` である。無いとき、内容は `summary` である。
 
-残りのタグは、画像の URL を除き、両方で同じ値である。`meta property="og:title"` と `meta name="twitter:title"` は文書タイトルである。`meta property="og:type"` は `article` である。`meta property="og:url"` は `https://weblog.yamanoku.net/e/{id}` である。`meta property="og:image"` と `meta name="twitter:image"` は、一つの絶対 URL である。これらの応答は `og:description` と `twitter:description` を含まない。
+残りのタグは、画像の URL を除き、両方で同じ値である。`meta property="og:title"` と `meta name="twitter:title"` は文書タイトルである。`meta property="og:type"` は `article` である。`meta property="og:url"` は `https://weblog.yamanoku.net/e/{id}` である。`meta property="og:image"` と `meta name="twitter:image"` は、一つの絶対 URL である。`meta property="og:description"` は、保存した本文の見える文字である。その文字は、article の HTML が見せるものと同じである。Markdown を描画し、タグを外し、画像はその代替テキストになり、空白は一つの空白へ畳む。内容は Unicode スカラー値で 200 までである。短いときは、その全体を使う。説明に省略記号は足さない。`twitter:description` は、それと同じ内容である。結果が空なら、両方の説明タグは出さない。
 
 共有画像があるとき、その URL は、その画像の `https://weblog.yamanoku.net/note-images/{id}` である。無いときは `https://weblog.yamanoku.net/default-og-image.png` であり、これは `public/default-og-image.png` として同梱した PNG である。下書きの画像は、公開の画像 URL からは返さない。
 

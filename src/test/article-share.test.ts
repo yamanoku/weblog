@@ -4,24 +4,35 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { test } from "vitest";
 import { articleShare, defaultArticleOgImageUrl } from "../domain/article-share.ts";
+import { articleDescriptionLimit } from "../domain/card-excerpt.ts";
 
 const rootDir = fileURLToPath(new URL("..", import.meta.url));
 
 test("an article share card uses the chosen image or the default png", () => {
   const imageId = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1";
   assert.deepEqual(
-    articleShare({ id: imageId, title: "見出し", kind: "article" }, imageId),
+    articleShare(
+      { id: imageId, title: "見出し", kind: "article", body: "![画素](/note-images/abc)\n\n本文" },
+      imageId,
+    ),
     {
       title: "見出し - weblog.yamanoku.net",
       url: `https://weblog.yamanoku.net/e/${imageId}`,
       image: `https://weblog.yamanoku.net/note-images/${imageId}`,
+      description: "画素 本文",
       card: "summary_large_image",
     },
   );
-  assert.deepEqual(articleShare({ id: "plain", title: "見出し", kind: "article" }, null), {
+  const long = "あ".repeat(articleDescriptionLimit + 20);
+  const longShare = articleShare({ id: "plain", title: "見出し", kind: "article", body: long }, null);
+  assert.equal(longShare?.description, "あ".repeat(articleDescriptionLimit));
+  assert.equal([...(longShare?.description ?? "")].length, articleDescriptionLimit);
+  assert.equal(longShare?.description?.includes("…"), false);
+  assert.deepEqual(articleShare({ id: "plain", title: "見出し", kind: "article", body: "   \n" }, null), {
     title: "見出し - weblog.yamanoku.net",
     url: "https://weblog.yamanoku.net/e/plain",
     image: defaultArticleOgImageUrl,
+    description: "",
     card: "summary",
   });
   assert.equal(articleShare({ id: "day", title: "2026-11-21", kind: "diary" }, imageId), null);
@@ -34,8 +45,9 @@ test("article html emits the share tags and only the article form offers the che
   assert.match(share, /property="og:title"/);
   assert.match(share, /property="og:image"/);
   assert.match(share, /name="twitter:image"/);
-  assert.equal(share.includes("og:description"), false);
-  assert.equal(share.includes("twitter:description"), false);
+  assert.match(share, /\{#if share\.description\}/);
+  assert.match(share, /property="og:description"/);
+  assert.match(share, /name="twitter:description" content=\{share\.description\}/);
   const title = readFileSync(join(rootDir, "pages/[title].svelte"), "utf8");
   const canonical = readFileSync(join(rootDir, "pages/e/[id].svelte"), "utf8");
   assert.match(title, /<ArticleShare \{share\} \/>/);
