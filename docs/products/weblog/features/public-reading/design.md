@@ -184,7 +184,7 @@ Month movement is a `nav` whose accessible name is `月`. The texts are `前の�
 
 The dates are a table. The week starts on Sunday. The headers are `日`, `月`, `火`, `水`, `木`, `金`, and `土`. A cell outside the month is empty and is not a link. The visible text of a day is the day of the month without a leading zero. A day that is not a link is a `time` whose `datetime` is `YYYY-MM-DD`. A linked day is an `a` to that diary's view path. The link's accessible name has the shape `2026年11月26日`. Today's cell has `aria-current="date"`.
 
-The rows read are `visibility = 'public'`, `kind = 'diary'`, `view_path` not NULL, and `title` from the first day of the month through the instant before the first day of the next month. A title that remains is a `YYYY-MM-DD` of length 10 and a real day of that month. The title bounds use the index `entries_title`.
+The rows read are `visibility = 'public'`, `kind = 'diary'`, `view_path` not NULL, and `title` from the first day of the month through the instant before the first day of the next month. A title that remains is a `YYYY-MM-DD` of length 10 and a real day of that month. The title bounds use the index `entries_visibility_title`.
 
 The owner's note field stays under the navigation, as before. An unverified response omits it. A `month` query does not change whether the field is present.
 

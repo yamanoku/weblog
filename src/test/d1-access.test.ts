@@ -177,7 +177,12 @@ test("the shipped migration creates the database.md tables, keys, and indexes", 
   assert.match(tableSql(sqlite, "entries_feed"), /updated_at/);
   assert.match(tableSql(sqlite, "entries_titles"), /visibility = 'public' AND title <> ''/);
   assert.match(tableSql(sqlite, "entries_thread"), /thread_root_id/);
-  assert.match(tableSql(sqlite, "entries_title"), /title/);
+  assert.match(tableSql(sqlite, "entries_visibility_title"), /visibility/);
+  assert.match(tableSql(sqlite, "entries_visibility_title"), /title/);
+  assert.equal(
+    sqlite.prepare("SELECT name FROM sqlite_master WHERE name = 'entries_title'").get(),
+    undefined,
+  );
   assert.match(tableSql(sqlite, "entries_created_at"), /created_at/);
   assert.match(tableSql(sqlite, "entries_view_path_unique"), /UNIQUE/i);
   assert.match(tableSql(sqlite, "entries_cosense_page_id_unique"), /UNIQUE/i);

@@ -31,7 +31,7 @@ export const entries = sqliteTable(
       .on(table.updatedAt, table.id)
       .where(sql`visibility = 'public' AND title <> ''`),
     index("entries_thread").on(table.threadRootId, table.createdAt, table.id),
-    index("entries_title").on(table.title),
+    index("entries_visibility_title").on(table.visibility, table.title),
     index("entries_created_at").on(table.createdAt, table.id),
   ],
 );

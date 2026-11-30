@@ -287,22 +287,16 @@ export async function readPublicPathRedirect(
   return { id: row.id, viewPath: row.viewPath };
 }
 
-// One public row for a title path. A view path wins over a raw title.
-export async function readPublicEntryByPath(
-  database: BetterSQLite3Database,
-  pathTitle: string,
-): Promise<PublicEntryRow | null> {
-  const rows = await database
-    .select()
-    .from(entries)
-    .where(
-      and(
-        eq(entries.visibility, "public"),
-        or(eq(entries.viewPath, pathTitle), eq(entries.title, pathTitle)),
-      ),
-    );
-  const saved = rows.find((row) => row.viewPath === pathTitle) ?? rows[0];
-  if (!saved) return null;
+function publicEntryFromRow(saved: {
+  id: string;
+  title: string;
+  kind: string;
+  body: string;
+  bookmarkUrl: string | null;
+  publishedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+}): PublicEntryRow {
   return {
     id: saved.id,
     title: saved.title,
@@ -313,4 +307,25 @@ export async function readPublicEntryByPath(
     createdAt: saved.createdAt,
     updatedAt: saved.updatedAt,
   };
+}
+
+// One public row for a title path. A view path wins over a raw title.
+// The two lookups stay separate. One OR across view_path and title makes the
+// (visibility, title) index read every row of that visibility.
+export async function readPublicEntryByPath(
+  database: BetterSQLite3Database,
+  pathTitle: string,
+): Promise<PublicEntryRow | null> {
+  const byViewPath = await database
+    .select()
+    .from(entries)
+    .where(and(eq(entries.visibility, "public"), eq(entries.viewPath, pathTitle)));
+  if (byViewPath[0]) return publicEntryFromRow(byViewPath[0]);
+  const byTitle = await database
+    .select()
+    .from(entries)
+    .where(and(eq(entries.visibility, "public"), eq(entries.title, pathTitle)));
+  const saved = byTitle[0];
+  if (!saved) return null;
+  return publicEntryFromRow(saved);
 }

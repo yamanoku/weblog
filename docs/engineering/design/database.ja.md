@@ -82,7 +82,7 @@ D1 は一つである。この設計は、二つ目のデータベースを足�
 - `entries_feed` は `(kind, updated_at, id)` である。条件は `visibility = 'public'` かつ `published_at` が NULL でないことである。
 - `entries_titles` は `(updated_at, id)` である。条件は `visibility = 'public'` かつ `title <> ''` である。
 - `entries_thread` は `(thread_root_id, created_at, id)` である。
-- `entries_title` は `(title)` である。タイトルの等価、`title IN (...)`、タイトルの範囲は、この索引を使う。`entries_titles` の先頭は `updated_at` なので、それらの述語には使わない。
+- `entries_visibility_title` は `(visibility, title)` である。`visibility` を条件に含むタイトルの等価、`title IN (...)`、タイトルの範囲は、この索引を使う。`entries_titles` の先頭は `updated_at` なので、それらの述語には使わない。パスの読取は、先に `view_path`、次に `title` を見る。二つの述語を `OR` でつなぐと、その `visibility` の行をすべて読む。
 - `entries_created_at` は `(created_at, id)` である。`created_at` の範囲は、この索引を使う。
 
 関連ページの内向き検索は、これまでどおり `entries.body` の `instr` である。B-tree 索引はこの述語に使えない。保存された本文は約 8 MB であり、FTS5 の trigram 索引を作ると trigram ごとに行を書く。その書き込みは無料枠の 1 日の行数を超えるので、この設計では足さない。
