@@ -250,6 +250,12 @@ ol.dads-breadcrumb__list {
   margin: 0;
 }
 
+.entry-body hr {
+  margin: 0;
+  border: 0;
+  border-block-start: 1px solid var(--color-neutral-solid-gray-420);
+}
+
 .entry-body:empty {
   display: none;
 }

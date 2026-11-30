@@ -65,6 +65,19 @@ test("article markdown becomes html and raw html stays text", () => {
   const brackets = markdownToHtml("[see [note] here](https://example.com/a)");
   assert.match(brackets, /<a href="https:\/\/example\.com\/a">see \[note\] here<\/a>/);
 
+  const rule = markdownToHtml("before\n---\nafter\n\n  ----  \n\n> kept\n> ---\n> still\n\n```\n---\n```\n\n`---`\n\nsee --- this\n\n--\n\n***\n\n- ---\n\n| a |\n---\n| b |");
+  assert.equal(rule.includes("<p>before</p>\n<hr>\n<p>after</p>"), true);
+  assert.equal(rule.includes("<hr>\n<p>after</p>\n<hr>"), true);
+  assert.match(rule, /<blockquote><p>kept<\/p><hr><p>still<\/p><\/blockquote>/);
+  assert.match(rule, /<pre><code>---<\/code><\/pre>/);
+  assert.match(rule, /<p><code>---<\/code><\/p>/);
+  assert.match(rule, /<p>see --- this<\/p>/);
+  assert.match(rule, /<p>--<\/p>/);
+  assert.match(rule, /<p>\*\*\*<\/p>/);
+  assert.match(rule, /<ul><li>---<\/li><\/ul>/);
+  assert.match(rule, /<table>/);
+  assert.equal(rule.split("<hr>").length, 4);
+
   const nested = markdownToHtml("- outer\n  - inner\n\n> quoted\n\n~~gone~~");
   assert.match(nested, /<ul><li>outer<ul><li>inner<\/li><\/ul><\/li><\/ul>/);
   assert.match(nested, /<blockquote><p>quoted<\/p><\/blockquote>/);

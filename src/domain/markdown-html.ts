@@ -281,8 +281,13 @@ function listCode(lines: string[], cursor: { index: number }, level: number, tex
   return `<pre><code>${escapeHtml(body.join("\n"))}</code></pre>`;
 }
 
+function isThematicBreak(line: string): boolean {
+  return /^[ \t]*-{3,}[ \t]*$/.test(line);
+}
+
 function isBlockStart(lines: string[], index: number): boolean {
   const line = lines[index] ?? "";
+  if (isThematicBreak(line)) return true;
   if (line.startsWith("```")) return true;
   if (/^(#{1,6}) /.test(line)) return true;
   if (listItem(line)) return true;
@@ -430,6 +435,11 @@ export function markdownToHtml(
       blocks.push(`<pre><code>${escapeHtml(body.join("\n"))}</code></pre>`);
       continue;
     }
+    if (isThematicBreak(line)) {
+      blocks.push("<hr>");
+      cursor.index += 1;
+      continue;
+    }
     const heading = /^(#{1,6}) (.+)$/.exec(line);
     if (heading?.[1] && heading[2]) {
       const level = heading[1].length;
@@ -444,8 +454,11 @@ export function markdownToHtml(
     if (line.startsWith(">")) {
       const quotes: string[] = [];
       while (cursor.index < lines.length && (lines[cursor.index] ?? "").startsWith(">")) {
+        const text = (lines[cursor.index] ?? "").replace(/^>\s?/, "");
         quotes.push(
-          ...blocksFromInline(renderInline((lines[cursor.index] ?? "").replace(/^>\s?/, ""), decks, true, icons, xPosts)),
+          isThematicBreak(text)
+            ? "<hr>"
+            : blocksFromInline(renderInline(text, decks, true, icons, xPosts)).join(""),
         );
         cursor.index += 1;
       }
