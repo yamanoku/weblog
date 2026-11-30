@@ -188,7 +188,7 @@ Worker は、タイトルより前に次のパスを一致させる。比較キ�
 
 日付は表にする。週の始まりは日曜である。見出しは `日`、`月`、`火`、`水`、`木`、`金`、`土` である。その月に属さないマスは空であり、リンクではない。各日の見える文字は、先頭のゼロを付けない日である。リンクでない日は `time` であり、`datetime` は `YYYY-MM-DD` である。リンクになる日は、その diary の閲覧用パスへの `a` である。そのリンクのアクセシブル名は `2026年11月26日` の形である。今日のマスは `aria-current="date"` である。
 
-読む行は、`visibility = 'public'`、`kind = 'diary'`、`view_path` が NULL でない、`title` がその月の最初の日から翌月の最初の日の直前まで、である。残すタイトルは、長さ 10 の `YYYY-MM-DD` であり、その月の実在する日である。新しい索引は加えない。マイグレーションは加えない。
+読む行は、`visibility = 'public'`、`kind = 'diary'`、`view_path` が NULL でない、`title` がその月の最初の日から翌月の最初の日の直前まで、である。残すタイトルは、長さ 10 の `YYYY-MM-DD` であり、その月の実在する日である。タイトルの範囲は索引 `entries_title` を使う。
 
 所有者の note 欄は、これまでどおりナビゲーションの下に出す。未確認の応答は出さない。`month` があっても、この欄の有無は変わらない。
 
@@ -196,7 +196,7 @@ Worker は、タイトルより前に次のパスを一致させる。比較キ�
 
 当日分は、タイトルが実在する `YYYY-MM-DD` である diary の HTML に足す。位置は `article.entry-article` の中であり、`.entry-body` のあと、所有者の edit リンクの前である。見出しは `h2` で、文字は `当日書いたコンテンツ` である。リンクは `ul` の各 `li` に一つである。該当が無いときは、この `h2` と `ul` は出さない。
 
-範囲は、その日付の東京 00:00 以上、翌日の東京 00:00 未満である。保存された `created_at` は `Date.toISOString()` の形である。境界もその形の文字列にし、`created_at >= ? AND created_at < ?` で比べる。形が `YYYY-MM-DDTHH:mm:ss.sssZ` でない行は、この一覧に入れない。条件は `visibility = 'public'`、kind が `article`、`note`、`bookmark` のいずれか、`in_reply_to_id` が NULL である。順序は `created_at` の昇順、次に `id` の昇順である。href は `view_path` があり、無ければ `/e/{id}` である。文字は、空でないタイトルであり、空のときは正規 URL である。本文は描かない。
+範囲は、その日付の東京 00:00 以上、翌日の東京 00:00 未満である。保存された `created_at` は `Date.toISOString()` の形である。境界もその形の文字列にし、`created_at >= ? AND created_at < ?` で比べる。この範囲は索引 `entries_created_at` を使う。形が `YYYY-MM-DDTHH:mm:ss.sssZ` でない行は、この一覧に入れない。条件は `visibility = 'public'`、kind が `article`、`note`、`bookmark` のいずれか、`in_reply_to_id` が NULL である。順序は `created_at` の昇順、次に `id` の昇順である。href は `view_path` があり、無ければ `/e/{id}` である。文字は、空でないタイトルであり、空のときは正規 URL である。本文は描かない。
 
 公開 HTML の読取元は、これまでと同じである。`vp dev` はメモリ上のカタログだけを読む。`vp preview` と配備した Worker は D1 だけを読む。
 

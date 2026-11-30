@@ -82,6 +82,10 @@ Read indexes, and they do not replace the unique `view_path` or the edge and pas
 - `entries_feed` on `(kind, updated_at, id)` where `visibility = 'public'` and `published_at` is not null
 - `entries_titles` on `(updated_at, id)` where `visibility = 'public'` and `title <> ''`
 - `entries_thread` on `(thread_root_id, created_at, id)`
+- `entries_title` on `(title)`. Title equality, `title IN (...)`, and a title range use this index. `entries_titles` starts at `updated_at`, so it does not serve those predicates.
+- `entries_created_at` on `(created_at, id)`. A `created_at` range uses this index.
+
+Inbound related-page lookup still uses `instr` on `entries.body`. A b-tree index does not serve that predicate. An FTS5 trigram index of the stored bodies would, and the bodies are about 8 MB. Building that index writes one row per trigram, which is more than the free daily row-write allowance, so this design does not add it.
 
 ### Delivery
 

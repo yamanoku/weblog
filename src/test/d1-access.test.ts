@@ -177,6 +177,8 @@ test("the shipped migration creates the database.md tables, keys, and indexes", 
   assert.match(tableSql(sqlite, "entries_feed"), /updated_at/);
   assert.match(tableSql(sqlite, "entries_titles"), /visibility = 'public' AND title <> ''/);
   assert.match(tableSql(sqlite, "entries_thread"), /thread_root_id/);
+  assert.match(tableSql(sqlite, "entries_title"), /title/);
+  assert.match(tableSql(sqlite, "entries_created_at"), /created_at/);
   assert.match(tableSql(sqlite, "entries_view_path_unique"), /UNIQUE/i);
   assert.match(tableSql(sqlite, "entries_cosense_page_id_unique"), /UNIQUE/i);
 
@@ -206,7 +208,7 @@ test("the shipped migration creates the database.md tables, keys, and indexes", 
   assert.deepEqual(primaryKey(sqlite, "note_images"), ["id"]);
   assert.deepEqual(
     columns(sqlite, "note_images").map((column) => column.name),
-    ["id", "entry_id", "position", "media_type", "byte_length", "alt_text"],
+    ["id", "entry_id", "position", "media_type", "byte_length", "alt_text", "og_image"],
   );
   assert.match(tableSql(sqlite, "note_images_entry"), /entry_id/);
   assert.match(tableSql(sqlite, "activities_outbox"), /published_at" desc/i);

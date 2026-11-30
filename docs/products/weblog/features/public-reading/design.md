@@ -184,7 +184,7 @@ Month movement is a `nav` whose accessible name is `月`. The texts are `前の�
 
 The dates are a table. The week starts on Sunday. The headers are `日`, `月`, `火`, `水`, `木`, `金`, and `土`. A cell outside the month is empty and is not a link. The visible text of a day is the day of the month without a leading zero. A day that is not a link is a `time` whose `datetime` is `YYYY-MM-DD`. A linked day is an `a` to that diary's view path. The link's accessible name has the shape `2026年11月26日`. Today's cell has `aria-current="date"`.
 
-The rows read are `visibility = 'public'`, `kind = 'diary'`, `view_path` not NULL, and `title` from the first day of the month through the instant before the first day of the next month. A title that remains is a `YYYY-MM-DD` of length 10 and a real day of that month. This change adds no index and no migration.
+The rows read are `visibility = 'public'`, `kind = 'diary'`, `view_path` not NULL, and `title` from the first day of the month through the instant before the first day of the next month. A title that remains is a `YYYY-MM-DD` of length 10 and a real day of that month. The title bounds use the index `entries_title`.
 
 The owner's note field stays under the navigation, as before. An unverified response omits it. A `month` query does not change whether the field is present.
 
@@ -192,7 +192,7 @@ The owner's note field stays under the navigation, as before. An unverified resp
 
 The same-day list is added to the HTML of a diary whose title is a real `YYYY-MM-DD`. It sits inside `article.entry-article`, after `.entry-body` and before the owner's edit link. The heading is an `h2` whose text is `当日書いたコンテンツ`. Each link is one `li` in a `ul`. When no entry qualifies, both the `h2` and the `ul` are absent.
 
-The range is from 00:00 in Tokyo on that date, inclusive, until 00:00 in Tokyo on the next date, exclusive. A stored `created_at` has the shape from `Date.toISOString()`. The bounds use that same shape, compared with `created_at >= ? AND created_at < ?`. A row whose shape is not `YYYY-MM-DDTHH:mm:ss.sssZ` stays out of this list. The conditions are `visibility = 'public'`, kind `article`, `note`, or `bookmark`, and `in_reply_to_id` NULL. Order is `created_at` ascending, then `id` ascending. The href is `view_path` when set, and otherwise `/e/{id}`. The text is the non-empty title, or the canonical URL when the title is empty. The body is not rendered.
+The range is from 00:00 in Tokyo on that date, inclusive, until 00:00 in Tokyo on the next date, exclusive. A stored `created_at` has the shape from `Date.toISOString()`. The bounds use that same shape, compared with `created_at >= ? AND created_at < ?`. That range uses the index `entries_created_at`. A row whose shape is not `YYYY-MM-DDTHH:mm:ss.sssZ` stays out of this list. The conditions are `visibility = 'public'`, kind `article`, `note`, or `bookmark`, and `in_reply_to_id` NULL. Order is `created_at` ascending, then `id` ascending. The href is `view_path` when set, and otherwise `/e/{id}`. The text is the non-empty title, or the canonical URL when the title is empty. The body is not rendered.
 
 Public HTML keeps the same read source. `vp dev` reads only the in-memory catalog. `vp preview` and the deployed Worker read only D1.
 
