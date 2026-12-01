@@ -5,6 +5,7 @@ import {
   edgesFitOneStatement,
   importedKind,
   isEmptyImportBody,
+  isOmittedNippoSummary,
   normalizeImportedTitle,
   planAction,
   writeWouldExceedAllowance,
@@ -257,6 +258,7 @@ export async function commitImportPage(
     if (isEmptyImportBody(input.body)) return "empty_body";
     const title = normalizeImportedTitle(input.title);
     if (title.length === 0) return "missing_title";
+    if (isOmittedNippoSummary(title)) return "summary_omitted";
     return writePage(database, null, input, title, now);
   }
   if (entry.lastImportedBody === null || entry.body !== entry.lastImportedBody) return "local_edit";

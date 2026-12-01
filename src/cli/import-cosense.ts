@@ -188,7 +188,7 @@ async function main(): Promise<number> {
       if (outcome === "empty_body") console.log(`empty_body ${page.id}`);
       else if (outcome === "missing_title") console.log(`missing_title ${page.id}`);
       else if (outcome === "edges_too_large") console.log(`edges_too_large ${page.id}`);
-      else if (outcome === "need_body" || outcome === "outside_target") continue;
+      else if (outcome === "need_body" || outcome === "outside_target" || outcome === "summary_omitted") continue;
     }
     console.error(`import ${Math.min(index + chunk.length, list.length)}/${list.length}`);
   }

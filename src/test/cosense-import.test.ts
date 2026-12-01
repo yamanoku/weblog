@@ -123,6 +123,36 @@ test("a real date title is stored as a diary and an impossible date is an articl
   assert.equal(rows.find((row) => row.cosensePageId === "impossible")?.kind, "article");
 });
 
+test("a monthly nippo index is not stored, and a kept month is", async () => {
+  const db = database();
+  const now = new Date("2026-12-01T00:00:00.000Z");
+  assert.equal(
+    await commitImportPage(db, {
+      cosensePageId: "index",
+      title: "nippo-2026-11",
+      sourceUpdatedAt: 20,
+      sourceCreatedAt: COSENSE_CREATED_CUTOFF,
+      body: "- [2026-11-01](/2026-11-01)",
+      advanceCursor: true,
+    }, now),
+    "summary_omitted",
+  );
+  assert.equal(
+    await commitImportPage(db, {
+      cosensePageId: "kept",
+      title: "nippo-2021-04",
+      sourceUpdatedAt: 20,
+      sourceCreatedAt: COSENSE_CREATED_CUTOFF,
+      body: "notes",
+      advanceCursor: false,
+    }, now),
+    "created",
+  );
+  const rows = await db.select().from(entries);
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0]?.title, "nippo-2021-04");
+});
+
 test("a later created page and a local edit are not stored", async () => {
   const db = database();
   const outside = await commitImportPage(db, {

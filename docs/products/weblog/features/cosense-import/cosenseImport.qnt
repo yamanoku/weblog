@@ -7,7 +7,7 @@
 // One host. Three list slots, in walk order: page 1 (migration set), page 3
 // (outside the set), page 2 (migration set). Bodies and titles are small
 // integers. 0 is the empty body. Markdown conversion, Gyazo brackets, edges,
-// and the 60-second or UTC-midnight waits are omitted. A deferral is one
+// the 60-second or UTC-midnight waits, and monthly nippo index titles are omitted. A deferral is one
 // action that leaves the page and the cursor alone.
 //
 // Import decision, in order: text unavailable; outside the set and not stored;

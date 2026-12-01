@@ -4,14 +4,14 @@
 
 ## About this document
 
-The owner uses the CLI to move the 7663 pages that were in the project on 2026-12-01 onto this host. A target page that is not stored yet is saved as a public diary when its title is a real calendar date written `YYYY-MM-DD`, and as a public article otherwise. `publishedAt` is the commit time. This run does not send an activity. A later run may replace a target page's body only when the local body still matches the last import and the source updated time is newer. A local edit is reported and left in place. A page created after that set is not stored. A link target that has no page is not stored either. After the move, the owner does not update the public project. The replace rules remain.
+The owner uses the CLI to move the 7663 pages that were in the project on 2026-12-01 onto this host. A target page that is not stored yet is saved as a public diary when its title is a real calendar date written `YYYY-MM-DD`, and as a public article otherwise. `publishedAt` is the commit time. This run does not send an activity. A later run may replace a target page's body only when the local body still matches the last import and the source updated time is newer. A local edit is reported and left in place. A page created after that set is not stored. A link target that has no page is not stored either. A page titled `nippo-YYYY-MM` is not stored, except `nippo-2021-04` through `nippo-2021-12`, `nippo-2022-01`, and `nippo-2022-02`, which keep writing other than the day list. After the move, the owner does not update the public project. The replace rules remain.
 
 The parent product is [weblog.yamanoku.net](../../product.md). Writes use the validation and the entry-and-edge update boundary in [Owner writing](../owner-writing/requirements.md).
 
 ### Scope
 
 - A CLI batch that reads the public project `https://scrapbox.io/yamanoku/`
-- Creating a public diary, when the title is a real calendar date written `YYYY-MM-DD`, or a public article otherwise, for a page among the 7663 pages that were in the project list on 2026-12-01, when that page is not stored yet
+- Creating a public diary, when the title is a real calendar date written `YYYY-MM-DD`, or a public article otherwise, for a page among the 7663 pages that were in the project list on 2026-12-01, when that page is not stored yet. A title `nippo-YYYY-MM` is not created, except `nippo-2021-04` through `nippo-2021-12`, `nippo-2022-01`, and `nippo-2022-02`
 - Continuing an unfinished list walk, and rechecking the list after the walk has finished
 - Replacing a matching body, or reporting the Cosense page ID and leaving a local edit
 - Waiting and retrying when the source or the free store allowance does not accept the next page
@@ -57,6 +57,12 @@ Scenario: A stored import whose title is not a date is an article
 - Given: One stored entry has a Cosense page ID and a title that is not a real calendar date written `YYYY-MM-DD`. Another stored entry has a Cosense page ID and the title `2025-01-01`.
 - When: The stored kinds are aligned with the create rule.
 - Then: The first entry's kind is article. The dated entry's kind is diary. The body, the last imported body, visibility, `publishedAt`, the created time, the updated time, and any delivery record stay as they were. No activity is sent.
+
+Scenario: A monthly nippo index is not stored, except the months that keep other writing
+
+- Given: The CLI token is valid. Four pages are in the migration set and are not stored. Their titles are `nippo-2026-11`, `nippo-2021-04`, `nippo-2021`, and `nippo-2026-03を振り返る`.
+- When: The owner runs the import for each page.
+- Then: No entry is created for `nippo-2026-11`. The command does not report that page ID as a refusal. Entries are created for `nippo-2021-04`, `nippo-2021`, and `nippo-2026-03を振り返る`.
 
 Scenario: A page created after the migration set is not stored
 

@@ -17,7 +17,8 @@ export type PageOutcome =
   | "empty_body"
   | "edges_too_large"
   | "missing_title"
-  | "outside_target";
+  | "outside_target"
+  | "summary_omitted";
 
 export type StoredImportPage = {
   body: string;
@@ -42,6 +43,28 @@ export function normalizeImportedTitle(title: string): string {
 // A real YYYY-MM-DD title is a diary. Any other imported title is an article.
 export function importedKind(title: string): "diary" | "article" {
   return isRealDateTitle(title) ? "diary" : "article";
+}
+
+// These monthly pages keep writing other than the day list.
+const keptMonthlyNippo = new Set([
+  "nippo-2021-04",
+  "nippo-2021-05",
+  "nippo-2021-06",
+  "nippo-2021-07",
+  "nippo-2021-08",
+  "nippo-2021-09",
+  "nippo-2021-10",
+  "nippo-2021-11",
+  "nippo-2021-12",
+  "nippo-2022-01",
+  "nippo-2022-02",
+]);
+
+const monthlyNippo = /^nippo-\d{4}-(0[1-9]|1[0-2])$/;
+
+// The home calendar lists the days, so a month page that is only that list is not stored.
+export function isOmittedNippoSummary(title: string): boolean {
+  return monthlyNippo.test(title) && !keptMonthlyNippo.has(title);
 }
 
 // A body of only whitespace is not empty. The empty string is empty.
