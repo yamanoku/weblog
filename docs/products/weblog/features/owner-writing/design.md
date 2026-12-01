@@ -207,7 +207,9 @@ The CLI sends the `WEBLOG_TOKEN` environment variable as a Bearer token. It does
 - DELETE `/entries/{id}` deletes the entry.
 - GET `/entries/{id}` is the owner's get-one.
 - GET `/entries` is the owner's list.
-- POST `/tokens` reissues a token when a valid Bearer token is present. A CLI with no token cannot call it. The first issue is only POST `/edit/tokens`.
+- POST `/tokens` reissues a token when a valid Bearer token is present. A CLI with no token cannot call it. The first issue is only POST `/edit/tokens`. The success body is JSON with one `token` field. A missing or invalid Bearer is 401 JSON with one `error` field, `unauthorized`.
+
+GET `/edit` includes a form whose accessible name is the heading `CLI トークン` and whose submit button is `CLI トークンを発行`. The form posts to POST `/edit/tokens` and does not show a token value. POST `/edit/tokens` returns an HTML document that includes the new token once. POST `/tokens` and POST `/edit/tokens` both send `Cache-Control: no-store`. A store failure on either route is 503 `store_unavailable` and does not include a token.
 
 A successful create, update, or get returns JSON with id, canonicalUrl, viewPath, kind, title, body, visibility, bookmarkUrl, publishedAt, createdAt, updatedAt, and edges. Each edge has title and targetId. targetId may be null. cosensePageId may appear in the owner's JSON. It does not appear in public HTML. The list returns the same fields, 50 at a time, ordered by updatedAt descending and then id descending. It includes `nextCursor` only when more rows exist. The cursor is updatedAt and id. This page size is not the human-readable feed page size.
 
@@ -259,7 +261,7 @@ The entry body and title are the plain text the owner submitted. The stored form
 
 A past title is added in the batch that changes the normalized title. Past titles are not removed. This feature's update does not change the Cosense page ID. The import feature may set it only by passing an optional argument into the same domain operation. It is not an HTTP field.
 
-A CLI token is 32 random bytes encoded as base64url. Only the SHA-256 hash is stored. The issuance response returns the value once and replaces the single `owner_token` row. Reissue removes the previous hash by updating that same row. The value is not written to logs or public responses.
+A CLI token is 32 random bytes encoded as base64url. Only the SHA-256 hash is stored, as lowercase hex. The issuance response returns the value once and replaces the single `owner_token` row. Reissue removes the previous hash by updating that same row. The value is not written to logs or public responses.
 
 The delete batch removes edges, past_titles, path_redirects for that entry_id, and the entries row. It does not remove delivery_records. Only when that row exists does it insert the id and deleted_at into tombstones. It does not copy the body. An undelivered delete creates no tombstone.
 

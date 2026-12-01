@@ -207,7 +207,9 @@ CLI は環境変数 `WEBLOG_TOKEN` を Bearer として送る。トークンを�
 - DELETE `/entries/{id}` は削除する。
 - GET `/entries/{id}` は所有者向けの一件取得である。
 - GET `/entries` は所有者向けの一覧である。
-- POST `/tokens` は、有効な Bearer があるとき再発行する。トークンが無い CLI は、ここを呼べない。最初の発行は POST `/edit/tokens` だけである。
+- POST `/tokens` は、有効な Bearer があるとき再発行する。トークンが無い CLI は、ここを呼べない。最初の発行は POST `/edit/tokens` だけである。成功時の本文は、`token` を一つ持つ JSON である。Bearer が無い、または無効なときは 401 であり、JSON の `error` は `unauthorized` である。
+
+GET `/edit` は、見出し `CLI トークン` を名前にするフォームを含む。送信ボタンは `CLI トークンを発行` である。フォームは POST `/edit/tokens` へ送り、トークンの値は出さない。POST `/edit/tokens` は、新しいトークンを一度だけ含む HTML を返す。POST `/tokens` と POST `/edit/tokens` は、どちらも `Cache-Control: no-store` を送る。どちらの経路も、保存に失敗したときは 503 `store_unavailable` であり、トークンを含めない。
 
 成功した作成、更新、取得は JSON を返す。プロパティは id、canonicalUrl、viewPath、kind である。title、body、visibility、bookmarkUrl も返す。publishedAt、createdAt、updatedAt、edges も返す。edges の要素は title と targetId である。targetId は NULL を許す。cosensePageId は所有者向け JSON に含めてよい。公開 HTML には出さない。一覧は同じ項目を 50 件ずつ返す。順序は updatedAt の新しい順である。同じ時刻なら id の降順である。続きがあるときだけ `nextCursor` を付ける。カーソルは updatedAt と id である。この件数は、人間向けフィードの件数ではない。
 
@@ -259,7 +261,7 @@ D1 は保存のアダプタである。バインディング名は `DB` とす�
 
 過去タイトルは、正規化後のタイトルが変わった batch で追加する。消さない。Cosense のページ ID は、この機能の更新では変えない。取り込み機能が同じドメイン処理へ任意の引数として渡すときだけ設定できる。HTTP の項目には含めない。
 
-CLI トークンは 32 バイトの乱数を base64url にした値である。保存するのは SHA256 のハッシュだけである。発行応答で値を一度返し、`owner_token` の一行を置き換える。再発行は、前のハッシュを同じ行の更新で消す。ログと公開応答へ値を出さない。
+CLI トークンは 32 バイトの乱数を base64url にした値である。保存するのは SHA256 のハッシュだけであり、小文字の 16 進である。発行応答で値を一度返し、`owner_token` の一行を置き換える。再発行は、前のハッシュを同じ行の更新で消す。ログと公開応答へ値を出さない。
 
 削除の batch は、edges、past_titles、その entry_id の path_redirects、entries の行を消す。delivery_records は消さない。行があるときだけ tombstones へ id と deleted_at を入れる。本文はコピーしない。未配送の削除では tombstone を作らない。
 

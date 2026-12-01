@@ -888,7 +888,7 @@ A deleted ID with no delivered record returns 404. A deleted ID with a delivered
 
 ##### First issuance and reissue
 
-The first token is issued from the browser owner session, because the CLI has no token before that. Reissue is available from the browser owner session or from a valid CLI token. Reissue invalidates the previous token. Only one token is valid.
+The first token is issued from the browser owner session, because the CLI has no token before that. Reissue is available from the browser owner session or from a valid CLI token. Reissue invalidates the previous token. Only one token is valid. GET `/edit` includes a form that posts to POST `/edit/tokens`. That form does not show a token value.
 
 The host stores only a hash. It returns the token value once, in the issuance response.
 

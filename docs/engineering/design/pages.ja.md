@@ -53,7 +53,7 @@ Worker は、タイトルの経路より前に固定の経路を一致させる�
 | `GET /{タイトル}` | 公開エントリ。要件が空ページとするときは、空ページである。 |
 | `GET /e/{id}` | 正規 URL の HTML。下の Activity Streams の場合を除く。確認できた所有者は、draft もここで受け取る。確認できていない draft は、無いエントリと同じである。 |
 | `GET /login` | Cloudflare Access のログイン画面。確認できた応答は `/edit` と `/new` へ進むリンクを出し、draft の本文は含まない。 |
-| `GET /edit` | 保存済みの article、note、bookmark の一覧。作成フォームと note 欄は無い。 |
+| `GET /edit` | 保存済みの article、note、bookmark の一覧。`POST /edit/tokens` へ送るフォームがあり、トークンの値は出さない。作成フォームと note 欄は無い。 |
 | `GET /new` | 記事、bookmark、note の作成フォーム。タブは一つずつ出す。一覧は無い。 |
 | `GET /edit/{id}` | その article、bookmark、または page の編集フォーム。note の ID は 404。 |
 | `POST /edit` | 送った公開状態で article を作成する。作成フォームの初期値は Public で、Draft も選べる。フォームは画像を何枚でも送れる。成功すると、そのエントリのページへ移る。 |

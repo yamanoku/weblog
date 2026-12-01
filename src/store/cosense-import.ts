@@ -23,6 +23,7 @@ import {
   pastTitles,
   pathRedirects,
 } from "../db/schema.ts";
+import { tokenMatches } from "./owner-token.ts";
 
 export type ImportDatabase = BetterSQLite3Database;
 
@@ -68,26 +69,9 @@ function utcDate(now: Date): string {
   return now.toISOString().slice(0, 10);
 }
 
-async function digestBytes(token: string): Promise<Uint8Array> {
-  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(token));
-  return new Uint8Array(digest);
-}
-
-function hex(bytes: Uint8Array): string {
-  return [...bytes].map((byte) => byte.toString(16).padStart(2, "0")).join("");
-}
-
-function base64Url(bytes: Uint8Array): string {
-  let binary = "";
-  for (const byte of bytes) binary += String.fromCharCode(byte);
-  return btoa(binary).replaceAll("+", "-").replaceAll("/", "_").replace(/=+$/, "");
-}
-
 // The stored value is the SHA-256 of the token string, as hex or base64url.
 export async function importTokenMatches(stored: string, token: string): Promise<boolean> {
-  const bytes = await digestBytes(token);
-  const candidates = [hex(bytes), base64Url(bytes)];
-  return candidates.some((candidate) => candidate.length === stored.length && candidate === stored);
+  return tokenMatches(stored, token);
 }
 
 export async function readImportWalk(database: ImportDatabase): Promise<ImportWalkState> {
