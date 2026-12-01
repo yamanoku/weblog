@@ -3,6 +3,7 @@ import { and, eq, inArray, sql } from "void/db";
 import {
   createdIsInSet,
   edgesFitOneStatement,
+  importedKind,
   isEmptyImportBody,
   normalizeImportedTitle,
   planAction,
@@ -299,7 +300,7 @@ async function writePage(
     statements.push(
       database.insert(entries).values({
         id,
-        kind: "diary",
+        kind: importedKind(title),
         title,
         body,
         visibility: "public",

@@ -4,14 +4,14 @@
 
 ## About this document
 
-The owner uses the CLI to move the 7663 pages that were in the project on 2026-12-01 onto this host. A target page that is not stored yet is saved as a public diary. `publishedAt` is the commit time. This run does not send an activity. A later run may replace a target page's body only when the local body still matches the last import and the source updated time is newer. A local edit is reported and left in place. A page created after that set is not stored. A link target that has no page is not stored either. After the move, the owner does not update the public project. The replace rules remain.
+The owner uses the CLI to move the 7663 pages that were in the project on 2026-12-01 onto this host. A target page that is not stored yet is saved as a public diary when its title is a real calendar date written `YYYY-MM-DD`, and as a public article otherwise. `publishedAt` is the commit time. This run does not send an activity. A later run may replace a target page's body only when the local body still matches the last import and the source updated time is newer. A local edit is reported and left in place. A page created after that set is not stored. A link target that has no page is not stored either. After the move, the owner does not update the public project. The replace rules remain.
 
 The parent product is [weblog.yamanoku.net](../../product.md). Writes use the validation and the entry-and-edge update boundary in [Owner writing](../owner-writing/requirements.md).
 
 ### Scope
 
 - A CLI batch that reads the public project `https://scrapbox.io/yamanoku/`
-- Creating a public diary for a page among the 7663 pages that were in the project list on 2026-12-01, when that page is not stored yet
+- Creating a public diary, when the title is a real calendar date written `YYYY-MM-DD`, or a public article otherwise, for a page among the 7663 pages that were in the project list on 2026-12-01, when that page is not stored yet
 - Continuing an unfinished list walk, and rechecking the list after the walk has finished
 - Replacing a matching body, or reporting the Cosense page ID and leaving a local edit
 - Waiting and retrying when the source or the free store allowance does not accept the next page
@@ -36,7 +36,7 @@ The parent product is [weblog.yamanoku.net](../../product.md). Writes use the va
 
 ### Import a new page
 
-As the owner, I want a Cosense page in the migration set to become a diary on this host so that its text and title links live here and a public diary is deliverable like an article. This run does not send an activity.
+As the owner, I want a Cosense page in the migration set to become a diary when its title is a real calendar date, and an article otherwise, so that its text and title links live here. A dated diary stays on the home calendar. Any other imported page stays out of that calendar. This run does not send an activity.
 
 **Acceptance criteria:**
 
@@ -44,7 +44,19 @@ Scenario: When the page is not stored yet, the host creates one public page
 
 - Given: The CLI token is valid. The page is in the migration set. The public project has a page ID, a title, and line text for it. No entry stores that page ID. The fetched body is not empty.
 - When: The owner runs the import.
-- Then: One entry exists. Its kind is diary and its visibility is public. The immutable ID is new and is not the Cosense page ID. The canonical URL is `https://weblog.yamanoku.net/e/{id}`. The Cosense page ID is stored on that entry. The body is the fetched line text converted to Markdown by the rules in the later section. A first line that equals the page title, and a first line that is only `YYYY-MM-DD`, are omitted, together with one blank line after that line. Any other first line remains. A later line that equals the title remains. `publishedAt` is the commit time, so the entry is deliverable and the human-readable feeds include it. This run does not send an activity and does not add a delivery record.
+- Then: One entry exists. Its kind is diary when the title is a real calendar date written `YYYY-MM-DD`, and article otherwise. Its visibility is public. The immutable ID is new and is not the Cosense page ID. The canonical URL is `https://weblog.yamanoku.net/e/{id}`. The Cosense page ID is stored on that entry. The body is the fetched line text converted to Markdown by the rules in the later section. A first line that equals the page title, and a first line that is only `YYYY-MM-DD`, are omitted, together with one blank line after that line. Any other first line remains. A later line that equals the title remains. `publishedAt` is the commit time, so the entry is deliverable and the human-readable feeds include it. This run does not send an activity and does not add a delivery record.
+
+Scenario: A real date title is a diary, and any other title is an article
+
+- Given: Three pages are in the migration set and are not stored. Their titles are `2026-11-26`, `Luma`, and `2026-11-31`.
+- When: The owner runs the import for each page.
+- Then: The `2026-11-26` entry has kind diary. The `Luma` entry and the `2026-11-31` entry have kind article. Each visibility is public. A later import does not change those kinds.
+
+Scenario: A stored import whose title is not a date is an article
+
+- Given: One stored entry has a Cosense page ID and a title that is not a real calendar date written `YYYY-MM-DD`. Another stored entry has a Cosense page ID and the title `2025-01-01`.
+- When: The stored kinds are aligned with the create rule.
+- Then: The first entry's kind is article. The dated entry's kind is diary. The body, the last imported body, visibility, `publishedAt`, the created time, the updated time, and any delivery record stay as they were. No activity is sent.
 
 Scenario: A page created after the migration set is not stored
 
@@ -177,7 +189,7 @@ After the move, the owner does not update the public project. The replace rules 
 
 ##### Fields a create sets
 
-A create sets kind to diary and visibility to public. The immutable ID and the canonical URL follow owner writing. The Cosense page ID is stored and is unique among entries. The body is the fetched lines converted to Markdown. A first line that equals the page title, and a first line that is only `YYYY-MM-DD`, are omitted, together with one blank line after that line. Any other first line remains. A later line that equals the title remains. The bookmark URL is empty. `publishedAt` is the commit time, so the entry is deliverable. The human-readable feeds include it. Public reading decides whether the home calendar links to it. This feature does not send an activity and does not add a delivery record.
+A create sets kind to diary when the title is a real calendar date written `YYYY-MM-DD`, and to article otherwise. Visibility is public. An entry already stored from this import follows that same kind: a non-date title is article, and a real date title stays diary. That alignment changes kind only. A later import does not change kind. The immutable ID and the canonical URL follow owner writing. The Cosense page ID is stored and is unique among entries. The body is the fetched lines converted to Markdown. A first line that equals the page title, and a first line that is only `YYYY-MM-DD`, are omitted, together with one blank line after that line. Any other first line remains. A later line that equals the title remains. The bookmark URL is empty. `publishedAt` is the commit time, so the entry is deliverable. The human-readable feeds include it. Public reading decides whether the home calendar links to it. This feature does not send an activity and does not add a delivery record.
 
 The entry's created time is the time the create commits. The entry's updated time is the time a later write commits. Those times are not replaced by the Cosense timestamps. The source updated time is stored beside them and is used only to decide whether a later source copy is newer.
 
@@ -288,7 +300,7 @@ The report does not include the entry body, the last imported body, or the CLI t
 
 ### Required data
 
-- **Imported entry:** The entry fields owner writing stores, including kind, visibility, title, body, immutable ID, canonical URL, and bookmark URL. A create from this feature is a public diary. A later import does not use those fields to change kind, visibility, or the bookmark URL.
+- **Imported entry:** The entry fields owner writing stores, including kind, visibility, title, body, immutable ID, canonical URL, and bookmark URL. A create from this feature is a public diary when the title is a real calendar date written `YYYY-MM-DD`, and a public article otherwise. A later import does not use those fields to change kind, visibility, or the bookmark URL.
 - **Cosense page ID:** The external identity of the source page. At most one entry holds a given page ID. The owner’s manual write does not clear it. This feature does not show it as a field the owner types. It remains for as long as that entry exists.
 - **Last imported body:** The line text committed by the last successful import of that page. It is kept so a later local edit can be recognized. It is replaced only when a later import commits. It is not a separate public page.
 - **Source updated time:** The updated time read from Cosense when the last successful import committed. It is compared as the source time, not as the entry's updated time. It is replaced only when a later import commits.
@@ -296,7 +308,7 @@ The report does not include the entry body, the last imported body, or the CLI t
 
 ### Relationships
 
-One Cosense page ID corresponds to at most one entry. That entry has one last imported body and one source updated time. The walk cursor is the position in the project list, not a field of every entry. Edges belong to the entry and follow owner writing. A public diary is a deliverable entry. This feature does not send an activity when it creates one.
+One Cosense page ID corresponds to at most one entry. That entry has one last imported body and one source updated time. The walk cursor is the position in the project list, not a field of every entry. Edges belong to the entry and follow owner writing. A public diary and a public article are deliverable entries. This feature does not send an activity when it creates one, or when it changes a stored non-date import from diary to article.
 
 ### Personal information
 

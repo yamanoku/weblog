@@ -225,6 +225,7 @@ export async function listSameDayLinks(
         eq(entries.visibility, "public"),
         or(eq(entries.kind, "article"), eq(entries.kind, "note"), eq(entries.kind, "bookmark")),
         isNull(entries.inReplyToId),
+        isNull(entries.cosensePageId),
         sql`${entries.createdAt} >= ${bounds.start} AND ${entries.createdAt} < ${bounds.end}`,
       ),
     )

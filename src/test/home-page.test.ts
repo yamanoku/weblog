@@ -244,6 +244,18 @@ test("stored rows use the Tokyo bounds for the calendar and the same-day list", 
   assert.deepEqual(await listMonthDiaryHrefs(database, { year: 2026, month: 11 }), {
     "2026-11-26": "/2026-11-26",
   });
+  await commitEntry(database, {
+    id: "imported",
+    kind: "article",
+    title: "取り込み",
+    body: "取り込み",
+    visibility: "public",
+    publishedAt: "2026-11-26T01:00:00.000Z",
+    cosensePageId: "cosense-1",
+    createdAt: "2026-11-26T01:00:00.000Z",
+    updatedAt: "2026-11-26T01:00:00.000Z",
+    viewPath: "imported",
+  });
   const links = await listSameDayLinks(database, "2026-11-26");
   assert.deepEqual(
     links.map((link) => [link.id, link.href, link.text]),

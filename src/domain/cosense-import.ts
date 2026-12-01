@@ -1,5 +1,7 @@
 // Decisions for one Cosense page. This module does not read Cosense or D1.
 
+import { isRealDateTitle } from "./home-calendar.ts";
+
 export const COSENSE_CREATED_CUTOFF = 1795149524;
 export const IMPORT_DAILY_WRITE_MAX = 100_000;
 export const IMPORT_PLAN_LIMIT = 80;
@@ -35,6 +37,11 @@ export function planAction(entry: StoredImportPage | null, sourceUpdatedAt: numb
 
 export function normalizeImportedTitle(title: string): string {
   return title.trim().replace(/\s+/g, " ");
+}
+
+// A real YYYY-MM-DD title is a diary. Any other imported title is an article.
+export function importedKind(title: string): "diary" | "article" {
+  return isRealDateTitle(title) ? "diary" : "article";
 }
 
 // A body of only whitespace is not empty. The empty string is empty.

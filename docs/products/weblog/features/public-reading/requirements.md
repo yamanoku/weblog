@@ -319,6 +319,12 @@ Scenario: When a same-day entry has an empty title, the link text is the canonic
 - When: An unauthenticated client requests that diary's view path.
 - Then: The same-day link's text is that note's canonical URL. The link target is the path of that canonical URL.
 
+Scenario: When a same-day article was brought in from Cosense, the diary page omits it
+
+- Given: A public diary is titled `2026-11-26` and has a view path. Public article A stores a Cosense page ID, and the Tokyo date of its `created_at` is 2026-11-26. Public article B does not store a Cosense page ID, and the Tokyo date of its `created_at` is 2026-11-26.
+- When: An unauthenticated client requests that diary's view path and its canonical URL.
+- Then: Both responses are 200. The heading `当日書いたコンテンツ` lists B and does not list A.
+
 Scenario: When the only same-day rows are a reply, a draft, another diary, or a page, the heading is absent
 
 - Given: A public diary is titled `2026-11-26`. Each of the following has a Tokyo creation date of 2026-11-26: a public note that replies to another note, a draft article, a public diary whose title is not a date, and a public page. No other public article, note, or bookmark was created that day.
@@ -622,7 +628,7 @@ Stored rows are unchanged. No new column is required.
 
 The subject is a diary whose whole title is a real calendar date written `YYYY-MM-DD`. For a public diary, both the view path and the canonical URL include this list. For a draft diary, only the owner's canonical URL includes this list. An unverified request treats that draft as a missing entry. A diary whose title is not this shape omits the list.
 
-The list includes an article, a note, or a bookmark whose visibility is public. The note is not a reply to another note. The Tokyo date of `created_at` equals the date in the diary title. A draft, a reply, another diary, and a page are excluded. The diary itself is excluded.
+The list includes an article, a note, or a bookmark whose visibility is public. The note is not a reply to another note. The Tokyo date of `created_at` equals the date in the diary title. The entry does not store a Cosense page ID. A draft, a reply, another diary, a page, and an entry that stores a Cosense page ID are excluded. The diary itself is excluded.
 
 Order is `created_at` ascending. An equal time is ordered by the immutable id ascending. The link target is the view path when one exists, and otherwise the canonical URL. It is not a bookmark's external URL. The link text is the non-empty title. When the title is empty, the link text is the canonical URL. The list does not include the body. When no entry qualifies, the heading `当日書いたコンテンツ` is absent.
 

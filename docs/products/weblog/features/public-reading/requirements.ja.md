@@ -319,6 +319,12 @@ Scenario: タイトルが空の当日分は、正規 URL をリンクの文字�
 - When: 未認証のクライアントが、その diary の閲覧用パスを要求する。
 - Then: 当日分のリンクの文字は、その note の正規 URL である。リンク先は、その正規 URL のパスである。
 
+Scenario: Cosense から取り込んだ article は当日分に出さない
+
+- Given: 公開 diary のタイトルは `2026-11-26` であり、閲覧用パスがある。公開 article A は Cosense のページ ID を保存し、その `created_at` の東京の日付は 2026-11-26 である。公開 article B は Cosense のページ ID を保存せず、その `created_at` の東京の日付は 2026-11-26 である。
+- When: 未認証のクライアントが、その diary の閲覧用パスと正規 URL を要求する。
+- Then: 両方の応答は 200 である。見出し `当日書いたコンテンツ` は B を出し、A は出さない。
+
 Scenario: 返信、下書き、別の diary、page は当日分に出さない
 
 - Given: 公開 diary のタイトルは `2026-11-26` である。次の各エントリの `created_at` の東京の日付は 2026-11-26 である。他の note への返信である公開 note、draft の article、タイトルが日付でない公開 diary、公開の page。これら以外に、その日の公開 article、note、bookmark は無い。
@@ -622,7 +628,7 @@ bookmark の閲覧用パスと正規 URL では、メディアの埋め込みで
 
 対象は、タイトルの全文が実在する暦日の `YYYY-MM-DD` である diary である。公開の diary では、閲覧用パスと正規 URL の両方が、この一覧を出す。draft の diary では、所有者の正規 URL だけがこの一覧を出す。確認できていない要求は、その draft を無いエントリとして扱う。タイトルがこの形でない diary は、この一覧を出さない。
 
-一覧に入るのは、公開状態が public の article、note、bookmark である。note は、他の note への返信ではない。作成時刻 `created_at` を `Asia/Tokyo` の日付にした値が、diary のタイトルの日付と一致する。draft、返信、別の diary、page は入れない。diary 自身は入れない。
+一覧に入るのは、公開状態が public の article、note、bookmark である。note は、他の note への返信ではない。作成時刻 `created_at` を `Asia/Tokyo` の日付にした値が、diary のタイトルの日付と一致する。Cosense のページ ID は保存していない。draft、返信、別の diary、page、Cosense のページ ID を保存したエントリは入れない。diary 自身は入れない。
 
 順序は `created_at` の古い順である。同じ時刻は不変 ID の昇順である。リンク先は、閲覧用パスがあればそれであり、無ければ正規 URL である。bookmark の外部 URL にはしない。リンクの文字は、空でないタイトルである。タイトルが空のときは、正規 URL である。本文は出さない。該当するエントリが無いときは、見出し `当日書いたコンテンツ` を出さない。
 

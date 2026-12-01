@@ -113,7 +113,7 @@ This feature reads the entry tables owner writing already stores. It does not ch
 - `path_redirects`: path_key, entry_id
 - `tombstones`: entry_id, deleted_at
 
-`tombstones` is the signal that a deleted id was delivered. The row has no body. This feature does not read `delivery_records`, `owner_token`, or `cosense_page_id`.
+`tombstones` is the signal that a deleted id was delivered. The row has no body. This feature does not read `delivery_records` or `owner_token`. It reads `cosense_page_id` only to leave a Cosense import out of the same-day list.
 
 Public hrefs are built from a fresh public lookup. `edges.target_id` stays in the table for the owner's write. It is not selected for public HTML.
 
@@ -192,7 +192,7 @@ The owner's note field stays under the navigation, as before. An unverified resp
 
 The same-day list is added to the HTML of a diary whose title is a real `YYYY-MM-DD`. It sits inside `article.entry-article`, after `.entry-body` and before the owner's edit link. The heading is an `h2` whose text is `当日書いたコンテンツ`. Each link is one `li` in a `ul`. When no entry qualifies, both the `h2` and the `ul` are absent.
 
-The range is from 00:00 in Tokyo on that date, inclusive, until 00:00 in Tokyo on the next date, exclusive. A stored `created_at` has the shape from `Date.toISOString()`. The bounds use that same shape, compared with `created_at >= ? AND created_at < ?`. That range uses the index `entries_created_at`. A row whose shape is not `YYYY-MM-DDTHH:mm:ss.sssZ` stays out of this list. The conditions are `visibility = 'public'`, kind `article`, `note`, or `bookmark`, and `in_reply_to_id` NULL. Order is `created_at` ascending, then `id` ascending. The href is `view_path` when set, and otherwise `/e/{id}`. The text is the non-empty title, or the canonical URL when the title is empty. The body is not rendered.
+The range is from 00:00 in Tokyo on that date, inclusive, until 00:00 in Tokyo on the next date, exclusive. A stored `created_at` has the shape from `Date.toISOString()`. The bounds use that same shape, compared with `created_at >= ? AND created_at < ?`. That range uses the index `entries_created_at`. A row whose shape is not `YYYY-MM-DDTHH:mm:ss.sssZ` stays out of this list. The conditions are `visibility = 'public'`, kind `article`, `note`, or `bookmark`, `in_reply_to_id` NULL, and `cosense_page_id` NULL. Order is `created_at` ascending, then `id` ascending. The href is `view_path` when set, and otherwise `/e/{id}`. The text is the non-empty title, or the canonical URL when the title is empty. The body is not rendered.
 
 Public HTML keeps the same read source. `vp dev` reads only the in-memory catalog. `vp preview` and the deployed Worker read only D1.
 

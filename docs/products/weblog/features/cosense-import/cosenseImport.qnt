@@ -13,7 +13,8 @@
 // Import decision, in order: text unavailable; outside the set and not stored;
 // current body differs from the last imported body (local edit, source stays
 // out, including when the source is newer); empty body (no create, no replace);
-// no entry (create one public page, host id is not the Cosense id); source
+// no entry (create one public page, host id is not the Cosense id;
+//   a dated source is a diary and any other source is an article); source
 // time newer (replace title and body, keep kind, visibility, and host id);
 // otherwise skip. A title change alone is not a local edit.
 //
@@ -58,6 +59,7 @@ module cosenseImport {
     body: int,
     updated: int,
     textAvailable: bool,
+    dated: bool,
   }
 
   type Trace = {
@@ -110,6 +112,7 @@ module cosenseImport {
     body: 1,
     updated: 1,
     textAvailable: true,
+    dated: id == 1,
   }
 
   var entries: PageId -> Entry
@@ -144,7 +147,7 @@ module cosenseImport {
         body: src.body,
         lastImported: src.body,
         sourceTime: src.updated,
-        kind: Diary,
+        kind: if (src.dated) Diary else Article,
         visibility: Public,
       }
     else if (outcome == Replace)
@@ -181,7 +184,7 @@ module cosenseImport {
       or (after.present
         and after.hostId == hostId
         and after.hostId >= FIRST_HOST
-        and after.kind == Diary
+        and after.kind == (if (src.dated) Diary else Article)
         and after.visibility == Public
         and after.body == src.body
         and after.body != 0

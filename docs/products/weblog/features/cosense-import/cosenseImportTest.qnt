@@ -195,4 +195,12 @@ module cosenseImportTest {
       .expect(index == 0 and cursor == -1 and phase == Walking and not(entries.get(1).present) and trace.didDefer)
       .then(walkOne)
       .expect(lastOutcome == Create and entries.get(1).present and cursor == 0)
+
+  run undatedCreateIsAnArticleTest =
+    init
+      .then(beginRun)
+      .then(walkOne)
+      .then(walkOne)
+      .then(walkOne)
+      .expect(entries.get(1).kind == Diary and entries.get(2).kind == Article and entries.get(2).visibility == Public)
 }

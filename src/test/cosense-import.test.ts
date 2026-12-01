@@ -56,7 +56,7 @@ test("plan skips a matching body and reports a local edit", () => {
   assert.equal(writeWouldExceedAllowance(99_000, 1_001), true);
 });
 
-test("a page inside the cutoff is stored once as a public diary", async () => {
+test("a page inside the cutoff is stored once as a public article", async () => {
   const db = database();
   const now = new Date("2026-12-01T00:00:00.000Z");
   const created = await commitImportPage(db, {
@@ -69,7 +69,7 @@ test("a page inside the cutoff is stored once as a public diary", async () => {
   }, now);
   assert.equal(created, "created");
   const row = (await db.select().from(entries))[0];
-  assert.equal(row?.kind, "diary");
+  assert.equal(row?.kind, "article");
   assert.equal(row?.visibility, "public");
   assert.equal(row?.publishedAt, now.toISOString());
   assert.equal(row?.lastImportedBody, "see [Luma](/Luma)");
@@ -91,6 +91,36 @@ test("a page inside the cutoff is stored once as a public diary", async () => {
   }, now);
   assert.equal(again, "unchanged");
   assert.equal((await db.select().from(entries)).length, 1);
+});
+
+test("a real date title is stored as a diary and an impossible date is an article", async () => {
+  const db = database();
+  const now = new Date("2026-12-01T00:00:00.000Z");
+  assert.equal(
+    await commitImportPage(db, {
+      cosensePageId: "day",
+      title: "2026-11-26",
+      sourceUpdatedAt: 20,
+      sourceCreatedAt: COSENSE_CREATED_CUTOFF,
+      body: "today",
+      advanceCursor: false,
+    }, now),
+    "created",
+  );
+  assert.equal(
+    await commitImportPage(db, {
+      cosensePageId: "impossible",
+      title: "2026-11-31",
+      sourceUpdatedAt: 20,
+      sourceCreatedAt: COSENSE_CREATED_CUTOFF,
+      body: "no such day",
+      advanceCursor: false,
+    }, now),
+    "created",
+  );
+  const rows = await db.select().from(entries);
+  assert.equal(rows.find((row) => row.cosensePageId === "day")?.kind, "diary");
+  assert.equal(rows.find((row) => row.cosensePageId === "impossible")?.kind, "article");
 });
 
 test("a later created page and a local edit are not stored", async () => {
