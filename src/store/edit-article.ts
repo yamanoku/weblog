@@ -12,7 +12,14 @@ import { isReservedTitle } from "../domain/catalog.ts";
 import { entryImagesWithoutShare, type EntryImageDraft } from "../domain/entry-image.ts";
 import { deleteEntryImages, replaceEntryImages, type EntryImageObjects } from "./entry-images.ts";
 import { commitEntry, readStoredEntry, type StoredEntry } from "./entries.ts";
-import { entries } from "../db/schema.ts";
+import {
+  deliveryRecords,
+  edges,
+  entries,
+  pastTitles,
+  pathRedirects,
+  tombstones,
+} from "../db/schema.ts";
 
 export type OwnerArticle = {
   id: string;
@@ -152,6 +159,49 @@ export async function listDiariesForEdit(
     visibility: row.visibility,
     updatedAt: row.updatedAt,
   }));
+}
+
+// Removes one stored diary or article. Another kind and a missing id delete nothing.
+async function deleteOwnedKindFromEdit(
+  database: BetterSQLite3Database,
+  id: string,
+  kind: "diary" | "article",
+  deletedAt: string,
+  objects: EntryImageObjects | null,
+): Promise<{ ok: true } | { error: "not_found" }> {
+  const current = await readStoredEntry(database, id);
+  if (!current || current.kind !== kind) return { error: "not_found" };
+  const delivered = await database
+    .select()
+    .from(deliveryRecords)
+    .where(eq(deliveryRecords.entryId, id));
+  await database.delete(edges).where(eq(edges.sourceId, id));
+  await database.delete(pastTitles).where(eq(pastTitles.entryId, id));
+  await database.delete(pathRedirects).where(eq(pathRedirects.entryId, id));
+  await deleteEntryImages(database, id, objects);
+  await database.delete(entries).where(and(eq(entries.id, id), eq(entries.kind, kind)));
+  if (delivered.length > 0) {
+    await database.insert(tombstones).values({ entryId: id, deletedAt });
+  }
+  return { ok: true };
+}
+
+export async function deleteDiaryFromEdit(
+  database: BetterSQLite3Database,
+  id: string,
+  deletedAt = new Date().toISOString(),
+  objects: EntryImageObjects | null = null,
+): Promise<{ ok: true } | { error: "not_found" }> {
+  return deleteOwnedKindFromEdit(database, id, "diary", deletedAt, objects);
+}
+
+export async function deleteArticleFromEdit(
+  database: BetterSQLite3Database,
+  id: string,
+  deletedAt = new Date().toISOString(),
+  objects: EntryImageObjects | null = null,
+): Promise<{ ok: true } | { error: "not_found" }> {
+  return deleteOwnedKindFromEdit(database, id, "article", deletedAt, objects);
 }
 
 // Replaces one article's title, body, and visibility. An empty public body is refused.

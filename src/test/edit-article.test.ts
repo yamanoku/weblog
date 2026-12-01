@@ -6,7 +6,15 @@ import Database from "better-sqlite3";
 import { drizzle } from "drizzle-orm/better-sqlite3";
 import { test } from "vitest";
 import { asc, eq } from "void/db";
-import { entries, noteImages, pathRedirects } from "../db/schema.ts";
+import {
+  deliveryRecords,
+  edges,
+  entries,
+  noteImages,
+  pastTitles,
+  pathRedirects,
+  tombstones,
+} from "../db/schema.ts";
 import { diaryFromEditForm, publicArticleFields } from "../domain/edit-article.ts";
 import { postedDateFromField } from "../domain/posted-date.ts";
 import { tokyoDateTitle } from "../domain/tokyo-date.ts";
@@ -31,6 +39,7 @@ import {
 } from "../domain/public-article.ts";
 import {
   commitEntry,
+  hasTombstone,
   listDeliverableEntries,
   listDeliverableEntryPage,
   listMonthDiaryHrefs,
@@ -39,6 +48,8 @@ import {
   readStoredEntry,
 } from "../store/entries.ts";
 import {
+  deleteArticleFromEdit,
+  deleteDiaryFromEdit,
   listArticlesForEdit,
   listDiariesForEdit,
   submitDiaryFromEdit,
@@ -166,6 +177,10 @@ test("the create form posts the markdown body to the article submit", () => {
   const list = readRoot("pages/edit/index.svelte");
   assert.equal(list.includes("useForm"), false);
   assert.match(list, /heading="Entries"/);
+  assert.match(list, /deleteAction="\?deleteDiary"/);
+  assert.match(list, /deleteName="diaryId"/);
+  assert.match(list, /deleteAction="\?deleteArticle"/);
+  assert.match(list, /deleteName="articleId"/);
   assert.match(list, /entry\.visibility/);
   assert.match(list, /path=\{\(id\) => "\/edit\/" \+ id\}/);
   assert.match(
@@ -178,6 +193,10 @@ test("the create form posts the markdown body to the article submit", () => {
   assert.match(jump, />移動<\/button>/);
   assert.match(jump, /method="get"/);
   assert.match(readRoot("pages/edit/index.server.ts"), /submitDiaryFromEdit\(/);
+  assert.match(readRoot("pages/edit/index.server.ts"), /deleteDiaryFromEdit\(/);
+  assert.match(readRoot("pages/edit/index.server.ts"), /deleteArticleFromEdit\(/);
+  assert.match(readRoot("pages/edit/index.server.ts"), /deleteDiary:/);
+  assert.match(readRoot("pages/edit/index.server.ts"), /deleteArticle:/);
   assert.match(page, /id="create-diary-tab"/);
   assert.match(page, /Save diary/);
 });
@@ -1074,5 +1093,142 @@ test("stored pages and date-titled articles become diaries without a delivery ro
     "long-article",
     "page-old",
   ]);
+  sqlite.close();
+});
+
+test("deleting a diary or an article removes only that kind", async () => {
+  const sqlite = applyShippedMigrations();
+  const database = drizzle(sqlite);
+  const now = "2026-11-08T00:00:00.000Z";
+  const saved = new Map<string, NoteImageBytes>();
+  const objects: EntryImageObjects = {
+    async put(id, image) {
+      saved.set(id, image);
+    },
+    async delete(id) {
+      saved.delete(id);
+    },
+  };
+  await commitEntry(database, {
+    id: "diary-old",
+    kind: "diary",
+    title: "2026-11-01",
+    body: "old day",
+    visibility: "draft",
+    createdAt: now,
+    updatedAt: now,
+  });
+  await commitEntry(database, {
+    id: "diary-new",
+    kind: "diary",
+    title: "2026-11-02",
+    body: "new day",
+    visibility: "public",
+    publishedAt: now,
+    viewPath: "2026-11-02",
+    createdAt: now,
+    updatedAt: now,
+  });
+  await commitEntry(database, {
+    id: "article-1",
+    kind: "article",
+    title: "Keep",
+    body: "article",
+    visibility: "public",
+    publishedAt: now,
+    viewPath: "Keep",
+    createdAt: now,
+    updatedAt: now,
+  });
+  await commitEntry(database, {
+    id: "note-1",
+    kind: "note",
+    title: "",
+    body: "note",
+    visibility: "public",
+    createdAt: now,
+    updatedAt: now,
+  });
+  await database.insert(edges).values({ sourceId: "diary-new", writtenTitle: "Luma", targetId: null });
+  await database.insert(pastTitles).values({
+    entryId: "diary-new",
+    title: "2026-11-02-old",
+    recordedAt: now,
+  });
+  await database.insert(pathRedirects).values({ pathKey: "2026-11-02-old", entryId: "diary-new" });
+  await database.insert(deliveryRecords).values({ entryId: "diary-new" });
+  await database.insert(deliveryRecords).values({ entryId: "article-1" });
+  await database.insert(noteImages).values({
+    id: "diary-image",
+    entryId: "diary-new",
+    position: 0,
+    mediaType: "image/png",
+    byteLength: 1,
+    altText: "",
+    ogImage: 0,
+  });
+  saved.set("diary-image", { mediaType: "image/png", bytes: new Uint8Array([1]) });
+  await database.insert(noteImages).values({
+    id: "article-image",
+    entryId: "article-1",
+    position: 0,
+    mediaType: "image/png",
+    byteLength: 1,
+    altText: "share",
+    ogImage: 1,
+  });
+  saved.set("article-image", { mediaType: "image/png", bytes: new Uint8Array([2]) });
+
+  assert.deepEqual(await deleteDiaryFromEdit(database, "article-1"), { error: "not_found" });
+  assert.deepEqual(await deleteDiaryFromEdit(database, "note-1"), { error: "not_found" });
+  assert.deepEqual(await deleteArticleFromEdit(database, "diary-old"), { error: "not_found" });
+  assert.equal((await readStoredEntry(database, "article-1"))?.kind, "article");
+  assert.equal((await readStoredEntry(database, "note-1"))?.kind, "note");
+  assert.equal((await readStoredEntry(database, "diary-old"))?.kind, "diary");
+
+  assert.deepEqual(await deleteDiaryFromEdit(database, "diary-old"), { ok: true });
+  assert.equal(await readStoredEntry(database, "diary-old"), null);
+  assert.equal(await hasTombstone(database, "diary-old"), false);
+
+  assert.deepEqual(
+    await deleteDiaryFromEdit(database, "diary-new", "2026-11-08T02:00:00.000Z", objects),
+    { ok: true },
+  );
+  assert.equal(await readStoredEntry(database, "diary-new"), null);
+  assert.equal(await hasTombstone(database, "diary-new"), true);
+  const record = await database
+    .select()
+    .from(deliveryRecords)
+    .where(eq(deliveryRecords.entryId, "diary-new"));
+  assert.equal(record.length, 1);
+  assert.equal((await database.select().from(edges).where(eq(edges.sourceId, "diary-new"))).length, 0);
+  assert.equal(
+    (await database.select().from(pastTitles).where(eq(pastTitles.entryId, "diary-new"))).length,
+    0,
+  );
+  assert.equal(
+    (await database.select().from(pathRedirects).where(eq(pathRedirects.entryId, "diary-new"))).length,
+    0,
+  );
+  const stone = await database.select().from(tombstones).where(eq(tombstones.entryId, "diary-new"));
+  assert.equal(stone[0]?.deletedAt, "2026-11-08T02:00:00.000Z");
+  assert.equal(saved.has("diary-image"), false);
+  assert.equal((await listDiariesForEdit(database)).length, 0);
+  assert.equal((await readStoredEntry(database, "article-1"))?.title, "Keep");
+
+  assert.deepEqual(
+    await deleteArticleFromEdit(database, "article-1", "2026-11-08T03:00:00.000Z", objects),
+    { ok: true },
+  );
+  assert.equal(await readStoredEntry(database, "article-1"), null);
+  assert.equal(await hasTombstone(database, "article-1"), true);
+  assert.equal(saved.has("article-image"), false);
+  assert.equal(
+    (await database.select().from(deliveryRecords).where(eq(deliveryRecords.entryId, "article-1")))
+      .length,
+    1,
+  );
+  assert.equal((await listArticlesForEdit(database)).length, 0);
+  assert.equal((await readStoredEntry(database, "note-1"))?.kind, "note");
   sqlite.close();
 });

@@ -31,6 +31,24 @@ export type ArticleUpdate =
   | { title: string; body: string; visibility: ArticleVisibility }
   | { error: "invalid_visibility" | "empty_body" };
 
+function postedDeleteId(
+  value: unknown,
+  field: "diaryId" | "articleId",
+): { id: string } | { error: "not_found" } {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return { error: "not_found" };
+  const id = (value as { diaryId?: unknown; articleId?: unknown })[field];
+  if (typeof id !== "string" || id === "") return { error: "not_found" };
+  return { id };
+}
+
+export function diaryDeleteId(value: unknown): { id: string } | { error: "not_found" } {
+  return postedDeleteId(value, "diaryId");
+}
+
+export function articleDeleteId(value: unknown): { id: string } | { error: "not_found" } {
+  return postedDeleteId(value, "articleId");
+}
+
 // The create form chooses visibility. Public is the value shown first.
 export function articleFromEditForm(form: EditArticleForm): ArticleCreate {
   if (form.visibility !== "draft" && form.visibility !== "public") {

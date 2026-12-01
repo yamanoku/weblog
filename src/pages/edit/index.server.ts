@@ -1,6 +1,7 @@
 import { HTTPException } from "hono/http-exception";
 import { defineHandler } from "void";
 import { ValidationError } from "void/handler";
+import { articleDeleteId, diaryDeleteId } from "../../domain/edit-article.ts";
 import { bookmarkDeleteId } from "../../domain/edit-bookmark.ts";
 import { savedEntryHref } from "../../domain/public-article.ts";
 import { noteBodyField, noteDeleteId, replyToField } from "../../domain/edit-note.ts";
@@ -14,6 +15,8 @@ import {
 } from "../../store/edit-bookmark.ts";
 import {
   editArticleDatabase,
+  deleteArticleFromEdit,
+  deleteDiaryFromEdit,
   listArticlesForEdit,
   listDiariesForEdit,
   submitArticleFromEdit,
@@ -160,6 +163,30 @@ export const actions = {
       throw new HTTPException(404, { message: "not_found" });
     }
     return c.redirect(`/e/${result.id}`);
+  }),
+  deleteDiary: defineHandler(async (c) => {
+    const posted = await c.req.parseBody();
+    const target = diaryDeleteId(posted);
+    if ("error" in target) throw new HTTPException(404, { message: "not_found" });
+    const result = await deleteDiaryFromEdit(
+      editArticleDatabase(),
+      target.id,
+      new Date().toISOString(),
+      noteImageObjects,
+    );
+    if ("error" in result) throw new HTTPException(404, { message: "not_found" });
+  }),
+  deleteArticle: defineHandler(async (c) => {
+    const posted = await c.req.parseBody();
+    const target = articleDeleteId(posted);
+    if ("error" in target) throw new HTTPException(404, { message: "not_found" });
+    const result = await deleteArticleFromEdit(
+      editArticleDatabase(),
+      target.id,
+      new Date().toISOString(),
+      noteImageObjects,
+    );
+    if ("error" in result) throw new HTTPException(404, { message: "not_found" });
   }),
   deleteNote: defineHandler(async (c) => {
     const posted = await c.req.parseBody();

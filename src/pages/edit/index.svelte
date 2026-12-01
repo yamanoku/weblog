@@ -61,6 +61,8 @@
       label: entryOption(diary),
     }))}
     path={(id) => "/edit/" + id}
+    deleteAction="?deleteDiary"
+    deleteName="diaryId"
   />
   <EditJump
     id="edit-entries"
@@ -71,6 +73,8 @@
       label: entryOption(article),
     }))}
     path={(id) => "/edit/" + id}
+    deleteAction="?deleteArticle"
+    deleteName="articleId"
   />
   <EditJump
     id="edit-bookmarks"
