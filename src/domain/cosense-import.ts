@@ -54,3 +54,22 @@ export function edgesFitOneStatement(edgeJson: string): boolean {
 export function writeWouldExceedAllowance(rowsWritten: number, estimate: number): boolean {
   return rowsWritten + estimate > IMPORT_DAILY_WRITE_MAX;
 }
+
+export type SearchTitle = { id: string; title: string; updated: number };
+
+// search/titles is a JSON array. An object with a pages array is the same list.
+export function titlesFromSearchBody(payload: unknown): SearchTitle[] {
+  const pages = Array.isArray(payload)
+    ? payload
+    : payload !== null && typeof payload === "object" && Array.isArray((payload as { pages?: unknown }).pages)
+      ? (payload as { pages: unknown[] }).pages
+      : [];
+  return pages.flatMap((page) => {
+    if (page === null || typeof page !== "object") return [];
+    const item = page as { id?: unknown; title?: unknown; updated?: unknown };
+    if (typeof item.id !== "string" || item.id.length === 0) return [];
+    if (typeof item.title !== "string" || item.title.length === 0) return [];
+    if (!Number.isInteger(item.updated)) return [];
+    return [{ id: item.id, title: item.title, updated: item.updated as number }];
+  });
+}

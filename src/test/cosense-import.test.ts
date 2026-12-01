@@ -11,6 +11,7 @@ import { edges, entries, importWalk, importWriteTally, ownerToken } from "../db/
 import {
   COSENSE_CREATED_CUTOFF,
   planAction,
+  titlesFromSearchBody,
   writeWouldExceedAllowance,
 } from "../domain/cosense-import.ts";
 import {
@@ -18,6 +19,7 @@ import {
   finishImportWalk,
   importTokenMatches,
   planImportPages,
+  prepareBatchStatements,
   readImportWalk,
   type ImportDatabase,
 } from "../store/cosense-import.ts";
@@ -152,6 +154,39 @@ test("a matching newer source replaces the body and keeps the id", async () => {
   assert.equal(after?.publishedAt, before?.publishedAt);
   const planned = await planImportPages(db, [{ cosensePageId: "page-3", sourceUpdatedAt: 8 }]);
   assert.equal(planned[0]?.action, "skip");
+});
+
+test("a raw edge insert prepares a statement D1 batch can bind", () => {
+  const query = { sql: "insert into edges (source_id, written_title, target_id) values (?, ?, ?)", params: ["id", "Luma", "id"] };
+  const insert = { _prepare: () => "insert" };
+  const prepared = prepareBatchStatements(
+    {
+      session: {
+        prepareQuery(received: { sql: string; params: unknown[] }) {
+          return {
+            stmt: { bind: (...params: unknown[]) => params },
+            getQuery: () => received,
+            mapResult: () => undefined,
+          };
+        },
+      },
+    } as unknown as ImportDatabase,
+    [{ getQuery: () => query }, insert],
+  );
+  const edge = (prepared[0] as { _prepare: () => { stmt: { bind: (...params: unknown[]) => unknown } } })._prepare();
+  assert.deepEqual(edge.stmt.bind(...query.params), query.params);
+  assert.equal(prepared[1], insert);
+});
+
+test("search titles are a JSON array or a pages object", () => {
+  const page = { id: "abc", title: "2026-11-06", updated: 1794296385, links: ["Vue"] };
+  assert.deepEqual(titlesFromSearchBody([page, { id: "", title: "x", updated: 1 }, { title: "y" }]), [
+    { id: "abc", title: "2026-11-06", updated: 1794296385 },
+  ]);
+  assert.deepEqual(titlesFromSearchBody({ pages: [page] }), [
+    { id: "abc", title: "2026-11-06", updated: 1794296385 },
+  ]);
+  assert.deepEqual(titlesFromSearchBody({}), []);
 });
 
 test("an empty body is refused and the walk can finish", async () => {

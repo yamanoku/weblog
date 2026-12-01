@@ -2,7 +2,7 @@
 // WEBLOG_TOKEN is the owner CLI token. WEBLOG_URL defaults to the public host.
 
 import { cosenseTextToMarkdown } from "../domain/cosense-markdown.ts";
-import { COSENSE_CREATED_CUTOFF } from "../domain/cosense-import.ts";
+import { COSENSE_CREATED_CUTOFF, titlesFromSearchBody } from "../domain/cosense-import.ts";
 
 const project = "https://scrapbox.io/api/pages/yamanoku";
 const host = process.env.WEBLOG_URL ?? "https://weblog.yamanoku.net";
@@ -87,8 +87,7 @@ async function readList(): Promise<ListedPage[]> {
     const url = following ? `${project}/search/titles?followingId=${encodeURIComponent(following)}` : `${project}/search/titles`;
     const response = await request(url);
     if (!response.ok) throw new Stop(response.status);
-    const payload = (await response.json()) as { pages?: ListedPage[] };
-    pages.push(...(payload.pages ?? []).filter((page) => page?.id && page.title && Number.isInteger(page.updated)));
+    pages.push(...titlesFromSearchBody(await response.json()));
     const next = response.headers.get("x-following-id") ?? "";
     if (!next) return pages;
     following = next;
@@ -205,6 +204,7 @@ main()
     process.exitCode = code;
   })
   .catch((error: unknown) => {
-    if (error instanceof Stop && error.status === 401) process.exitCode = 1;
-    else process.exitCode = 1;
+    const status = error instanceof Stop ? error.status : 0;
+    console.error(`import_failed ${status}`);
+    process.exitCode = 1;
   });
