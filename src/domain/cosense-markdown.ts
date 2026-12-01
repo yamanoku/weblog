@@ -209,12 +209,13 @@ function pushBlock(out: string[], block: string): void {
   out.push(block);
 }
 
-export function cosenseTextToMarkdown(source: string): string {
+export function cosenseTextToMarkdown(source: string, title?: string): string {
   const lines = source.replaceAll("\r\n", "\n").replaceAll("\r", "\n").split("\n").map(leadingFullwidthAsSpace);
   const out: string[] = [];
   let index = 0;
-  // The page title is already the heading. A leading date line would repeat it.
-  if (/^\d{4}-\d{2}-\d{2}$/.test(lines[0] ?? "")) {
+  // The page title is already the heading. The text response repeats it on the first line.
+  const first = lines[0] ?? "";
+  if ((title !== undefined && first === title) || /^\d{4}-\d{2}-\d{2}$/.test(first)) {
     index = 1;
     if ((lines[1] ?? "") === "") index = 2;
   }

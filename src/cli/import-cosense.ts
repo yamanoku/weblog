@@ -147,7 +147,7 @@ async function postPage(page: ListedPage, created: number, body: string | null, 
 async function fetchBody(title: string): Promise<string> {
   const response = await request(`${project}/${encodeURIComponent(title)}/text`);
   if (!response.ok) throw new Stop(response.status);
-  return cosenseTextToMarkdown(await response.text());
+  return cosenseTextToMarkdown(await response.text(), title);
 }
 
 async function main(): Promise<number> {

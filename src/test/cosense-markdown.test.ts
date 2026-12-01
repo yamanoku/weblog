@@ -27,6 +27,12 @@ test("cosense text becomes markdown with host links, lists, code, and tables", (
 
   const markdown = cosenseTextToMarkdown(source);
   assert.match(markdown, /^yamanoku\n/);
+  const withoutTitle = cosenseTextToMarkdown(source, "yamanoku");
+  assert.equal(withoutTitle.startsWith("yamanoku"), false);
+  assert.match(withoutTitle, /^- \[Luma AI\]\(\/Luma_AI\)/m);
+  const titled = cosenseTextToMarkdown("Fallout4\n[[https://gyazo.com/75804558d9943977a8fc8330bf766181]]\n本文", "Fallout4");
+  assert.equal(titled.includes("Fallout4"), false);
+  assert.match(titled, /^\[https:\/\/gyazo.com\/75804558d9943977a8fc8330bf766181\]/);
   const dated = cosenseTextToMarkdown("2025-01-01\n\n- [誕生日]\n2024-10-30 は残る");
   assert.equal(dated.startsWith("- [誕生日]"), true);
   assert.match(dated, /2024-10-30 は残る/);

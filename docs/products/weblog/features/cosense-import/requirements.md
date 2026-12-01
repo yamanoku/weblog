@@ -44,7 +44,7 @@ Scenario: When the page is not stored yet, the host creates one public page
 
 - Given: The CLI token is valid. The page is in the migration set. The public project has a page ID, a title, and line text for it. No entry stores that page ID. The fetched body is not empty.
 - When: The owner runs the import.
-- Then: One entry exists. Its kind is diary and its visibility is public. The immutable ID is new and is not the Cosense page ID. The canonical URL is `https://weblog.yamanoku.net/e/{id}`. The Cosense page ID is stored on that entry. The body is the fetched line text converted to Markdown by the rules in the later section. A first line that is only `YYYY-MM-DD` is omitted, together with one blank line after it. Any other first line remains, including when it equals the title. `publishedAt` is the commit time, so the entry is deliverable and the human-readable feeds include it. This run does not send an activity and does not add a delivery record.
+- Then: One entry exists. Its kind is diary and its visibility is public. The immutable ID is new and is not the Cosense page ID. The canonical URL is `https://weblog.yamanoku.net/e/{id}`. The Cosense page ID is stored on that entry. The body is the fetched line text converted to Markdown by the rules in the later section. A first line that equals the page title, and a first line that is only `YYYY-MM-DD`, are omitted, together with one blank line after that line. Any other first line remains. A later line that equals the title remains. `publishedAt` is the commit time, so the entry is deliverable and the human-readable feeds include it. This run does not send an activity and does not add a delivery record.
 
 Scenario: A page created after the migration set is not stored
 
@@ -177,7 +177,7 @@ After the move, the owner does not update the public project. The replace rules 
 
 ##### Fields a create sets
 
-A create sets kind to diary and visibility to public. The immutable ID and the canonical URL follow owner writing. The Cosense page ID is stored and is unique among entries. The body is the fetched lines converted to Markdown. A first line that is only `YYYY-MM-DD` is omitted, together with one blank line after it. Any other first line remains, including when it equals the title. The bookmark URL is empty. `publishedAt` is the commit time, so the entry is deliverable. The human-readable feeds include it. Public reading decides whether the home calendar links to it. This feature does not send an activity and does not add a delivery record.
+A create sets kind to diary and visibility to public. The immutable ID and the canonical URL follow owner writing. The Cosense page ID is stored and is unique among entries. The body is the fetched lines converted to Markdown. A first line that equals the page title, and a first line that is only `YYYY-MM-DD`, are omitted, together with one blank line after that line. Any other first line remains. A later line that equals the title remains. The bookmark URL is empty. `publishedAt` is the commit time, so the entry is deliverable. The human-readable feeds include it. Public reading decides whether the home calendar links to it. This feature does not send an activity and does not add a delivery record.
 
 The entry's created time is the time the create commits. The entry's updated time is the time a later write commits. Those times are not replaced by the Cosense timestamps. The source updated time is stored beside them and is used only to decide whether a later source copy is newer.
 
@@ -187,6 +187,7 @@ The last imported body is the Markdown of the last write this feature committed 
 
 Before the host stores the page, it converts the fetched lines to Markdown. On every line, a fullwidth space in the leading run is a halfwidth space. That run is the halfwidth spaces, tabs, and fullwidth spaces before any other character. A fullwidth space after that run stays as fetched. A blank line separates the surrounding blocks. The conversions below do not run inside a code block or a table.
 
+- A first line that equals the page title is omitted. One blank line immediately after that line is omitted. A later line that equals the title remains.
 - A first line that is only `YYYY-MM-DD` is omitted. One blank line immediately after that line is omitted. A date later in the body remains.
 - One leading space or tab is one list level. A line with no leading space or tab is not a list item. Consecutive list lines become one list.
 - A `>` at the start of the line, after that indent is removed, is a quotation. Consecutive quotation lines become one quotation. An indented quotation stays a list item at that level.
