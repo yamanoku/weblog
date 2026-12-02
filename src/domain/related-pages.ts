@@ -63,8 +63,20 @@ function markdownPathLink(
   };
 }
 
-function linkTitlesInText(text: string): string[] {
-  const titles: string[] = [];
+export type PageLinkRef = { title: string } | { id: string };
+
+const canonicalEntryPath =
+  /^\/e\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
+
+// `/e/{id}` names that entry. The label is not a title. Any other path uses the label.
+export function canonicalEntryId(url: string): string | null {
+  const path = url.trim().split("#")[0] ?? "";
+  const match = canonicalEntryPath.exec(path);
+  return match?.[1]?.toLowerCase() ?? null;
+}
+
+function linkRefsInText(text: string): PageLinkRef[] {
+  const refs: PageLinkRef[] = [];
   let index = 0;
   while (index < text.length) {
     if (text[index] === "`") {
@@ -79,8 +91,12 @@ function linkTitlesInText(text: string): string[] {
       if (found) {
         const url = found.url.trim();
         if (url.startsWith("/") && !url.startsWith("//")) {
-          const title = normalizeLinkTitle(found.label);
-          if (title.length > 0) titles.push(title);
+          const id = canonicalEntryId(url);
+          if (id) refs.push({ id });
+          else {
+            const title = normalizeLinkTitle(found.label);
+            if (title.length > 0) refs.push({ title });
+          }
         }
         index = found.end;
         continue;
@@ -88,7 +104,7 @@ function linkTitlesInText(text: string): string[] {
     }
     index += 1;
   }
-  return titles;
+  return refs;
 }
 
 function splitCells(line: string): string[] {
@@ -145,10 +161,10 @@ function skipFence(lines: string[], index: number, open: number): number {
   return cursor;
 }
 
-// Page-link titles in body order. Fenced code, inline code, and pipe tables are not links.
-export function pageLinkTitles(body: string): string[] {
+// Page links in body order. Fenced code, inline code, and pipe tables are not links.
+export function pageLinkRefs(body: string): PageLinkRef[] {
   const lines = body.replaceAll("\r\n", "\n").replaceAll("\r", "\n").split("\n");
-  const titles: string[] = [];
+  const refs: PageLinkRef[] = [];
   let index = 0;
   while (index < lines.length) {
     const line = lines[index] ?? "";
@@ -180,10 +196,15 @@ export function pageLinkTitles(body: string): string[] {
       }
       continue;
     }
-    titles.push(...linkTitlesInText(line));
+    refs.push(...linkRefsInText(line));
     index += 1;
   }
-  return titles;
+  return refs;
+}
+
+// Page-link titles in body order. A canonical `/e/{id}` path is not a title.
+export function pageLinkTitles(body: string): string[] {
+  return pageLinkRefs(body).flatMap((ref) => ("title" in ref ? [ref.title] : []));
 }
 
 function relatedHref(row: RelatedSource): string {
@@ -207,6 +228,7 @@ export function relatedPageLinks(
   subject: { id: string; title: string; body: string },
   resolve: (title: string) => RelatedSource | null,
   inbound: readonly RelatedSource[],
+  byId: (id: string) => RelatedSource | null = () => null,
 ): RelatedLink[] {
   const seen = new Set<string>();
   const links: RelatedLink[] = [];
@@ -215,7 +237,9 @@ export function relatedPageLinks(
     seen.add(row.id);
     links.push({ id: row.id, href: relatedHref(row), text: relatedText(row) });
   };
-  for (const title of pageLinkTitles(subject.body)) push(resolve(title));
+  for (const ref of pageLinkRefs(subject.body)) {
+    push("id" in ref ? byId(ref.id) : resolve(ref.title));
+  }
   const pointing = inbound
     .filter(
       (row) =>

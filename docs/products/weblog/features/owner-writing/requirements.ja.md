@@ -221,7 +221,7 @@ Scenario: note 欄に本文がある場合、公開の note を保存して正�
 
 - Given: 所有者として確認できている。GET `/` は、ナビゲーションの下に note 欄を出す。GET `/edit` は記事一覧を出し、記事の作成フォームと note 欄は出さない。GET `/new` は note の作成フォームを note のタブに含む。`title` クエリが無い最初の応答は diary の作成フォームを出し、そのタブを選ぶまで note のフォームは出さない。
 - When: 所有者が note 欄から本文を送る。タイトルは送らない。
-- Then: 種類 note、空のタイトル、送った本文、公開状態 public のエントリが一つできる。閲覧用パスは無い。article は作らない。応答は、その note の GET `/e/{id}` へ 302 で移る。記事一覧には、この note を出さない。note の一覧には出る。未認証の正規 URL は本文を返す。所有者として確認できていない GET `/` は、note 欄を出さない。
+- Then: 保存した note は、種類 note、空のタイトル、送った本文、公開状態 public である。閲覧用パスは無い。article は作らない。この note の `created_at` の東京の日付をタイトルとする diary が無いときは、日付の diary を補う節の公開 diary も保存する。応答は、その note の GET `/e/{id}` へ 302 で移る。記事一覧には、この note を出さない。note の一覧には出る。未認証の正規 URL は本文を返す。所有者として確認できていない GET `/` は、note 欄を出さない。
 
 Scenario: note 欄の本文が空の場合、保存せず拒否を示す
 
@@ -233,7 +233,7 @@ Scenario: 記事フォームから送った場合、選んだ公開状態で保�
 
 - Given: 所有者として確認できている。記事の作成フォームは公開状態のセレクトを出す。選択肢は Public と Draft である。Public が選ばれている。
 - When: 所有者が、空でない本文とタイトルを送り、公開状態は public のままにする。
-- Then: 種類 article、公開状態 public のエントリが一つできる。投稿日は空なので、`publishedAt` と `created_at` は保存した時刻である。`updated_at` も同じ時刻である。閲覧用パスは、article の更新と同じタイトルの規則に従う。note は作らない。閲覧用パスがあるときはそこへ、無いときはその article の GET `/e/{id}` へ、302 で移る。作成フォームには残らない。
+- Then: 保存した article は、種類 article、公開状態 public である。投稿日は空なので、`publishedAt` と `created_at` は保存した時刻である。`updated_at` も同じ時刻である。閲覧用パスは、article の更新と同じタイトルの規則に従う。note は作らない。この article の `created_at` の東京の日付をタイトルとする diary が無いときは、日付の diary を補う節の公開 diary も保存する。閲覧用パスがあるときはそこへ、無いときはその article の GET `/e/{id}` へ、302 で移る。作成フォームには残らない。
 
 Scenario: 記事フォームで draft を選んだ場合、下書きの article を保存する
 
@@ -251,13 +251,13 @@ Scenario: Entry のフォームが投稿日を名指ししたとき、東京の�
 
 - Given: 所有者として確認できている。Entry の作成フォームは、ラベル Posted の日付入力を出す。最初は空である。必須ではない。空欄は保存した時刻になる、と添え書きがある。
 - When: 所有者が、タイトルと空でない本文、公開状態 public、日付 `2026-11-26` を送る。
-- Then: 種類 article、公開状態 public のエントリが一つできる。`created_at` と `publishedAt` は `2026-11-25T15:00:00.000Z` である。これは `Asia/Tokyo` のその日の 00:00:00 である。`updated_at` は保存した時刻である。`created_at` の東京の日付は `2026-11-26` である。閲覧用パスがあるときはそこへ、無いときは GET `/e/{id}` へ、302 で移る。
+- Then: 保存した article は、種類 article、公開状態 public である。`created_at` と `publishedAt` は `2026-11-25T15:00:00.000Z` である。これは `Asia/Tokyo` のその日の 00:00:00 である。`updated_at` は保存した時刻である。`created_at` の東京の日付は `2026-11-26` である。タイトルが `2026-11-26` の diary が無いときは、日付の diary を補う節の公開 diary も保存する。閲覧用パスがあるときはそこへ、無いときは GET `/e/{id}` へ、302 で移る。
 
 Scenario: Entry のフォームが未来の日と draft を名指ししたとき、その日を保ち、後の公開は保存した時刻にする
 
 - Given: 所有者として確認できている。
 - When: 所有者が、公開状態 draft、タイトル、日付 `2099-01-01` を Entry の作成フォームから送る。本文は空でもよい。
-- Then: 種類 article、公開状態 draft のエントリが一つできる。`created_at` は `2098-12-31T15:00:00.000Z` である。`publishedAt` は無い。閲覧用パスは無い。後から public にする保存は、`publishedAt` をその保存の時刻にし、`created_at` は変えない。
+- Then: 種類 article、公開状態 draft のエントリが一つできる。`created_at` は `2098-12-31T15:00:00.000Z` である。`publishedAt` は無い。閲覧用パスは無い。後から public にする保存は、`publishedAt` をその保存の時刻にし、`created_at` は変えない。その公開の保存は、日付の diary を補う節が当てはまるとき、その diary も保存する。
 
 Scenario: Entry のフォームが暦に無い日を名指ししたとき、保存しない
 
@@ -300,6 +300,72 @@ Scenario: 保存済みの page と日付タイトルの article を付け替え�
 - Given: `publishedAt` の無い公開の page がある。タイトルが `YYYY-MM-DD` ちょうどである公開の article がある。その形式でない公開の article がある。
 - When: ホストが保存済みの行を付け替える。
 - Then: page と日付タイトルの article の種類は diary になる。page の `publishedAt` は作成時刻である。日付タイトルの article は、それまでの `publishedAt` を保つ。もう一方の article は種類 article のままである。配送の記録は増えない。活動は送らない。公開の diary は、公開の article と同じ規則で配送対象になる。
+
+### 日付の diary を補う
+
+所有者として、公開の article、note、bookmark を保存したとき、その `created_at` の東京の日付の diary がまだ無ければ、その日付の diary を残したい。それによって、その日記のページから当日のエントリと、日記からリンクしたページを開ける。
+
+**受け入れ条件:**
+
+Scenario: その日の最初の公開 article を保存したとき、ページリンクの diary を保存する
+
+- Given: 所有者として確認できている。タイトルが `2026-11-26` の diary は無い。その東京の日に `created_at` を持つ公開の article、note、bookmark は無い。
+- When: 所有者が、`created_at` が `2026-11-25T15:00:00.000Z` の公開 article を保存する。タイトルは `Alpha` である。閲覧用パスは `Alpha` である。
+- Then: その article を保存する。二つ目のエントリは、種類 diary、公開状態 public、タイトル `2026-11-26` である。Cosense のページ ID は無い。`publishedAt` と `created_at` は保存した時刻である。閲覧用パスは `2026-11-26` である。本文は `[Alpha](/Alpha)` である。未認証の GET `/2026-11-26` は 200 である。本文のあとの見出しは `当日書いたコンテンツ` であり、リンクは Alpha である。その一覧のあとの見出しは `関連ページ` であり、リンクは Alpha である。その月のホームのカレンダーは、その日を `/2026-11-26` へリンクする。Alpha の公開ページは、`関連ページ` にこの diary を出す。
+
+Scenario: その日に diary が無い公開の note または bookmark でも、同じ diary を保存する
+
+- Given: 新しいエントリの `created_at` の東京の日付をタイトルとする diary は無い。
+- When: 所有者が、返信ではない公開の note、または公開の bookmark を保存する。
+- Then: その note または bookmark を保存する。その東京の日付をタイトルとする公開 diary を保存する。本文は、当日分に入るエントリごとに Markdown のリンクを一つ置く。順序は `created_at` の古い順であり、同じ時刻は不変 ID の昇順である。リンクの文字とパスは、当日分のリンクの文字とリンク先である。その文字の `]` と改行は、空白として保存する。diary の閲覧用パスは、article のタイトルの規則に従う。タイトルが空の note は、パス `/e/{id}` でリンクする。diary の `関連ページ` は、その公開 note を出す。note のタイトルが空のとき、その note は diary を出さない。
+
+Scenario: diary の本文が生成した一覧のままのとき、後から公開したエントリで一覧を置き換える
+
+- Given: その日付をタイトルとする公開 diary の本文は、生成したリンク一覧と一致する。公開の article が一つ、すでに一覧にある。
+- When: 所有者が、`created_at` の東京の日付がその日である、別の公開 article、note、または bookmark を保存する。
+- Then: diary のタイトル、公開状態、`publishedAt`、`created_at` は変えない。本文は、新しい生成一覧になる。`updated_at` はこの保存の時刻である。新しいエントリは保存する。
+
+Scenario: 所有者が diary の本文を変えたあとは、後の保存で置き換えない
+
+- Given: その日付をタイトルとする公開 diary がある。本文は、生成したリンク一覧ではない。
+- When: 所有者が、`created_at` の東京の日付がその日である公開 article を保存する。
+- Then: その article を保存する。diary の本文は、所有者が残した文字のままである。そのタイトルの diary は二つ目を作らない。
+
+Scenario: そのタイトルの draft diary があるとき、別の diary は作らない
+
+- Given: タイトルが `2026-11-26` の draft diary がある。
+- When: 所有者が、`created_at` の東京の日付がその日である公開 article を保存する。
+- Then: その article を保存する。draft diary は draft のままであり、本文も変えない。タイトルが `2026-11-26` の diary は二つ目を作らない。
+
+Scenario: そのタイトルの diary が二つあるとき、足しも変更もしない
+
+- Given: タイトルが `2026-11-26` の diary が二つある。
+- When: 所有者が、`created_at` の東京の日付がその日である公開 note を保存する。
+- Then: その note を保存する。二つの diary はそのままである。
+
+Scenario: draft、返信、diary の保存、Cosense の行は diary を補わない
+
+- Given: `created_at` の東京の日付をタイトルとする diary は無い。
+- When: 所有者が draft の article、返信、または diary を保存する。または、Cosense のページ ID を保存したエントリを保存する。
+- Then: この保存では、その日付をタイトルとする diary を作らない。
+
+Scenario: 保存を拒否したとき、diary は作らない
+
+- Given: article が使う東京の日付をタイトルとする diary は無い。
+- When: 所有者が、空の本文で公開 article を送る。
+- Then: エントリを作らない。
+
+Scenario: 残るエントリがあるとき、一つ外すと一覧を更新する
+
+- Given: 公開 diary の本文は、その日の公開 article 二つ分の生成一覧と一致する。
+- When: 所有者が、その article の一つを削除する。または draft として保存する。
+- Then: diary は public のままである。本文は、残ったエントリの生成一覧になる。`publishedAt` は変えない。
+
+Scenario: 生成一覧が空になるときは、diary の本文を消さない
+
+- Given: 公開 diary の本文は、その日の公開 article 一つ分の生成一覧と一致する。
+- When: 所有者が、その article を削除する。または draft として保存する。
+- Then: diary は public のままである。本文は、そのリンク一覧のままである。
 
 ### note に画像を 1 枚付ける
 
@@ -629,7 +695,7 @@ Scenario: ブックマークのフォームにタイトルと外部 URL があ�
 
 - Given: 所有者として確認できている。ブックマークの作成フォームは公開状態のセレクトを出す。選択肢は Public と Draft である。Public が選ばれている。
 - When: 所有者がタイトル、外部 URL、本文を送り、公開状態は public のままにする。
-- Then: 種類 bookmark、公開状態 public、送ったタイトル、送った本文、その外部 URL のエントリが一つできる。投稿日は空なので、`publishedAt` と `created_at` は保存した時刻である。`updated_at` も同じ時刻である。閲覧用パスは、article の更新と同じタイトルの規則に従う。本文にその URL は入らない。本文が空でも保存する。article は作らない。note は作らない。記事一覧には出ない。note の一覧には出ない。bookmark の一覧には出る。閲覧用パスがあるときはそこへ、無いときは GET `/e/{id}` へ、302 で移る。
+- Then: 保存した bookmark は、種類 bookmark、公開状態 public、送ったタイトル、送った本文、その外部 URL である。投稿日は空なので、`publishedAt` と `created_at` は保存した時刻である。`updated_at` も同じ時刻である。閲覧用パスは、article の更新と同じタイトルの規則に従う。本文にその URL は入らない。本文が空でも保存する。article は作らない。note は作らない。この bookmark の `created_at` の東京の日付をタイトルとする diary が無いときは、日付の diary を補う節の公開 diary も保存する。記事一覧には出ない。note の一覧には出ない。bookmark の一覧には出る。閲覧用パスがあるときはそこへ、無いときは GET `/e/{id}` へ、302 で移る。
 
 Scenario: ブックマークのフォームで draft を選んだ場合、下書きの bookmark を保存する
 
@@ -653,7 +719,7 @@ Scenario: Bookmark のフォームが投稿日を名指ししたとき、東京�
 
 - Given: 所有者として確認できている。Bookmark の作成フォームは、ラベル Posted の日付入力を出す。最初は空である。必須ではない。
 - When: 所有者が、タイトル、外部 URL、公開状態 public、日付 `2026-11-26` を送る。本文は空でもよい。
-- Then: 種類 bookmark、公開状態 public のエントリが一つできる。`created_at` と `publishedAt` は `2026-11-25T15:00:00.000Z` である。`updated_at` は保存した時刻である。本文にその URL は入らない。日付 `2099-01-01` の draft は、`created_at` を `2098-12-31T15:00:00.000Z` にし、`publishedAt` は付けない。日付 `2026-02-31` は保存せず、拒否は `invalid_posted_date` である。
+- Then: 保存した bookmark は、種類 bookmark、公開状態 public である。`created_at` と `publishedAt` は `2026-11-25T15:00:00.000Z` である。`updated_at` は保存した時刻である。本文にその URL は入らない。タイトルが `2026-11-26` の diary が無いときは、日付の diary を補う節の公開 diary も保存する。日付 `2099-01-01` の draft は、`created_at` を `2098-12-31T15:00:00.000Z` にし、`publishedAt` は付けない。日付 `2026-02-31` は保存せず、拒否は `invalid_posted_date` である。
 
 Scenario: 新規画面は作成フォームを一つずつ出す
 
@@ -894,7 +960,7 @@ draft で本文が空の書き込みは、空文字を保存する。public か�
 
 辺は、リンク元の不変 ID、本文に書かれたタイトル、解決先の不変 ID を持つ。解決先が無い辺も残す。抽出結果の構文木は保存しない。保存するのは、行のテキストと、次の規則で作った辺である。
 
-他のエントリの本文は、この書き込みでは変えない。辺に保存したタイトル文字列を変えるのは、その辺のリンク元の本文を、所有者が書き換えたときだけである。リネームだけでは、他のエントリの辺のタイトル文字列を変えない。
+他のエントリの本文は、この書き込みでは変えない。例外は、日付の diary を補う節が生成した diary である。その本文を置き換えるのは、まだ生成したリンク一覧と一致しているあいだだけである。辺に保存したタイトル文字列を変えるのは、その辺のリンク元の本文を、所有者が書き換えたときだけである。リネームだけでは、他のエントリの辺のタイトル文字列を変えない。
 
 リンクの抽出は、保存した本文に対して次の規則で行う。
 

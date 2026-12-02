@@ -30,9 +30,13 @@
 //   Create stores one entry and a fixed id. Empty title, missing bookmark URL,
 //     and a public empty body store nothing. A note may have an empty title.
 //     A bookmark may be public with an empty body.   "Create an entry", "Writes"
+//   A public article, note, or bookmark that is not a reply also ensures slot 3,
+//     the generated day diary, when slots 1 and 2 hold no diary. Slot 3's body
+//     stays 1 until editDayDiary. A later write does not replace that body.
+//     Another owner-chosen entry's body stays.       "Ensure a dated diary"
 //   A later write replaces the fields and keeps the id. A title change keeps
-//     the id and records the old title. Another entry's body stays.
-//                                                     "Update an entry"
+//     the id and records the old title. Another entry's body stays, except the
+//     generated diary while its body is still 1.     "Update an entry"
 //   Publish sets publishedAt. A later publish keeps it. A page stays
 //     undeliverable. Leaving the deliverable set clears publishedAt and keeps
 //     the delivered flag.                       "Change visibility"
@@ -75,6 +79,8 @@ module ownerWriting {
   }
 
   pure val MAX_N: int = 2
+  pure val DAY: Slot = 3
+  pure val GENERATED: int = 1
 
   pure val ABSENT: Entry = {
     present: false,
@@ -169,6 +175,39 @@ module ownerWriting {
 
   pure def inRange(n: int): bool = n >= 0 and n <= MAX_N
 
+  pure def qualifies(e: Entry): bool =
+    e.present and e.visibility == Public and e.replyTo == 0 and e.cosenseId == 0
+      and (e.kind == Article or e.kind == Note or e.kind == Bookmark)
+
+  pure def isDiary(e: Entry): bool = e.present and e.kind == Diary
+
+  pure def at(es: Slot -> Entry, slot: Slot, written: Slot, after: Entry): Entry =
+    if (slot == written) after else es.get(slot)
+
+  pure def handDiary(es: Slot -> Entry, written: Slot, after: Entry): bool =
+    isDiary(at(es, 1, written, after)) or isDiary(at(es, 2, written, after))
+
+  pure def anyQualifying(es: Slot -> Entry, written: Slot, after: Entry): bool =
+    qualifies(at(es, 1, written, after)) or qualifies(at(es, 2, written, after))
+
+  pure def generatedDiary(before: Entry, now: int): Entry = {
+    present: true,
+    deleted: false,
+    delivered: before.delivered,
+    seenDeliverable: true,
+    kind: Diary,
+    visibility: Public,
+    title: 1,
+    body: GENERATED,
+    url: 0,
+    publishedAt: if (deliverable(before)) before.publishedAt else now,
+    chosenAt: 0,
+    replyTo: 0,
+    cosenseId: 0,
+    edges: GENERATED,
+    past: before.past,
+  }
+
   pure def fieldsOk(kind: Kind, title: int, body: int, vis: Visibility, url: int): bool =
     inRange(title) and inRange(body) and inRange(url)
       and not(needsTitle(kind) and title == 0)
@@ -185,7 +224,7 @@ module ownerWriting {
     else es.get(replyTo).present and es.get(replyTo).kind == Note and es.get(replyTo).visibility == Public and es.get(replyTo).replyTo == 0
 
   action init: bool = all {
-    entries' = Set(1, 2).mapBy(_ => ABSENT),
+    entries' = Set(1, 2, 3).mapBy(_ => ABSENT),
     clock' = 1,
     trace' = NO_TRACE,
   }
@@ -194,14 +233,20 @@ module ownerWriting {
     val before = entries.get(id)
     val after = written(before, id, kind, title, body, vis, url, replyTo, clock, posted, creating)
     val becomes = not(deliverable(before)) and willDeliver(kind, vis, replyTo)
+    val diaryBefore = entries.get(DAY)
+    val keepDiary =
+      not(anyQualifying(entries, id, after)) or handDiary(entries, id, after)
+        or (diaryBefore.present and (diaryBefore.visibility == Draft or diaryBefore.body != GENERATED))
+    val diaryNext = if (keepDiary) diaryBefore else generatedDiary(diaryBefore, clock)
+    val diaryBecomes = not(deliverable(diaryBefore)) and deliverable(diaryNext)
     all {
       Set(1, 2).contains(id),
       fieldsOk(kind, title, body, vis, url),
       replyOk(entries, id, replyTo, kind, title, body, vis, creating),
       if (creating) not(before.present) and not(before.deleted) else before.present,
       if (creating) true else replyTo == before.replyTo,
-      entries' = entries.set(id, after),
-      clock' = if (becomes) clock + 1 else clock,
+      entries' = entries.set(id, after).set(DAY, diaryNext),
+      clock' = clock + (if (becomes) 1 else 0) + (if (diaryBecomes) 1 else 0),
       trace' = {
         didCreate: trace.didCreate or creating,
         didUpdate: trace.didUpdate or not(creating),
@@ -247,6 +292,19 @@ module ownerWriting {
 
   action write(id: Slot, kind: Kind, title: int, body: int, vis: Visibility, url: int): bool =
     store(id, kind, title, body, vis, url, entries.get(id).replyTo, false, 0)
+
+  action editDayDiary(body: int): bool = {
+    val before = entries.get(DAY)
+    all {
+      before.present,
+      body > 0,
+      body <= MAX_N,
+      body != GENERATED,
+      entries' = entries.set(DAY, { ...before, body: body, edges: body }),
+      clock' = clock,
+      trace' = trace,
+    }
+  }
 
   action markDelivered(id: Slot): bool = {
     val before = entries.get(id)
@@ -308,6 +366,7 @@ module ownerWriting {
       write(id, Note, n, m, Public, 0),
       write(id, Bookmark, u, m, Public, u),
       write(id, PageKind, u, m, Draft, 0),
+      editDayDiary(2),
       markDelivered(id),
       delete(id),
     }
@@ -325,20 +384,20 @@ module ownerWriting {
     Set(1, 2).exists(id => entries.get(id).present and entries.get(id).kind == PageKind and entries.get(id).visibility == Public)
 
   val publishedAtMatchesDeliverable: bool =
-    Set(1, 2).forall(id =>
+    Set(1, 2, 3).forall(id =>
       (not(deliverable(entries.get(id))) or entries.get(id).publishedAt > 0)
         and (deliverable(entries.get(id)) or entries.get(id).publishedAt == 0))
 
   val edgesMatchBody: bool =
-    Set(1, 2).forall(id => not(entries.get(id).present) or entries.get(id).edges == entries.get(id).body)
+    Set(1, 2, 3).forall(id => not(entries.get(id).present) or entries.get(id).edges == entries.get(id).body)
 
   val bookmarkUrlStaysApart: bool =
-    Set(1, 2).forall(id =>
+    Set(1, 2, 3).forall(id =>
       (entries.get(id).kind != Bookmark or not(entries.get(id).present) or entries.get(id).url != 0)
         and (entries.get(id).kind == Bookmark or not(entries.get(id).present) or entries.get(id).url == 0))
 
   val replyIsNotDeliverable: bool =
-    Set(1, 2).forall(id =>
+    Set(1, 2, 3).forall(id =>
       entries.get(id).replyTo == 0 or not(entries.get(id).present)
         or (entries.get(id).kind == Note
           and entries.get(id).visibility == Public
@@ -347,18 +406,22 @@ module ownerWriting {
           and not(deliverable(entries.get(id)))))
 
   val deletedKeepsNoBody: bool =
-    Set(1, 2).forall(id =>
+    Set(1, 2, 3).forall(id =>
       not(entries.get(id).deleted)
         or (not(entries.get(id).present) and entries.get(id).body == 0 and entries.get(id).title == 0 and entries.get(id).edges == 0))
 
   val deliveredStaysSeen: bool =
-    Set(1, 2).forall(id => not(entries.get(id).delivered) or entries.get(id).seenDeliverable)
+    Set(1, 2, 3).forall(id => not(entries.get(id).delivered) or entries.get(id).seenDeliverable)
 
   val draftBodyIsNotPublic: bool =
-    Set(1, 2).forall(id => entries.get(id).visibility == Public or not(readerSeesBody(entries.get(id))))
+    Set(1, 2, 3).forall(id => entries.get(id).visibility == Public or not(readerSeesBody(entries.get(id))))
+
+  val dayDiaryIsPublic: bool =
+    not(entries.get(DAY).present)
+      or (entries.get(DAY).kind == Diary and entries.get(DAY).visibility == Public and entries.get(DAY).body != 0)
 
   val stampsFitTheClock: bool =
-    clock >= 1 and Set(1, 2).forall(id =>
+    clock >= 1 and Set(1, 2, 3).forall(id =>
       entries.get(id).publishedAt == 0
         or entries.get(id).chosenAt > 0
         or entries.get(id).publishedAt < clock)
@@ -371,6 +434,7 @@ module ownerWriting {
     deletedKeepsNoBody,
     deliveredStaysSeen,
     draftBodyIsNotPublic,
+    dayDiaryIsPublic,
     stampsFitTheClock,
   }
 }

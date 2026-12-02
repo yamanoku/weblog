@@ -18,6 +18,7 @@ import {
 import { noteImageAltLimit, noteImagePath, type NoteImageBytes } from "../domain/note-image.ts";
 import { deleteEntryImages } from "./entry-images.ts";
 import { commitEntry, readStoredEntry } from "./entries.ts";
+import { applyDayDiary, planDayDiary } from "./day-diary.ts";
 
 export type NoteImageObjects = {
   put(id: string, image: NoteImageBytes): Promise<void>;
@@ -87,6 +88,14 @@ export async function deleteNoteFromEdit(
 ): Promise<{ ok: true } | { error: "not_found" }> {
   const current = await readStoredEntry(database, id);
   if (!current || current.kind !== "note") return { error: "not_found" };
+  const plan = await planDayDiary(database, {
+    kind: current.kind,
+    visibility: current.visibility,
+    createdAt: current.createdAt,
+    cosensePageId: null,
+    inReplyToId: current.inReplyToId,
+  });
+  if (plan) plan.allowCreate = false;
   const delivered = await database
     .select()
     .from(deliveryRecords)
@@ -99,6 +108,7 @@ export async function deleteNoteFromEdit(
   if (delivered.length > 0) {
     await database.insert(tombstones).values({ entryId: id, deletedAt });
   }
+  await applyDayDiary(database, plan, deletedAt);
   return { ok: true };
 }
 
@@ -203,6 +213,13 @@ export async function submitNoteFromEdit(
     }
   }
   const now = new Date().toISOString();
+  const plan = await planDayDiary(database, {
+    kind: "note",
+    visibility: "public",
+    createdAt: now,
+    cosensePageId: null,
+    inReplyToId: null,
+  });
   try {
     await commitEntry(database, {
       id,
@@ -229,6 +246,7 @@ export async function submitNoteFromEdit(
     if (image && objects) await objects.delete(id).catch(() => undefined);
     return { error: "image_store" };
   }
+  await applyDayDiary(database, plan, now);
   return { id };
 }
 

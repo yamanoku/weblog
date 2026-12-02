@@ -200,6 +200,14 @@ Delete on the diary list submits the selected diary as `diaryId` to POST `/edit?
 
 The shared write fields are kind, title, body, visibility, and bookmarkUrl. An article create and a bookmark create may also submit `posted`. The article create form submits title, body, visibility, and posted. The article edit form submits title, body, and visibility. The bookmark create form submits title, bookmarkUrl, body, visibility, and posted. The bookmark edit form submits title, bookmarkUrl, body, and visibility. An edit save does not change `created_at`. The HTML response shows the committed canonical URL, or the refusal code. A response that contains a token uses `Cache-Control: no-store`. GET responses do not show the token value.
 
+### Dated diary ensured on a public save
+
+A successful public save of an article, a note that is not a reply, or a bookmark calls the same helper after the entry row is committed. The date is the `Asia/Tokyo` calendar date of that entry's `created_at`. A draft save, a reply, a diary save, a page save, and an entry that stores a Cosense page ID do not create a diary. A refused save does not call the helper.
+
+When no diary has that title, and the saved row is public, the helper stores one public diary. The title is that date. `publishedAt` and `created_at` are the commit time. The view path follows the article title rule. The body is one Markdown link per entry in the same-day list, in that list's order. The label and the path are the same-day link. A `]` or a line break in the label becomes a space. The helper does not send an activity. It does not write edges. Related pages read the body, including a path `/e/{id}`.
+
+When one public diary has that title and its body still equals the link list from before this save, the helper replaces the body with the new list and sets `updated_at` to the commit time. Title, visibility, `publishedAt`, and `created_at` stay. A body that differs is left as written. A draft diary, and more than one diary with that title, are left as stored. The helper does not add another row. When the new list would be empty, the helper does not clear the body. Delete and a save that makes the row a draft use the same replacement rule and do not create a diary.
+
 ### CLI and `/entries`
 
 The CLI sends the `WEBLOG_TOKEN` environment variable as a Bearer token. It does not write the token into the repository or a file. The base URL is `WEBLOG_URL`, and the default is `https://weblog.yamanoku.net`. The CLI reads the body from a file and sends that text as the body field of create and update.
@@ -300,6 +308,14 @@ The shared header on every HTML page links to GET `/login`. The link text is ロ
 The owner issues the first CLI token from a browser session that GET `/login` has verified. The request is still POST `/edit/tokens`. Until then, the CLI cannot write.
 
 ## Alternatives considered
+
+### Create the dated diary when the date page is opened
+
+Opening `GET /YYYY-MM-DD` could insert the diary on that read. The calendar would stay unlinked until someone opened a missing date, and a read would write D1. The save path creates the diary before the next home render.
+
+### Leave the generated body empty
+
+A public diary refuses an empty body. Related pages also need a page link in the body. The generated body is those links.
 
 ### Put the image URL into the body
 

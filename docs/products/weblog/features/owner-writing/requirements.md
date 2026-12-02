@@ -213,7 +213,7 @@ Scenario: When the note field has a body, the host stores a public note and show
 
 - Given: The request is verified as the owner. GET `/` shows the note field under the navigation. GET `/edit` shows the article list and does not show the article create form or the note field. GET `/new` includes the note create form on the note tab. With no `title` query, the first response shows the diary create form and hides that note form until the owner chooses the tab.
 - When: The owner submits a body from the note field and does not submit a title.
-- Then: One entry is stored with kind note, an empty title, the submitted body, and visibility public. It has no view path. No article is created. The response redirects with 302 to GET `/e/{id}` of that note. The article list does not include this note. The notes list does. An unauthenticated request for the canonical URL returns the body. An unverified GET `/` does not show the note field.
+- Then: The stored note has kind note, an empty title, the submitted body, and visibility public. It has no view path. No article is created. When no diary is titled with the Tokyo date of this note's `created_at`, the host also stores the public diary from Ensure a dated diary. The response redirects with 302 to GET `/e/{id}` of that note. The article list does not include this note. The notes list does. An unauthenticated request for the canonical URL returns the body. An unverified GET `/` does not show the note field.
 
 Scenario: When the note field body is empty, the host stores nothing and shows the refusal
 
@@ -225,7 +225,7 @@ Scenario: When the owner uses the article form, the host stores the selected vis
 
 - Given: The request is verified as the owner. The article create form shows a visibility select. The options are Public and Draft. Public is selected.
 - When: The owner submits a title and a non-empty body and leaves visibility public.
-- Then: One entry is stored with kind article and visibility public. The posted date was empty, so `publishedAt` and `created_at` are the commit time. `updated_at` is that same time. The view path follows the same title rule as an article update. No note is created. The response redirects with 302 to that view path when one exists, and otherwise to GET `/e/{id}`. It does not stay on the create form.
+- Then: The stored article has kind article and visibility public. The posted date was empty, so `publishedAt` and `created_at` are the commit time. `updated_at` is that same time. The view path follows the same title rule as an article update. No note is created. When no diary is titled with the Tokyo date of this article's `created_at`, the host also stores the public diary from Ensure a dated diary. The response redirects with 302 to that view path when one exists, and otherwise to GET `/e/{id}`. It does not stay on the create form.
 
 Scenario: When the owner selects draft on the article form, the host stores a draft article
 
@@ -243,13 +243,13 @@ Scenario: When the entry form names a posted day, the host stores that midnight 
 
 - Given: The request is verified as the owner. The entry create form shows a date input labeled Posted. It starts empty. It is not required. The hint says that an empty field uses the time of the save.
 - When: The owner submits a title, a non-empty body, visibility public, and the date `2026-11-26`.
-- Then: One entry is stored with kind article and visibility public. `created_at` and `publishedAt` are `2026-11-25T15:00:00.000Z`, which is 00:00:00 on that day in `Asia/Tokyo`. `updated_at` is the commit time. The Tokyo date of `created_at` is `2026-11-26`. The response redirects with 302 to the view path when one exists, and otherwise to GET `/e/{id}`.
+- Then: The stored article has kind article and visibility public. `created_at` and `publishedAt` are `2026-11-25T15:00:00.000Z`, which is 00:00:00 on that day in `Asia/Tokyo`. `updated_at` is the commit time. The Tokyo date of `created_at` is `2026-11-26`. When no diary is titled `2026-11-26`, the host also stores the public diary from Ensure a dated diary. The response redirects with 302 to the view path when one exists, and otherwise to GET `/e/{id}`.
 
 Scenario: When the entry form names a future day and draft, the host keeps that day and publishes later at the commit time
 
 - Given: The request is verified as the owner.
 - When: The owner submits visibility draft, a title, and the date `2099-01-01` from the entry create form. The body may be empty.
-- Then: One entry is stored with kind article and visibility draft. `created_at` is `2098-12-31T15:00:00.000Z`. It has no `publishedAt` and no view path. A later save that makes this entry public sets `publishedAt` to that later commit time and leaves `created_at` unchanged.
+- Then: One entry is stored with kind article and visibility draft. `created_at` is `2098-12-31T15:00:00.000Z`. It has no `publishedAt` and no view path. A later save that makes this entry public sets `publishedAt` to that later commit time and leaves `created_at` unchanged. That public save also stores the dated diary when Ensure a dated diary applies.
 
 Scenario: When the entry form names a day that is not on the calendar, the host stores nothing
 
@@ -292,6 +292,72 @@ Scenario: Reclassifying a stored page or a date-titled article does not send an 
 - Given: A public page exists with no `publishedAt`. A public article exists whose title is exactly `YYYY-MM-DD`. A public article exists whose title is not that form.
 - When: The host reclassifies stored rows.
 - Then: The page and the date-titled article have kind diary. The page's `publishedAt` is its created time. The date-titled article keeps its `publishedAt`. The other article stays kind article. No delivery record is added. No activity is sent. A public diary is deliverable on the same rule as a public article.
+
+### Ensure a dated diary
+
+As the owner, I want a public article, note, or bookmark to leave a diary for the Tokyo date of its `created_at` when that date has no diary yet, so that the diary page lists that day's entries and the pages linked from the diary.
+
+**Acceptance criteria:**
+
+Scenario: When a public article is the first entry of that date, the host stores a diary of page links
+
+- Given: The request is verified as the owner. No diary is titled `2026-11-26`. No public article, note, or bookmark has `created_at` on that Tokyo date.
+- When: The owner saves a public article whose `created_at` is `2026-11-25T15:00:00.000Z`. The title is `Alpha`. The view path is `Alpha`.
+- Then: The article is stored. A second entry is stored with kind diary, visibility public, and title `2026-11-26`. It stores no Cosense page ID. `publishedAt` and `created_at` are the commit time. The view path is `2026-11-26`. The body is `[Alpha](/Alpha)`. An unauthenticated GET `/2026-11-26` is 200. After the body, the heading is `当日書いたコンテンツ` and the link is Alpha. After that list, the heading is `関連ページ` and the link is Alpha. The home calendar for that month links that date to `/2026-11-26`. Alpha's public page lists this diary under `関連ページ`.
+
+Scenario: When a public note or bookmark is saved on a date with no diary, the host stores the same kind of diary
+
+- Given: No diary is titled with the Tokyo date of the new entry's `created_at`.
+- When: The owner saves a public note that is not a reply, or a public bookmark.
+- Then: That note or bookmark is stored. A public diary titled with that Tokyo date is stored. Its body is one Markdown link for each entry the same-day list includes, oldest `created_at` first, then ascending id. The link text and the path are that same-day link's text and target. A `]` or a line break in the text is stored as a space. The diary's view path follows the article title rule. A path `/e/{id}` is how an empty-title note is linked, and `関連ページ` on the diary lists that public note. The note does not list the diary when the note's title is empty.
+
+Scenario: When a later public entry is saved and the diary body is still the generated list, the host replaces the list
+
+- Given: The public diary titled with that date has a body equal to the generated link list. One public article is already in the list.
+- When: The owner saves another public article, note, or bookmark whose `created_at` falls on that Tokyo date.
+- Then: The diary title, visibility, `publishedAt`, and `created_at` stay. The body becomes the new generated list. `updated_at` is this commit time. The new entry is stored.
+
+Scenario: When the owner has changed the diary body, a later save does not replace it
+
+- Given: A public diary is titled with that date. Its body is not the generated link list.
+- When: The owner saves a public article whose `created_at` falls on that Tokyo date.
+- Then: The article is stored. The diary body stays the text the owner left. No second diary with that title is stored.
+
+Scenario: When a draft diary has that title, the host does not add another diary
+
+- Given: A draft diary is titled `2026-11-26`.
+- When: The owner saves a public article whose `created_at` falls on that Tokyo date.
+- Then: The article is stored. The draft diary stays a draft, and its body stays. No second diary titled `2026-11-26` is stored.
+
+Scenario: When more than one diary has that title, the host does not add or change one
+
+- Given: Two diaries are titled `2026-11-26`.
+- When: The owner saves a public note whose `created_at` falls on that Tokyo date.
+- Then: The note is stored. Both diaries stay as they were.
+
+Scenario: A draft, a reply, a diary save, and a Cosense row do not ensure a diary
+
+- Given: No diary is titled with the Tokyo date of `created_at`.
+- When: The owner saves a draft article, or a reply, or a diary, or saves an entry that stores a Cosense page ID.
+- Then: No diary titled with that date is created by this save.
+
+Scenario: When the save is refused, no diary is created
+
+- Given: No diary is titled with the Tokyo date the article would have used.
+- When: The owner submits a public article with an empty body.
+- Then: The host stores no entry.
+
+Scenario: When other entries remain, removing one refreshes the list
+
+- Given: The public diary body equals the generated list for two public articles on that date.
+- When: The owner deletes one of those articles, or saves it as a draft.
+- Then: The diary stays public. Its body becomes the generated list for the remaining entries. `publishedAt` stays.
+
+Scenario: When the generated list would become empty, the host does not clear the diary
+
+- Given: A public diary's body equals the generated list for the one public article on that date.
+- When: The owner deletes that article, or saves it as a draft.
+- Then: The diary remains public. Its body stays that link list.
 
 ### Attach one image to a note
 
@@ -621,7 +687,7 @@ Scenario: When the bookmark form has a title and an external URL, the host store
 
 - Given: The request is verified as the owner. The bookmark create form shows a visibility select. The options are Public and Draft. Public is selected.
 - When: The owner submits a title, an external URL, and a body, and leaves visibility public.
-- Then: One entry is stored with kind bookmark, visibility public, the submitted title, the submitted body, and that external URL. The posted date was empty, so `publishedAt` and `created_at` are the commit time. `updated_at` is that same time. The view path follows the same title rule as an article update. The body does not gain the URL. An empty body is stored. No article and no note are created. The bookmark is not in the article list or the notes list. It is in the bookmark list. The response redirects with 302 to that view path when one exists, and otherwise to GET `/e/{id}`.
+- Then: The stored bookmark has kind bookmark, visibility public, the submitted title, the submitted body, and that external URL. The posted date was empty, so `publishedAt` and `created_at` are the commit time. `updated_at` is that same time. The view path follows the same title rule as an article update. The body does not gain the URL. An empty body is stored. No article and no note are created. When no diary is titled with the Tokyo date of this bookmark's `created_at`, the host also stores the public diary from Ensure a dated diary. The bookmark is not in the article list or the notes list. It is in the bookmark list. The response redirects with 302 to that view path when one exists, and otherwise to GET `/e/{id}`.
 
 Scenario: When the owner selects draft on the bookmark form, the host stores a draft bookmark
 
@@ -645,7 +711,7 @@ Scenario: When the bookmark form names a posted day, the host stores that midnig
 
 - Given: The request is verified as the owner. The bookmark create form shows a date input labeled Posted. It starts empty. It is not required.
 - When: The owner submits a title, an external URL, visibility public, and the date `2026-11-26`. The body may be empty.
-- Then: One entry is stored with kind bookmark and visibility public. `created_at` and `publishedAt` are `2026-11-25T15:00:00.000Z`. `updated_at` is the commit time. The body does not gain the URL. A draft bookmark with the date `2099-01-01` stores `created_at` as `2098-12-31T15:00:00.000Z` and has no `publishedAt`. The date `2026-02-31` stores nothing, and the refusal is `invalid_posted_date`.
+- Then: The stored bookmark has kind bookmark and visibility public. `created_at` and `publishedAt` are `2026-11-25T15:00:00.000Z`. `updated_at` is the commit time. The body does not gain the URL. When no diary is titled `2026-11-26`, the host also stores the public diary from Ensure a dated diary. A draft bookmark with the date `2099-01-01` stores `created_at` as `2098-12-31T15:00:00.000Z` and has no `publishedAt`. The date `2026-02-31` stores nothing, and the refusal is `invalid_posted_date`.
 
 Scenario: The new screen shows one create form at a time
 
@@ -886,7 +952,7 @@ A write with visibility draft stores an empty body as the empty string. A change
 
 An edge has the source immutable ID, the title written in the body, and the target immutable ID. An edge with no target remains. The host does not store the extraction syntax tree. It stores the line text and the edges produced by the following rules.
 
-This write does not change another entry's body. The title string stored on an edge changes only when the owner rewrites the body of that edge's source. A rename alone does not change the title strings on other entries' edges.
+This write does not change another entry's body, except the generated diary in Ensure a dated diary. That diary's body is replaced only while it still equals the generated link list. The title string stored on an edge changes only when the owner rewrites the body of that edge's source. A rename alone does not change the title strings on other entries' edges.
 
 Link extraction applies these rules to the stored body.
 

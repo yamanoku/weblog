@@ -76,7 +76,7 @@ module ownerWritingTest {
       .then(write(1, Note, 1, 1, Draft, 0))
       .expect(not(deliverable(entries.get(1))) and entries.get(1).publishedAt == 0 and entries.get(1).delivered and not(readerSeesBody(entries.get(1))))
       .then(write(1, Note, 1, 1, Public, 0))
-      .expect(entries.get(1).publishedAt == 2 and entries.get(1).delivered and trace.didRepublish)
+      .expect(entries.get(1).publishedAt == 3 and entries.get(1).delivered and trace.didRepublish)
 
   run diaryIsDeliverableLikeAnArticleTest =
     init
@@ -138,7 +138,7 @@ module ownerWritingTest {
   run postedDateSetsPublishedAtTest =
     init
       .then(createArticleAt(1, 1, 1, Public, 5))
-      .expect(entries.get(1).publishedAt == 5 and entries.get(1).chosenAt == 5 and clock == 2)
+      .expect(entries.get(1).publishedAt == 5 and entries.get(1).chosenAt == 5 and clock == 3 and entries.get(3).kind == Diary and entries.get(3).body == 1)
       .then(write(1, Article, 1, 2, Public, 0))
       .expect(entries.get(1).publishedAt == 5 and entries.get(1).chosenAt == 5 and entries.get(1).body == 2)
 
@@ -160,4 +160,24 @@ module ownerWritingTest {
       .then(createPage(2, 1, 2, Draft))
       .then(write(1, Article, 2, 2, Public, 0))
       .expect(entries.get(2).body == 2 and entries.get(2).edges == 2 and entries.get(2).title == 1)
+
+  run publicArticleEnsuresDayDiaryTest =
+    init
+      .then(createArticle(1, 1, 1, Public))
+      .expect(entries.get(3).present and entries.get(3).kind == Diary and entries.get(3).body == 1 and entries.get(3).visibility == Public)
+      .then(editDayDiary(2))
+      .expect(entries.get(3).body == 2 and entries.get(3).edges == 2)
+      .then(write(1, Article, 1, 2, Public, 0))
+      .expect(entries.get(3).body == 2)
+
+  run draftArticleDoesNotEnsureDayDiaryTest =
+    init
+      .then(createArticle(1, 1, 1, Draft))
+      .expect(not(entries.get(3).present))
+
+  run existingDiaryBlocksTheGeneratedDiaryTest =
+    init
+      .then(createDiary(1, 1, 1, Public))
+      .then(createArticle(2, 1, 1, Public))
+      .expect(not(entries.get(3).present) and entries.get(1).body == 1 and entries.get(1).kind == Diary)
 }

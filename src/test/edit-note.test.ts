@@ -97,9 +97,11 @@ test("the note field stores a public note and leaves the article list unchanged"
   assert.equal(typeof entry.publishedAt, "string");
   assert.equal((await listArticlesForEdit(database)).length, 0);
   const listed = await listDeliverableEntries(database);
-  assert.equal(listed.length, 1);
-  assert.equal(listed[0]?.id, saved.id);
-  assert.equal(listed[0]?.body, "morning");
+  const notes = listed.filter((entry) => entry.kind === "note");
+  assert.equal(notes.length, 1);
+  assert.equal(notes[0]?.id, saved.id);
+  assert.equal(notes[0]?.body, "morning");
+  assert.equal(listed.filter((entry) => entry.kind === "diary").length, 1);
   sqlite.close();
 });
 
@@ -286,7 +288,11 @@ test("a reply stays on the note thread and off the home list", async () => {
   assert.equal(saved?.inReplyToId, first.id);
   assert.equal(saved?.threadRootId, root.id);
   const listed = await listDeliverableEntries(database);
-  assert.deepEqual(listed.map((entry) => entry.id).sort(), ["article-1", root.id].sort());
+  assert.deepEqual(
+    listed.filter((entry) => entry.kind !== "diary").map((entry) => entry.id).sort(),
+    ["article-1", root.id].sort(),
+  );
+  assert.equal(listed.filter((entry) => entry.kind === "diary").length, 1);
 
   const thread = await listPublicNoteThread(database, second.id);
   assert.deepEqual(

@@ -3,6 +3,7 @@ import { and, eq, inArray, or, sql } from "void/db";
 import { entries, pastTitles } from "../db/schema.ts";
 import {
   normalizeLinkTitle,
+  pageLinkRefs,
   pageLinkTitles,
   relatedPageLinks,
   titlePathNeedles,
@@ -132,12 +133,35 @@ async function inboundCandidates(
   return rows;
 }
 
+async function publicById(
+  database: BetterSQLite3Database,
+  ids: string[],
+): Promise<Map<string, RelatedSource>> {
+  const grouped = new Map<string, RelatedSource>();
+  for (let start = 0; start < ids.length; start += titleChunk) {
+    const chunk = ids.slice(start, start + titleChunk);
+    const found = await database
+      .select({
+        id: entries.id,
+        title: entries.title,
+        viewPath: entries.viewPath,
+        updatedAt: entries.updatedAt,
+      })
+      .from(entries)
+      .where(and(eq(entries.visibility, "public"), inArray(entries.id, chunk)));
+    for (const row of found) grouped.set(row.id, toSource(row));
+  }
+  return grouped;
+}
+
 // Related pages for one entry. Draft targets stay out. This read does not write edges.
 export async function listRelatedPages(
   database: BetterSQLite3Database,
   subject: { id: string; title: string; body: string },
 ): Promise<RelatedLink[]> {
   const outgoing = pageLinkTitles(subject.body);
+  const canonicalIds = pageLinkRefs(subject.body).flatMap((ref) => ("id" in ref ? [ref.id] : []));
+  const byCanonicalId = await publicById(database, canonicalIds);
   const past = await database
     .select({ title: pastTitles.title })
     .from(pastTitles)
@@ -162,5 +186,5 @@ export async function listRelatedPages(
     if (found.length > 1) return null;
     return previous.get(title) ?? null;
   };
-  return relatedPageLinks(subject, resolve, inbound);
+  return relatedPageLinks(subject, resolve, inbound, (id) => byCanonicalId.get(id) ?? null);
 }

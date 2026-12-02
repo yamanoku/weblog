@@ -19,6 +19,7 @@ import { articlePathTitle } from "../domain/public-article.ts";
 import { entryImagesWithoutShare, type EntryImageDraft } from "../domain/entry-image.ts";
 import { deleteEntryImages, replaceEntryImages, type EntryImageObjects } from "./entry-images.ts";
 import { readStoredEntry, type StoredEntry } from "./entries.ts";
+import { applyDayDiary, planDayDiary } from "./day-diary.ts";
 
 export type OwnerBookmark = {
   id: string;
@@ -91,6 +92,13 @@ export async function submitBookmarkFromEdit(
   const now = new Date().toISOString();
   const stamped = bookmark.postedAt ?? now;
   const id = crypto.randomUUID();
+  const plan = await planDayDiary(database, {
+    kind: "bookmark",
+    visibility: bookmark.visibility,
+    createdAt: stamped,
+    cosensePageId: null,
+    inReplyToId: null,
+  });
   await database.insert(entries).values({
     id,
     kind: "bookmark",
@@ -111,6 +119,7 @@ export async function submitBookmarkFromEdit(
       return written;
     }
   }
+  await applyDayDiary(database, plan, now);
   const saved = await readStoredEntry(database, id);
   if (!saved) throw new Error("entry was not stored");
   return saved;
@@ -129,6 +138,13 @@ export async function updateBookmarkFromEdit(
   if (!current || current.kind !== "bookmark") return { error: "not_found" };
   const update = bookmarkUpdateFromEditForm(form);
   if ("error" in update) return update;
+  const plan = await planDayDiary(database, {
+    kind: current.kind,
+    visibility: update.visibility,
+    createdAt: current.createdAt,
+    cosensePageId: current.cosensePageId,
+    inReplyToId: current.inReplyToId,
+  });
   if (images) {
     const written = await replaceEntryImages(database, id, entryImagesWithoutShare(images), objects ?? failingObjects);
     if ("error" in written) return written;
@@ -154,6 +170,7 @@ export async function updateBookmarkFromEdit(
     .where(and(eq(entries.id, id), eq(entries.kind, "bookmark")));
   const saved = await readStoredEntry(database, id);
   if (!saved) return { error: "not_found" };
+  await applyDayDiary(database, plan, now);
   return { entry: saved };
 }
 
@@ -165,6 +182,14 @@ export async function deleteBookmarkFromEdit(
 ): Promise<{ ok: true } | { error: "not_found" }> {
   const current = await readStoredEntry(database, id);
   if (!current || current.kind !== "bookmark") return { error: "not_found" };
+  const plan = await planDayDiary(database, {
+    kind: current.kind,
+    visibility: current.visibility,
+    createdAt: current.createdAt,
+    cosensePageId: await bookmarkCosensePageId(database, id),
+    inReplyToId: current.inReplyToId,
+  });
+  if (plan) plan.allowCreate = false;
   const delivered = await database
     .select()
     .from(deliveryRecords)
@@ -177,7 +202,19 @@ export async function deleteBookmarkFromEdit(
   if (delivered.length > 0) {
     await database.insert(tombstones).values({ entryId: id, deletedAt });
   }
+  await applyDayDiary(database, plan, deletedAt);
   return { ok: true };
+}
+
+async function bookmarkCosensePageId(
+  database: BetterSQLite3Database,
+  id: string,
+): Promise<string | null> {
+  const found = await database
+    .select({ cosensePageId: entries.cosensePageId })
+    .from(entries)
+    .where(eq(entries.id, id));
+  return found[0]?.cosensePageId ?? null;
 }
 
 async function bookmarkViewPath(

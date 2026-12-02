@@ -12,6 +12,7 @@ import { isReservedTitle } from "../domain/catalog.ts";
 import { entryImagesWithoutShare, type EntryImageDraft } from "../domain/entry-image.ts";
 import { deleteEntryImages, replaceEntryImages, type EntryImageObjects } from "./entry-images.ts";
 import { commitEntry, readStoredEntry, type StoredEntry } from "./entries.ts";
+import { applyDayDiary, planDayDiary } from "./day-diary.ts";
 import {
   deliveryRecords,
   edges,
@@ -62,6 +63,13 @@ export async function submitArticleFromEdit(
   const now = new Date().toISOString();
   const stamped = article.postedAt ?? now;
   const id = crypto.randomUUID();
+  const plan = await planDayDiary(database, {
+    kind: article.kind,
+    visibility: article.visibility,
+    createdAt: stamped,
+    cosensePageId: null,
+    inReplyToId: null,
+  });
   const saved = await commitEntry(database, {
     id,
     kind: article.kind,
@@ -73,13 +81,15 @@ export async function submitArticleFromEdit(
     createdAt: stamped,
     updatedAt: now,
   });
-  if (!images) return saved;
-  const written = await replaceEntryImages(database, saved.id, images, objects ?? failingObjects);
-  if ("error" in written) {
-    await deleteEntryImages(database, saved.id, objects);
-    await database.delete(entries).where(eq(entries.id, saved.id));
-    return written;
+  if (images) {
+    const written = await replaceEntryImages(database, saved.id, images, objects ?? failingObjects);
+    if ("error" in written) {
+      await deleteEntryImages(database, saved.id, objects);
+      await database.delete(entries).where(eq(entries.id, saved.id));
+      return written;
+    }
   }
+  await applyDayDiary(database, plan, now);
   return saved;
 }
 
@@ -171,6 +181,16 @@ async function deleteOwnedKindFromEdit(
 ): Promise<{ ok: true } | { error: "not_found" }> {
   const current = await readStoredEntry(database, id);
   if (!current || current.kind !== kind) return { error: "not_found" };
+  const plan =
+    kind === "article"
+      ? await planDayDiary(database, {
+          kind: current.kind,
+          visibility: current.visibility,
+          createdAt: current.createdAt,
+          cosensePageId: await storedCosensePageId(database, id),
+          inReplyToId: current.inReplyToId,
+        })
+      : null;
   const delivered = await database
     .select()
     .from(deliveryRecords)
@@ -183,7 +203,20 @@ async function deleteOwnedKindFromEdit(
   if (delivered.length > 0) {
     await database.insert(tombstones).values({ entryId: id, deletedAt });
   }
+  if (plan) plan.allowCreate = false;
+  await applyDayDiary(database, plan, deletedAt);
   return { ok: true };
+}
+
+async function storedCosensePageId(
+  database: BetterSQLite3Database,
+  id: string,
+): Promise<string | null> {
+  const found = await database
+    .select({ cosensePageId: entries.cosensePageId })
+    .from(entries)
+    .where(eq(entries.id, id));
+  return found[0]?.cosensePageId ?? null;
 }
 
 export async function deleteDiaryFromEdit(
@@ -218,6 +251,13 @@ export async function updateArticleFromEdit(
   if (!current || (current.kind !== "article" && current.kind !== "diary")) return { error: "not_found" };
   const update = articleUpdateFromEditForm(form);
   if ("error" in update) return update;
+  const plan = await planDayDiary(database, {
+    kind: current.kind,
+    visibility: update.visibility,
+    createdAt: current.createdAt,
+    cosensePageId: current.cosensePageId,
+    inReplyToId: current.inReplyToId,
+  });
   if (images) {
     const written = await replaceEntryImages(
       database,
@@ -247,6 +287,7 @@ export async function updateArticleFromEdit(
     .where(and(eq(entries.id, id), or(eq(entries.kind, "article"), eq(entries.kind, "diary"))));
   const saved = await readStoredEntry(database, id);
   if (!saved) return { error: "not_found" };
+  await applyDayDiary(database, plan, now);
   return { entry: saved };
 }
 

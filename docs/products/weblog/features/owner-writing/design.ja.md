@@ -200,6 +200,14 @@ diary の一覧の削除は、選んだ diary の `diaryId` を POST `/edit?dele
 
 共有の書き込み項目は、kind、title、body、visibility、bookmarkUrl である。article の作成と bookmark の作成は `posted` も送れる。記事の作成フォームが送るのは title、body、visibility、posted である。記事の編集フォームが送るのは title、body、visibility である。ブックマークの作成フォームが送るのは title、bookmarkUrl、body、visibility、posted である。ブックマークの編集フォームが送るのは title、bookmarkUrl、body、visibility である。編集の保存は `created_at` を変えない。応答の HTML には、確定した正規 URL か、拒否コードを出す。トークンを含む応答には `Cache-Control: no-store` を付ける。GET ではトークンの値を出さない。
 
+### 公開保存で日付の diary を補う
+
+article、返信ではない note、bookmark の公開保存が成功したあと、同じ処理がエントリの行のあとに動く。日付は、そのエントリの `created_at` を `Asia/Tokyo` の暦日にした値である。draft の保存、返信、diary の保存、page の保存、Cosense のページ ID を保存したエントリは、diary を作らない。拒否した保存は、この処理を呼ばない。
+
+そのタイトルの diary が無く、保存した行が public のとき、公開 diary を一つ保存する。タイトルはその日付である。`publishedAt` と `created_at` は保存した時刻である。閲覧用パスは article のタイトルの規則に従う。本文は、当日分のエントリごとに Markdown のリンクを一つ、その一覧の順に置く。表示とパスは、当日分のリンクと同じである。表示の `]` と改行は空白にする。活動は送らない。辺は書かない。関連ページは本文を読む。パス `/e/{id}` も含む。
+
+そのタイトルの公開 diary が一つであり、本文がこの保存の前のリンク一覧とまだ一致するとき、本文を新しい一覧に置き、`updated_at` を保存した時刻にする。タイトル、公開状態、`publishedAt`、`created_at` は変えない。本文が違うときは、書いたままにする。draft の diary と、そのタイトルの diary が二つ以上あるときは、保存されたままにする。行は足さない。新しい一覧が空になるときは、本文を消さない。削除と、行を draft にする保存は、同じ置き換えだけを行い、diary は作らない。
+
 ### CLI と `/entries`
 
 CLI は環境変数 `WEBLOG_TOKEN` を Bearer として送る。トークンをリポジトリやファイルへ書かない。基底 URL は `WEBLOG_URL` で、省略時は `https://weblog.yamanoku.net` である。CLI は本文をファイルから読み、作成と更新の body として送る。
@@ -300,6 +308,14 @@ HTML のページの共通ヘッダーは、GET `/login` へリンクする。�
 最初の CLI トークンは、GET `/login` が確認したブラウザのセッションから発行する。要求は、これまでどおり POST `/edit/tokens` である。発行前の CLI は書き込めない。
 
 ## 検討した代替手段
+
+### 日付ページを開いたときに diary を作る
+
+`GET /YYYY-MM-DD` を開いたときに diary を挿入できる。誰も無い日付を開くまでカレンダーはリンクにならず、読取が D1 を書く。保存のときに作ると、次のホームの描画より前に diary がある。
+
+### 生成する本文を空にする
+
+公開 diary は空の本文を拒否する。関連ページも、本文のページリンクを必要とする。生成する本文は、そのリンクである。
 
 ### 画像の URL を本文へ入れる
 
