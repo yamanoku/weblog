@@ -340,6 +340,22 @@ ol.dads-breadcrumb__list {
   justify-items: start;
 }
 
+.image-previews {
+  display: flex;
+  flex-flow: row nowrap;
+  gap: 1rem;
+  min-inline-size: 0;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scrollbar-gutter: stable;
+  padding-block-end: 0.25rem;
+}
+
+.image-previews .preview {
+  flex: 0 0 min(18rem, 85%);
+  min-inline-size: 0;
+}
+
 .og-image {
   display: flex;
   align-items: center;

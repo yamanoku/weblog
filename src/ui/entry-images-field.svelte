@@ -159,6 +159,8 @@
   register({ payload, refuse, markStored, onPaste });
 </script>
 
+{#if items.length > 0}
+<div class="image-previews">
 {#each items as item (item.id)}
   <div class="preview">
     <img src={item.previewUrl} alt={item.alt.trim()} />
@@ -207,6 +209,8 @@
     {/if}
   </div>
 {/each}
+</div>
+{/if}
 {#if attachError || (serverCode && serverCode !== "image_alt_length")}
   <p id="{inputId}-error" class="dads-input-text__error-text" role="alert">{fieldError(attachError || serverCode)}</p>
 {/if}
