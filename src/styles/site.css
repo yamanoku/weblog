@@ -157,13 +157,11 @@ ol.dads-breadcrumb__list {
 }
 
 .entry-heading .dads-heading__heading,
-.entry-heading__edit,
-.entry-heading__bookmark-url {
+.entry-heading__edit {
   min-inline-size: 0;
 }
 
 .entry-heading__edit,
-.entry-heading__bookmark-url,
 .entry-heading__link {
   margin: 0;
 }
