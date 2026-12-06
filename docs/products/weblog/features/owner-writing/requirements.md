@@ -619,7 +619,7 @@ Scenario: When the owner deletes one note in a thread, the other notes remain
 
 ### Open the edit screen from a public article, bookmark, or page
 
-As the owner, I want an edit link at the bottom of a public article, bookmark, or page, on its view path and on its canonical page, so that I can open that entry's edit screen. The link is absent unless the request is verified as the owner. A note does not show it. GET `/edit` does not list pages.
+As the owner, I want an edit link beside the title, inside the heading of a public article, bookmark, or page, on its view path and on its canonical page, so that I can open that entry's edit screen. The link is absent unless the request is verified as the owner. A note does not show it. GET `/edit` does not list pages.
 
 **Acceptance criteria:**
 
@@ -633,7 +633,7 @@ Scenario: The owner opens the edit screen from the public page
 
 - Given: The request is verified as the owner. One public article, one public bookmark, and one public page each have a view path.
 - When: The owner opens each view path and each canonical URL.
-- Then: Each response is 200 and includes the body. After the entry, a link reads `edit` and opens GET `/edit/{id}` for that entry. The stored body is unchanged.
+- Then: Each response is 200 and includes the body. Inside the heading, beside the title, a link reads `edit` and opens GET `/edit/{id}` for that entry. The stored body is unchanged.
 
 Scenario: A note omits the edit link
 

@@ -66,7 +66,7 @@ Scenario: A verified owner sees an edit link on a public article, bookmark, or p
 
 - Given: The request is verified as the owner. One public article, one public bookmark, and one public page each have a view path. One public note exists.
 - When: The owner opens each article, bookmark, and page view path and canonical URL, and also opens the note's canonical URL. An unverified caller opens the article view path.
-- Then: Each article, bookmark, and page response for the owner is 200 and, after the entry, includes a link whose text is `edit` and whose target is that entry's GET `/edit/{id}`. The note response does not include that link. The unverified article response is 200 and does not include the link. The stored body is unchanged.
+- Then: Each article, bookmark, and page response for the owner is 200 and, inside the heading beside the title, includes a link whose text is `edit` and whose target is that entry's GET `/edit/{id}`. The note response does not include that link. The unverified article response is 200 and does not include the link. The stored body is unchanged.
 
 Scenario: When a body line is only hyphens, the page shows a horizontal rule
 
@@ -566,7 +566,7 @@ Public HTML for a note keeps the stored lines.
 
 On a bookmark's view path and canonical page, an external URL that is not a media embed is shown beside the title. An `http` or `https` value that is a YouTube or Spotify media URL from the rule above, or a Speaker Deck URL whose player is known, or an X post URL from the rule above when the bookmark's Tokyo creation date is `2026-11-27` or later, or when the bookmark title is a calendar date on or after `2026-12-01`, is that embed, not an anchor. The article contains that embed after the heading, and the heading does not contain the iframe. Any other `http` or `https` value is an external link whose text is the URL, beside the title. Any other non-empty value is text, and it is not a link. The host does not insert that URL into the stored body.
 
-When the request is verified as the owner, the view path and the canonical page of a public article, a public bookmark, or a public page include, after the entry, a link whose visible text is `edit` and whose target is GET `/edit/{id}` for that entry. An unverified request omits that link. A public note omits it. The stored body does not change. Owner writing defines the edit screen that link opens.
+When the request is verified as the owner, the view path and the canonical page of a public article, a public bookmark, or a public page include, inside the heading beside the title, a link whose visible text is `edit` and whose target is GET `/edit/{id}` for that entry. An unverified request omits that link. A public note omits it. The stored body does not change. Owner writing defines the edit screen that link opens.
 
 ##### Share tags on an article
 

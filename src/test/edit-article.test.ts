@@ -468,8 +468,10 @@ test("a public article or bookmark shows an edit link for the owner", () => {
       page,
       /owner && \(entry\.kind === "article" \|\| entry\.kind === "diary" \|\| entry\.kind === "bookmark" \|\| entry\.kind === "page"\)/,
     );
-    assert.match(page, /href=\{`\/edit\/\$\{entry\.id\}`\}>edit<\/Link>/);
+    assert.match(page, /editHref=\{owner && \(entry\.kind === "article" \|\| entry\.kind === "diary" \|\| entry\.kind === "bookmark" \|\| entry\.kind === "page"\) \? `\/edit\/\$\{entry\.id\}` : null\}/);
   }
+  const heading = readRoot("ui/entry-heading.svelte");
+  assert.match(heading, /<div class="dads-heading" data-size="32">[\s\S]*href=\{editHref\}>edit<\/Link>/);
   const title = readRoot("pages/[title].server.ts");
   assert.match(title, /verifiedOwner\(/);
   assert.match(title, /private, no-store/);

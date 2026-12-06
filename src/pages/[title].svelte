@@ -28,6 +28,7 @@
       bookmarkUrl={entry.kind === "bookmark" ? entry.bookmarkUrl : null}
       speakerdeck={entry.speakerdeck ?? {}}
       createdAt={entry.createdAt}
+      editHref={owner && (entry.kind === "article" || entry.kind === "diary" || entry.kind === "bookmark" || entry.kind === "page") ? `/edit/${entry.id}` : null}
     />
     {#if entry.kind === "note"}
       <p class="entry-body" style="white-space: pre-wrap">{entry.body}</p>
@@ -44,9 +45,6 @@
     <SameDay links={sameDay} />
     <RelatedPages links={related} />
   </article>
-  {#if owner && (entry.kind === "article" || entry.kind === "diary" || entry.kind === "bookmark" || entry.kind === "page")}
-    <p><Link class="dads-link" href={`/edit/${entry.id}`}>edit</Link></p>
-  {/if}
 {:else}
   <p>Empty page</p>
   {#if owner}

@@ -148,20 +148,35 @@ ol.dads-breadcrumb__list {
   min-inline-size: 0;
 }
 
-.entry-heading {
+.entry-heading .dads-heading {
   display: flex;
-  flex-wrap: wrap;
+  flex-flow: row wrap;
   align-items: baseline;
   column-gap: 1rem;
   row-gap: 0.25rem;
 }
 
+.entry-heading .dads-heading__heading,
+.entry-heading__edit,
+.entry-heading__bookmark-url {
+  min-inline-size: 0;
+}
+
+.entry-heading__edit,
+.entry-heading__bookmark-url,
 .entry-heading__link {
   margin: 0;
-  overflow-wrap: anywhere;
+}
+
+.entry-heading__edit,
+.entry-heading__link {
   font-size: 1rem;
   font-weight: 400;
   line-height: 1.6;
+}
+
+.entry-heading__link {
+  overflow-wrap: anywhere;
 }
 
 .media-embed {

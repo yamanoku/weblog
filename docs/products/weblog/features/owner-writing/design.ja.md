@@ -182,7 +182,7 @@ GET `/edit` の note 一覧は、draft と public の note を createdAt の新�
 
 公開の note の GET `/e/{id}` は、note 欄と同じ JWT の規則で所有者と確認できたとき、並んでいる各 note に返信欄を出す。Access の対象は `/login` である。JWT が無い、または無効なとき、ページは 200 のままで返信欄を出さない。本文の並びは変えない。欄を含める応答は `Cache-Control: private, no-store` と `Vary: Cookie` を付ける。ローカルの開発サーバは Access の前に無いので、欄を含める。
 
-所有者として確認できた公開 article、公開 bookmark、公開 page の閲覧用パス GET `/{title}` と正規 URL GET `/e/{id}` は、エントリのあとに edit リンクを出す。表示は `edit` である。href は、そのエントリの `/edit/{id}` である。GET `/{title}` は `Cf-Access-Jwt-Assertion` を読み、そのヘッダが無いときだけ `CF_Authorization` Cookie を読む。読む目的は、このリンクを出すか省くかだけである。article、bookmark、page の GET `/e/{id}` も、同じリンクのために同じ値を読む。JWT が無い、または無効なとき、ページは 200 のままでリンクを出さない。note はリンクを出さない。本文は変えない。リンクを含める応答は `Cache-Control: private, no-store` と `Vary: Cookie` を付ける。ローカルの開発サーバは Access の前に無いので、リンクを含める。
+所有者として確認できた公開 article、公開 bookmark、公開 page の閲覧用パス GET `/{title}` と正規 URL GET `/e/{id}` は、`.dads-heading` の中でタイトルの横に edit リンクを出す。その見出しは、タイトルとリンクを一つの flex の行に並べ、収まらないときは折り返す。表示は `edit` である。href は、そのエントリの `/edit/{id}` である。GET `/{title}` は `Cf-Access-Jwt-Assertion` を読み、そのヘッダが無いときだけ `CF_Authorization` Cookie を読む。読む目的は、このリンクを出すか省くかだけである。article、bookmark、page の GET `/e/{id}` も、同じリンクのために同じ値を読む。JWT が無い、または無効なとき、ページは 200 のままでリンクを出さない。note はリンクを出さない。本文は変えない。リンクを含める応答は `Cache-Control: private, no-store` と `Vary: Cookie` を付ける。ローカルの開発サーバは Access の前に無いので、リンクを含める。
 
 GET `/{title}` に公開エントリが無いとき、所有者として確認できた要求は、表示 `作成` のリンクを出す。href は、パスのタイトルを百分率符号化した `/new?title=` である。edit リンクを出すか省くために読む JWT を、このリンクにも使う。JWT が無い、または無効なときは出さない。エントリは保存しない。リンクを含める応答は `Cache-Control: private, no-store` と `Vary: Cookie` を付ける。ローカルの開発サーバは、そのリンクを含める。そのクエリ付きの GET `/new` は記事の作成フォームを出し、Title 入力に復号したタイトルを入れる。選ばれるタブは diary ではない。diary の Title 入力は東京の日付のままである。ブックマークの Title 入力は空のままである。
 
