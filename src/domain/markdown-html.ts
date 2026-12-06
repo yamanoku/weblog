@@ -1,6 +1,6 @@
 import { cosenseProjectLink } from "./cosense-project-link.ts";
 import { gyazoMarkdown, type GyazoIndex } from "./gyazo.ts";
-import { mediaEmbedHtml, xPostsFromCreatedAt, type SpeakerDeckPlayers } from "./media-embed.ts";
+import { mediaEmbedHtml, xPostsForEntry, type SpeakerDeckPlayers } from "./media-embed.ts";
 import type { PageIconIndex } from "./page-icon.ts";
 
 // Renders a stored article body as HTML. The stored string stays unchanged.
@@ -406,8 +406,9 @@ export function markdownToHtml(
   decks: SpeakerDeckPlayers = {},
   icons: PageIconIndex = {},
   createdAt: string | null = null,
+  title: string | null = null,
 ): string {
-  const xPosts = xPostsFromCreatedAt(createdAt);
+  const xPosts = xPostsForEntry(createdAt, title);
   const lines = (gyazo ? gyazoMarkdown(source, gyazo) : source)
     .replaceAll("\r\n", "\n")
     .replaceAll("\r", "\n")

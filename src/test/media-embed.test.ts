@@ -70,7 +70,7 @@ test("a youtube or spotify link becomes an embed and the source url stays out of
     assert.match(source, /createdAt=\{entry\.createdAt\}/);
     assert.match(
       source,
-      /markdownToHtml\(entry\.body, entry\.gyazo \?\? \{\}, entry\.speakerdeck \?\? \{\}, entry\.icons \?\? \{\}, entry\.createdAt\)/,
+      /markdownToHtml\(entry\.body, entry\.gyazo \?\? \{\}, entry\.speakerdeck \?\? \{\}, entry\.icons \?\? \{\}, entry\.createdAt, entry\.title\)/,
     );
   }
 });
@@ -174,6 +174,30 @@ test("an x or twitter post embeds only for an entry created on or after 2026-11-
 
   const omitted = markdownToHtml(xPost);
   assert.equal(omitted.includes("twitter-tweet"), false);
+
+  const december = markdownToHtml(
+    "https://x.com/SpidermanMovieJ/status/2128957608019341510?s=20",
+    {},
+    {},
+    {},
+    "2026-11-26T01:11:42.334Z",
+    "2026-12-05",
+  );
+  assert.match(december, /https:\/\/x\.com\/SpidermanMovieJ\/status\/2128957608019341510/);
+  assert.match(december, /twitter-tweet/);
+  assert.equal(december.includes("s=20"), false);
+
+  const first = markdownToHtml(xPost, {}, {}, {}, null, "2026-12-01");
+  assert.match(first, /twitter-tweet/);
+
+  const november = markdownToHtml(`[投稿](${xPost})\n\n${xPost}`, {}, {}, {}, xEarlier, "2026-11-30");
+  assert.equal(november.includes("twitter-tweet"), false);
+
+  const invalid = markdownToHtml(xPost, {}, {}, {}, xEarlier, "2026-12-32");
+  assert.equal(invalid.includes("twitter-tweet"), false);
+
+  const previousDecember = markdownToHtml(xPost, {}, {}, {}, xEarlier, "2025-12-01");
+  assert.equal(previousDecember.includes("twitter-tweet"), false);
 
   const official = mediaEmbedHtml(xPost, null, {}, "eager", true);
   assert.match(official ?? "", /class="twitter-tweet"/);

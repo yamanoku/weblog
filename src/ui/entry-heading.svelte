@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { mediaEmbedHtml, xPostsFromCreatedAt, type SpeakerDeckPlayers } from "../domain/media-embed.ts";
+  import { mediaEmbedHtml, xPostsForEntry, type SpeakerDeckPlayers } from "../domain/media-embed.ts";
   import { externalBookmarkHref } from "../domain/public-article.ts";
 
   let {
@@ -14,7 +14,7 @@
     createdAt?: string | null;
   } = $props();
   const href = $derived(externalBookmarkHref(bookmarkUrl));
-  const xPosts = $derived(xPostsFromCreatedAt(createdAt));
+  const xPosts = $derived(xPostsForEntry(createdAt, title));
   const embed = $derived(href ? mediaEmbedHtml(href, null, speakerdeck, "eager", xPosts) : null);
 </script>
 

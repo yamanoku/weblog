@@ -1,7 +1,8 @@
 // Public HTML for a YouTube, Spotify, Speaker Deck, or X post link.
 // The stored text stays the original URL.
-// An X post becomes an iframe only when the entry was created on or after
-// 2026-11-27 in Tokyo. Earlier entries keep the URL as an anchor.
+// An X post becomes an iframe when the entry was created on or after
+// 2026-11-27 in Tokyo, or when its title is a calendar date on or after
+// 2026-12-01. Any other earlier entry keeps the URL as an anchor.
 
 import { speakerDeckRef, type SpeakerDeckPlayers } from "./speakerdeck.ts";
 import { tokyoDateTitle } from "./tokyo-date.ts";
@@ -14,8 +15,10 @@ export type MediaEmbed = {
   height: number;
 };
 
-// Do not move this earlier. Entries created before this Tokyo date stay links.
+// Do not move this earlier. Entries created before this Tokyo date stay links
+// unless their title is a calendar date on or after xEmbedDatedTitleSince.
 export const xEmbedSince = "2026-11-27";
+export const xEmbedDatedTitleSince = "2026-12-01";
 
 export type { SpeakerDeckPlayers };
 
@@ -164,6 +167,35 @@ export function xPostsFromCreatedAt(createdAt: string | null | undefined): boole
   const date = new Date(createdAt);
   if (Number.isNaN(date.getTime())) return false;
   return tokyoDateTitle(date) >= xEmbedSince;
+}
+
+const calendarTitle = /^(\d{4})-(\d{2})-(\d{2})$/;
+
+function calendarDateTitle(title: string | null | undefined): string | null {
+  const value = title?.trim() ?? "";
+  const match = calendarTitle.exec(value);
+  if (!match) return null;
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  const date = new Date(Date.UTC(year, month - 1, day));
+  if (
+    date.getUTCFullYear() !== year ||
+    date.getUTCMonth() !== month - 1 ||
+    date.getUTCDate() !== day
+  ) {
+    return null;
+  }
+  return value;
+}
+
+export function xPostsForEntry(
+  createdAt: string | null | undefined,
+  title: string | null | undefined,
+): boolean {
+  if (xPostsFromCreatedAt(createdAt)) return true;
+  const dated = calendarDateTitle(title);
+  return dated !== null && dated >= xEmbedDatedTitleSince;
 }
 
 function speakerDeckFrom(value: string, players: SpeakerDeckPlayers): MediaEmbed | null {
