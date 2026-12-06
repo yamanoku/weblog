@@ -1,4 +1,4 @@
-// After a public article, note, or bookmark save, keep one diary for that Tokyo date.
+// After a public article or bookmark save, keep one diary for that Tokyo date.
 // The body is the same-day link list. A body the owner has changed is left as written.
 
 import type { BetterSQLite3Database } from "drizzle-orm/better-sqlite3";

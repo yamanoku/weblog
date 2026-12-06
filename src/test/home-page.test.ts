@@ -169,13 +169,12 @@ test("same-day links keep the Tokyo day, oldest first, on this host", () => {
   );
   assert.deepEqual(
     links.map((link) => link.id),
-    ["a", "c", "empty", "b"],
+    ["a", "c", "empty"],
   );
   assert.equal(links[1]?.href, "/saved");
   assert.equal(links[1]?.text, "保存");
   assert.equal(links[2]?.text, "https://weblog.yamanoku.net/e/empty");
   assert.equal(links[2]?.href, "/e/empty");
-  assert.equal(links[3]?.href, "/e/b");
   assert.deepEqual(sameDayLinks([], "2026-11-26"), []);
   assert.deepEqual(
     sameDayLinks(
@@ -262,7 +261,6 @@ test("stored rows use the Tokyo bounds for the calendar and the same-day list", 
     [
       ["a", "/e/a", "記事"],
       ["c", "/saved", "保存"],
-      ["b", "/e/b", "メモ"],
     ],
   );
   sqlite.close();

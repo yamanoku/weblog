@@ -22,9 +22,9 @@ export function tokyoDateOfInstant(iso: string): string | null {
   return isRealDateTitle(day) ? day : null;
 }
 
-// A diary, a page, a reply, and a Cosense row do not belong to a generated day diary.
+// A note, a diary, a page, a reply, and a Cosense row do not belong to a generated day diary.
 export function dayDiaryDate(subject: DayDiarySubject): string | null {
-  if (subject.kind !== "article" && subject.kind !== "note" && subject.kind !== "bookmark") {
+  if (subject.kind !== "article" && subject.kind !== "bookmark") {
     return null;
   }
   if (subject.cosensePageId) return null;

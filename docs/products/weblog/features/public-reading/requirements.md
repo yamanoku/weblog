@@ -309,7 +309,7 @@ Scenario: When a page query is present, the calendar ignores it
 
 ### Open the same day's writing under a dated diary
 
-As an unauthenticated reader, I want to open the article, short post, or bookmark written on a diary's date from below that diary, so that I can move between the diary and the other public entries from that day.
+As an unauthenticated reader, I want to open the article or bookmark written on a diary's date from below that diary, so that I can move between the diary and the other public entries from that day.
 
 **Acceptance criteria:**
 
@@ -317,13 +317,19 @@ Scenario: When a public entry's creation date in Tokyo matches the diary title, 
 
 - Given: A public diary is titled `2026-11-26` and has a view path. Public article A has `created_at` `2026-11-25T15:00:00.000Z`, which is 2026-11-26 00:00 in Tokyo. Public bookmark C has a non-empty title and a view path, and its `created_at` is `2026-11-26T03:00:00.000Z`. Public note B is not a reply to another note, has no view path, and its `created_at` is `2026-11-26T14:59:59.999Z`, which is 2026-11-26 23:59:59.999 in Tokyo. Public article D has `created_at` `2026-11-26T15:00:00.000Z`, which is 2026-11-27 00:00 in Tokyo.
 - When: An unauthenticated client requests that diary's view path and its canonical URL.
-- Then: Both responses are 200. After the diary body, the heading is `当日書いたコンテンツ`. The links under it are A, then C, then B. An equal creation time is ordered by the immutable id ascending. The links for A and C are their view paths. The link for B is its canonical URL. Each link's text is that entry's non-empty title. D is absent. C's link is not the bookmark's external URL.
+- Then: Both responses are 200. After the diary body, the heading is `当日書いたコンテンツ`. The links under it are A, then C. An equal creation time is ordered by the immutable id ascending. The links for A and C are their view paths. Each link's text is that entry's non-empty title. B and D are absent. C's link is not the bookmark's external URL.
 
 Scenario: When a same-day entry has an empty title, the link text is the canonical URL
 
-- Given: A public diary is titled `2026-11-26`. A public note is not a reply, and its title is empty. The Tokyo date of its `created_at` is 2026-11-26.
+- Given: A public diary is titled `2026-11-26`. A public article's title is empty. The Tokyo date of its `created_at` is 2026-11-26.
 - When: An unauthenticated client requests that diary's view path.
-- Then: The same-day link's text is that note's canonical URL. The link target is the path of that canonical URL.
+- Then: The same-day link's text is that article's canonical URL. The link target is the path of that canonical URL.
+
+Scenario: When a public note was created that day, the diary page omits it
+
+- Given: A public diary is titled `2026-11-26`. A public note is not a reply. The Tokyo date of its `created_at` is 2026-11-26. No public article or bookmark was created that day.
+- When: An unauthenticated client requests that diary's view path.
+- Then: The response is 200 and includes the diary body. The heading `当日書いたコンテンツ` is absent. The note is absent.
 
 Scenario: When a same-day article was brought in from Cosense, the diary page omits it
 
@@ -333,7 +339,7 @@ Scenario: When a same-day article was brought in from Cosense, the diary page om
 
 Scenario: When the only same-day rows are a reply, a draft, another diary, or a page, the heading is absent
 
-- Given: A public diary is titled `2026-11-26`. Each of the following has a Tokyo creation date of 2026-11-26: a public note that replies to another note, a draft article, a public diary whose title is not a date, and a public page. No other public article, note, or bookmark was created that day.
+- Given: A public diary is titled `2026-11-26`. Each of the following has a Tokyo creation date of 2026-11-26: a public note that replies to another note, a draft article, a public diary whose title is not a date, and a public page. No public article or bookmark was created that day.
 - When: An unauthenticated client requests that dated diary's view path.
 - Then: The response is 200 and includes the diary body. The heading `当日書いたコンテンツ` is absent. The reply, the draft, the other diary, and the page are absent.
 
@@ -624,7 +630,7 @@ Stored rows are unchanged. No new column is required.
 
 ### Add the same day's entries under a dated diary
 
-**Overview:** The HTML for a diary whose title is `YYYY-MM-DD` lists, after the body, the public articles, notes, and bookmarks created on that Tokyo date.
+**Overview:** The HTML for a diary whose title is `YYYY-MM-DD` lists, after the body, the public articles and bookmarks created on that Tokyo date.
 
 **Input:** That diary's view path, or its canonical URL.
 
@@ -634,9 +640,9 @@ Stored rows are unchanged. No new column is required.
 
 The subject is a diary whose whole title is a real calendar date written `YYYY-MM-DD`. For a public diary, both the view path and the canonical URL include this list. For a draft diary, only the owner's canonical URL includes this list. An unverified request treats that draft as a missing entry. A diary whose title is not this shape omits the list.
 
-The list includes an article, a note, or a bookmark whose visibility is public. The note is not a reply to another note. The Tokyo date of `created_at` equals the date in the diary title. The entry does not store a Cosense page ID. A draft, a reply, another diary, a page, and an entry that stores a Cosense page ID are excluded. The diary itself is excluded.
+The list includes an article or a bookmark whose visibility is public. The Tokyo date of `created_at` equals the date in the diary title. The entry does not store a Cosense page ID. A note, a draft, a reply, another diary, a page, and an entry that stores a Cosense page ID are excluded. The diary itself is excluded.
 
-Order is `created_at` ascending. An equal time is ordered by the immutable id ascending. The link target is the view path when one exists, and otherwise the canonical URL. It is not a bookmark's external URL. The link text is the non-empty title. When the title is empty, the link text is the canonical URL. The list does not include the body. When no entry qualifies, the heading `当日書いたコンテンツ` is absent. Owner writing stores this diary when a public article, note, or bookmark is saved and no diary has that date as its title. The body of that diary is these links. This feature renders the list and does not create the diary.
+Order is `created_at` ascending. An equal time is ordered by the immutable id ascending. The link target is the view path when one exists, and otherwise the canonical URL. It is not a bookmark's external URL. The link text is the non-empty title. When the title is empty, the link text is the canonical URL. The list does not include the body. When no entry qualifies, the heading `当日書いたコンテンツ` is absent. Owner writing stores this diary when a public article or bookmark is saved and no diary has that date as its title. The body of that diary is these links. A note does not create that diary and is not one of the links. This feature renders the list and does not create the diary.
 
 This list is not in the feeds. It is not on the home calendar.
 

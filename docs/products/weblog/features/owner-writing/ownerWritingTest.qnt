@@ -76,7 +76,7 @@ module ownerWritingTest {
       .then(write(1, Note, 1, 1, Draft, 0))
       .expect(not(deliverable(entries.get(1))) and entries.get(1).publishedAt == 0 and entries.get(1).delivered and not(readerSeesBody(entries.get(1))))
       .then(write(1, Note, 1, 1, Public, 0))
-      .expect(entries.get(1).publishedAt == 3 and entries.get(1).delivered and trace.didRepublish)
+      .expect(entries.get(1).publishedAt == 2 and entries.get(1).delivered and trace.didRepublish)
 
   run diaryIsDeliverableLikeAnArticleTest =
     init
@@ -174,6 +174,15 @@ module ownerWritingTest {
     init
       .then(createArticle(1, 1, 1, Draft))
       .expect(not(entries.get(3).present))
+
+  run noteDoesNotEnsureDayDiaryTest =
+    init
+      .then(createNote(1, 0, 1, Public))
+      .expect(not(entries.get(3).present) and entries.get(1).kind == Note)
+      .then(createArticle(2, 1, 1, Public))
+      .expect(entries.get(3).present and entries.get(3).body == 1)
+      .then(write(1, Note, 0, 2, Public, 0))
+      .expect(entries.get(3).body == 1)
 
   run existingDiaryBlocksTheGeneratedDiaryTest =
     init

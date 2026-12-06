@@ -303,26 +303,32 @@ Scenario: 保存済みの page と日付タイトルの article を付け替え�
 
 ### 日付の diary を補う
 
-所有者として、公開の article、note、bookmark を保存したとき、その `created_at` の東京の日付の diary がまだ無ければ、その日付の diary を残したい。それによって、その日記のページから当日のエントリと、日記からリンクしたページを開ける。
+所有者として、公開の article または bookmark を保存したとき、その `created_at` の東京の日付の diary がまだ無ければ、その日付の diary を残したい。それによって、その日記のページから当日のエントリと、日記からリンクしたページを開ける。
 
 **受け入れ条件:**
 
 Scenario: その日の最初の公開 article を保存したとき、ページリンクの diary を保存する
 
-- Given: 所有者として確認できている。タイトルが `2026-11-26` の diary は無い。その東京の日に `created_at` を持つ公開の article、note、bookmark は無い。
+- Given: 所有者として確認できている。タイトルが `2026-11-26` の diary は無い。その東京の日に `created_at` を持つ公開の article と bookmark は無い。
 - When: 所有者が、`created_at` が `2026-11-25T15:00:00.000Z` の公開 article を保存する。タイトルは `Alpha` である。閲覧用パスは `Alpha` である。
 - Then: その article を保存する。二つ目のエントリは、種類 diary、公開状態 public、タイトル `2026-11-26` である。Cosense のページ ID は無い。`publishedAt` と `created_at` は保存した時刻である。閲覧用パスは `2026-11-26` である。本文は `[Alpha](/Alpha)` である。未認証の GET `/2026-11-26` は 200 である。本文のあとの見出しは `当日書いたコンテンツ` であり、リンクは Alpha である。その一覧のあとの見出しは `関連ページ` であり、リンクは Alpha である。その月のホームのカレンダーは、その日を `/2026-11-26` へリンクする。Alpha の公開ページは、`関連ページ` にこの diary を出す。
 
-Scenario: その日に diary が無い公開の note または bookmark でも、同じ diary を保存する
+Scenario: その日に diary が無い公開の bookmark でも、同じ diary を保存する
 
 - Given: 新しいエントリの `created_at` の東京の日付をタイトルとする diary は無い。
-- When: 所有者が、返信ではない公開の note、または公開の bookmark を保存する。
-- Then: その note または bookmark を保存する。その東京の日付をタイトルとする公開 diary を保存する。本文は、当日分に入るエントリごとに Markdown のリンクを一つ置く。順序は `created_at` の古い順であり、同じ時刻は不変 ID の昇順である。リンクの文字とパスは、当日分のリンクの文字とリンク先である。その文字の `]` と改行は、空白として保存する。diary の閲覧用パスは、article のタイトルの規則に従う。タイトルが空の note は、パス `/e/{id}` でリンクする。diary の `関連ページ` は、その公開 note を出す。note のタイトルが空のとき、その note は diary を出さない。
+- When: 所有者が公開の bookmark を保存する。
+- Then: その bookmark を保存する。その東京の日付をタイトルとする公開 diary を保存する。本文は、当日分に入るエントリごとに Markdown のリンクを一つ置く。順序は `created_at` の古い順であり、同じ時刻は不変 ID の昇順である。リンクの文字とパスは、当日分のリンクの文字とリンク先である。その文字の `]` と改行は、空白として保存する。diary の閲覧用パスは、article のタイトルの規則に従う。
+
+Scenario: 公開の note を保存しても、日付の diary には足さない
+
+- Given: note の `created_at` の東京の日付をタイトルとする diary は無い。別の日には、本文が生成したリンク一覧と一致する公開 diary がある。
+- When: 所有者が、返信ではない公開の note を、diary の無い日と、すでに diary がある日に一つずつ保存する。
+- Then: どちらの note も保存する。diary が無かった日には、diary を作らない。既存の diary は、本文、タイトル、公開状態、`publishedAt`、`created_at`、`updated_at` を保つ。どちらの note も、その diary の当日分には入らない。
 
 Scenario: diary の本文が生成した一覧のままのとき、後から公開したエントリで一覧を置き換える
 
 - Given: その日付をタイトルとする公開 diary の本文は、生成したリンク一覧と一致する。公開の article が一つ、すでに一覧にある。
-- When: 所有者が、`created_at` の東京の日付がその日である、別の公開 article、note、または bookmark を保存する。
+- When: 所有者が、`created_at` の東京の日付がその日である、別の公開 article または bookmark を保存する。
 - Then: diary のタイトル、公開状態、`publishedAt`、`created_at` は変えない。本文は、新しい生成一覧になる。`updated_at` はこの保存の時刻である。新しいエントリは保存する。
 
 Scenario: 所有者が diary の本文を変えたあとは、後の保存で置き換えない
@@ -340,13 +346,13 @@ Scenario: そのタイトルの draft diary があるとき、別の diary は�
 Scenario: そのタイトルの diary が二つあるとき、足しも変更もしない
 
 - Given: タイトルが `2026-11-26` の diary が二つある。
-- When: 所有者が、`created_at` の東京の日付がその日である公開 note を保存する。
-- Then: その note を保存する。二つの diary はそのままである。
+- When: 所有者が、`created_at` の東京の日付がその日である公開 bookmark を保存する。
+- Then: その bookmark を保存する。二つの diary はそのままである。
 
-Scenario: draft、返信、diary の保存、Cosense の行は diary を補わない
+Scenario: draft、返信、diary、note、Cosense の行は diary を補わない
 
 - Given: `created_at` の東京の日付をタイトルとする diary は無い。
-- When: 所有者が draft の article、返信、または diary を保存する。または、Cosense のページ ID を保存したエントリを保存する。
+- When: 所有者が draft の article、返信、diary、または note を保存する。または、Cosense のページ ID を保存したエントリを保存する。
 - Then: この保存では、その日付をタイトルとする diary を作らない。
 
 Scenario: 保存を拒否したとき、diary は作らない

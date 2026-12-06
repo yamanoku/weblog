@@ -204,7 +204,7 @@ export async function listMonthDiaryHrefs(
   return monthDiaryHrefs(rows.map(calendarDiary), month);
 }
 
-// Public articles, notes, and bookmarks created on that Tokyo date.
+// Public articles and bookmarks created on that Tokyo date. Notes stay out.
 export async function listSameDayLinks(
   database: BetterSQLite3Database,
   date: string,
@@ -223,7 +223,7 @@ export async function listSameDayLinks(
     .where(
       and(
         eq(entries.visibility, "public"),
-        or(eq(entries.kind, "article"), eq(entries.kind, "note"), eq(entries.kind, "bookmark")),
+        or(eq(entries.kind, "article"), eq(entries.kind, "bookmark")),
         isNull(entries.inReplyToId),
         isNull(entries.cosensePageId),
         sql`${entries.createdAt} >= ${bounds.start} AND ${entries.createdAt} < ${bounds.end}`,

@@ -202,7 +202,7 @@ The shared write fields are kind, title, body, visibility, and bookmarkUrl. An a
 
 ### Dated diary ensured on a public save
 
-A successful public save of an article, a note that is not a reply, or a bookmark calls the same helper after the entry row is committed. The date is the `Asia/Tokyo` calendar date of that entry's `created_at`. A draft save, a reply, a diary save, a page save, and an entry that stores a Cosense page ID do not create a diary. A refused save does not call the helper.
+A successful public save of an article or a bookmark calls the same helper after the entry row is committed. The date is the `Asia/Tokyo` calendar date of that entry's `created_at`. A note save, a draft save, a reply, a diary save, a page save, and an entry that stores a Cosense page ID do not create a diary and do not replace one. A refused save does not call the helper.
 
 When no diary has that title, and the saved row is public, the helper stores one public diary. The title is that date. `publishedAt` and `created_at` are the commit time. The view path follows the article title rule. The body is one Markdown link per entry in the same-day list, in that list's order. The label and the path are the same-day link. A `]` or a line break in the label becomes a space. The helper does not send an activity. It does not write edges. Related pages read the body, including a path `/e/{id}`.
 

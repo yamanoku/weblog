@@ -295,26 +295,32 @@ Scenario: Reclassifying a stored page or a date-titled article does not send an 
 
 ### Ensure a dated diary
 
-As the owner, I want a public article, note, or bookmark to leave a diary for the Tokyo date of its `created_at` when that date has no diary yet, so that the diary page lists that day's entries and the pages linked from the diary.
+As the owner, I want a public article or bookmark to leave a diary for the Tokyo date of its `created_at` when that date has no diary yet, so that the diary page lists that day's entries and the pages linked from the diary.
 
 **Acceptance criteria:**
 
 Scenario: When a public article is the first entry of that date, the host stores a diary of page links
 
-- Given: The request is verified as the owner. No diary is titled `2026-11-26`. No public article, note, or bookmark has `created_at` on that Tokyo date.
+- Given: The request is verified as the owner. No diary is titled `2026-11-26`. No public article or bookmark has `created_at` on that Tokyo date.
 - When: The owner saves a public article whose `created_at` is `2026-11-25T15:00:00.000Z`. The title is `Alpha`. The view path is `Alpha`.
 - Then: The article is stored. A second entry is stored with kind diary, visibility public, and title `2026-11-26`. It stores no Cosense page ID. `publishedAt` and `created_at` are the commit time. The view path is `2026-11-26`. The body is `[Alpha](/Alpha)`. An unauthenticated GET `/2026-11-26` is 200. After the body, the heading is `当日書いたコンテンツ` and the link is Alpha. After that list, the heading is `関連ページ` and the link is Alpha. The home calendar for that month links that date to `/2026-11-26`. Alpha's public page lists this diary under `関連ページ`.
 
-Scenario: When a public note or bookmark is saved on a date with no diary, the host stores the same kind of diary
+Scenario: When a public bookmark is saved on a date with no diary, the host stores the same kind of diary
 
 - Given: No diary is titled with the Tokyo date of the new entry's `created_at`.
-- When: The owner saves a public note that is not a reply, or a public bookmark.
-- Then: That note or bookmark is stored. A public diary titled with that Tokyo date is stored. Its body is one Markdown link for each entry the same-day list includes, oldest `created_at` first, then ascending id. The link text and the path are that same-day link's text and target. A `]` or a line break in the text is stored as a space. The diary's view path follows the article title rule. A path `/e/{id}` is how an empty-title note is linked, and `関連ページ` on the diary lists that public note. The note does not list the diary when the note's title is empty.
+- When: The owner saves a public bookmark.
+- Then: That bookmark is stored. A public diary titled with that Tokyo date is stored. Its body is one Markdown link for each entry the same-day list includes, oldest `created_at` first, then ascending id. The link text and the path are that same-day link's text and target. A `]` or a line break in the text is stored as a space. The diary's view path follows the article title rule.
+
+Scenario: When a public note is saved, the host does not add it to the dated diary
+
+- Given: No diary is titled with the Tokyo date of the note's `created_at`. A second date already has a public diary whose body equals the generated link list.
+- When: The owner saves a public note that is not a reply, once on the date with no diary and once on the date that already has one.
+- Then: Each note is stored. The date that had no diary still has none. The existing diary keeps its body, title, visibility, `publishedAt`, `created_at`, and `updated_at`. Neither note is in that diary's same-day list.
 
 Scenario: When a later public entry is saved and the diary body is still the generated list, the host replaces the list
 
 - Given: The public diary titled with that date has a body equal to the generated link list. One public article is already in the list.
-- When: The owner saves another public article, note, or bookmark whose `created_at` falls on that Tokyo date.
+- When: The owner saves another public article or bookmark whose `created_at` falls on that Tokyo date.
 - Then: The diary title, visibility, `publishedAt`, and `created_at` stay. The body becomes the new generated list. `updated_at` is this commit time. The new entry is stored.
 
 Scenario: When the owner has changed the diary body, a later save does not replace it
@@ -332,13 +338,13 @@ Scenario: When a draft diary has that title, the host does not add another diary
 Scenario: When more than one diary has that title, the host does not add or change one
 
 - Given: Two diaries are titled `2026-11-26`.
-- When: The owner saves a public note whose `created_at` falls on that Tokyo date.
-- Then: The note is stored. Both diaries stay as they were.
+- When: The owner saves a public bookmark whose `created_at` falls on that Tokyo date.
+- Then: The bookmark is stored. Both diaries stay as they were.
 
-Scenario: A draft, a reply, a diary save, and a Cosense row do not ensure a diary
+Scenario: A draft, a reply, a diary save, a note, and a Cosense row do not ensure a diary
 
 - Given: No diary is titled with the Tokyo date of `created_at`.
-- When: The owner saves a draft article, or a reply, or a diary, or saves an entry that stores a Cosense page ID.
+- When: The owner saves a draft article, a reply, a diary, or a note, or saves an entry that stores a Cosense page ID.
 - Then: No diary titled with that date is created by this save.
 
 Scenario: When the save is refused, no diary is created

@@ -150,7 +150,7 @@ export function sameDayLinks(rows: readonly CalendarSource[], date: string): Sam
   return rows
     .filter((row) => {
       if (row.visibility !== "public") return false;
-      if (row.kind !== "article" && row.kind !== "note" && row.kind !== "bookmark") return false;
+      if (row.kind !== "article" && row.kind !== "bookmark") return false;
       if (row.inReplyToId) return false;
       if (!row.createdAt || !isoInstant.test(row.createdAt)) return false;
       return row.createdAt >= bounds.start && row.createdAt < bounds.end;

@@ -202,7 +202,7 @@ diary の一覧の削除は、選んだ diary の `diaryId` を POST `/edit?dele
 
 ### 公開保存で日付の diary を補う
 
-article、返信ではない note、bookmark の公開保存が成功したあと、同じ処理がエントリの行のあとに動く。日付は、そのエントリの `created_at` を `Asia/Tokyo` の暦日にした値である。draft の保存、返信、diary の保存、page の保存、Cosense のページ ID を保存したエントリは、diary を作らない。拒否した保存は、この処理を呼ばない。
+article または bookmark の公開保存が成功したあと、同じ処理がエントリの行のあとに動く。日付は、そのエントリの `created_at` を `Asia/Tokyo` の暦日にした値である。note の保存、draft の保存、返信、diary の保存、page の保存、Cosense のページ ID を保存したエントリは、diary を作らず、置き換えもしない。拒否した保存は、この処理を呼ばない。
 
 そのタイトルの diary が無く、保存した行が public のとき、公開 diary を一つ保存する。タイトルはその日付である。`publishedAt` と `created_at` は保存した時刻である。閲覧用パスは article のタイトルの規則に従う。本文は、当日分のエントリごとに Markdown のリンクを一つ、その一覧の順に置く。表示とパスは、当日分のリンクと同じである。表示の `]` と改行は空白にする。活動は送らない。辺は書かない。関連ページは本文を読む。パス `/e/{id}` も含む。
 

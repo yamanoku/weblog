@@ -196,7 +196,7 @@ Worker は、タイトルより前に次のパスを一致させる。比較キ�
 
 当日分は、タイトルが実在する `YYYY-MM-DD` である diary の HTML に足す。位置は `article.entry-article` の中であり、`.entry-body` のあとである。所有者の edit リンクは、本文の前の見出しの中にある。見出しは `h2` で、文字は `当日書いたコンテンツ` である。リンクは `ul` の各 `li` に一つである。該当が無いときは、この `h2` と `ul` は出さない。
 
-範囲は、その日付の東京 00:00 以上、翌日の東京 00:00 未満である。保存された `created_at` は `Date.toISOString()` の形である。境界もその形の文字列にし、`created_at >= ? AND created_at < ?` で比べる。この範囲は索引 `entries_created_at` を使う。形が `YYYY-MM-DDTHH:mm:ss.sssZ` でない行は、この一覧に入れない。条件は `visibility = 'public'`、kind が `article`、`note`、`bookmark` のいずれか、`in_reply_to_id` が NULL、`cosense_page_id` が NULL である。順序は `created_at` の昇順、次に `id` の昇順である。href は `view_path` があり、無ければ `/e/{id}` である。文字は、空でないタイトルであり、空のときは正規 URL である。本文は描かない。
+範囲は、その日付の東京 00:00 以上、翌日の東京 00:00 未満である。保存された `created_at` は `Date.toISOString()` の形である。境界もその形の文字列にし、`created_at >= ? AND created_at < ?` で比べる。この範囲は索引 `entries_created_at` を使う。形が `YYYY-MM-DDTHH:mm:ss.sssZ` でない行は、この一覧に入れない。条件は `visibility = 'public'`、kind が `article` または `bookmark`、`in_reply_to_id` が NULL、`cosense_page_id` が NULL である。note は入れない。順序は `created_at` の昇順、次に `id` の昇順である。href は `view_path` があり、無ければ `/e/{id}` である。文字は、空でないタイトルであり、空のときは正規 URL である。本文は描かない。
 
 公開 HTML の読取元は、これまでと同じである。`vp dev` はメモリ上のカタログだけを読む。`vp preview` と配備した Worker は D1 だけを読む。
 

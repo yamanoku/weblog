@@ -30,9 +30,10 @@
 //   Create stores one entry and a fixed id. Empty title, missing bookmark URL,
 //     and a public empty body store nothing. A note may have an empty title.
 //     A bookmark may be public with an empty body.   "Create an entry", "Writes"
-//   A public article, note, or bookmark that is not a reply also ensures slot 3,
-//     the generated day diary, when slots 1 and 2 hold no diary. Slot 3's body
-//     stays 1 until editDayDiary. A later write does not replace that body.
+//   A public article or bookmark that is not a reply also ensures slot 3,
+//     the generated day diary, when slots 1 and 2 hold no diary. A note does
+//     not. Slot 3's body stays 1 until editDayDiary. A later write does not
+//     replace that body.
 //     Another owner-chosen entry's body stays.       "Ensure a dated diary"
 //   A later write replaces the fields and keeps the id. A title change keeps
 //     the id and records the old title. Another entry's body stays, except the
@@ -177,7 +178,7 @@ module ownerWriting {
 
   pure def qualifies(e: Entry): bool =
     e.present and e.visibility == Public and e.replyTo == 0 and e.cosenseId == 0
-      and (e.kind == Article or e.kind == Note or e.kind == Bookmark)
+      and (e.kind == Article or e.kind == Bookmark)
 
   pure def isDiary(e: Entry): bool = e.present and e.kind == Diary
 

@@ -46,13 +46,13 @@ const reserved = new Set<string>(reservedTitles);
 // Local `vp dev` sample. Newest updatedAt first. These rows set no separate updatedAt,
 // so the order follows publishedAt. Tokyo noon is 03:00Z, so a day holds
 // an article at 15:00 JST (06:00Z), a note at 12:00 JST (03:00Z), and a bookmark at 09:00 JST (00:00Z).
-// Those three set createdAt to that instant so the 2026-11-21 diary lists them.
+// The article and the bookmark set createdAt so the 2026-11-21 diary lists them. The note does not.
 const sourceEntries: CatalogEntry[] = [
   {
     id: "entry-diary-20261121",
     title: "2026-11-21",
     kind: "diary",
-    body: "この日の日記です。同じ東京の日付に書いた article、note、bookmark を本文の下に並べます。",
+    body: "この日の日記です。同じ東京の日付に書いた article と bookmark を本文の下に並べます。",
     visibility: "public",
     deliverable: true,
     publishedAt: "2026-11-21T09:00:00.000Z",
