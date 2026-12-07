@@ -331,7 +331,7 @@ ol.dads-breadcrumb__list {
 .preview :is(img, video) {
   max-width: 100%;
   height: auto;
-  max-height: 350px;
+  max-height: 480px;
 }
 
 .site-main img.page-icon {
