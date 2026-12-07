@@ -156,6 +156,18 @@ export async function importAccessPublicKey(material: string): Promise<AccessPub
   return { keys: [{ kid: "", key }] };
 }
 
+export function accessTokenKid(header: string): string | null {
+  if (typeof header !== "string" || header.length === 0) return null;
+  const encodedHeader = header.split(".")[0];
+  if (encodedHeader === undefined || encodedHeader.length === 0) return null;
+  try {
+    const parsed = decodeJson(encodedHeader) as TokenHeader;
+    return typeof parsed.kid === "string" && parsed.kid.length > 0 ? parsed.kid : null;
+  } catch {
+    return null;
+  }
+}
+
 function keyForKid(publicKey: AccessPublicKey | null, kid: unknown): CryptoKey | null {
   const keys = publicKey?.keys;
   if (!Array.isArray(keys) || keys.length === 0) return null;

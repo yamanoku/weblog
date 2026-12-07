@@ -4,8 +4,10 @@ import {
   accessIssuer,
   decideEditAccess,
   editAccessDecision,
-  importAccessPublicKey,
+  editPathNeedsAccess,
+  loginPathNeedsAccess,
 } from "../access/edit-gate.ts";
+import { certificatesForToken } from "../access/team-certs.ts";
 import { readsDevCatalog } from "../store/read-source.ts";
 
 type EnvStore = { getStore?: () => unknown };
@@ -35,22 +37,22 @@ type AccessContext = {
   req: { header: (name: string) => string | undefined };
 };
 
-async function accessSettings(context: AccessContext) {
-  const material = readSetting(context, "ACCESS_PUBLIC_KEY");
-  let publicKey = null;
-  if (material.length > 0) {
-    try {
-      publicKey = await importAccessPublicKey(material);
-    } catch {
-      publicKey = null;
-    }
-  }
+async function fetchTeamCerts(url: string) {
+  const response = await fetch(url);
+  return { ok: response.ok, text: () => response.text() };
+}
+
+async function accessSettings(context: AccessContext, assertion: string) {
+  const teamDomain = readSetting(context, "ACCESS_TEAM_DOMAIN");
+  const now = Date.now();
+  const publicKey =
+    assertion.length > 0 ? await certificatesForToken(teamDomain, assertion, now, fetchTeamCerts) : null;
   return {
     ownerEmail: readSetting(context, "OWNER_EMAIL"),
-    issuer: accessIssuer(readSetting(context, "ACCESS_TEAM_DOMAIN")),
+    issuer: accessIssuer(teamDomain),
     audience: readSetting(context, "ACCESS_AUD"),
     publicKey,
-    now: Date.now(),
+    now,
   };
 }
 
@@ -63,18 +65,21 @@ function presentedAssertion(context: AccessContext): string {
 
 // Home-page note field. A missing or invalid JWT is not the owner. This does not reject the request.
 export async function verifiedOwner(context: AccessContext): Promise<boolean> {
+  const assertion = presentedAssertion(context);
   const decision = await decideEditAccess({
-    header: presentedAssertion(context),
-    ...(await accessSettings(context)),
+    header: assertion,
+    ...(await accessSettings(context, assertion)),
   });
   return decision.ok;
 }
 
 export default defineMiddleware(async (context, next) => {
+  const assertion = presentedAssertion(context);
+  const gated = loginPathNeedsAccess(context.req.path) || editPathNeedsAccess(context.req.path);
   const decision = await editAccessDecision(
     context.req.path,
-    presentedAssertion(context),
-    await accessSettings(context),
+    assertion,
+    await accessSettings(context, gated ? assertion : ""),
     { method: context.req.method, localPreview: readsDevCatalog() },
   );
   if (!decision.ok) {

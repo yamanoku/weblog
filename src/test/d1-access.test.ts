@@ -8,11 +8,13 @@ import { test } from "vitest";
 import {
   accessIssuer,
   accessAssertion,
+  accessTokenKid,
   decideEditAccess,
   editAccessDecision,
   localEditPreview,
   importAccessPublicKey,
 } from "../access/edit-gate.ts";
+import { certificatesForToken, clearTeamCertificateCache, teamCertificateUrl } from "../access/team-certs.ts";
 import { importWalkProject } from "../db/schema.ts";
 import { commitEntry } from "../store/entries.ts";
 
@@ -479,4 +481,46 @@ test("domain and pages stay free of the store and the Access check", () => {
   assert.match(readRoot("middleware/01.access.ts"), /editAccessDecision/);
   assert.match(readRoot("middleware/01.access.ts"), /readsDevCatalog\(\)/);
   assert.match(readRoot("middleware/01.access.ts"), /Cf-Access-Jwt-Assertion/);
+  assert.match(readRoot("middleware/01.access.ts"), /certificatesForToken/);
+  assert.equal(readRoot("middleware/01.access.ts").includes("ACCESS_PUBLIC_KEY"), false);
+  assert.match(readRoot("access/team-certs.ts"), /cdn-cgi\/access\/certs/);
+});
+
+test("login verification uses the current team certificate for the JWT kid", async () => {
+  clearTeamCertificateCache();
+  const current = await keyPair();
+  const previous = await keyPair();
+  const currentJwk = { ...(await crypto.subtle.exportKey("jwk", current.publicKey)), kid: "current", alg: "RS256" };
+  const previousJwk = {
+    ...(await crypto.subtle.exportKey("jwk", previous.publicKey)),
+    kid: "previous",
+    alg: "RS256",
+  };
+  const claims = { iss: issuer, aud: audience, exp: 1_700_000_060, email: ownerEmail };
+  const token = await signJwt(current.privateKey, claims, { alg: "RS256", typ: "JWT", kid: "current" });
+  assert.equal(accessTokenKid(token), "current");
+  let fetches = 0;
+  const keys = await certificatesForToken("team.example", token, now, async (url) => {
+    fetches += 1;
+    assert.equal(url, teamCertificateUrl("team.example"));
+    const body = fetches === 1
+      ? JSON.stringify({ keys: [previousJwk] })
+      : JSON.stringify({ keys: [previousJwk, currentJwk] });
+    return { ok: true, text: async () => body };
+  });
+  assert.equal(fetches, 2);
+  const decision = await decideEditAccess({ header: token, ...settings(keys) });
+  assert.equal(decision.ok, true);
+  assert.equal((await editAccessDecision("/login", token, settings(keys))).ok, true);
+
+  const again = await certificatesForToken("team.example", token, now + 1000, async () => {
+    throw new Error("cached");
+  });
+  assert.equal(again?.keys.some((item) => item.kid === "current"), true);
+  clearTeamCertificateCache();
+  const missing = await certificatesForToken("team.example", token, now, async () => ({
+    ok: false,
+    text: async () => "",
+  }));
+  assert.equal(missing, null);
 });
