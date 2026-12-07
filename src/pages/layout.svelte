@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from "svelte";
-  import { Link } from "@void/svelte";
+  import { Link, useNavigation } from "@void/svelte";
+  import { renderXPosts } from "../ui/x-embeds.ts";
   import "../styles/dads/global.css";
   import "../styles/dads/heading.css";
   import "../styles/dads/link.css";
@@ -21,7 +22,14 @@
   let { children } = $props();
 
   const year = new Date().getFullYear();
+  const navigation = useNavigation();
   let pathname = $state("");
+
+  // Idle means the new page is already in the document. pushState runs after that paint.
+  $effect(() => {
+    if (navigation.state !== "idle") return;
+    renderXPosts();
+  });
 
   onMount(() => {
     const sync = () => {
