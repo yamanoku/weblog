@@ -85,5 +85,9 @@
       font-weight: normal;
       color: var(--color-neutral-solid-gray-100);
     }
+
+    td:has([aria-current="date"]) {
+      border: 4px solid var(--color-neutral-solid-gray-700);
+    }
   }
 </style>
