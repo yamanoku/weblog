@@ -230,6 +230,7 @@ ol.dads-breadcrumb__list {
   }
 }
 
+.entry--bookmark .entry-body, 
 .entry--article .entry-body {
   gap: 1.5rem;
 }
@@ -252,13 +253,12 @@ ol.dads-breadcrumb__list {
   margin: 0;
   color: var(--color-neutral-solid-gray-800);
   line-height: 1.5;
-  font-size: inherit;
 }
 
-.entry--article .entry-body h1 { font-size: 2rem; }
-.entry--article .entry-body h2 { font-size: 1.5rem; }
-.entry--article .entry-body h3 { font-size: 1.25rem; }
-.entry--article .entry-body :is(h4, h5, h6) { font-size: 1.125rem; }
+.entry-body h1 { font-size: 2rem; }
+.entry-body h2 { font-size: 1.5rem; }
+.entry-body h3 { font-size: 1.25rem; }
+.entry-body :is(h4, h5, h6) { font-size: 1.125rem; }
 
 .entry-body :is(p, ul, pre, blockquote) {
   margin: 0;
