@@ -49,7 +49,7 @@ Worker は、タイトルの経路より前に固定の経路を一致させる�
 
 | 経路 | 役割 |
 | --- | --- |
-| `GET /` | 月のカレンダー。note 欄は所有者だけ。`page` は無視。 |
+| `GET /` | 月のカレンダー。note 欄は出さない。`page` は無視。 |
 | `GET /{タイトル}` | 公開エントリ。要件が空ページとするときは、空ページである。 |
 | `GET /e/{id}` | 正規 URL の HTML。下の Activity Streams の場合を除く。確認できた所有者は、draft もここで受け取る。確認できていない draft は、無いエントリと同じである。 |
 | `GET /login` | Cloudflare Access のログイン画面。確認できた応答は `/edit` と `/new` へ進むリンクを出し、draft の本文は含まない。 |
@@ -57,7 +57,7 @@ Worker は、タイトルの経路より前に固定の経路を一致させる�
 | `GET /new` | 記事、bookmark、note の作成フォーム。タブは一つずつ出す。一覧は無い。 |
 | `GET /edit/{id}` | その article、bookmark、または page の編集フォーム。note の ID は 404。 |
 | `POST /edit` | 送った公開状態で article を作成する。作成フォームの初期値は Public で、Draft も選べる。フォームは画像を何枚でも送れる。成功すると、そのエントリのページへ移る。 |
-| `POST /edit?note` | note 欄から公開の note を作成する。欄は本文と、画像を多くて 1 枚送る。成功すると GET `/e/{id}` へ移る。 |
+| `POST /edit?note` | GET `/new` の note の作成フォームから公開の note を作成する。フォームは本文と、画像を多くて 1 枚送る。成功すると GET `/e/{id}` へ移る。 |
 | `POST /edit?bookmark` | 送った公開状態で bookmark を作成する。作成フォームの初期値は Public で、Draft も選べる。フォームは画像を何枚でも送れる。成功すると、そのエントリのページへ移る。 |
 | `POST /edit/{id}` | その article、bookmark、または page を、画像も含めて更新する。page は種類と公開状態を維持する。成功すると、そのエントリのページへ移る。 |
 | `GET /edit/images/{id}` | 確認できた所有者向けの画像のバイト列。下書きも含む。 |

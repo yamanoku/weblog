@@ -49,7 +49,7 @@ These files live under `src/pages/`. The first response is HTML. After that, a m
 
 | Path | Role |
 | --- | --- |
-| `GET /` | A month calendar. Another month sets `month`. When the request is verified as the owner, the note field is under the navigation. An unverified response omits it. `page` is ignored. |
+| `GET /` | A month calendar. Another month sets `month`. The note field is absent. `page` is ignored. |
 | `GET /{title}` | Public entry HTML, or the empty page when the requirements say so. |
 | `GET /e/{id}` | HTML for the canonical URL when the request is not the Activity Streams case below. A verified owner also receives a draft here. An unverified draft matches a missing entry. |
 | `GET /login` | The Cloudflare Access login page. A verified response links to `/edit` and `/new` and includes no draft body. |
@@ -57,7 +57,7 @@ These files live under `src/pages/`. The first response is HTML. After that, a m
 | `GET /new` | Article, bookmark, and note create forms, one tab at a time. No lists. |
 | `GET /edit/{id}` | Edit form for that article, bookmark, or page. A note ID is 404. |
 | `POST /edit` | Create an article at the submitted visibility. The create form starts on Public and can select Draft. The form may send many images. Success redirects to that entry's page. |
-| `POST /edit?note` | Create a public note from the note field. The field sends the body and at most one image. Success redirects to GET `/e/{id}`. |
+| `POST /edit?note` | Create a public note from the note create form on GET `/new`. The form sends the body and at most one image. Success redirects to GET `/e/{id}`. |
 | `POST /edit?bookmark` | Create a bookmark at the submitted visibility. The create form starts on Public and can select Draft. The form may send many images. Success redirects to that entry's page. |
 | `POST /edit/{id}` | Update that article, bookmark, or page, including its images. A page keeps its kind and visibility. Success redirects to that entry's page. |
 | `GET /edit/images/{id}` | Image bytes for the verified owner, including a draft. |

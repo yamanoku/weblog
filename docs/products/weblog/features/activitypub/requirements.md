@@ -99,7 +99,7 @@ Scenario: When an entry becomes deliverable, followers are sent one Create
 
 Scenario: When a deliverable note has an image, the Note has one image attachment
 
-- Given: The owner stores a public note with one image from the home field. The entry becomes deliverable.
+- Given: The owner stores a public note with one image from the note create form. The entry becomes deliverable.
 - When: The host addresses the Create.
 - Then: The Note `attachment` has one item. Its type is Image. Its mediaType is the stored image type. Its url is the public image URL for that note. Its name is the alternative text stored with that note. `content` is HTML from the stored body and does not embed the image. A note with no image has no attachment. An article or a bookmark with images adds one Image for each, in stored order. `name` is the stored alternative text and is empty when the owner saved none. `content` does not embed that gallery. [Public reading](../public-reading/requirements.md) names that image URL.
 

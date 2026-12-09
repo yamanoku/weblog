@@ -99,7 +99,7 @@ Scenario: エントリが配送対象になった場合、フォロワーへ Cre
 
 Scenario: 配送対象の note に画像がある場合、Note は画像の添付を一つ持つ
 
-- Given: 所有者が、トップページの欄から画像を 1 枚付けた公開の note を保存する。そのエントリは配送対象になる。
+- Given: 所有者が、note の作成フォームから画像を 1 枚付けた公開の note を保存する。そのエントリは配送対象になる。
 - When: ホストが Create を宛先へ向ける。
 - Then: Note の `attachment` は項目を一つ持つ。型は Image である。mediaType は保存した画像の型である。url は、その note の公開画像 URL である。name は、その note と一緒に保存した代替テキストである。`content` は保存された本文から作る HTML であり、画像を埋め込まない。画像の無い note は `attachment` を持たない。画像を持つ article と bookmark は、保存した画像ごとに Image を一つ、保存した順で足す。name は保存した代替テキストであり、空で保存したときは空である。`content` はその一覧を埋め込まない。公開画像 URL は [公開閲覧](../public-reading/requirements.ja.md) が名付ける。
 

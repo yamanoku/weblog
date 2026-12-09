@@ -197,7 +197,8 @@ test("the home page is a month table and a dated diary lists the same day", () =
   assert.match(page, /aria-current=\{cell\.current \? "date" : undefined\}/);
   assert.match(page, /aria-label=\{cell\.accessibleName\}/);
   assert.match(page, /<time datetime=\{cell\.date\}/);
-  assert.match(page, /いまどうしてる？/);
+  assert.equal(page.includes("いまどうしてる？"), false);
+  assert.equal(page.includes("noteBody"), false);
   assert.equal(page.includes("entry-grid"), false);
   assert.equal(page.includes("cardBodyExcerpt"), false);
   assert.match(loader, /invalid_month/);

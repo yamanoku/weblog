@@ -65,13 +65,3 @@ export function noteDeleteId(value: unknown): { id: string } | { error: "not_fou
   return { id };
 }
 
-export function canonicalEntryUrl(id: string): string {
-  return `https://weblog.yamanoku.net/e/${id}`;
-}
-
-export function postedNoteUrl(
-  entry: { id: string; kind: string; visibility: string } | null,
-): { canonicalUrl: string } | null {
-  if (!entry || entry.kind !== "note" || entry.visibility !== "public") return null;
-  return { canonicalUrl: canonicalEntryUrl(entry.id) };
-}

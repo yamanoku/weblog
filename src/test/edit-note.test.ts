@@ -11,7 +11,6 @@ import {
   noteFromEditField,
   noteFromHomeField,
   orderedNoteThread,
-  postedNoteUrl,
   replyToField,
 } from "../domain/edit-note.ts";
 import {
@@ -71,12 +70,6 @@ test("an empty note field is refused and whitespace is kept", () => {
   assert.deepEqual(noteDeleteId({ noteId: "abc" }), { id: "abc" });
   assert.deepEqual(noteDeleteId({}), { error: "not_found" });
   assert.deepEqual(noteDeleteId({ noteId: "" }), { error: "not_found" });
-  assert.equal(postedNoteUrl(null), null);
-  assert.equal(postedNoteUrl({ id: "x", kind: "article", visibility: "public" }), null);
-  assert.equal(postedNoteUrl({ id: "x", kind: "note", visibility: "draft" }), null);
-  assert.deepEqual(postedNoteUrl({ id: "abc", kind: "note", visibility: "public" }), {
-    canonicalUrl: "https://weblog.yamanoku.net/e/abc",
-  });
 });
 
 test("the note field stores a public note and leaves the article list unchanged", async () => {
@@ -179,24 +172,16 @@ test("the edit screen lists notes and deletes only that note", async () => {
   sqlite.close();
 });
 
-test("the home page shows the note field to the owner and the edit screen keeps the list", () => {
+test("the home page omits the note field and the edit screen keeps the list", () => {
   const home = readFileSync(join(rootDir, "pages/index.svelte"), "utf8");
-  assert.match(home, /\{#if owner\}/);
-  assert.match(home, /いまどうしてる？/);
-  assert.match(home, /useForm\(\s*"\/edit\?note"/);
-  assert.match(home, /name="noteBody"/);
-  assert.match(home, /name="noteImage"/);
-  assert.match(home, /name="noteImageAlt"/);
-  assert.match(home, /代替テキスト/);
-  assert.match(home, /画像を添付/);
-  assert.match(home, /onpaste/);
-  assert.match(home, /noteForm\.errors\.noteBody/);
-  assert.match(home, /本文か画像を入れてください/);
+  assert.equal(home.includes("いまどうしてる？"), false);
+  assert.equal(home.includes("noteBody"), false);
+  assert.equal(home.includes("noteImage"), false);
   const homeServer = readFileSync(join(rootDir, "pages/index.server.ts"), "utf8");
-  assert.match(homeServer, /verifiedOwner\(/);
+  assert.equal(homeServer.includes("verifiedOwner("), false);
   assert.match(homeServer, /readsDevCatalog\(\)/);
-  assert.match(homeServer, /private, no-store/);
-  assert.match(homeServer, /postedNoteUrl\(/);
+  assert.equal(homeServer.includes("private, no-store"), false);
+  assert.equal(homeServer.includes("postedNoteUrl("), false);
   const page = readFileSync(join(rootDir, "pages/edit/index.svelte"), "utf8");
   assert.equal(page.includes("Post a note"), false);
   assert.equal(page.includes("noteBody"), false);
