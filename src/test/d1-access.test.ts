@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { URL, fileURLToPath } from "node:url";
 import Database from "better-sqlite3";
 import { drizzle } from "drizzle-orm/better-sqlite3";
 import { test } from "vitest";
@@ -84,8 +84,8 @@ function primaryKey(sqlite: SqliteDatabase, name: string) {
     .map((column) => column.name);
 }
 
-async function keyPair() {
-  return crypto.subtle.generateKey(
+async function keyPair(): Promise<CryptoKeyPair> {
+  const pair = await crypto.subtle.generateKey(
     {
       name: "RSASSA-PKCS1-v1_5",
       modulusLength: 2048,
@@ -95,6 +95,8 @@ async function keyPair() {
     true,
     ["sign", "verify"],
   );
+  if (!("privateKey" in pair)) throw new Error("expected an RSA key pair");
+  return pair;
 }
 
 function base64Url(bytes: Uint8Array | ArrayBuffer) {
@@ -251,8 +253,10 @@ test("commitEntry reads back the entries row it writes", async () => {
     visibility: "draft",
     bookmarkUrl: null,
     publishedAt: null,
+    createdAt: "2026-11-04T00:00:00Z",
     inReplyToId: null,
     threadRootId: null,
+    viewPath: null,
   });
   sqlite.close();
 });

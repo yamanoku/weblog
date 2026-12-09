@@ -28,6 +28,8 @@ type AccessJwk = {
   e?: string;
 };
 
+type RsaAccessJwk = AccessJwk & { kty: "RSA" };
+
 type TokenHeader = {
   alg?: unknown;
   kid?: unknown;
@@ -103,7 +105,7 @@ function audienceMatches(tokenAudience: unknown, configuredAudience: unknown): b
   return present.some((item) => wanted.includes(item));
 }
 
-function rsaVerificationKey(jwk: unknown): jwk is AccessJwk {
+function rsaVerificationKey(jwk: unknown): jwk is RsaAccessJwk {
   if (typeof jwk !== "object" || jwk === null) return false;
   const record = jwk as AccessJwk;
   return record.kty === "RSA" && (record.alg === "RS256" || record.alg == null);
@@ -115,7 +117,7 @@ function copiedBytes(bytes: Uint8Array): ArrayBuffer {
   return copy;
 }
 
-async function importRsaJwk(jwk: AccessJwk): Promise<CryptoKey> {
+async function importRsaJwk(jwk: RsaAccessJwk): Promise<CryptoKey> {
   return crypto.subtle.importKey(
     "jwk",
     jwk,

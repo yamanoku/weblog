@@ -60,7 +60,7 @@ function cacheRequest(key: string): Request {
 
 async function playerCache(): Promise<Cache | null> {
   try {
-    const storage = globalThis.caches;
+    const storage = caches;
     if (!storage || typeof storage.open !== "function") return null;
     return await storage.open(cacheName);
   } catch {

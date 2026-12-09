@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { URL, fileURLToPath } from "node:url";
 import { test } from "vitest";
 import { isReservedTitle } from "../domain/catalog.ts";
 
@@ -122,9 +122,11 @@ test("the shared page shell links the installable manifest and its icons", () =>
     (typeof manifest.short_name === "string" && manifest.short_name.length > 0);
   assert.equal(named, true);
 
-  assert.equal(typeof manifest.start_url, "string");
+  const startUrl = manifest.start_url;
+  assert.equal(typeof startUrl, "string");
+  if (typeof startUrl !== "string") return;
   const scope = new URL(manifest.scope ?? "./", manifestUrl);
-  const start = new URL(manifest.start_url, manifestUrl);
+  const start = new URL(startUrl, manifestUrl);
   assert.equal(start.origin, origin);
   assert.equal(start.pathname, "/");
   assert.equal(withinScope(start, scope), true);

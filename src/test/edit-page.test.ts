@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { URL, fileURLToPath } from "node:url";
 import Database from "better-sqlite3";
 import { drizzle } from "drizzle-orm/better-sqlite3";
 import { test } from "vitest";
@@ -144,7 +144,7 @@ test("a page can store an image without listing it as a note image under another
     "page-1",
     { title: "With image", body: `![alt](/note-images/${imageId})` },
     "2026-11-23T05:00:00.000Z",
-    [{ id: imageId, alt: "alt", image: accepted.image }],
+    [{ id: imageId, alt: "alt", image: accepted.image, og: false }],
     objects,
   );
   assert.equal("entry" in saved, true);

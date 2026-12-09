@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { URL, fileURLToPath } from "node:url";
 import Database from "better-sqlite3";
 import { drizzle } from "drizzle-orm/better-sqlite3";
 import { test } from "vitest";
@@ -427,7 +427,7 @@ test("a bookmark stores an image with an empty alt and delete removes it", async
       bookmarkUrl: "https://example.com/a",
       visibility: "public",
     },
-    [{ id: imageId, alt: "", image: accepted.image }],
+    [{ id: imageId, alt: "", image: accepted.image, og: false }],
     objects,
   );
   assert.equal("error" in saved, false);

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { URL, fileURLToPath } from "node:url";
 import { test } from "vitest";
 import { entryClass, entryKindClass } from "../domain/entry-kind-class.ts";
 
@@ -11,7 +11,7 @@ test("diary and article get their own class beside the shared layout class", () 
   assert.equal(entryKindClass("diary"), "entry--diary");
   assert.equal(entryKindClass("article"), "entry--article");
   assert.equal(entryKindClass("note"), "");
-  assert.equal(entryKindClass("bookmark"), "");
+  assert.equal(entryKindClass("bookmark"), "entry--bookmark");
   assert.equal(entryKindClass("page"), "");
   assert.equal(entryClass("entry-card", "diary"), "entry-card entry--diary");
   assert.equal(entryClass("entry-article", "article"), "entry-article entry--article");

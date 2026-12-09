@@ -4,7 +4,7 @@ const WIDGETS_SRC = "https://platform.x.com/widgets.js";
 
 type Twttr = {
   ready?: (fn: () => void) => void;
-  widgets?: { load?: (root?: ParentNode) => void };
+  widgets?: { load?: (root?: object) => void };
   _e?: Array<() => void>;
 };
 
@@ -25,9 +25,11 @@ export type XWidgetScript = {
   setAttribute(name: string, value: string): void;
 };
 
+const host = globalThis as { document?: XWidgetDocument } & XWidgetView;
+
 export function renderXPosts(
-  doc: XWidgetDocument | undefined = globalThis.document as XWidgetDocument | undefined,
-  view: XWidgetView | undefined = globalThis as XWidgetView,
+  doc: XWidgetDocument | undefined = host.document,
+  view: XWidgetView | undefined = host,
 ): void {
   if (!doc?.querySelector("blockquote.twitter-tweet") || !view) return;
   const scan = () => {
