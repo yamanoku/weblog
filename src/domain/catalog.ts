@@ -36,6 +36,7 @@ export const reservedTitles = [
   "note-images",
   "new",
   "login",
+  "search",
   ".well-known",
   "manifest.webmanifest",
   "default-og-image.png",
@@ -371,7 +372,7 @@ URL は本文とは別の列です。本文に URL を書き写して代わり�
     kind: "article",
     body: `閲覧パスは、タイトルの空白を \`_\` にしたものです。空のタイトルと、予約語にぶつかるタイトルには閲覧パスを付けません。公開の住所は \`/e/{id}\` だけです。
 
-予約している比較キーは \`e\`、\`edit\`、\`entries\`、\`tokens\`、\`feed\`、\`feed.xml\`、\`feed.json\`、\`users\`、\`gyazo\`、\`note-images\`、\`new\`、\`login\`、\`.well-known\`、\`manifest.webmanifest\`、\`default-og-image.png\` です。
+予約している比較キーは \`e\`、\`edit\`、\`entries\`、\`tokens\`、\`feed\`、\`feed.xml\`、\`feed.json\`、\`users\`、\`gyazo\`、\`note-images\`、\`new\`、\`login\`、\`search\`、\`.well-known\`、\`manifest.webmanifest\`、\`default-og-image.png\` です。
 
 古いパスは、今の閲覧パスへ 301 します。閲覧パスが無いときは正規 URL です。`,
     visibility: "public",
@@ -603,6 +604,11 @@ export function catalogRelatedPages(entry: { id: string; title: string; body: st
 
 export function publicEntries(): CatalogEntry[] {
   return entries.filter((entry) => entry.visibility === "public");
+}
+
+// Local `vp dev` title search. Includes drafts so the match can reject them.
+export function catalogSearchRows(): CatalogEntry[] {
+  return entries;
 }
 
 export function publicArticles(): CatalogEntry[] {

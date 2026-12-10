@@ -1,0 +1,1 @@
+CREATE INDEX `entries_search_title` ON `entries` (`visibility`, `kind`, `updated_at`, `id`, `title`, `view_path`) WHERE `visibility` = 'public' AND `in_reply_to_id` IS NULL AND `kind` IN ('article', 'diary', 'note', 'bookmark');

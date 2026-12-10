@@ -185,6 +185,7 @@ test("pages render the shipped mock and leave reserved keys off the title entry"
     "note-images",
     "new",
     "login",
+    "search",
     ".well-known",
     "manifest.webmanifest",
     "default-og-image.png",

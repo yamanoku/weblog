@@ -17,7 +17,9 @@
   import "../styles/dads/disclosure.css";
   import "../styles/dads/utility-link.css";
   import "../styles/dads/table.css";
+  import "../styles/dads/search-box.css";
   import "../styles/site.css";
+  import TitleSearch from "../ui/title-search.svelte";
 
   let { children } = $props();
 
@@ -81,6 +83,7 @@
     </svg>
     <span>ウェブログ</span>
   </p>
+  <TitleSearch />
   <nav class="site-nav" aria-label="ヘッダー">
     <Link class="dads-link" href="/login" aria-current={here("/login")}>ログイン</Link>
   </nav>

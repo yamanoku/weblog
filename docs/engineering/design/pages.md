@@ -23,13 +23,13 @@ The requirements linked above. One Void application serves this host. The screen
 
 ## Implementation approach
 
-The deliverable is one map for the paths the requirements already name. [Install](../../products/weblog/features/install/requirements.md) adds the manifest and its icons. This design adds no other path.
+The deliverable is one map for the paths the requirements already name. [Install](../../products/weblog/features/install/requirements.md) adds the manifest and its icons. [Title search](../../products/weblog/features/search/requirements.md) adds `GET /search` and `GET /search/suggest`.
 
 [Pages Routing](https://void.cloud/guide/pages-routing/overview) starts when a `pages/` directory exists. It can live alongside `routes/`. The first request for a page receives rendered HTML. Later navigation on this host runs the loader and updates the page without reloading the document. Public HTML and the edit screen use that mode. The screen adapter is `@void/svelte`. This app does not export `ssr = false`. Void `sourceDir` is `src`, so those directories are `src/pages/` and `src/routes/`. `npm run dev`, `npm run build`, and deploy run from the repository root. `void.config.ts`, `vite.config.ts`, and `package.json` stay there.
 
 A path whose response is not an HTML page stays under `src/routes/`. Feeds, image bytes, Activity Streams, and the owner JSON API are those paths. A loader calls the domain and returns props. An action calls the same write operation as the CLI. The domain does not import Svelte or `void/db`. Page files do not import `void/db`.
 
-The Worker matches a fixed path before a title path. A title is one path segment. Owner writing reserves these comparison keys, so a title does not take their URL: `e`, `edit`, `entries`, `tokens`, `feed`, `feed.xml`, `feed.json`, `users`, `gyazo`, `note-images`, `.well-known`, `manifest.webmanifest`, and `default-og-image.png`. `GET /pages` is not a Svelte page. It is the title path for the comparison key `pages`.
+The Worker matches a fixed path before a title path. A title is one path segment. Owner writing reserves these comparison keys, so a title does not take their URL: `e`, `edit`, `entries`, `tokens`, `feed`, `feed.xml`, `feed.json`, `users`, `gyazo`, `note-images`, `new`, `login`, `search`, `.well-known`, `manifest.webmanifest`, and `default-og-image.png`. `GET /pages` is not a Svelte page. It is the title path for the comparison key `pages`.
 
 ## Architecture and sequence diagrams
 
@@ -53,6 +53,7 @@ These files live under `src/pages/`. The first response is HTML. After that, a m
 | `GET /{title}` | Public entry HTML, or the empty page when the requirements say so. |
 | `GET /e/{id}` | HTML for the canonical URL when the request is not the Activity Streams case below. A verified owner also receives a draft here. An unverified draft matches a missing entry. |
 | `GET /login` | The Cloudflare Access login page. A verified response links to `/edit` and `/new` and includes no draft body. |
+| `GET /search` | Title search results. `q` is the fragment and `page` is the page. The behavior is [Title search](../../products/weblog/features/search/requirements.md). |
 | `GET /edit` | Lists of stored diaries, articles, bookmarks, and notes. A form posts to `POST /edit/tokens` and does not show a token value. No create form and no note field. |
 | `GET /new` | Article, bookmark, and note create forms, one tab at a time. No lists. |
 | `GET /edit/{id}` | Edit form for that article, bookmark, or page. A note ID is 404. |
@@ -75,6 +76,7 @@ These handlers live under `routes/`. They are outside the browser move between S
 
 | Path | Role |
 | --- | --- |
+| `GET /search/suggest` | JSON title suggestions for `q`. An empty `q` returns no items and does not read titles. The behavior is [Title search](../../products/weblog/features/search/requirements.md). |
 | `GET /feed.xml` | Atom for every deliverable entry. |
 | `GET /feed.json` | JSON Feed for the same entries. |
 | `GET /feed/articles.xml` | Atom for articles. |
@@ -117,7 +119,7 @@ This design adds no stored record. A page receives props from its loader. It doe
 
 Access covers `/login`. The Worker returns 404 for an unverified `/edit`, `/edit/*`, `/new`, or `/new/*`. Public HTML, feeds, WebFinger, both inboxes, and `/entries` stay outside that login. The credentials for each path stay in the requirements linked above.
 
-Every HTML page uses the shared header. That header links to GET `/login`. The link text is ログイン. On GET `/login` the link is the current page.
+Every HTML page uses the shared header. That header shows the mark, then the title-search form, then a link to GET `/login`. The link text is ログイン. On GET `/login` the link is the current page. The form's behavior is [Title search](../../products/weblog/features/search/requirements.md).
 
 ## Security considerations
 

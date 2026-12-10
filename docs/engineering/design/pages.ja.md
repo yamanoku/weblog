@@ -23,13 +23,13 @@
 
 ## 実装方針
 
-成果物は、要件が既に名付けた経路の一覧である。[インストール](../../products/weblog/features/install/requirements.ja.md) は、マニフェストとそのアイコンを足す。この設計は、それ以外の経路を足さない。
+成果物は、要件が既に名付けた経路の一覧である。[インストール](../../products/weblog/features/install/requirements.ja.md) は、マニフェストとそのアイコンを足す。[タイトル検索](../../products/weblog/features/search/requirements.ja.md) は、`GET /search` と `GET /search/suggest` を足す。
 
 [ページルーティング](https://void.cloud/guide/pages-routing/overview) は、`pages/` があると始まると説明している。`routes/` と並べて置ける。ページの最初の要求は、描画された HTML を受け取る。このホスト内の後の移動は、ローダを実行し、文書を読み直さずにページを更新する。公開 HTML と編集画面は、そのモードを使う。画面のアダプタは `@void/svelte` である。このアプリは `ssr = false` を出さない。Void の `sourceDir` は `src` である。これらのディレクトリは `src/pages/` と `src/routes/` である。`npm run dev`、`npm run build`、デプロイは、リポジトリのルートから実行する。`void.config.ts`、`vite.config.ts`、`package.json` は、そこに残す。
 
 HTML のページでない経路は `src/routes/` に置く。フィード、画像のバイト列、Activity Streams、所有者向けの JSON API がそれである。ローダはドメインを呼び、props を返す。action は、CLI と同じ書き込み処理を呼ぶ。ドメインは Svelte を import しない。ドメインは `void/db` を import しない。ページのファイルは `void/db` を import しない。
 
-Worker は、タイトルの経路より前に固定の経路を一致させる。タイトルはパス要素一つである。所有者の書き込みは、次の比較キーを予約する。タイトルは、その URL を取らない。前半のキーは `e`、`edit`、`entries`、`tokens`、`feed`、`feed.xml`、`feed.json` である。残りのキーは `users`、`gyazo`、`note-images`、`.well-known`、`manifest.webmanifest`、`default-og-image.png` である。`GET /pages` は Svelte のページではない。比較キー `pages` のタイトルパスである。
+Worker は、タイトルの経路より前に固定の経路を一致させる。タイトルはパス要素一つである。所有者の書き込みは、次の比較キーを予約する。タイトルは、その URL を取らない。前半のキーは `e`、`edit`、`entries`、`tokens`、`feed`、`feed.xml`、`feed.json` である。残りのキーは `users`、`gyazo`、`note-images`、`new`、`login`、`search`、`.well-known`、`manifest.webmanifest`、`default-og-image.png` である。`GET /pages` は Svelte のページではない。比較キー `pages` のタイトルパスである。
 
 ## アーキテクチャ・シーケンス図
 
@@ -53,6 +53,7 @@ Worker は、タイトルの経路より前に固定の経路を一致させる�
 | `GET /{タイトル}` | 公開エントリ。要件が空ページとするときは、空ページである。 |
 | `GET /e/{id}` | 正規 URL の HTML。下の Activity Streams の場合を除く。確認できた所有者は、draft もここで受け取る。確認できていない draft は、無いエントリと同じである。 |
 | `GET /login` | Cloudflare Access のログイン画面。確認できた応答は `/edit` と `/new` へ進むリンクを出し、draft の本文は含まない。 |
+| `GET /search` | タイトル検索の一覧。`q` は一部、`page` はページである。振る舞いは [タイトル検索](../../products/weblog/features/search/requirements.ja.md) にある。 |
 | `GET /edit` | 保存済みの diary、article、bookmark、note の一覧。`POST /edit/tokens` へ送るフォームがあり、トークンの値は出さない。作成フォームと note 欄は無い。 |
 | `GET /new` | 記事、bookmark、note の作成フォーム。タブは一つずつ出す。一覧は無い。 |
 | `GET /edit/{id}` | その article、bookmark、または page の編集フォーム。note の ID は 404。 |
@@ -75,6 +76,7 @@ Worker は、タイトルの経路より前に固定の経路を一致させる�
 
 | 経路 | 役割 |
 | --- | --- |
+| `GET /search/suggest` | `q` のタイトル候補の JSON。空の `q` は項目を返さず、タイトルを読まない。振る舞いは [タイトル検索](../../products/weblog/features/search/requirements.ja.md) にある。 |
 | `GET /feed.xml` | 配送対象すべての Atom。 |
 | `GET /feed.json` | 同じ対象の JSON Feed。 |
 | `GET /feed/articles.xml` | 記事の Atom。 |
@@ -117,7 +119,7 @@ Worker は、タイトルの経路より前に固定の経路を一致させる�
 
 Access が覆うのは `/login` である。確認できない `/edit`、`/edit/*`、`/new`、`/new/*` は、Worker が 404 にする。公開 HTML、フィード、WebFinger、どちらの inbox、`/entries` も、そのログインの外である。各経路の資格は、上の要件に残す。
 
-HTML のページは、共通のヘッダーを使う。そのヘッダーは GET `/login` へリンクする。リンクの文字は「ログイン」である。GET `/login` では、そのリンクが現在のページである。
+HTML のページは、共通のヘッダーを使う。そのヘッダーは、印、タイトル検索のフォーム、GET `/login` へのリンクの順である。リンクの文字は「ログイン」である。GET `/login` では、そのリンクが現在のページである。フォームの振る舞いは [タイトル検索](../../products/weblog/features/search/requirements.ja.md) にある。
 
 ## セキュリティ上の留意事項
 

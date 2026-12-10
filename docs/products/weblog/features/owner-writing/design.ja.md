@@ -102,7 +102,7 @@ sequenceDiagram
 
 閲覧用パスの比較キーは、正規化後のタイトルの空白を `_` に変えた文字列である。百分率符号化は URL を出すときだけ行う。符号化前のキーが同じタイトルは衝突である。衝突したエントリの `view_path` は NULL にし、公開 URL は正規 URL だけにする。
 
-次の比較キーは、API、編集画面、Gyazo 画像、人間向けフィード、インストールのマニフェスト、article の既定の共有画像に使う。タイトルの比較キーがこれらと一致するときも、閲覧用パスは作らない。`manifest.webmanifest` は、[インストール](../install/requirements.ja.md) がそのパスで返す文書である。`default-og-image.png` は、[公開閲覧](../public-reading/requirements.ja.md) がそのパスで返す PNG である。
+次の比較キーは、API、編集画面、Gyazo 画像、人間向けフィード、インストールのマニフェスト、article の既定の共有画像、タイトル検索に使う。タイトルの比較キーがこれらと一致するときも、閲覧用パスは作らない。`manifest.webmanifest` は、[インストール](../install/requirements.ja.md) がそのパスで返す文書である。`default-og-image.png` は、[公開閲覧](../public-reading/requirements.ja.md) がそのパスで返す PNG である。`search` は、[タイトル検索](../search/requirements.ja.md) がそのパスで返す一覧ページである。
 
 - `e`
 - `edit`
@@ -116,6 +116,7 @@ sequenceDiagram
 - `note-images`
 - `new`
 - `login`
+- `search`
 - `.well-known`
 - `manifest.webmanifest`
 - `default-og-image.png`

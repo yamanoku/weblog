@@ -3,6 +3,7 @@
 The CSS files in this directory are copied from
 https://github.com/digital-go-jp/design-system-example-components-html
 (commit files as fetched on 2026-11-21).
+`search-box.css` was copied from that repository on 2026-12-10.
 
 MIT License
 

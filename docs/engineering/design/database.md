@@ -84,6 +84,7 @@ Read indexes, and they do not replace the unique `view_path` or the edge and pas
 - `entries_thread` on `(thread_root_id, created_at, id)`
 - `entries_visibility_title` on `(visibility, title)`. Title equality, `title IN (...)`, and a title range that also name `visibility` use this index. `entries_titles` starts at `updated_at`, so it does not serve those predicates. A path read looks up `view_path` first and `title` second. It does not combine those two predicates with `OR`, because that plan reads every row of the named visibility.
 - `entries_created_at` on `(created_at, id)`. A `created_at` range uses this index.
+- `entries_search_title` on `(visibility, kind, updated_at, id, title, view_path)` where `visibility = 'public'`, `in_reply_to_id` is null, and `kind` is `article`, `diary`, `note`, or `bookmark`. A title-fragment read selects those columns and does not read `body`.
 
 Inbound related-page lookup still uses `instr` on `entries.body`. A b-tree index does not serve that predicate. An FTS5 trigram index of the stored bodies would, and the bodies are about 8 MB. Building that index writes one row per trigram, which is more than the free daily row-write allowance, so this design does not add it.
 
