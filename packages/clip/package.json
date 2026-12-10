@@ -3,6 +3,6 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
-  "description": "Separate package that clips one article, one tweet, and one YouTube video. Sources: article, tweet, youtube.",
+  "description": "Separate package that opens the weblog bookmark form for the active tab.",
   "main": "extension.js"
 }

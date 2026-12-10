@@ -2,21 +2,13 @@ import { URL } from "node:url";
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
 
-type OwnerWrite = {
-  kind: string;
-  bookmarkUrl: string;
-  title: string;
-  body: string;
-  visibility: string;
-};
-
 type WeblogClip = {
-  clipSource: (fixture: unknown) => { ownerWrite: OwnerWrite | null };
+  bookmarkFormHref: (page: unknown) => { href?: string; refusal?: string };
 };
 
 const script = readFileSync(new URL("./extension.js", import.meta.url), "utf8");
 const window: { weblogClip?: WeblogClip } = {};
-const context = vm.createContext({ window });
+const context = vm.createContext({ window, encodeURIComponent });
 vm.runInContext(script, context, { filename: "extension.js" });
 if ("module" in context || "require" in context) {
   throw new Error("browser script saw Node loaders");
@@ -25,22 +17,19 @@ if ("module" in context || "require" in context) {
 const clip = window.weblogClip;
 if (!clip) throw new Error("window.weblogClip missing");
 const fixture = JSON.parse(readFileSync(new URL("./fixtures/article.json", import.meta.url), "utf8")) as {
-  url: string;
   title: string;
-  body: string;
-  visibility: string;
+  url: string;
 };
-const first = clip.clipSource(fixture);
-const second = clip.clipSource(fixture);
-const encoded = JSON.stringify(first);
-if (encoded !== JSON.stringify(second)) {
-  throw new Error("transform changed between launches");
+const first = clip.bookmarkFormHref(fixture);
+const second = clip.bookmarkFormHref(fixture);
+if (first.href !== second.href || !first.href) {
+  throw new Error("form URL changed between launches");
 }
-const payload = first.ownerWrite;
-if (!payload || payload.kind !== "bookmark" || payload.bookmarkUrl !== fixture.url || payload.title !== fixture.title || payload.body !== fixture.body || payload.visibility !== fixture.visibility) {
-  throw new Error(`payload missing ${encoded}`);
+const target = new URL(first.href);
+if (target.origin !== "https://weblog.yamanoku.net" || target.pathname !== "/new") {
+  throw new Error(`form URL missing ${first.href}`);
 }
-if (payload.body.includes(fixture.url)) {
-  throw new Error("bookmark URL was copied into the body");
+if (target.searchParams.get("title") !== fixture.title || target.searchParams.get("url") !== fixture.url) {
+  throw new Error(`form fields missing ${first.href}`);
 }
-process.stdout.write(`${encoded}\n`);
+process.stdout.write(`${first.href}\n`);

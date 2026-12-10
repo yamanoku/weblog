@@ -5,19 +5,19 @@
   import NoteComposer from "../../ui/note-composer.svelte";
   import Breadcrumb from "../../ui/breadcrumb.svelte";
 
-  let { presetTitle = "", diaryTitle = "" } = $props();
+  let { presetTitle = "", diaryTitle = "", presetBookmarkTitle = "", presetBookmarkUrl = "" } = $props();
 
   const diaryForm = useForm("/edit?diary", { title: diaryTitle, body: "", visibility: "public" });
   const articleForm = useForm("/edit", { title: presetTitle, body: "", visibility: "public", posted: "" });
   const bookmarkForm = useForm("/edit?bookmark", {
-    title: "",
+    title: presetBookmarkTitle,
     body: "",
-    bookmarkUrl: "",
+    bookmarkUrl: presetBookmarkUrl,
     visibility: "public",
     posted: "",
   });
   let createTab = $state<"diary" | "entry" | "bookmark" | "note">(
-    presetTitle.trim().length > 0 ? "entry" : "diary",
+    presetBookmarkUrl.trim().length > 0 ? "bookmark" : presetTitle.trim().length > 0 ? "entry" : "diary",
   );
   let diaryBody = $state<HTMLTextAreaElement | null>(null);
   let articleBody = $state<HTMLTextAreaElement | null>(null);

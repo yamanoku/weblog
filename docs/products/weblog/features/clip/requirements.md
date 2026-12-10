@@ -4,89 +4,69 @@
 
 ## About this document
 
-The owner clips one article, one tweet (one X post), or one YouTube video from a package separate from the Worker application. The owner chose a bookmark: an external URL plus a plain-text comment. The package builds that payload from the fixture and submits it with the owner's existing CLI token. The parent product is [weblog.yamanoku.net](../../product.md).
+The owner clips the page open in the browser from a package separate from the Worker application. The package reads that page's title and URL, which the browser already holds, and opens the bookmark fields on the create screen. The owner saves with the existing bookmark form. The parent product is [weblog.yamanoku.net](../../product.md).
 
 ### Scope
 
 - A clip package separate from the Worker application
-- One article, one tweet, and one YouTube video, named by the fixture
-- The bookmark payload for those sources: title, body, visibility, and URL
-- Submit of that payload with the owner's CLI token
-- The rule that a submit without that token stores no entry
+- The title and URL of the page in the active tab
+- Opening the bookmark fields on GET `/new` with those two values
+- Leaving the save to the existing bookmark form in [Owner writing](../owner-writing/requirements.md)
 
 ### Out of scope
 
-- A new entry kind, a new feed, and a new ActivityPub object type. Kinds, the plain-text body, and the bookmark URL field stay in [Owner writing](../owner-writing/requirements.md).
-- Posting into an existing Mastodon or Misskey. The parent product already excludes that.
-- Live fetching of an article, of X, or of YouTube, including oEmbed credentials and transcript download.
-- An author, a transcript, a thumbnail, a video id, or an oEmbed document.
-- Classifying a URL as an article, a tweet, or a YouTube video. The fixture names the source.
-- Publishing the package to a browser store.
-- Browser authentication after Access is removed. That question stays in [Owner writing](../owner-writing/requirements.md). This feature uses the CLI token the owner chose for the extension.
-- A new paid Cloudflare runtime.
-- Following other actors, replies, boosts, favorites, and WebMention.
+- A new entry kind, a new feed, and a new ActivityPub object type
+- Posting into an existing Mastodon or Misskey
+- Fetching the page body, oEmbed, a transcript, an author, a thumbnail, or a video id
+- Classifying the URL as an article, a tweet, or a YouTube video
+- Publishing the package to a browser store
+- A new write route, a CLI token check, and browser authentication after Access is removed
+- A new paid Cloudflare runtime
+- Following other actors, replies, boosts, favorites, and WebMention
 
 ## User stories
 
-### Clip a noticed source
+### Clip the open page
 
-As the owner, I want to clip one article, one tweet, or one YouTube video from a separate package so that the host stores it as a bookmark under the same write rules as my other entries.
+As the owner, I want a separate package to open the bookmark form for the page I am looking at, so that I save it with the same form I already use.
 
 **Acceptance criteria:**
 
-Scenario: When an article fixture has the bookmark fields, the package returns a bookmark payload
+Scenario: When the active tab is an http or https page, the package opens the bookmark form
 
-- Given: The fixture names the source `article`. It includes a non-empty external URL, a title, a plain-text body, and visibility `public`. The package does not fetch a network.
-- When: The owner transforms that fixture.
-- Then: The result names the source `article`. The payload kind is `bookmark`. The title is the fixture title after the owner-writing normalization. The body is the fixture body. The visibility is `public`. The bookmark URL is the fixture URL and is separate from the body. The body does not gain that URL.
+- Given: The active tab has a non-empty title and an `http` or `https` URL. The owner is looking at that tab. The package does not fetch the page body.
+- When: The owner invokes the package.
+- Then: A tab opens at `https://weblog.yamanoku.net/new` with the query names `title` and `url`. `title` is the tab title after trimming both ends and collapsing each run of whitespace to one space. `url` is the tab URL after trimming both ends. The create screen selects the bookmark fields. Those fields show that title and that URL. The comment is empty. Visibility is Public. The posted day is empty. The article title field is empty. The package stores no entry.
 
-Scenario: When a tweet fixture has the bookmark fields, the package returns a bookmark payload
+Scenario: When the same page is clipped twice, the opened URL matches
 
-- Given: The fixture names the source `tweet`. It includes a non-empty external URL, a title, a plain-text body, and visibility `public`. The package does not fetch a network.
-- When: The owner transforms that fixture.
-- Then: The result names the source `tweet`. The payload kind is `bookmark`. The title, body, visibility, and bookmark URL follow the same rules as an article clip. The body does not gain the URL.
+- Given: One tab has a title and an `http` or `https` URL.
+- When: The owner invokes the package twice for that tab.
+- Then: Both opened URLs are the same string. The package adds no clock time and no random value.
 
-Scenario: When a YouTube fixture has the bookmark fields, the package returns a bookmark payload
+Scenario: When the tab URL is not http or https, the package opens no tab
 
-- Given: The fixture names the source `youtube`. It includes a non-empty external URL, a title, a plain-text body, and visibility `draft` or `public`. The package does not fetch a network.
-- When: The owner transforms that fixture.
-- Then: The result names the source `youtube`. The payload kind is `bookmark`. The title, body, visibility, and bookmark URL follow the same rules as an article clip. The body does not gain the URL.
+- Given: The tab URL is missing, is not a string, is empty after trimming, or does not start with `http://` or `https://`.
+- When: The owner invokes the package.
+- Then: No tab opens. The refusal is `missing_bookmark_url`. The package stores no entry.
 
-Scenario: When the owner submits the payload with the CLI token, the host stores the bookmark
+Scenario: When the page title is empty, the bookmark form still opens
 
-- Given: A transform result for `article`, `tweet`, or `youtube` has a bookmark payload. The submit presents the owner's CLI token. The entry list has some length.
-- When: The owner submits that result.
-- Then: The entry list gains one bookmark. The stored fields are kind `bookmark`, the payload title, the payload body, the payload visibility, and the payload bookmark URL. The token is not a stored field.
+- Given: The tab URL is `http` or `https`. The title is missing or empty after the whitespace normalization.
+- When: The owner invokes the package.
+- Then: The bookmark form opens with that URL and an empty title. The host still refuses a save whose title is empty, as [Owner writing](../owner-writing/requirements.md) already states.
 
-Scenario: When the same fixture is transformed twice, the payloads have the same content
+Scenario: When the opened form is saved, the host stores a bookmark
 
-- Given: One fixture names `article`, `tweet`, or `youtube` and includes the bookmark fields.
-- When: The owner transforms that fixture twice.
-- Then: The two results have the same source and the same bookmark payload.
+- Given: The bookmark form was opened by the package. It shows the page title and the page URL. The comment is empty. Visibility is Public.
+- When: The owner saves that form.
+- Then: The host stores one bookmark under the existing bookmark create. An empty public comment is stored. The URL stays out of the comment body. The package does not send that save.
 
-Scenario: When the source is outside the three, the package returns no payload
+Scenario: When `/new` has a title and no url, the article form stays selected
 
-- Given: The fixture omits `source`, or `source` is a string other than `article`, `tweet`, or `youtube`.
-- When: The owner transforms that fixture.
-- Then: The result names no source and has no bookmark payload. A later submit stores no entry.
-
-Scenario: When a bookmark field is refused by owner writing, the package returns no payload
-
-- Given: The fixture names one of the three sources.
-- When: The title is empty after normalization, or the external URL is missing, or the visibility is `public` and the body is the empty string, or the visibility is neither `draft` nor `public`.
-- Then: The result names the source and has no bookmark payload. The refusal distinguishes the missing title, the missing bookmark URL, the empty public body, or the invalid visibility. A later submit stores no entry.
-
-Scenario: When a draft clip has an empty body, the package returns a bookmark with an empty body
-
-- Given: The fixture names one of the three sources, has a title and an external URL, and has visibility `draft` and an empty body.
-- When: The owner transforms that fixture.
-- Then: The payload kind is `bookmark`, the visibility is `draft`, and the body is the empty string. The bookmark URL stays separate from the body.
-
-Scenario: When the submit has no CLI token, the host stores no entry
-
-- Given: A bookmark payload exists. The submit presents no CLI token.
-- When: The package is asked to submit that payload.
-- Then: The entry list length stays the same. The refusal is the missing owner verification. The token value is not written onto an entry.
+- Given: The request is GET `/new` with a `title` query and without a non-empty `url` query.
+- When: The owner opens that URL.
+- Then: The article fields are selected and the article title is that query. The bookmark URL field is empty. This is the missing-title article link, unchanged.
 
 ## KPIs
 
@@ -101,109 +81,86 @@ The parent product sets no percentage target. This feature is accepted or reject
 
 ## Functional requirements
 
-### Transform a fixture
+### Open the bookmark form
 
-**Overview:** The clip package reads a fixture the caller already holds. For `article`, `tweet`, and `youtube` it builds one bookmark payload from the title, the body, the visibility, and the URL. It copies no other fields.
+**Overview:** The package reads the active tab's title and URL and opens the bookmark fields on the create screen. It does not write an entry.
 
-**Input:** A fixture object. The source name is `article`, `tweet`, or `youtube`. The bookmark fields are `url`, `title`, `body`, and `visibility`. The package does not fetch them from a network.
+**Input:** The active tab's title and URL.
 
-**Output:** A result that names the source, plus either a bookmark payload or a refusal and no payload.
-
-#### Applicable conditions
-
-##### Sources
-
-The sources are `article`, `tweet`, and `youtube`. `tweet` is one X post. `youtube` is one YouTube video. `article` is one web article. Comparison of the source name is case-sensitive. Any other name, a missing name, or a non-string name is outside the three. The three sources use the same four fields.
-
-##### Kind
-
-The owner chose `bookmark`. Owner writing defines a bookmark as an external URL plus a comment, and stores that URL apart from the body.
-
-##### Extracted fields
-
-The owner chose the same four fields for an article, a tweet, and a YouTube video.
-
-The payload title is the fixture title after the owner-writing normalization: whitespace at both ends is removed, and consecutive whitespace becomes one space. The payload body is the fixture body when that value is a string, and the empty string when it is missing. The package does not rewrite the body and does not insert the URL into the body. The payload visibility is the fixture visibility, `draft` or `public`, as the owner set it. The payload bookmark URL is the fixture `url` string, stored apart from the body.
-
-The source name is not an entry field.
-
-##### Repeated transform
-
-Two transforms of the same fixture return results with the same content. The package adds no clock value and no random value to the result.
-
-#### Exceptional behavior
-
-##### A source outside the three
-
-The result names no source, includes no payload, and the refusal is `unknown_source`.
-
-##### A title, URL, body, or visibility the host would refuse
-
-The result names the source and includes no payload. An empty title after normalization is `missing_title`. A missing URL, a non-string URL, or a URL that is empty after removing whitespace at both ends is `missing_bookmark_url`. Visibility `public` with an empty body is `empty_body`. A whitespace-only body is not empty. Visibility other than `draft` or `public` is `invalid_visibility`. These names match the owner-writing refusals for the same cases. A draft with an empty body is a payload whose body is the empty string.
-
-The package reports one refusal. It checks visibility, then title, then URL, then the public empty body.
-
-### Submit a clip result
-
-**Overview:** Submitting a bookmark payload with the owner's CLI token appends that bookmark to the entry list. The host surface for the write remains the owner-writing create. This feature adds no write route.
-
-**Input:** A clip result, the CLI token, and the current entry list.
-
-**Output:** The entry list with one added bookmark, or the same list with a refusal.
+**Output:** A navigation to GET `/new?title=&url=`, or no navigation and the refusal `missing_bookmark_url`.
 
 #### Applicable conditions
 
-##### The CLI token
+##### Page address
 
-The owner chose the existing CLI token as the extension's proof. The product already allows a program to call the owner write with that credential. The package does not issue a token, does not replace Access, and does not adopt a passkey.
+The URL is usable when, after trimming both ends, it starts with `http://` or `https://`. Comparison of the scheme is case-insensitive. The stored form value is that trimmed string.
 
-The submit presents the token as a non-empty string. The stored bookmark does not include the token.
+##### Title
 
-##### Fields written
+The form title trims both ends and replaces each run of whitespace with one space. A missing title becomes the empty string. The package does not refuse an empty title.
 
-The added entry has kind `bookmark`, the payload title, the payload body, the payload visibility, and the payload bookmark URL. No other field is added.
+##### Create screen
 
-##### No new host route
+GET `/new` reads `title` and `url`. When `url` is non-empty after trimming, the response selects the bookmark fields, puts `title` in the bookmark title, and puts the trimmed `url` in the bookmark URL. The article title stays empty. The comment, visibility, and posted day stay at the form defaults: an empty comment, Public, and an empty posted day. When `url` is absent or empty after trimming, `title` continues to preset the article title and the article fields stay selected when that title is non-empty.
 
-This feature does not add a route, a form, or a second database. The create that persists on the host stays the create in [Owner writing](../owner-writing/requirements.md).
+##### Repeated open
 
-#### Exceptional behavior
+Two opens of the same title and URL produce the same navigation string. The package adds no clock time and no random value.
 
-##### An unverified submit
+#### Exception behavior
 
-A submit with a missing token, or a token that is not a non-empty string, stores nothing. The entry list length stays. The refusal is `unauthorized`.
+##### Unusable address
 
-##### A result with no payload
+The package opens no tab. The refusal is `missing_bookmark_url`.
 
-A submit that has the token and a result with no payload stores nothing. The refusal is `no_payload`.
+##### Empty title on save
+
+The package still opens the form. The host refuses an empty title on save. That refusal stays in [Owner writing](../owner-writing/requirements.md).
+
+### Save stays on the existing form
+
+**Overview:** The owner reviews the title, URL, comment, visibility, and posted day, then saves with the bookmark form. The package does not send the save and does not read a CLI token.
+
+**Input:** The bookmark form the package opened.
+
+**Output:** The bookmark create result that [Owner writing](../owner-writing/requirements.md) already returns.
+
+#### Applicable conditions
+
+##### No new write route
+
+This feature adds no route and no second database. The save remains POST `/edit?bookmark`.
+
+#### Exception behavior
+
+##### The owner does not save
+
+Closing the form stores nothing. The package holds neither the title nor the URL after the navigation starts.
 
 ## Data requirements
 
 ### Required data
 
-- **Clip fixture:** Names one source, `article`, `tweet`, or `youtube`, and carries `url`, `title`, `body`, and `visibility`. This feature does not retain the fixture after the transform returns.
-- **Bookmark payload:** Kind `bookmark`, normalized title, plain-text body, visibility `draft` or `public`, and the external URL separate from the body.
-- **CLI token:** The credential presented at submit. It is not part of the bookmark and is not retained by the package after submit returns.
-- **Entry:** The bookmark appended to the caller's entry list. The host entry remains the entry defined by [Owner writing](../owner-writing/requirements.md).
+- **Active tab:** A title and a URL the browser already has. The package does not keep them after it opens the form.
+- **Create query:** `title` and `url` on GET `/new`. `url` selects the bookmark fields.
+- **Bookmark:** The entry the owner saves from that form. The host entry stays the one [Owner writing](../owner-writing/requirements.md) defines.
 
 ### Relationships
 
-One transform reads one fixture and returns one result. A result with a payload refers to one bookmark. The bookmark URL is a field of that bookmark and is separate from its body.
+One invocation reads one tab and opens one create URL. One save of that form stores one bookmark. The bookmark URL is a field of that bookmark and is separate from the comment.
 
 ### Personal information
 
-A fixture may quote a page, a post, or a video the owner saw, and that text may name a person. A public bookmark is readable without authentication, under the personal-information rules in owner writing. A draft body stays with the owner. The CLI token identifies the owner and does not appear in the stored bookmark.
+The tab title and URL can name a page the owner was reading, and that text can include a person's name. A public bookmark follows the personal-information rules in Owner writing and is readable without authentication. A draft comment stays with the owner. The package does not put a token in the create URL.
 
-## External service dependencies
+## Dependencies on external services
 
-None. The package does not call X, YouTube, a browser-store vendor, or a new Cloudflare product. The CLI token is the credential owner writing already uses. It is not a new service.
+None. The package calls neither X nor YouTube nor a browser store. Opening GET `/new` uses the host the owner already has.
 
 ## Security considerations
 
-The package does not store the CLI token in the bookmark, in the repository, or after submit returns. A bookmark payload is not itself a credential.
-
-A submit without the token stores nothing. The package does not post the fixture to Mastodon, Misskey, or any other server.
+The navigation target is always `https://weblog.yamanoku.net/new`. The tab URL is a query value, not the navigation target. The package requests no host permission for a live fetch. It reads the active tab when the owner invokes it. It does not read a cookie or an Access JWT. It does not send a cross-site POST.
 
 ## Open questions
 
-None. The owner chose kind `bookmark`, the fields title, body, visibility, and URL, and the existing CLI token. Browser authentication after Access is removed stays open in [Owner writing](../owner-writing/requirements.md). This feature does not decide it.
+None. The owner chose to open the existing bookmark form. The save rules stay in Owner writing.

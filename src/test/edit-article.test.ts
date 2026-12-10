@@ -451,7 +451,10 @@ test("a missing title links the owner to a new article with that title", () => {
   assert.match(loader, /catalogEmptyPageLinks\(/);
   assert.match(loader, /見つかりません/);
   const created = readRoot("pages/new/index.svelte");
-  assert.match(created, /let \{ presetTitle = "", diaryTitle = "" \} = \$props\(\)/);
+  assert.match(
+    created,
+    /let \{ presetTitle = "", diaryTitle = "", presetBookmarkTitle = "", presetBookmarkUrl = "" \} = \$props\(\)/,
+  );
   assert.match(
     created,
     /useForm\("\/edit\?diary", \{ title: diaryTitle, body: "", visibility: "public" \}\)/,
@@ -460,10 +463,16 @@ test("a missing title links the owner to a new article with that title", () => {
     created,
     /useForm\("\/edit", \{ title: presetTitle, body: "", visibility: "public", posted: "" \}\)/,
   );
-  assert.match(created, /presetTitle\.trim\(\)\.length > 0 \? "entry" : "diary"/);
+  assert.match(
+    created,
+    /presetBookmarkUrl\.trim\(\)\.length > 0 \? "bookmark" : presetTitle\.trim\(\)\.length > 0 \? "entry" : "diary"/,
+  );
   const createdLoader = readRoot("pages/new/index.server.ts");
   assert.match(createdLoader, /query\("title"\)/);
-  assert.match(createdLoader, /presetTitle: typeof title === "string" \? title : ""/);
+  assert.match(createdLoader, /query\("url"\)/);
+  assert.match(createdLoader, /presetTitle: bookmarkUrl === "" \? named : ""/);
+  assert.match(createdLoader, /presetBookmarkUrl: bookmarkUrl/);
+  assert.match(createdLoader, /diaryTitle: tokyoDateTitle\(\)/);
   assert.match(createdLoader, /diaryTitle: tokyoDateTitle\(\)/);
 });
 

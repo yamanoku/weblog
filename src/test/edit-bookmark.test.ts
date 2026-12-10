@@ -354,6 +354,8 @@ test("deleting a bookmark removes only that bookmark", async () => {
 test("the edit screen posts a bookmark form and opens bookmark edit", () => {
   const page = readFileSync(join(rootDir, "pages/new/index.svelte"), "utf8");
   assert.match(page, /\/edit\?bookmark/);
+  assert.match(page, /title: presetBookmarkTitle/);
+  assert.match(page, /bookmarkUrl: presetBookmarkUrl/);
   assert.match(page, /name="bookmarkUrl"/);
   assert.match(page, /Save bookmark/);
   assert.match(page, /id="create-diary-tab"/);

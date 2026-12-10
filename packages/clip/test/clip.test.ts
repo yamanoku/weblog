@@ -6,47 +6,20 @@ import vm from "node:vm";
 
 const script = readFileSync(new URL("../extension.js", import.meta.url), "utf8");
 
-type OwnerWrite = {
-  kind: string;
-  title: string;
-  body: string;
-  visibility: string;
-  bookmarkUrl: string;
-};
-
-type ClipResult = {
-  source: string | null;
-  ownerWrite: OwnerWrite | null;
-  refusal: string | null;
-};
-
-type SubmitResult = {
-  stored: boolean;
-  reason: string;
-  count: number;
-};
+type ClipOpen = { href: string } | { refusal: string };
 
 type WeblogClip = {
-  SOURCE_KINDS: string[];
-  clipSource: (fixture: unknown) => ClipResult;
-  submitClip: (
-    result: unknown,
-    credentials: { token?: string } | undefined,
-    store: object[],
-  ) => SubmitResult;
+  bookmarkFormHref: (page: unknown) => ClipOpen;
 };
 
 type ClipFixture = {
-  source: string;
   title: string;
-  body: string;
   url: string;
-  visibility: string;
 };
 
 function loadClip(): WeblogClip {
   const window: { weblogClip?: WeblogClip } = {};
-  const context = vm.createContext({ window });
+  const context = vm.createContext({ window, encodeURIComponent });
   vm.runInContext(script, context, { filename: "extension.js" });
   assert.equal("module" in context, false);
   assert.equal("require" in context, false);
@@ -55,112 +28,91 @@ function loadClip(): WeblogClip {
   return clip;
 }
 
-function readBack<T>(value: T): T {
-  return JSON.parse(JSON.stringify(value)) as T;
-}
-
 function readFixture(name: string): ClipFixture {
   return JSON.parse(readFileSync(new URL(`../fixtures/${name}.json`, import.meta.url), "utf8")) as ClipFixture;
 }
 
-function ownerWrite(result: ClipResult): OwnerWrite {
-  if (!result.ownerWrite) throw new Error("expected ownerWrite");
-  return result.ownerWrite;
+function opened(result: ClipOpen): string {
+  if (!("href" in result)) throw new Error("expected href");
+  return result.href;
 }
 
-test("the package lists the three sources", () => {
-  const clip = loadClip();
-  assert.deepEqual(readBack(clip.SOURCE_KINDS), ["article", "tweet", "youtube"]);
+test("the package opens the bookmark form from the toolbar", () => {
   const manifest = JSON.parse(readFileSync(new URL("../manifest.json", import.meta.url), "utf8"));
-  assert.deepEqual(manifest.clip_sources, ["article", "tweet", "youtube"]);
-  assert.deepEqual(manifest.content_scripts[0].js, ["extension.js"]);
+  assert.equal(manifest.background.service_worker, "extension.js");
+  assert.deepEqual(manifest.permissions, ["activeTab"]);
+  assert.equal(manifest.action.default_title, "Clip to weblog");
+  assert.equal(manifest.content_scripts, undefined);
+  const clip = loadClip();
+  assert.equal(typeof clip.bookmarkFormHref, "function");
 });
 
 test("the browser script does not name Node loaders", () => {
   assert.equal(/\brequire\b/.test(script), false);
   assert.equal(/\bmodule\b/.test(script), false);
-  const clip = loadClip();
-  assert.equal(typeof clip.clipSource, "function");
-  assert.equal(typeof clip.submitClip, "function");
 });
 
 for (const name of ["article", "tweet", "youtube"]) {
-  test(`${name} fixture returns a bookmark payload`, () => {
+  test(`${name} page opens the bookmark form`, () => {
     const clip = loadClip();
     const fixture = readFixture(name);
-    const result = readBack(clip.clipSource(fixture));
-    const write = ownerWrite(result);
-    assert.equal(result.source, name);
-    assert.equal(result.refusal, null);
-    assert.equal(write.kind, "bookmark");
-    assert.equal(write.title, fixture.title);
-    assert.equal(write.body, fixture.body);
-    assert.equal(write.visibility, fixture.visibility);
-    assert.equal(write.bookmarkUrl, fixture.url);
-    assert.equal(write.body.includes(fixture.url), false);
-    assert.deepEqual(Object.keys(write).sort(), [
-      "body",
-      "bookmarkUrl",
-      "kind",
-      "title",
-      "visibility",
-    ]);
+    const href = opened(clip.bookmarkFormHref(fixture));
+    const target = new URL(href);
+    assert.equal(target.origin, "https://weblog.yamanoku.net");
+    assert.equal(target.pathname, "/new");
+    assert.equal(target.searchParams.get("title"), fixture.title);
+    assert.equal(target.searchParams.get("url"), fixture.url);
+    assert.equal(href.includes("token"), false);
   });
 
-  test(`${name} fixture is stable across two transforms`, () => {
+  test(`${name} page is stable across two opens`, () => {
     const clip = loadClip();
     const fixture = readFixture(name);
-    const first = clip.clipSource(fixture);
-    const second = clip.clipSource(fixture);
+    const first = clip.bookmarkFormHref(fixture);
+    const second = clip.bookmarkFormHref(fixture);
     assert.notEqual(first, second);
-    assert.deepEqual(readBack(first), readBack(second));
-    assert.equal(ownerWrite(readBack(first)).kind, "bookmark");
+    assert.equal(opened(first), opened(second));
   });
 }
 
-test("title whitespace is normalized and extra fixture fields are dropped", () => {
+test("title whitespace is normalized and extra fields stay out of the query", () => {
   const clip = loadClip();
-  const fixture = {
-    source: "article",
-    title: "  Example   article \n",
-    body: "A paragraph the owner noticed.",
-    url: "https://example.com/articles/noticed",
-    visibility: "public",
-    author: "ignored",
-  };
-  const result = readBack(clip.clipSource(fixture));
-  const write = ownerWrite(result);
-  assert.equal(write.title, "Example article");
-  assert.equal(write.body, fixture.body);
-  assert.equal(write.bookmarkUrl, fixture.url);
-  assert.equal(Object.hasOwn(write, "author"), false);
-  assert.equal(JSON.stringify(result).includes("ignored"), false);
+  const href = opened(
+    clip.bookmarkFormHref({
+      title: "  Example   article \n",
+      url: "  https://example.com/articles/noticed  ",
+      body: "A paragraph the owner noticed.",
+      author: "ignored",
+    }),
+  );
+  const target = new URL(href);
+  assert.equal(target.searchParams.get("title"), "Example article");
+  assert.equal(target.searchParams.get("url"), "https://example.com/articles/noticed");
+  assert.equal(href.includes("ignored"), false);
+  assert.equal(href.includes("paragraph"), false);
 });
 
-test("a source outside the three returns no payload", () => {
+test("an empty title still opens the form", () => {
   const clip = loadClip();
-  const expected = { source: null, ownerWrite: null, refusal: "unknown_source" };
-  assert.deepEqual(readBack(clip.clipSource(undefined)), expected);
-  assert.deepEqual(readBack(clip.clipSource(null)), expected);
-  assert.deepEqual(readBack(clip.clipSource({})), expected);
-  assert.deepEqual(readBack(clip.clipSource({ source: "page" })), expected);
-  assert.deepEqual(readBack(clip.clipSource({ source: "Article" })), expected);
+  const href = opened(clip.bookmarkFormHref({ title: "   ", url: "https://example.com/a" }));
+  const target = new URL(href);
+  assert.equal(target.searchParams.get("title"), "");
+  assert.equal(target.searchParams.get("url"), "https://example.com/a");
 });
 
-test("owner-writing refusals return no payload", () => {
+test("a url outside http and https opens nothing", () => {
   const clip = loadClip();
-  const base = readFixture("article");
-  assert.equal(readBack(clip.clipSource({ ...base, title: "   " })).refusal, "missing_title");
-  assert.equal(readBack(clip.clipSource({ ...base, title: "   " })).ownerWrite, null);
-  assert.equal(readBack(clip.clipSource({ ...base, url: "  " })).refusal, "missing_bookmark_url");
-  assert.equal(readBack(clip.clipSource({ ...base, url: "" })).ownerWrite, null);
-  assert.equal(readBack(clip.clipSource({ ...base, body: "", visibility: "public" })).refusal, "empty_body");
-  assert.equal(readBack(clip.clipSource({ ...base, visibility: "secret" })).refusal, "invalid_visibility");
-  const draft = readBack(clip.clipSource({ ...base, body: "", visibility: "draft" }));
-  const draftWrite = ownerWrite(draft);
-  assert.equal(draft.refusal, null);
-  assert.equal(draftWrite.kind, "bookmark");
-  assert.equal(draftWrite.body, "");
-  assert.equal(draftWrite.visibility, "draft");
-  assert.equal(draftWrite.bookmarkUrl, base.url);
+  for (const page of [
+    undefined,
+    null,
+    {},
+    { url: "   " },
+    { url: "javascript:alert(1)" },
+    { url: "chrome://extensions" },
+    { title: "Example", url: "ftp://example.com/a" },
+  ]) {
+    const result = clip.bookmarkFormHref(page);
+    assert.equal("href" in result, false);
+    assert.equal(result.refusal, "missing_bookmark_url");
+  }
 });

@@ -6,104 +6,47 @@ import vm from "node:vm";
 
 const script = readFileSync(new URL("../extension.js", import.meta.url), "utf8");
 
-type OwnerWrite = {
-  kind: string;
-  title: string;
-  body: string;
-  visibility: string;
-  bookmarkUrl: string;
-};
+type ChromeTab = { url?: string; title?: string };
 
-type ClipResult = {
-  source: string | null;
-  ownerWrite: OwnerWrite | null;
-  refusal: string | null;
-};
-
-type SubmitResult = {
-  stored: boolean;
-  reason: string;
-  count: number;
-};
-
-type WeblogClip = {
-  SOURCE_KINDS: string[];
-  clipSource: (fixture: unknown) => ClipResult;
-  submitClip: (
-    result: unknown,
-    credentials: { token?: string } | undefined,
-    store: object[],
-  ) => SubmitResult;
-};
-
-type ClipFixture = {
-  source: string;
-  title: string;
-  body: string;
-  url: string;
-  visibility: string;
-};
-
-function loadClip(): WeblogClip {
-  const window: { weblogClip?: WeblogClip } = {};
-  const context = vm.createContext({ window });
+function loadClicks(): { click: (tab: ChromeTab) => void; opened: string[] } {
+  const opened: string[] = [];
+  let click: (tab: ChromeTab) => void = () => {
+    throw new Error("click listener missing");
+  };
+  const chrome = {
+    action: {
+      onClicked: {
+        addListener(listener: (tab: ChromeTab) => void) {
+          click = listener;
+        },
+      },
+    },
+    tabs: {
+      create(options: { url: string }) {
+        opened.push(options.url);
+      },
+    },
+  };
+  const context = vm.createContext({ window: {}, chrome, encodeURIComponent });
   vm.runInContext(script, context, { filename: "extension.js" });
-  const clip = window.weblogClip;
-  if (!clip) throw new Error("window.weblogClip missing");
-  return clip;
+  return { click, opened };
 }
 
-function readBack<T>(value: T): T {
-  return JSON.parse(JSON.stringify(value)) as T;
-}
-
-function readFixture(name: string): ClipFixture {
-  return JSON.parse(readFileSync(new URL(`../fixtures/${name}.json`, import.meta.url), "utf8")) as ClipFixture;
-}
-
-function ownerWrite(result: ClipResult): OwnerWrite {
-  if (!result.ownerWrite) throw new Error("expected ownerWrite");
-  return result.ownerWrite;
-}
-
-test("a decided clip payload is stored only with the CLI token", () => {
-  const clip = loadClip();
-  for (const name of ["article", "tweet", "youtube"]) {
-    const fixture = readFixture(name);
-    const result = readBack(clip.clipSource(fixture));
-    assert.equal(ownerWrite(result).kind, "bookmark");
-    const store = [{ id: "already-there" }];
-
-    const missing = readBack(clip.submitClip(result, undefined, store));
-    assert.deepEqual(missing, { stored: false, reason: "unauthorized", count: 1 });
-    assert.deepEqual(store, [{ id: "already-there" }]);
-
-    const emptyToken = readBack(clip.submitClip(result, { token: "" }, store));
-    assert.equal(emptyToken.stored, false);
-    assert.equal(emptyToken.reason, "unauthorized");
-    assert.equal(store.length, 1);
-
-    const accepted = readBack(clip.submitClip(result, { token: "owner-cli-token" }, store));
-    assert.deepEqual(accepted, { stored: true, reason: "stored", count: 2 });
-    assert.deepEqual(readBack(store[1]), {
-      kind: "bookmark",
-      title: fixture.title,
-      body: fixture.body,
-      visibility: fixture.visibility,
-      bookmarkUrl: fixture.url,
-    });
-    assert.equal(JSON.stringify(store).includes("owner-cli-token"), false);
-    assert.equal(Object.hasOwn(readBack(store[1]), "source"), false);
-  }
+test("a toolbar click opens the bookmark form and does not write an entry", () => {
+  const clip = loadClicks();
+  clip.click({ title: "Example article", url: "https://example.com/articles/noticed" });
+  assert.equal(clip.opened.length, 1);
+  const target = new URL(clip.opened[0] ?? "");
+  assert.equal(target.origin, "https://weblog.yamanoku.net");
+  assert.equal(target.pathname, "/new");
+  assert.equal(target.searchParams.get("title"), "Example article");
+  assert.equal(target.searchParams.get("url"), "https://example.com/articles/noticed");
+  assert.equal(JSON.stringify(clip.opened).includes("token"), false);
 });
 
-test("a refused clip stores nothing even with a CLI token", () => {
-  const clip = loadClip();
-  const fixture = readFixture("article");
-  const refused = readBack(clip.clipSource({ ...fixture, title: " " }));
-  assert.equal(refused.ownerWrite, null);
-  const store: object[] = [];
-  const withToken = readBack(clip.submitClip(refused, { token: "owner-cli-token" }, store));
-  assert.deepEqual(withToken, { stored: false, reason: "no_payload", count: 0 });
-  assert.deepEqual(store, []);
+test("a toolbar click on a non-http tab opens no form", () => {
+  const clip = loadClicks();
+  clip.click({ title: "Extensions", url: "chrome://extensions" });
+  clip.click({ title: "Empty" });
+  assert.deepEqual(clip.opened, []);
 });
