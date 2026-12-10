@@ -153,12 +153,12 @@ export async function submitReplyFromEdit(
   database: BetterSQLite3Database,
   body: string,
   replyTo: string,
+  now = new Date().toISOString(),
 ): Promise<ReplyResult> {
   const note = noteFromEditField(body);
   const target = replyTo === "" ? null : await readStoredEntry(database, replyTo);
   if (!isPublicNote(target) || !target) return { error: "not_found" };
   if ("error" in note) return { error: "empty_body", id: target.id };
-  const now = new Date().toISOString();
   const saved = await commitEntry(database, {
     id: crypto.randomUUID(),
     kind: "note",

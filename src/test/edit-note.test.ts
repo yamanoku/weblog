@@ -264,9 +264,12 @@ test("a reply stays on the note thread and off the home list", async () => {
   const empty = await submitReplyFromEdit(database, "", root.id);
   assert.deepEqual(empty, { error: "empty_body", id: root.id });
 
-  const first = await submitReplyFromEdit(database, "to root", root.id);
+  // The thread is oldest first. Notes written in the same millisecond would order by id.
+  const rootCreated = Date.parse((await readStoredEntry(database, root.id))?.createdAt ?? "");
+  const later = (seconds: number) => new Date(rootCreated + seconds * 1000).toISOString();
+  const first = await submitReplyFromEdit(database, "to root", root.id, later(1));
   assert.ok(!("error" in first));
-  const second = await submitReplyFromEdit(database, "to reply", first.id);
+  const second = await submitReplyFromEdit(database, "to reply", first.id, later(2));
   assert.ok(!("error" in second));
   const saved = await readStoredEntry(database, second.id);
   assert.equal(saved?.publishedAt, null);
