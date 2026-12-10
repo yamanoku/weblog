@@ -9,9 +9,11 @@ test("runBatch sends every statement in one batch call", async () => {
       seen.push(queries);
     },
   };
-  await runBatch(database as never, ["a", "b"]);
+  const first = {};
+  const second = {};
+  await runBatch(database as never, [first, second]);
   assert.equal(seen.length, 1);
-  assert.deepEqual(seen[0], ["a", "b"]);
+  assert.deepEqual(seen[0], [first, second]);
 });
 
 test("runBatch without batch runs statements in order", async () => {

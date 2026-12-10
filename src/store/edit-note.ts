@@ -234,6 +234,7 @@ export async function submitNoteFromEdit(
   try {
     await runBatch(database, statements);
   } catch {
+    if (image && objects) await objects.delete(id).catch(() => undefined);
     await deleteStoredEntryRows(database, id, "note", now, false, objects).catch(() => undefined);
     return { error: "image_store" };
   }

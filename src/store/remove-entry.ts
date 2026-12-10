@@ -7,7 +7,8 @@ type RemovableObjects = {
   delete(id: string): Promise<void>;
 };
 
-// One D1 batch removes the entry and the rows that belong to it. Object bytes follow that commit.
+// One D1 batch removes the entry and the rows that belong to it.
+// Object bytes follow that commit. A failed object delete does not fail the entry delete.
 export async function deleteStoredEntryRows(
   database: BetterSQLite3Database,
   id: string,
@@ -30,5 +31,5 @@ export async function deleteStoredEntryRows(
   if (delivered) statements.push(database.insert(tombstones).values({ entryId: id, deletedAt }));
   await runBatch(database, statements);
   if (!objects) return;
-  for (const image of images) await objects.delete(image.id);
+  for (const image of images) await objects.delete(image.id).catch(() => undefined);
 }

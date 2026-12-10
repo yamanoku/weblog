@@ -424,9 +424,24 @@ test("a home note keeps one image and an empty body is allowed with it", async (
   assert.equal((await database.select().from(entries)).length, before.length);
   assert.equal((await database.select().from(noteImages)).length, 1);
 
-  await deleteNoteFromEdit(database, saved.id, "2026-11-18T00:00:00.000Z", images.objects);
+  const orphan = memoryImages();
+  (database as unknown as { batch: () => Promise<void> }).batch = async () => {
+    throw new Error("batch failed");
+  };
+  const rolled = await submitNoteFromEdit(database, "later", accepted.image, orphan.objects, "one pixel");
+  assert.deepEqual(rolled, { error: "image_store" });
+  assert.equal(orphan.saved.size, 0);
+  assert.equal((await database.select().from(entries)).length, before.length);
+  delete (database as unknown as { batch?: unknown }).batch;
+
+  images.objects.delete = async () => {
+    throw new Error("r2");
+  };
+  const removed = await deleteNoteFromEdit(database, saved.id, "2026-11-18T00:00:00.000Z", images.objects);
+  assert.deepEqual(removed, { ok: true });
+  assert.equal(await readStoredEntry(database, saved.id), null);
+  assert.equal(images.saved.has(saved.id), true);
   assert.equal(await readNoteImage(database, saved.id), null);
-  assert.equal(images.saved.has(saved.id), false);
   assert.equal(noteImageIsPublic(await readStoredEntry(database, saved.id), "image/png"), false);
   sqlite.close();
 });

@@ -799,7 +799,7 @@ test("an article stores many images, allows an empty alt, and can place one in t
     saved.id,
     { title: "With images", body: published.entry.body, visibility: "public" },
     "2026-11-18T01:00:00.000Z",
-    "images" in parsed ? [parsed.images[1]!] : [],
+    "images" in parsed ? [{ ...parsed.images[1]!, image: null }] : [],
     images.objects,
   );
   assert.equal("entry" in kept, true);
@@ -898,7 +898,7 @@ test("creating an article with images commits the entry and image rows in one ba
   sqlite.close();
 });
 
-test("a failed image batch does not overwrite an existing object's bytes", async () => {
+test("bytes on an owned image id are refused before any write", async () => {
   const sqlite = applyShippedMigrations();
   const database = drizzle(sqlite);
   const accepted = acceptNoteImage(png);
@@ -927,7 +927,7 @@ test("a failed image batch does not overwrite an existing object's bytes", async
     [{ id: firstImage, alt: "a", image: accepted.image, og: false }],
     images.objects,
   );
-  assert.deepEqual(result, { error: "image_store" });
+  assert.deepEqual(result, { error: "image_type" });
   assert.deepEqual(puts, []);
   const stored = await readStoredEntry(database, "id" in saved ? saved.id : "");
   assert.equal(stored?.title, "Keep");

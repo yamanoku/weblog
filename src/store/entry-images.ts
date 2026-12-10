@@ -73,8 +73,8 @@ export async function articleOgImageId(
   return rows[0]?.id ?? null;
 }
 
-// Replaces the entry's images in the given order. A new id needs bytes. An existing id keeps its bytes
-// until the row batch has committed, so a failed batch does not leave new bytes under the old type.
+// Replaces the entry's images in the given order. A new id needs bytes.
+// Bytes on an id this entry already owns are refused before any write.
 // alongside runs in that same batch, so the entry row and the image rows commit together.
 export async function replaceEntryImages(
   database: BetterSQLite3Database,
@@ -95,15 +95,15 @@ export async function replaceEntryImages(
       if (taken.length > 0 || !image.image) return { error: "image_type" };
     }
   }
-  const fresh = images.filter((image) => image.image && !owned.has(image.id));
-  const replaced = images.filter((image) => image.image && owned.has(image.id));
+  if (images.some((image) => image.image && owned.has(image.id))) return { error: "image_type" };
+  const fresh = images.filter((image) => image.image);
   try {
     for (const image of fresh) {
       if (image.image) await objects.put(image.id, image.image);
     }
   } catch {
     for (const image of fresh) await objects.delete(image.id).catch(() => undefined);
-    return { error: "image_store" };
+    return { error: "image_store", committed: false };
   }
   const keep = new Set(images.map((image) => image.id));
   const removed = current.filter((row) => !keep.has(row.id));
@@ -136,41 +136,6 @@ export async function replaceEntryImages(
     for (const image of fresh) await objects.delete(image.id).catch(() => undefined);
     return { error: "image_store", committed: !transactional };
   }
-  const replacedBytes: { id: string; image: NoteImageBytes }[] = [];
-  try {
-    for (const image of replaced) {
-      if (!image.image) continue;
-      await objects.put(image.id, image.image);
-      replacedBytes.push({ id: image.id, image: image.image });
-    }
-  } catch {
-    await writeReplacedTypes(database, replacedBytes);
-    for (const row of removed) await objects.delete(row.id).catch(() => undefined);
-    return { error: "image_store", committed: true };
-  }
-  const typed = await writeReplacedTypes(database, replacedBytes);
   for (const row of removed) await objects.delete(row.id).catch(() => undefined);
-  if (!typed) return { error: "image_store", committed: true };
   return { ok: true };
-}
-
-async function writeReplacedTypes(
-  database: BetterSQLite3Database,
-  images: readonly { id: string; image: NoteImageBytes }[],
-): Promise<boolean> {
-  if (images.length === 0) return true;
-  try {
-    await runBatch(
-      database,
-      images.map((image) =>
-        database
-          .update(noteImages)
-          .set({ mediaType: image.image.mediaType, byteLength: image.image.bytes.byteLength })
-          .where(eq(noteImages.id, image.id)),
-      ),
-    );
-    return true;
-  } catch {
-    return false;
-  }
 }
