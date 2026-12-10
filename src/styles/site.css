@@ -342,7 +342,8 @@ ol.dads-breadcrumb__list {
 iframe.twitter-embed {
   display: block;
   inline-size: 100%;
-  block-size: 12rem;
+  max-inline-size: 550px;
+  block-size: 512px;
   border: 0;
 }
 

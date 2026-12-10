@@ -1,6 +1,6 @@
 // Public HTML for a YouTube, Spotify, Speaker Deck, or X post link.
 // The stored text stays the original URL.
-// An X post becomes an iframe when the entry was created on or after
+// An X post becomes an iframe of X's embed page when the entry was created on or after
 // 2026-11-27 in Tokyo, or when its title is a calendar date on or after
 // 2026-12-01. Any other earlier entry keeps the URL as an anchor.
 
@@ -147,14 +147,14 @@ function xPostId(parts: string[]): string | null {
   return null;
 }
 
+// The frame is X's own embed page. No X script runs in this document.
 function xPostFrom(url: URL): MediaEmbed | null {
   if (!xHosts.has(url.hostname.toLowerCase())) return null;
   const parts = url.pathname.split("/").filter((part) => part.length > 0);
   const id = xPostId(parts);
   if (!id) return null;
-  const href = parts[1] === "web" ? `https://x.com/i/status/${id}` : `https://x.com/${parts[0]}/status/${id}`;
   return {
-    src: href,
+    src: `https://platform.twitter.com/embed/Tweet.html?id=${id}&dnt=true&lang=ja&theme=light`,
     title: "X",
     shape: "post",
     width: 550,
@@ -221,16 +221,6 @@ export function mediaEmbed(
   );
 }
 
-const xSandbox = "allow-scripts allow-popups allow-popups-to-escape-sandbox";
-
-// The frame document is srcdoc, not a route on this host. widgets.js runs there, not in the parent.
-function xPostFrame(href: string): string {
-  const srcdoc = escapeHtml(
-    `<!DOCTYPE html><html><head><meta charset="utf-8"><style>html,body{margin:0}blockquote{margin:0}</style></head><body><blockquote class="twitter-tweet" data-dnt="true" data-lang="ja"><a href="${href}">${href}</a></blockquote><script async src="https://platform.x.com/widgets.js" charset="utf-8"></script><script>(function(){var send=function(){parent.postMessage({source:"weblog-x-embed",height:document.documentElement.scrollHeight},"*")};send();if(window.ResizeObserver)new ResizeObserver(send).observe(document.documentElement)})()</script></body></html>`,
-  );
-  return `<iframe class="twitter-embed" sandbox="${xSandbox}" referrerpolicy="no-referrer" title="X" srcdoc="${srcdoc}"></iframe>`;
-}
-
 function escapeHtml(value: string): string {
   return value
     .replaceAll("&", "&amp;")
@@ -253,8 +243,7 @@ export function mediaEmbedHtml(
   const title = titled ? visible : embed.title;
   const caption = titled ? `<span class="media-embed__label">${escapeHtml(visible)}</span>` : "";
   if (embed.shape === "post") {
-    const href = escapeHtml(embed.src);
-    return `${caption}${xPostFrame(href)}`;
+    return `${caption}<iframe class="twitter-embed" src="${escapeHtml(embed.src)}" title="${escapeHtml(title)}" width="${embed.width}" height="${embed.height}" loading="${loading}" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`;
   }
   return `${caption}<iframe class="media-embed" data-shape="${embed.shape}" src="${escapeHtml(embed.src)}" title="${escapeHtml(title)}" width="${embed.width}" height="${embed.height}" loading="${loading}" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen" allowfullscreen></iframe>`;
 }

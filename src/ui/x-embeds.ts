@@ -1,7 +1,9 @@
-// widgets.js runs inside the sandboxed frame. The parent only applies the height that frame reports.
+// The X frame is X's own embed page on platform.twitter.com. No X script runs in this document.
+// That page reports its height, and this document only applies it.
 
-export const xEmbedMessage = "weblog-x-embed";
-const maxEmbedHeight = 2000;
+export const xEmbedOrigin = "https://platform.twitter.com";
+const resizeMethod = "twttr.private.resize";
+const maxEmbedHeight = 4000;
 
 export type XEmbedFrame = {
   contentWindow: unknown;
@@ -13,6 +15,7 @@ export type XEmbedDocument = {
 };
 
 export type XEmbedEvent = {
+  origin: string;
   source: unknown;
   data: unknown;
 };
@@ -25,15 +28,22 @@ type XEmbedHost = {
 let boundHost: XEmbedHost | null = null;
 let currentDocument: XEmbedDocument | undefined;
 
+// The message is { "twttr.embed": { method: "twttr.private.resize", params: [{ height }] } }.
 export function xEmbedHeight(data: unknown): number | null {
   if (!data || typeof data !== "object") return null;
-  const record = data as { source?: unknown; height?: unknown };
-  if (record.source !== xEmbedMessage) return null;
-  if (typeof record.height !== "number" || !Number.isFinite(record.height) || record.height < 0) return null;
-  return Math.min(Math.ceil(record.height), maxEmbedHeight);
+  const call = (data as Record<string, unknown>)["twttr.embed"];
+  if (!call || typeof call !== "object") return null;
+  const record = call as { method?: unknown; params?: unknown };
+  if (record.method !== resizeMethod || !Array.isArray(record.params)) return null;
+  const first: unknown = record.params[0];
+  if (!first || typeof first !== "object") return null;
+  const height = (first as { height?: unknown }).height;
+  if (typeof height !== "number" || !Number.isFinite(height) || height <= 0) return null;
+  return Math.min(Math.ceil(height), maxEmbedHeight);
 }
 
 export function applyXEmbedHeight(frames: Iterable<XEmbedFrame>, event: XEmbedEvent): void {
+  if (event.origin !== xEmbedOrigin) return;
   const height = xEmbedHeight(event.data);
   if (height === null) return;
   for (const frame of frames) {

@@ -11,21 +11,46 @@ import {
   type XEmbedFrame,
 } from "../ui/x-embeds.ts";
 
-test("an x embed height is accepted only from the matching frame", () => {
-  assert.equal(xEmbedHeight({ source: "weblog-x-embed", height: 320.2 }), 321);
-  assert.equal(xEmbedHeight({ source: "weblog-x-embed", height: 5000 }), 2000);
-  assert.equal(xEmbedHeight({ source: "other", height: 10 }), null);
-  assert.equal(xEmbedHeight({ source: "weblog-x-embed", height: -1 }), null);
+const xOrigin = "https://platform.twitter.com";
+
+function resize(height: unknown): unknown {
+  return {
+    "twttr.embed": {
+      jsonrpc: "2.0",
+      method: "twttr.private.resize",
+      id: "embed-0",
+      params: [{ height }],
+    },
+  };
+}
+
+test("an x embed height is accepted only from x's frame", () => {
+  assert.equal(xEmbedHeight(resize(320.2)), 321);
+  assert.equal(xEmbedHeight(resize(9000)), 4000);
+  assert.equal(xEmbedHeight(resize(0)), null);
+  assert.equal(xEmbedHeight(resize(-1)), null);
+  assert.equal(xEmbedHeight(resize("320")), null);
+  assert.equal(
+    xEmbedHeight({ "twttr.embed": { method: "twttr.private.rendered", params: [{ height: 10 }] } }),
+    null,
+  );
+  assert.equal(xEmbedHeight({ source: "weblog-x-embed", height: 10 }), null);
+  assert.equal(xEmbedHeight(null), null);
   const frame: XEmbedFrame = { contentWindow: { id: "frame" }, style: { height: "" } };
   const other: XEmbedFrame = { contentWindow: { id: "other" }, style: { height: "" } };
-  const event: XEmbedEvent = {
-    source: frame.contentWindow,
-    data: { source: "weblog-x-embed", height: 180 },
-  };
+  const event: XEmbedEvent = { origin: xOrigin, source: frame.contentWindow, data: resize(180) };
   applyXEmbedHeight([frame, other], event);
   assert.equal(frame.style.height, "180px");
   assert.equal(other.style.height, "");
-  applyXEmbedHeight([frame], { source: {}, data: { source: "weblog-x-embed", height: 10 } });
+  applyXEmbedHeight([frame], { origin: xOrigin, source: {}, data: resize(10) });
+  assert.equal(frame.style.height, "180px");
+  applyXEmbedHeight([frame], {
+    origin: "https://weblog.yamanoku.net",
+    source: frame.contentWindow,
+    data: resize(10),
+  });
+  assert.equal(frame.style.height, "180px");
+  applyXEmbedHeight([frame], { origin: "null", source: frame.contentWindow, data: resize(10) });
   assert.equal(frame.style.height, "180px");
 });
 
@@ -48,8 +73,11 @@ test("the parent listens for the frame height and does not load widgets.js", () 
   assert.equal(listeners.length, 1);
   const frame: XEmbedFrame = { contentWindow: { id: "frame" }, style: { height: "" } };
   frames.push(frame);
-  listeners[0]?.({ source: frame.contentWindow, data: { source: "weblog-x-embed", height: 240 } });
+  listeners[0]?.({ origin: xOrigin, source: frame.contentWindow, data: resize(240) });
   assert.equal(frame.style.height, "240px");
+  const source = readFileSync(new URL("../ui/x-embeds.ts", import.meta.url), "utf8");
+  assert.equal(source.includes("widgets.js"), false);
+  assert.equal(source.includes("createElement"), false);
 });
 
 test("the public shell scans x posts after the page is idle", () => {

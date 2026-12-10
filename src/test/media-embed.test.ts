@@ -161,32 +161,33 @@ test("an x or twitter post embeds only for an entry created on or after 2026-11-
     {},
     xCreated,
   );
-  assert.match(embedded, /&lt;blockquote class=&quot;twitter-tweet&quot; data-dnt=&quot;true&quot; data-lang=&quot;ja&quot;&gt;/);
-  assert.match(embedded, /https:\/\/x\.com\/rbuckton\/status\/1922364558426911039/);
+  assert.match(
+    embedded,
+    /<iframe class="twitter-embed" src="https:\/\/platform\.twitter\.com\/embed\/Tweet\.html\?id=1922364558426911039&amp;dnt=true&amp;lang=ja&amp;theme=light" title="投稿" width="550" height="512" loading="lazy"/,
+  );
   assert.match(embedded, /<span class="media-embed__label">投稿<\/span>/);
-  assert.match(embedded, /https:\/\/x\.com\/yamanoku\/status\/20/);
-  assert.match(embedded, /https:\/\/x\.com\/i\/status\/21/);
-  assert.match(embedded, /platform\.x\.com\/widgets\.js/);
-  assert.match(embedded, /sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"/);
-  assert.equal(embedded.includes("allow-same-origin"), false);
+  assert.match(embedded, /Tweet\.html\?id=20&amp;/);
+  assert.match(embedded, /Tweet\.html\?id=21&amp;/);
+  assert.equal(embedded.includes("widgets.js"), false);
   assert.equal(embedded.includes("<script"), false);
-  assert.match(embedded, /<iframe class="twitter-embed"/);
+  assert.equal(embedded.includes("srcdoc"), false);
+  assert.equal(embedded.includes("sandbox"), false);
+  assert.equal(embedded.includes("blockquote"), false);
   assert.equal(embedded.includes("<p><iframe"), false);
   assert.equal(embedded.includes("<p></p>"), false);
-  assert.equal(embedded.includes("<p><blockquote"), false);
-  assert.equal(embedded.includes("Tweet.html"), false);
+  assert.equal(embedded.includes("rbuckton"), false);
   assert.equal(embedded.includes("s=20"), false);
   assert.match(embedded, /<a href="https:\/\/x\.com\/yamanoku">profile<\/a>/);
   assert.match(embedded, /<code>https:\/\/x\.com\/jack\/status\/20<\/code>/);
 
   const earlier = markdownToHtml(`[投稿](${xPost})\n\n${xPost}`, {}, {}, {}, xEarlier);
-  assert.equal(earlier.includes("twitter-tweet"), false);
-  assert.equal(earlier.includes("widgets.js"), false);
+  assert.equal(earlier.includes("twitter-embed"), false);
+  assert.equal(earlier.includes("Tweet.html"), false);
   assert.match(earlier, new RegExp(`<a href="${xPost}">投稿</a>`));
   assert.match(earlier, new RegExp(xPost));
 
   const omitted = markdownToHtml(xPost);
-  assert.equal(omitted.includes("twitter-tweet"), false);
+  assert.equal(omitted.includes("twitter-embed"), false);
 
   const december = markdownToHtml(
     "https://x.com/SpidermanMovieJ/status/2128957608019341510?s=20",
@@ -196,26 +197,26 @@ test("an x or twitter post embeds only for an entry created on or after 2026-11-
     "2026-11-26T01:11:42.334Z",
     "2026-12-05",
   );
-  assert.match(december, /https:\/\/x\.com\/SpidermanMovieJ\/status\/2128957608019341510/);
-  assert.match(december, /twitter-tweet/);
+  assert.match(december, /Tweet\.html\?id=2128957608019341510&amp;/);
+  assert.match(december, /twitter-embed/);
   assert.equal(december.includes("s=20"), false);
 
   const first = markdownToHtml(xPost, {}, {}, {}, null, "2026-12-01");
-  assert.match(first, /twitter-tweet/);
+  assert.match(first, /twitter-embed/);
 
   const november = markdownToHtml(`[投稿](${xPost})\n\n${xPost}`, {}, {}, {}, xEarlier, "2026-11-30");
-  assert.equal(november.includes("twitter-tweet"), false);
+  assert.equal(november.includes("twitter-embed"), false);
 
   const invalid = markdownToHtml(xPost, {}, {}, {}, xEarlier, "2026-12-32");
-  assert.equal(invalid.includes("twitter-tweet"), false);
+  assert.equal(invalid.includes("twitter-embed"), false);
 
   const previousDecember = markdownToHtml(xPost, {}, {}, {}, xEarlier, "2025-12-01");
-  assert.equal(previousDecember.includes("twitter-tweet"), false);
+  assert.equal(previousDecember.includes("twitter-embed"), false);
 
   const official = mediaEmbedHtml(xPost, null, {}, "eager", true);
-  assert.match(official ?? "", /twitter-tweet/);
-  assert.match(official ?? "", /sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"/);
-  assert.equal((official ?? "").includes("allow-same-origin"), false);
-  assert.match(official ?? "", /platform\.x\.com\/widgets\.js/);
+  assert.match(official ?? "", /<iframe class="twitter-embed" src="https:\/\/platform\.twitter\.com\/embed\/Tweet\.html\?id=1922364558426911039&amp;/);
+  assert.match(official ?? "", /title="X"/);
+  assert.match(official ?? "", /loading="eager"/);
+  assert.equal((official ?? "").includes("widgets.js"), false);
   assert.equal(mediaEmbedHtml(xPost, null, {}, "eager", false), null);
 });
