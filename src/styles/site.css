@@ -44,7 +44,8 @@ html[lang="ja"] body {
    It will not sit beside the mark narrower than half the header or 13rem.
    The mark is narrower than half a phone, so 50% alone still fits beside it. */
 .site-header > .site-brand {
-  flex: 1 1 auto;
+  flex-basis: max-content;
+  flex-grow: 1;
 }
 
 .site-tools {
@@ -52,8 +53,9 @@ html[lang="ja"] body {
   flex-wrap: nowrap;
   align-items: safe center;
   gap: 0.75rem 1rem;
-  flex: 999 1 0;
-  min-inline-size: max(50%, 13rem);
+  flex-grow: 999;
+  flex-shrink: 1;
+  min-inline-size: 75%;
 }
 
 article {
