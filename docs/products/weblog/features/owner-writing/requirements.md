@@ -195,7 +195,7 @@ Scenario: The shared header links to login
 
 - Given: The response is an HTML page from this host.
 - When: The caller reads the header.
-- Then: The header links to GET `/login`. The link text is ログイン. The link is present whether or not the request is verified as the owner. On GET `/login`, that link is the current page.
+- Then: The header links to GET `/login`. The link shows an icon, and its accessible name is ログイン. The link is present whether or not the request is verified as the owner. On GET `/login`, that link is the current page.
 
 ### Post a note from the create screen
 

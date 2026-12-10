@@ -76,17 +76,27 @@
   <link rel="manifest" href="/manifest.webmanifest" />
 </svelte:head>
 
-<header>
+<header class="site-header">
   <p class="site-brand">
     <svg width="48" height="48" viewBox="0 0 246 242" role="img" aria-label="yamanoku">
       <path fill-rule="evenodd" transform="translate(-64 -67)" d="M64,67v54l82,82-46,46v60h56L310,155V96H230l-21,20L160,67H64ZM176,203l-45,46h25L293,113H230l-39,39-31-31H94Z"></path>
     </svg>
     <span>ウェブログ</span>
   </p>
-  <TitleSearch />
-  <nav class="site-nav" aria-label="ヘッダー">
-    <Link class="dads-link" href="/login" aria-current={here("/login")}>ログイン</Link>
-  </nav>
+  <div class="site-tools">
+    <TitleSearch />
+    <nav class="site-nav" aria-label="ヘッダー">
+      <Link class="dads-link site-login" href="/login" aria-current={here("/login")}>
+        <span class="dads-u-visually-hidden">ログイン</span>
+        <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            fill="currentcolor"
+            d="M11 7 9.6 8.4l2.6 2.6H2v2h10.2l-2.6 2.6L11 17l5-5zm9 12h-8v2h8c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2h-8v2h8z"
+          />
+        </svg>
+      </Link>
+    </nav>
+  </div>
 </header>
 
 <main class="site-main">

@@ -79,7 +79,9 @@ test("the app manifest declares the Svelte Void packages", () => {
   assert.equal(layout.includes("yama-normalize"), false);
   assert.match(layout, /import ["']\.\.\/styles\/site\.css["']/);
   assert.match(layout, /href="\/login"/);
-  assert.match(layout, /ログイン/);
+  assert.match(layout, /class="dads-u-visually-hidden">ログイン<\/span>/);
+  assert.match(layout, /class="site-header"/);
+  assert.match(layout, /class="site-tools"/);
 });
 
 test("Vite+ runs the app tasks and registers the Void Svelte plugins", () => {

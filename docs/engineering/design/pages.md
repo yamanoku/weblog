@@ -119,7 +119,7 @@ This design adds no stored record. A page receives props from its loader. It doe
 
 Access covers `/login`. The Worker returns 404 for an unverified `/edit`, `/edit/*`, `/new`, or `/new/*`. Public HTML, feeds, WebFinger, both inboxes, and `/entries` stay outside that login. The credentials for each path stay in the requirements linked above.
 
-Every HTML page uses the shared header. That header shows the mark, then the title-search form, then a link to GET `/login`. The link text is ログイン. On GET `/login` the link is the current page. The form's behavior is [Title search](../../products/weblog/features/search/requirements.md).
+Every HTML page uses the shared header. That header shows the mark, then the title-search form, then a link to GET `/login`. The link shows an icon. Its accessible name is ログイン. The mark is one flex item (`flex: 1 1 auto`). The form and the link share the next item (`flex: 999 1 0`, `min-inline-size: max(50%, 13rem)`). That item fills the space beside the mark and does not wrap inside itself. The mark is narrower than half a phone-width header, so half the header would still fit beside it. The 13rem floor makes the item wrap under the mark instead, and that item then fills the lower line. On GET `/login` the link is the current page. The form's behavior is [Title search](../../products/weblog/features/search/requirements.md).
 
 ## Security considerations
 

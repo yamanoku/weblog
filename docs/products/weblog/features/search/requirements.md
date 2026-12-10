@@ -33,7 +33,7 @@ Scenario: When a reader opens an HTML page, the header places the search form be
 
 - Given: The reader has no owner credential.
 - When: The reader opens any HTML page on this host.
-- Then: The header shows the mark, then a search form, then the link ログイン. The form has one text field. The magnifying-glass icon in that field submits the form, and its accessible name is 検索. That first HTML does not list public titles as suggestions.
+- Then: The header shows the mark, then a search form, then the login link. The link shows an icon, and its accessible name is ログイン. The form has one text field. The magnifying-glass icon in that field submits the form, and its accessible name is 検索. That first HTML does not list public titles as suggestions.
 
 Scenario: When the reader types a fragment, suggestions show matching public titles
 

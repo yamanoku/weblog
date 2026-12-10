@@ -304,7 +304,7 @@ POST from the edit screen stays behind Access. `/entries` is not authorized by a
 
 The first deploy creates this document's tables in an empty D1 database. There is no migration from an existing site. A database that already has entries adds nullable `in_reply_to_id` and `thread_root_id`. Existing rows keep NULL in both columns. Those notes stay deliverable.
 
-The shared header on every HTML page links to GET `/login`. The link text is ログイン. It stays when the request is not verified as the owner. On GET `/login` the link is the current page. Access covers `/login`. `/edit` and `/new` stay off that application, so an unverified request is 404 from the Worker. Putting the whole host behind Access would place the unauthenticated canonical URL behind a login screen. That placement contradicts this feature's public responses.
+The shared header on every HTML page links to GET `/login`. The link shows an icon, and its accessible name is ログイン. It stays when the request is not verified as the owner. On GET `/login` the link is the current page. Access covers `/login`. `/edit` and `/new` stay off that application, so an unverified request is 404 from the Worker. Putting the whole host behind Access would place the unauthenticated canonical URL behind a login screen. That placement contradicts this feature's public responses.
 
 The owner issues the first CLI token from a browser session that GET `/login` has verified. The request is still POST `/edit/tokens`. Until then, the CLI cannot write.
 

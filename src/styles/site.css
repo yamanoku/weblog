@@ -33,11 +33,27 @@ html[lang="ja"] body {
   padding-inline: clamp(calc(.5rem * 2), calc(1vw * 3), calc(.5rem * 4));
 }
 
-header {
+.site-header {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: safe center;
   gap: 0.75rem 1rem;
+}
+
+/* Sidebar: the mark keeps its content size. The tools item fills the rest.
+   It will not sit beside the mark narrower than half the header or 13rem.
+   The mark is narrower than half a phone, so 50% alone still fits beside it. */
+.site-header > .site-brand {
+  flex: 1 1 auto;
+}
+
+.site-tools {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: safe center;
+  gap: 0.75rem 1rem;
+  flex: 999 1 0;
+  min-inline-size: max(50%, 13rem);
 }
 
 article {
@@ -61,8 +77,23 @@ article {
 
 .site-search {
   position: relative;
-  flex: 1 1 14rem;
-  min-inline-size: min(100%, 12rem);
+  flex: 1 1 auto;
+  min-inline-size: 0;
+}
+
+.site-search .dads-search-box,
+.site-search .dads-search-box__fields,
+.site-search .dads-search-box__input,
+.site-search .dads-search-box__input > input {
+  min-inline-size: 0;
+}
+
+.site-search .dads-search-box {
+  column-gap: 0;
+}
+
+.site-search .dads-search-box__input > input {
+  inline-size: 100%;
 }
 
 .site-search-icon {
@@ -133,11 +164,42 @@ article {
 }
 
 .site-nav {
-  margin-inline-start: auto;
+  flex: 0 0 auto;
 }
 
-.site-nav .dads-link[aria-current="page"] {
+.site-login {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: 1.5rem;
+  min-block-size: 1.5rem;
+}
+
+@media (pointer: coarse) {
+  .site-login {
+    min-inline-size: 2.75rem;
+    min-block-size: 2.75rem;
+  }
+}
+
+.site-login svg {
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+}
+
+.site-nav .site-login[aria-current="page"] {
   font-weight: 700;
+  border-block-end: 3px solid currentcolor;
+}
+
+@media (forced-colors: active) {
+  .site-login {
+    color: LinkText;
+  }
+
+  .site-nav .site-login[aria-current="page"] {
+    border-block-end-color: Highlight;
+  }
 }
 
 .site-nav .dads-horizontal-menu {
