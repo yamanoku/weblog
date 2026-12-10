@@ -223,6 +223,19 @@ function byUpdatedThenId(left: RelatedSource, right: RelatedSource): number {
   return left.id < right.id ? 1 : -1;
 }
 
+// Sources of an empty page. One entry once, newest updated_at first, then id descending.
+export function emptyPageLinks(sources: readonly RelatedSource[]): RelatedLink[] {
+  const unique = new Map<string, RelatedSource>();
+  for (const row of sources) {
+    if (!unique.has(row.id)) unique.set(row.id, row);
+  }
+  return [...unique.values()].sort(byUpdatedThenId).map((row) => ({
+    id: row.id,
+    href: relatedHref(row),
+    text: relatedText(row),
+  }));
+}
+
 // Outgoing links stay in first-seen order. Inbound pages that are not already listed follow.
 export function relatedPageLinks(
   subject: { id: string; title: string; body: string },

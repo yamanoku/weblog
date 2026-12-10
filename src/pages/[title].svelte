@@ -46,8 +46,15 @@
     <RelatedPages links={related} />
   </article>
 {:else}
-  <p>Empty page</p>
-  {#if owner}
-    <p><Link class="dads-link" href={missingTitleCreateHref(requestedTitle)}>作成</Link></p>
-  {/if}
+  <article class="entry-article">
+    <div class="entry-heading">
+      <div class="dads-heading" data-size="32">
+        <h1 class="dads-heading__heading">{requestedTitle}</h1>
+      </div>
+    </div>
+    <RelatedPages links={related} />
+    {#if owner}
+      <p><Link class="dads-link" href={missingTitleCreateHref(requestedTitle)}>作成</Link></p>
+    {/if}
+  </article>
 {/if}

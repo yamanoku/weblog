@@ -330,3 +330,21 @@ export async function readPublicEntryByPath(
   if (!saved) return null;
   return publicEntryFromRow(saved);
 }
+
+// A public entry whose title comparison key is this path, even when view_path is empty.
+export async function publicComparisonKeyHeld(
+  database: BetterSQLite3Database,
+  pathKey: string,
+): Promise<boolean> {
+  const rows = await database
+    .select({ id: entries.id })
+    .from(entries)
+    .where(
+      and(
+        eq(entries.visibility, "public"),
+        sql`replace(${entries.title}, ' ', '_') = ${pathKey}`,
+      ),
+    )
+    .limit(1);
+  return rows.length > 0;
+}

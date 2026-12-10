@@ -428,7 +428,7 @@ test("a missing title page and a note page keep a document title", () => {
     assert.match(page, /<title>\{headTitle\}<\/title>/);
     assert.equal(/<title>\{entry\.title\}/.test(page), false);
   }
-  assert.match(readRoot("pages/[title].server.ts"), /publicDocumentTitle\(null\)/);
+  assert.match(readRoot("pages/[title].server.ts"), /publicDocumentTitle\(\{ title \}\)/);
   assert.match(
     readRoot("pages/e/[id].server.ts"),
     /publicDocumentTitle\(\{ title: stored\.title, id \}\)/,
@@ -443,11 +443,13 @@ test("a missing title links the owner to a new article with that title", () => {
   const page = readRoot("pages/[title].svelte");
   assert.match(
     page,
-    /Empty page[\s\S]*\{#if owner\}[\s\S]*missingTitleCreateHref\(requestedTitle\)\}>作成<\/Link>/,
+    /requestedTitle[\s\S]*\{#if owner\}[\s\S]*missingTitleCreateHref\(requestedTitle\)\}>作成<\/Link>/,
   );
   const loader = readRoot("pages/[title].server.ts");
   assert.match(loader, /requestedTitle: title/);
-  assert.match(loader, /requestedTitle: entry \? "" : title/);
+  assert.match(loader, /listEmptyPageSources\(/);
+  assert.match(loader, /catalogEmptyPageLinks\(/);
+  assert.match(loader, /見つかりません/);
   const created = readRoot("pages/new/index.svelte");
   assert.match(created, /let \{ presetTitle = "", diaryTitle = "" \} = \$props\(\)/);
   assert.match(

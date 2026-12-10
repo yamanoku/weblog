@@ -201,7 +201,8 @@ test("pages render the shipped mock and leave reserved keys off the title entry"
   assert.match(titleLoader, /domain\/catalog/);
   assert.match(titleLoader, /isReservedTitle/);
   const titlePage = readRoot("pages/[title].svelte");
-  assert.match(titlePage, /Empty page/);
+  assert.match(titlePage, /requestedTitle/);
+  assert.match(titlePage, /<RelatedPages links=\{related\} \/>/);
   assert.match(titlePage, /entry\.body/);
   const homeLoader = readRoot("pages/index.server.ts");
   assert.match(homeLoader, /catalogMonthHrefs/);

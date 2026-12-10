@@ -4,7 +4,14 @@ import {
   type CalendarSource,
   type YearMonth,
 } from "./home-calendar.ts";
-import { normalizeLinkTitle, relatedPageLinks, type RelatedLink, type RelatedSource } from "./related-pages.ts";
+import {
+  emptyPageLinks,
+  normalizeLinkTitle,
+  pageLinkTitles,
+  relatedPageLinks,
+  type RelatedLink,
+  type RelatedSource,
+} from "./related-pages.ts";
 
 // Mock entries for the page map. This module does not import void, Svelte, or a store.
 
@@ -117,7 +124,9 @@ const sourceEntries: CatalogEntry[] = [
 - 同時刻なら id の降順
 - フィードは日付ではまとめない
 
-ローカルの \`vp dev\` は、このカタログの並びをそのまま出します。`,
+ローカルの \`vp dev\` は、このカタログの並びをそのまま出します。
+
+[missing-title](/missing-title)`,
     visibility: "public",
     deliverable: true,
     publishedAt: "2026-11-20T06:00:00.000Z",
@@ -600,6 +609,14 @@ export function catalogRelatedPages(entry: { id: string; title: string; body: st
     const found = byTitle.get(normalizeLinkTitle(title)) ?? [];
     return found.length === 1 ? (found[0] ?? null) : null;
   }, rows);
+}
+
+// Local `vp dev` has no edges table. Page links in public bodies stand in for stored edges.
+export function catalogEmptyPageLinks(pathKey: string): RelatedLink[] {
+  const sources = publicEntries()
+    .map(relatedSource)
+    .filter((row) => pageLinkTitles(row.body).some((title) => title.replaceAll(" ", "_") === pathKey));
+  return emptyPageLinks(sources);
 }
 
 export function publicEntries(): CatalogEntry[] {

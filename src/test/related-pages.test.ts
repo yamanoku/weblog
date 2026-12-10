@@ -5,11 +5,11 @@ import { URL, fileURLToPath } from "node:url";
 import Database from "better-sqlite3";
 import { drizzle } from "drizzle-orm/better-sqlite3";
 import { test } from "vitest";
-import { catalogRelatedPages } from "../domain/catalog.ts";
-import { pageLinkTitles, relatedPageLinks, type RelatedSource } from "../domain/related-pages.ts";
-import { pastTitles } from "../db/schema.ts";
-import { commitEntry } from "../store/entries.ts";
-import { listRelatedPages } from "../store/related-pages.ts";
+import { catalogEmptyPageLinks, catalogRelatedPages } from "../domain/catalog.ts";
+import { emptyPageLinks, pageLinkTitles, relatedPageLinks, type RelatedSource } from "../domain/related-pages.ts";
+import { edges, pastTitles } from "../db/schema.ts";
+import { commitEntry, publicComparisonKeyHeld } from "../store/entries.ts";
+import { listEmptyPageSources, listRelatedPages } from "../store/related-pages.ts";
 
 const rootDir = fileURLToPath(new URL("..", import.meta.url));
 
@@ -174,6 +174,84 @@ test("stored rows list both directions and a past title", async () => {
   });
   assert.deepEqual(linker, [{ id: "renamed", href: "/New", text: "New" }]);
   sqlite.close();
+});
+
+test("an empty page lists each public source once, newest first", () => {
+  const links = emptyPageLinks([
+    source({ id: "older", title: "Older", viewPath: "Older", updatedAt: "2026-01-01T00:00:00.000Z" }),
+    source({ id: "newer", title: "Newer", viewPath: null, updatedAt: "2026-06-01T00:00:00.000Z" }),
+    source({ id: "newer", title: "Newer", viewPath: null, updatedAt: "2026-06-01T00:00:00.000Z" }),
+    source({ id: "tie-a", title: "", viewPath: "Tie", updatedAt: "2026-06-01T00:00:00.000Z" }),
+  ]);
+  assert.deepEqual(
+    links.map((link) => link.id),
+    ["tie-a", "newer", "older"],
+  );
+  assert.equal(links[1]?.href, "/Newer");
+  assert.equal(links[0]?.text, "https://weblog.yamanoku.net/e/tie-a");
+});
+
+test("stored edges for a missing title list public sources and skip a draft", async () => {
+  const sqlite = applyShippedMigrations();
+  const database = drizzle(sqlite);
+  await commitEntry(database, {
+    id: "alpha",
+    kind: "page",
+    title: "Alpha",
+    body: "[Luma Note](/Luma_Note)",
+    visibility: "public",
+    createdAt: "2026-01-01T00:00:00.000Z",
+    updatedAt: "2026-01-01T00:00:00.000Z",
+    viewPath: "Alpha",
+  });
+  await commitEntry(database, {
+    id: "beta",
+    kind: "page",
+    title: "Beta",
+    body: "[Luma Note](/Luma_Note)",
+    visibility: "public",
+    createdAt: "2026-06-01T00:00:00.000Z",
+    updatedAt: "2026-06-01T00:00:00.000Z",
+    viewPath: "Beta",
+  });
+  await commitEntry(database, {
+    id: "draft",
+    kind: "page",
+    title: "Draft",
+    body: "[Luma Note](/Luma_Note)",
+    visibility: "draft",
+    createdAt: "2026-07-01T00:00:00.000Z",
+    updatedAt: "2026-07-01T00:00:00.000Z",
+    viewPath: null,
+  });
+  await database.insert(edges).values([
+    { sourceId: "alpha", writtenTitle: "Luma Note", targetId: null },
+    { sourceId: "alpha", writtenTitle: "Luma Note", targetId: null },
+    { sourceId: "beta", writtenTitle: "Luma Note", targetId: null },
+    { sourceId: "draft", writtenTitle: "Luma Note", targetId: null },
+  ]);
+  const links = await listEmptyPageSources(database, "Luma_Note");
+  assert.deepEqual(
+    links.map((link) => [link.text, link.href]),
+    [
+      ["Beta", "/Beta"],
+      ["Alpha", "/Alpha"],
+    ],
+  );
+  assert.deepEqual(await listEmptyPageSources(database, "Nobody"), []);
+  assert.equal(await publicComparisonKeyHeld(database, "Luma_Note"), false);
+  assert.equal(await publicComparisonKeyHeld(database, "Alpha"), true);
+  sqlite.close();
+});
+
+test("the sample catalog opens a missing title from morning-note", () => {
+  const links = catalogEmptyPageLinks("missing-title");
+  assert.deepEqual(
+    links.map((link) => link.text),
+    ["morning-note"],
+  );
+  assert.equal(links[0]?.href, "/morning-note");
+  assert.equal(catalogEmptyPageLinks("nobody-wrote-this").length, 0);
 });
 
 test("the sample catalog links articles to each other and the entry pages render the list", () => {

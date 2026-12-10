@@ -1,5 +1,11 @@
 import { HTTPException } from "hono/http-exception";
-import { catalogRelatedPages, catalogSameDayLinks, isReservedTitle, publicEntryByTitle } from "../domain/catalog.ts";
+import {
+  catalogEmptyPageLinks,
+  catalogRelatedPages,
+  catalogSameDayLinks,
+  isReservedTitle,
+  publicEntryByTitle,
+} from "../domain/catalog.ts";
 import { isDatedDiaryTitle } from "../domain/home-calendar.ts";
 import { articleShare } from "../domain/article-share.ts";
 import { publicAbsoluteHref, publicDocumentTitle } from "../domain/public-article.ts";
@@ -12,14 +18,49 @@ import { gyazoIndexForBody } from "../store/gyazo-objects.ts";
 import { pageIconsForBody } from "../store/page-icons.ts";
 import {
   listSameDayLinks,
+  publicComparisonKeyHeld,
   readPublicEntryByPath,
   readPublicPathRedirect,
 } from "../store/entries.ts";
-import { listRelatedPages } from "../store/related-pages.ts";
+import { listEmptyPageSources, listRelatedPages } from "../store/related-pages.ts";
 import { readsDevCatalog } from "../store/read-source.ts";
 
 function editableKind(kind: string | undefined): boolean {
   return kind === "article" || kind === "diary" || kind === "bookmark" || kind === "page";
+}
+
+function missingTitleResponse(): Response {
+  return new Response(
+    "<!doctype html><html lang=\"ja\"><meta charset=\"utf-8\"><title>見つかりません</title><p>見つかりません</p>",
+    {
+      status: 404,
+      headers: {
+        "content-type": "text/html; charset=utf-8",
+        "cache-control": "no-cache",
+      },
+    },
+  );
+}
+
+function emptyTitlePage(
+  c: { header: (name: string, value: string) => void },
+  title: string,
+  owner: boolean,
+  related: { id: string; href: string; text: string }[],
+) {
+  if (owner) {
+    c.header("cache-control", "private, no-store");
+    c.header("vary", "Cookie");
+  }
+  return {
+    entry: null,
+    owner,
+    headTitle: publicDocumentTitle({ title }),
+    requestedTitle: title,
+    sameDay: [],
+    related,
+    share: null,
+  };
 }
 
 export const loader = defineHandler(async (c) => {
@@ -31,7 +72,12 @@ export const loader = defineHandler(async (c) => {
   const owner = readsDevCatalog() || (await verifiedOwner(c));
   if (readsDevCatalog()) {
     const entry = publicEntryByTitle(title);
-    if (owner && (!entry || editableKind(entry.kind))) {
+    if (!entry) {
+      const related = catalogEmptyPageLinks(title);
+      if (related.length === 0) throw new HTTPException(404, { res: missingTitleResponse() });
+      return emptyTitlePage(c, title, owner, related);
+    }
+    if (owner && editableKind(entry.kind)) {
       c.header("cache-control", "private, no-store");
       c.header("vary", "Cookie");
     }
@@ -39,10 +85,10 @@ export const loader = defineHandler(async (c) => {
       entry,
       owner,
       headTitle: publicDocumentTitle(entry),
-      requestedTitle: entry ? "" : title,
-      sameDay: entry && isDatedDiaryTitle(entry) ? catalogSameDayLinks(entry.title) : [],
-      related: entry ? catalogRelatedPages(entry) : [],
-      share: entry ? articleShare(entry, null) : null,
+      requestedTitle: "",
+      sameDay: isDatedDiaryTitle(entry) ? catalogSameDayLinks(entry.title) : [],
+      related: catalogRelatedPages(entry),
+      share: articleShare(entry, null),
     };
   }
   const entry = await readPublicEntryByPath(editArticleDatabase(), title);
@@ -52,19 +98,12 @@ export const loader = defineHandler(async (c) => {
       c.header("cache-control", "no-cache");
       return c.redirect(publicAbsoluteHref(redirect), 301);
     }
-    if (owner) {
-      c.header("cache-control", "private, no-store");
-      c.header("vary", "Cookie");
+    if (await publicComparisonKeyHeld(editArticleDatabase(), title)) {
+      throw new HTTPException(404, { res: missingTitleResponse() });
     }
-    return {
-      entry: null,
-      owner,
-      headTitle: publicDocumentTitle(null),
-      requestedTitle: title,
-      sameDay: [],
-      related: [],
-      share: null,
-    };
+    const related = await listEmptyPageSources(editArticleDatabase(), title);
+    if (related.length === 0) throw new HTTPException(404, { res: missingTitleResponse() });
+    return emptyTitlePage(c, title, owner, related);
   }
   if (owner && editableKind(entry.kind)) {
     c.header("cache-control", "private, no-store");

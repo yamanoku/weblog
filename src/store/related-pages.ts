@@ -1,7 +1,8 @@
 import type { BetterSQLite3Database } from "drizzle-orm/better-sqlite3";
 import { and, eq, inArray, or, sql } from "void/db";
-import { entries, pastTitles } from "../db/schema.ts";
+import { edges, entries, pastTitles } from "../db/schema.ts";
 import {
+  emptyPageLinks,
   normalizeLinkTitle,
   pageLinkRefs,
   pageLinkTitles,
@@ -152,6 +153,30 @@ async function publicById(
     for (const row of found) grouped.set(row.id, toSource(row));
   }
   return grouped;
+}
+
+// Public sources of a title that has no entry. Stored edge titles are already normalized.
+// This read does not write an edge and does not limit the rows.
+export async function listEmptyPageSources(
+  database: BetterSQLite3Database,
+  pathKey: string,
+): Promise<RelatedLink[]> {
+  const found = await database
+    .select({
+      id: entries.id,
+      title: entries.title,
+      viewPath: entries.viewPath,
+      updatedAt: entries.updatedAt,
+    })
+    .from(edges)
+    .innerJoin(entries, eq(entries.id, edges.sourceId))
+    .where(
+      and(
+        eq(entries.visibility, "public"),
+        sql`replace(${edges.writtenTitle}, ' ', '_') = ${pathKey}`,
+      ),
+    );
+  return emptyPageLinks(found.map((row) => toSource(row)));
 }
 
 // Related pages for one entry. Draft targets stay out. This read does not write edges.
