@@ -340,7 +340,7 @@ ol.dads-breadcrumb__list {
 }
 
 iframe.twitter-embed {
-  display: block;
+  display: inline-block;
   inline-size: 100%;
   max-inline-size: 550px;
   block-size: 512px;
