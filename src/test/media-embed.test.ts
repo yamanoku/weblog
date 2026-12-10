@@ -161,11 +161,10 @@ test("an x or twitter post embeds only for an entry created on or after 2026-11-
     {},
     xCreated,
   );
-  assert.match(
-    embedded,
-    /<iframe class="twitter-embed" src="https:\/\/platform\.twitter\.com\/embed\/Tweet\.html\?id=1922364558426911039&amp;dnt=true&amp;lang=ja&amp;theme=light" title="投稿" width="550" height="512" loading="lazy"/,
-  );
-  assert.match(embedded, /<span class="media-embed__label">投稿<\/span>/);
+  assert.match(embedded, new RegExp(`<a href="${xPost}">投稿</a>`));
+  assert.equal(embedded.includes("Tweet.html?id=1922364558426911039"), false);
+  assert.equal(embedded.includes('title="投稿"'), false);
+  assert.equal(embedded.includes("media-embed__label"), false);
   assert.match(embedded, /Tweet\.html\?id=20&amp;/);
   assert.match(embedded, /Tweet\.html\?id=21&amp;/);
   assert.equal(embedded.includes("widgets.js"), false);
@@ -175,7 +174,9 @@ test("an x or twitter post embeds only for an entry created on or after 2026-11-
   assert.equal(embedded.includes("blockquote"), false);
   assert.equal(embedded.includes("<p><iframe"), false);
   assert.equal(embedded.includes("<p></p>"), false);
-  assert.equal(embedded.includes("rbuckton"), false);
+  const frames = embedded.match(/<iframe class="twitter-embed"[^>]*>/g) ?? [];
+  assert.equal(frames.length > 0, true);
+  assert.equal(frames.some((frame) => frame.includes("rbuckton") || frame.includes("s=20")), false);
   assert.equal(embedded.includes("s=20"), false);
   assert.match(embedded, /<a href="https:\/\/x\.com\/yamanoku">profile<\/a>/);
   assert.match(embedded, /<code>https:\/\/x\.com\/jack\/status\/20<\/code>/);

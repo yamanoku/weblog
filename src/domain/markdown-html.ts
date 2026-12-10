@@ -152,7 +152,8 @@ function renderInline(
       if (matched) {
         const text = renderInline(matched.label, decks, false, icons, xPosts);
         if (links) {
-          const embed = mediaEmbedHtml(matched.url, matched.label, decks, "lazy", xPosts);
+          // An X post embeds only as a bare URL. A Markdown link stays an anchor.
+          const embed = mediaEmbedHtml(matched.url, matched.label, decks, "lazy", false);
           html += embed ?? `<a href="${escapeHtml(matched.url)}">${text}</a>`;
         } else {
           html += text;
