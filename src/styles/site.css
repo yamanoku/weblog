@@ -41,7 +41,7 @@ html[lang="ja"] body {
 }
 
 /* Sidebar: the mark keeps its content size. The tools item fills the rest.
-   It will not sit beside the mark narrower than half the header or 13rem.
+   It will not sit beside the mark narrower than half the header or 75%.
    The mark is narrower than half a phone, so 50% alone still fits beside it. */
 .site-header > .site-brand {
   flex-basis: max-content;
