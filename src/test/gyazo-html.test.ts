@@ -125,7 +125,8 @@ test("image ids come from gyazo urls and skip fenced code", () => {
   assert.equal(parseGyazoPath("../abc.png"), null);
   assert.equal(parseGyazoPath("abc"), null);
   assert.equal(gyazoContentType("jpg", null), "image/jpeg");
-  assert.equal(gyazoContentType("jpg", " image/jpeg "), "image/jpeg");
+  assert.equal(gyazoContentType("jpg", "text/html"), "image/jpeg");
+  assert.equal(gyazoContentType("svg", "image/svg+xml"), "application/octet-stream");
   assert.equal(gyazoContentType("bin", "application/octet-stream"), "application/octet-stream");
   assert.equal(gyazoContentType("bin", "  "), "application/octet-stream");
 });
@@ -135,6 +136,8 @@ test("the gyazo route reads one object and does not list the bucket", () => {
   assert.match(route, /c\.env\.GYAZO_BUCKET/);
   assert.match(route, /readGyazoObject/);
   assert.match(route, /public, max-age=86400/);
+  assert.match(route, /nosniff/);
+  assert.match(route, /default-src 'none'/);
   assert.match(route, /store_unavailable/);
   assert.equal(route.includes(".list("), false);
   assert.equal(route.includes(".put("), false);

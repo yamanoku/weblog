@@ -300,6 +300,10 @@ The token value, the JWT, `OWNER_EMAIL`, and the AUD do not appear in logs, the 
 
 POST from the edit screen stays behind Access. `/entries` is not authorized by a cookie. A Bearer token is the only credential from outside Access.
 
+A request whose method is not GET, HEAD, or OPTIONS is answered with 403 `cross_site` before the team certificate is fetched, when `Sec-Fetch-Site` is `cross-site` or when `Origin` is present and is not this request's origin. The body is `text/plain; charset=utf-8` and `Cache-Control` is `no-store`. Nothing is stored. A missing `Origin` together with a missing `Sec-Fetch-Site` is not this refusal. The CLI takes that path and still has to present a Bearer token.
+
+A `kid` missing from the cached team certificate causes one refresh on that isolate. Another missing `kid` does not refresh again for 60 seconds. A failed certificate fetch is reused for 60 seconds. Verification still fails when the key does not match.
+
 ## Deployment notes
 
 The first deploy creates this document's tables in an empty D1 database. There is no migration from an existing site. A database that already has entries adds nullable `in_reply_to_id` and `thread_root_id`. Existing rows keep NULL in both columns. Those notes stay deliverable.

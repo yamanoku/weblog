@@ -346,6 +346,10 @@ test("public articles are listed for the home page and matched by the title path
   assert.equal(publicArticleMatchesPath("Spaced title", "Spaced title"), false);
   assert.equal(publicArticleHref({ id: saved.id, title: "Spaced title" }), "/Spaced_title");
   assert.equal(
+    publicArticleHref({ id: saved.id, title: "a/b?c#d" }),
+    `/${encodeURIComponent("a/b?c#d")}`,
+  );
+  assert.equal(
     savedEntryHref({ id: "draft-1", visibility: "draft", viewPath: "Hidden" }),
     "/e/draft-1",
   );

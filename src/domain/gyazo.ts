@@ -41,9 +41,8 @@ export function parseGyazoPath(file: string): { imageId: string; extension: stri
   return { imageId: match[1], extension: match[2].toLowerCase() };
 }
 
-export function gyazoContentType(extension: string, stored: string | null): string {
-  const given = stored?.trim() ?? "";
-  if (given.length > 0) return given;
+// The stored object type is not a response type. An HTML or SVG label would run on this host.
+export function gyazoContentType(extension: string, _stored?: string | null): string {
   return contentTypes[extension.toLowerCase()] ?? "application/octet-stream";
 }
 

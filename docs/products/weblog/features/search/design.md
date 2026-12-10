@@ -66,7 +66,7 @@ The browser does not request suggestions for the value already in the field when
 
 ### `GET /search/suggest`
 
-The query name is `q`. The response is JSON `{"items":[{"title":"...","href":"..."}]}` with `content-type: application/json; charset=utf-8` and `cache-control: no-store`. An empty `q` returns `{"items":[]}` and does not read titles. A fragment returns at most 8 items. The response has no body text and no draft.
+The query name is `q`. The response is JSON `{"items":[{"title":"...","href":"..."}]}` with `content-type: application/json; charset=utf-8` and `cache-control: no-store`. An empty `q` returns `{"items":[]}` and does not read titles. A fragment returns at most 8 items. That read selects those rows and does not count the matches. The response has no body text and no draft.
 
 ### `GET /search`
 
@@ -89,6 +89,8 @@ No credential. A verified owner receives the same public titles as everyone else
 ## Security considerations
 
 The JSON and the HTML escape the title as text. The query parameter is bound, not concatenated into SQL. The predicate excludes drafts and replies, so a guess cannot confirm that a draft title exists.
+
+One Worker isolate allows 30 reads of `GET /search` or `GET /search/suggest` for one `CF-Connecting-IP` in 60 seconds. The next read returns 429 `too_many_requests` with `Retry-After: 60` and `Cache-Control: no-store`, and does not read D1. An empty `q` does not count. Isolates do not share this counter. A missing address shares the key `missing`.
 
 ## Deployment
 

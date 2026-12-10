@@ -315,7 +315,7 @@ When the row is public and `Accept` contains `application/activity+json` or `app
 
 No matching key, or a null `get`, is 404 with an empty body and `Cache-Control: no-store`. The content type is `text/plain; charset=utf-8`.
 
-A body uses the object's `httpMetadata.contentType` when that value is present. Otherwise the extension map is `png` to `image/png`, `jpg` and `jpeg` to `image/jpeg`, `gif` to `image/gif`, `webp` to `image/webp`, `mp4` to `video/mp4`, and every other extension to `application/octet-stream`. The Worker does not sniff the bytes. A 200 uses `Cache-Control: public, max-age=86400`. This feature does not replace archive bytes. The one-day cache keeps a repeat view from counting again toward the daily Worker request allowance. An image 404 is not cached, so a later index load becomes visible.
+A body uses the extension map and ignores the object's stored content type. The map is `png` to `image/png`, `jpg` and `jpeg` to `image/jpeg`, `gif` to `image/gif`, `webp` to `image/webp`, `mp4` to `video/mp4`, and every other extension to `application/octet-stream`. The Worker does not sniff the bytes. A 200 uses `Cache-Control: public, max-age=86400`, `X-Content-Type-Options: nosniff`, and `Content-Security-Policy: default-src 'none'`. This feature does not replace archive bytes. The one-day cache keeps a repeat view from counting again toward the daily Worker request allowance. An image 404 is not cached, so a later index load becomes visible.
 
 Each image response counts as one Worker request.
 
@@ -346,6 +346,8 @@ Public bodies, titles, and bookmark URLs may name a person. They are world-reada
 None of these routes check a credential to choose a draft or a different entry list. GET `/` does not read `Cf-Access-Jwt-Assertion` or the `CF_Authorization` cookie. GET `/{title}` reads the same values only to include or omit the edit link on a public article, bookmark, or page, and to include or omit the `作成` link when no public entry has the title. GET `/e/{id}` reads the same values only to include or omit the reply fields on a public note, and to include or omit that edit link on a public article, bookmark, or page. A missing or invalid JWT stays 200 and omits the reply field and the link. The owner response that includes a reply field or the edit link uses `Cache-Control: private, no-store`. Other routes do not read `Cf-Access-Jwt-Assertion` or `Authorization`. Drafts stay on the owner routes from owner writing.
 
 ## Security considerations
+
+A Speaker Deck deck URL that does not resolve is remembered for one hour on that isolate. A resolved player is remembered for 30 days. A later view does not ask Speaker Deck again until that memory ends.
 
 Public HTML escapes stored text before it inserts a generated anchor whose URL is `http`, `https`, or a path on this host. The content security policy refuses scripts and refuses images from other hosts. A rewritten image is loaded from this host. An original Gyazo URL that this feature keeps is an anchor, so the policy does not fetch it as an image.
 

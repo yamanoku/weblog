@@ -329,7 +329,7 @@ diary のエントリ頁は、`entry-article` を持つ要素に `entry--diary` 
 
 一致するキーが無いとき、または `get` が null のときは 404 である。本文は空で、`Cache-Control` は `no-store` である。コンテンツ型は `text/plain; charset=utf-8` である。
 
-オブジェクトの `httpMetadata.contentType` があれば、それを使う。無ければ拡張子で決める。`png` は `image/png`、`jpg` と `jpeg` は `image/jpeg`、`gif` は `image/gif`、`webp` は `image/webp`、`mp4` は `video/mp4` である。それ以外は `application/octet-stream` である。バイト列の内容から型は推定しない。200 の `Cache-Control` は `public, max-age=86400` である。この機能は、アーカイブのバイト列を差し替えない。1 日のキャッシュにより、再表示が Worker の 1 日の要求数へ再び数えない。画像の 404 はキャッシュしない。後からの索引読込が見えるようにするためである。
+応答のコンテンツ型は拡張子で決め、オブジェクトに保存された content type は使わない。`png` は `image/png`、`jpg` と `jpeg` は `image/jpeg`、`gif` は `image/gif`、`webp` は `image/webp`、`mp4` は `video/mp4` である。それ以外は `application/octet-stream` である。バイト列の内容から型は推定しない。200 は `Cache-Control: public, max-age=86400` を送る。同じ応答は `X-Content-Type-Options: nosniff` を送る。同じ応答は `Content-Security-Policy: default-src 'none'` を送る。この機能は、アーカイブのバイト列を差し替えない。1 日のキャッシュにより、再表示が Worker の 1 日の要求数へ再び数えない。画像の 404 はキャッシュしない。後からの索引読込が見えるようにするためである。
 
 画像の応答は、それぞれ Worker の要求 1 回として数える。
 
@@ -360,6 +360,8 @@ Gyazo の索引は、所有者のコマンドが読み込む。読者の要求�
 これらの経路は、draft や別のエントリ一覧を選ぶために資格を確認しない。GET `/` は `Cf-Access-Jwt-Assertion` も `CF_Authorization` Cookie も読まない。GET `/{title}` は、同じ値を、公開 article、公開 bookmark、公開 page の edit リンクを出すか省くため、および公開エントリが無いときに `作成` リンクを出すか省くためだけに読む。GET `/e/{id}` は、公開 note の返信欄を出すか省くために同じ値を読む。公開 article、公開 bookmark、公開 page では、edit リンクを出すか省くためにも読む。JWT が無いとき、無効なときも、200 のまま返信欄とリンクを出さない。返信欄か edit リンクを含む所有者の応答は `Cache-Control: private, no-store` を付ける。他の経路は `Cf-Access-Jwt-Assertion` と `Authorization` を読まない。draft は、所有者の書き込みが定める所有者経路に残す。
 
 ## セキュリティ上の考慮事項
+
+解決できない Speaker Deck のデッキ URL は、そのアイソレートで 1 時間覚える。解決したプレーヤーは 30 日覚える。記憶が終わるまで、同じ URL の次の表示は Speaker Deck に聞かない。
 
 公開 HTML は、保存されたテキストをエスケープしてから、生成した `http`、`https`、またはこのホストのパスのアンカーを挿入する。コンテンツセキュリティポリシーは、スクリプトを拒否する。他ホストの画像も拒否する。書き換えた画像は、このホストから読む。この機能が残した元の Gyazo URL はアンカーなので、ポリシーはそれを画像としては取得しない。
 

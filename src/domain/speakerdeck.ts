@@ -13,7 +13,16 @@ const playerSrc = /^https:\/\/speakerdeck\.com\/player\/[a-f0-9]{32}$/;
 const deckFinder = /https?:\/\/(?:www\.)?speakerdeck\.com\/[^\s<>)\]"']+/gi;
 const cacheName = "speakerdeck-players";
 const memoryMs = 30 * 24 * 60 * 60 * 1000;
+const failureMs = 60 * 60 * 1000;
 const deckLimit = 20;
+
+type PlayerMemory = { src: string | null; until: number };
+
+const playerMemory = new Map<string, PlayerMemory>();
+
+export function clearSpeakerDeckMemory(): void {
+  playerMemory.clear();
+}
 
 type FetchLike = (input: string, init?: RequestInit) => Promise<Response>;
 
@@ -68,32 +77,43 @@ async function playerCache(): Promise<Cache | null> {
   }
 }
 
-async function rememberedPlayer(key: string): Promise<string | null> {
+function freshMemory(body: { src?: unknown; until?: unknown }, now: number): PlayerMemory | null {
+  if (typeof body.until !== "number" || body.until < now) return null;
+  if (body.src === null) return { src: null, until: body.until };
+  if (typeof body.src === "string" && playerSrc.test(body.src)) return { src: body.src, until: body.until };
+  return null;
+}
+
+async function rememberedPlayer(key: string, now: number): Promise<PlayerMemory | undefined> {
+  const local = playerMemory.get(key);
+  if (local && local.until >= now) return local;
   try {
     const cache = await playerCache();
     const hit = cache ? await cache.match(cacheRequest(key)) : null;
-    if (!hit) return null;
-    const body = (await hit.json()) as { src?: unknown; until?: unknown };
-    if (typeof body.src !== "string" || typeof body.until !== "number") return null;
-    if (body.until < Date.now() || !playerSrc.test(body.src)) return null;
-    return body.src;
+    if (!hit) return undefined;
+    const parsed = freshMemory((await hit.json()) as { src?: unknown; until?: unknown }, now);
+    if (!parsed) return undefined;
+    playerMemory.set(key, parsed);
+    return parsed;
   } catch {
-    return null;
+    return undefined;
   }
 }
 
-async function rememberPlayer(key: string, src: string): Promise<void> {
+async function rememberPlayer(key: string, src: string | null, now: number): Promise<void> {
+  const entry = { src, until: now + (src ? memoryMs : failureMs) };
+  playerMemory.set(key, entry);
   try {
     const cache = await playerCache();
     if (!cache) return;
     await cache.put(
       cacheRequest(key),
-      new Response(JSON.stringify({ src, until: Date.now() + memoryMs }), {
+      new Response(JSON.stringify(entry), {
         headers: { "content-type": "application/json", "cache-control": "public, max-age=2592000" },
       }),
     );
   } catch {
-    // A missed memory only means the next view asks Speaker Deck again.
+    // The isolate map still skips the next view on this instance.
   }
 }
 
@@ -135,13 +155,17 @@ export async function resolveSpeakerDeckPlayers(
     if (keys.length >= deckLimit) break;
   }
   const players: Record<string, string> = {};
+  const now = Date.now();
   await Promise.all(
     keys.map(async (key) => {
-      const cached = fetchImpl === fetch ? await rememberedPlayer(key) : null;
-      const src = cached ?? (await askSpeakerDeck(key, fetchImpl));
-      if (!src) return;
-      players[key] = src;
-      if (!cached && fetchImpl === fetch) await rememberPlayer(key, src);
+      const cached = await rememberedPlayer(key, now);
+      if (cached) {
+        if (cached.src) players[key] = cached.src;
+        return;
+      }
+      const src = await askSpeakerDeck(key, fetchImpl);
+      if (src) players[key] = src;
+      await rememberPlayer(key, src, now);
     }),
   );
   return players;

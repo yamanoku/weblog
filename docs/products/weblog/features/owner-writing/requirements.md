@@ -984,7 +984,7 @@ When a store cannot commit because it is past the free allowance, the entry and 
 
 ##### An unverified request
 
-A request under `/edit` or `/new` that is not verified as the owner returns 404 and does not change the entry or its edges. A write, delete, or token issuance on another path that is not verified returns 401 and does not change the entry or its edges. A refusal for invalid input is not 401. Design chooses any status code other than 401 for that input refusal, without colliding with 404, 410, or 301.
+A request under `/edit` or `/new` that is not verified as the owner returns 404 and does not change the entry or its edges. A write, delete, or token issuance on another path that is not verified returns 401 and does not change the entry or its edges. A refusal for invalid input is not 401. Design chooses any status code other than 401 for that input refusal, without colliding with 404, 410, or 301. A request whose method is not GET, HEAD, or OPTIONS returns 403 and changes nothing when `Sec-Fetch-Site` is `cross-site`, or when `Origin` is present and is not this request's origin. A request that omits both, including the CLI, is not refused by this check.
 
 ##### Canonical URL of a deleted entry
 

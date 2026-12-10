@@ -68,7 +68,7 @@ sequenceDiagram
 
 ### `GET /search/suggest`
 
-クエリ名は `q` である。応答は JSON `{"items":[{"title":"...","href":"..."}]}` であり、`content-type` は `application/json; charset=utf-8`、`cache-control` は `no-store` である。空の `q` は `{"items":[]}` を返し、タイトルを読まない。一部があるときは、多くて 8 件を返す。応答に本文は無く、下書きも無い。
+クエリ名は `q` である。応答は JSON `{"items":[{"title":"...","href":"..."}]}` であり、`content-type` は `application/json; charset=utf-8`、`cache-control` は `no-store` である。空の `q` は `{"items":[]}` を返し、タイトルを読まない。一部があるときは、多くて 8 件を返す。候補の読み取りは、一致件数を数えない。応答に本文は無く、下書きも無い。
 
 ### `GET /search`
 
@@ -91,6 +91,8 @@ sequenceDiagram
 ## セキュリティ上の留意事項
 
 JSON と HTML は、タイトルをテキストとして逃す。クエリパラメータは束縛し、SQL へ連結しない。述語は下書きと返信を除くので、推測では下書きのタイトルの有無を確認できない。
+
+一つの Worker アイソレートは、同じ `CF-Connecting-IP` からの `GET /search` と `GET /search/suggest` を、60 秒のあいだ 30 回まで読む。次の読み取りは 429 `too_many_requests` になる。`Retry-After` は 60 である。`Cache-Control` は `no-store` である。この応答は D1 を読まない。空の `q` は数えない。アイソレートのあいだで、この回数は共有しない。アドレスが無い要求は、キー `missing` を共有する。
 
 ## デプロイに関する特記事項
 

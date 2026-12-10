@@ -373,8 +373,6 @@ function renderTable(
   return `<div class="table-scroll" tabindex="0" role="region"${label}><table>${captionHtml}${head}${body}</table></div>`;
 }
 
-let tableSerial = 0;
-
 // A p cannot contain the tweet blockquote. The browser would close that p
 // early and leave an empty p on each side after the widget loads.
 function blocksFromInline(html: string): string[] {
@@ -415,6 +413,7 @@ export function markdownToHtml(
     .split("\n");
   const blocks: string[] = [];
   const cursor = { index: 0 };
+  let tableSerial = 0;
   while (cursor.index < lines.length) {
     const line = lines[cursor.index] ?? "";
     if (line.trim() === "") {

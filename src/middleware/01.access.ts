@@ -8,6 +8,7 @@ import {
   loginPathNeedsAccess,
 } from "../access/edit-gate.ts";
 import { certificatesForToken } from "../access/team-certs.ts";
+import { crossSiteWrite, requestOrigin } from "../access/write-origin.ts";
 import { readsDevCatalog } from "../store/read-source.ts";
 
 type EnvStore = { getStore?: () => unknown };
@@ -74,6 +75,21 @@ export async function verifiedOwner(context: AccessContext): Promise<boolean> {
 }
 
 export default defineMiddleware(async (context, next) => {
+  const url = new URL(context.req.url);
+  const origin = requestOrigin(
+    context.req.header("x-forwarded-proto") ?? url.protocol.replace(":", ""),
+    context.req.header("x-forwarded-host") ?? context.req.header("host") ?? url.host,
+  );
+  if (
+    crossSiteWrite({
+      method: context.req.method,
+      origin: context.req.header("origin") ?? "",
+      fetchSite: context.req.header("sec-fetch-site") ?? "",
+      requestOrigin: origin,
+    })
+  ) {
+    return context.text("cross_site", 403, { "cache-control": "no-store" });
+  }
   const assertion = presentedAssertion(context);
   const gated = loginPathNeedsAccess(context.req.path) || editPathNeedsAccess(context.req.path);
   const decision = await editAccessDecision(

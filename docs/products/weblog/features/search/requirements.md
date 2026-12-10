@@ -166,7 +166,7 @@ None. The match is read from titles this host already stores. The visible form u
 
 ## Security considerations
 
-The form, the suggestions, and the results page are available without login. They return only public titles of the four kinds, and they do not return a draft or a reply. Owner credentials do not change the matches.
+The form, the suggestions, and the results page are available without login. They return only public titles of the four kinds, and they do not return a draft or a reply. Owner credentials do not change the matches. After 30 title reads in 60 seconds from the same address on one isolate, the next read returns 429 and lists no titles. The header then shows no suggestions. An empty field does not count as a read.
 
 ## Open questions
 

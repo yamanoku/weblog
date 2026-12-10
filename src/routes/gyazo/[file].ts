@@ -53,6 +53,8 @@ export const GET = defineHandler(async (c) => {
     status: 200,
     headers: {
       "content-type": gyazoContentType(parsed.extension, object.httpMetadata?.contentType ?? null),
+      "x-content-type-options": "nosniff",
+      "content-security-policy": "default-src 'none'",
       "cache-control": "public, max-age=86400",
     },
   });

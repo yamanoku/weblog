@@ -5,7 +5,7 @@ import { URL, fileURLToPath } from "node:url";
 import { test } from "vitest";
 import { markdownToHtml } from "../domain/markdown-html.ts";
 import { mediaEmbedHtml } from "../domain/media-embed.ts";
-import { resolveSpeakerDeckPlayers } from "../domain/speakerdeck.ts";
+import { clearSpeakerDeckMemory, resolveSpeakerDeckPlayers } from "../domain/speakerdeck.ts";
 
 const rootDir = fileURLToPath(new URL("..", import.meta.url));
 
@@ -110,6 +110,7 @@ test("a speaker deck link becomes the player iframe when the player address is k
 });
 
 test("speaker deck oembed keeps only a player src on speakerdeck.com", async () => {
+  clearSpeakerDeckMemory();
   let asked = "";
   const players = await resolveSpeakerDeckPlayers([`see ${ramen}.`], async (input) => {
     asked = String(input);
@@ -124,6 +125,7 @@ test("speaker deck oembed keeps only a player src on speakerdeck.com", async () 
   assert.match(asked, /kousukeosanai%2F20261121-techramen/);
   assert.equal(players[ramen], ramenPlayer);
 
+  clearSpeakerDeckMemory();
   const refused = await resolveSpeakerDeckPlayers([ramen], async () => new Response("no", { status: 500 }));
   assert.deepEqual(refused, {});
 
@@ -131,6 +133,20 @@ test("speaker deck oembed keeps only a player src on speakerdeck.com", async () 
     throw new Error("profile urls are not asked");
   });
   assert.deepEqual(profile, {});
+
+  clearSpeakerDeckMemory();
+  let failures = 0;
+  const firstMiss = await resolveSpeakerDeckPlayers([ramen], async () => {
+    failures += 1;
+    return new Response("no", { status: 404 });
+  });
+  const secondMiss = await resolveSpeakerDeckPlayers([ramen], async () => {
+    failures += 1;
+    return new Response("no", { status: 404 });
+  });
+  assert.deepEqual(firstMiss, {});
+  assert.deepEqual(secondMiss, {});
+  assert.equal(failures, 1);
 });
 
 const xPost = "https://x.com/rbuckton/status/1922364558426911039";

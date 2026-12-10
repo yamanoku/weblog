@@ -24,9 +24,12 @@ export async function searchPublicTitles(
   term: string,
   limit: number,
   offset: number,
+  countRows = true,
 ): Promise<{ total: number; rows: TitleSearchSource[] }> {
   const where = searchWhere(term);
-  const counted = await database.select({ total: count() }).from(entries).where(where);
+  const counted = countRows
+    ? await database.select({ total: count() }).from(entries).where(where)
+    : [];
   const total = Number(counted[0]?.total ?? 0);
   const rows = await database
     .select({
@@ -50,7 +53,8 @@ export async function loadTitleSearch(
   term: string,
   limit: number,
   offset: number,
+  countRows = true,
 ): Promise<{ total: number; rows: TitleSearchSource[] }> {
   if (readsDevCatalog()) return titleSearchSlice(catalogSearchRows(), term, limit, offset);
-  return searchPublicTitles(editArticleDatabase(), term, limit, offset);
+  return searchPublicTitles(editArticleDatabase(), term, limit, offset, countRows);
 }

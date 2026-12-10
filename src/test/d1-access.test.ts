@@ -15,6 +15,7 @@ import {
   importAccessPublicKey,
 } from "../access/edit-gate.ts";
 import { certificatesForToken, clearTeamCertificateCache, teamCertificateUrl } from "../access/team-certs.ts";
+import { crossSiteWrite, requestOrigin } from "../access/write-origin.ts";
 import { importWalkProject } from "../db/schema.ts";
 import { commitEntry } from "../store/entries.ts";
 
@@ -527,4 +528,78 @@ test("login verification uses the current team certificate for the JWT kid", asy
     text: async () => "",
   }));
   assert.equal(missing, null);
+  let failedFetches = 0;
+  const failedAgain = await certificatesForToken("team.example", token, now + 1000, async () => {
+    failedFetches += 1;
+    return { ok: false, text: async () => "" };
+  });
+  assert.equal(failedAgain, null);
+  assert.equal(failedFetches, 0);
+  clearTeamCertificateCache();
+  let refreshes = 0;
+  await certificatesForToken("team.example", token, now, async () => {
+    refreshes += 1;
+    return { ok: true, text: async () => JSON.stringify({ keys: [previousJwk] }) };
+  });
+  const unknown = await signJwt(current.privateKey, claims, { alg: "RS256", typ: "JWT", kid: "other" });
+  await certificatesForToken("team.example", unknown, now + 1000, async () => {
+    refreshes += 1;
+    return { ok: true, text: async () => JSON.stringify({ keys: [previousJwk, currentJwk] }) };
+  });
+  await certificatesForToken("team.example", unknown, now + 2000, async () => {
+    refreshes += 1;
+    return { ok: true, text: async () => JSON.stringify({ keys: [currentJwk] }) };
+  });
+  assert.equal(refreshes, 2);
+});
+
+test("a cross-site write is refused and a same-origin write is not", () => {
+  const here = requestOrigin("https", "weblog.yamanoku.net");
+  assert.equal(here, "https://weblog.yamanoku.net");
+  assert.equal(
+    crossSiteWrite({
+      method: "POST",
+      origin: "https://evil.example",
+      fetchSite: "cross-site",
+      requestOrigin: here,
+    }),
+    true,
+  );
+  assert.equal(
+    crossSiteWrite({
+      method: "POST",
+      origin: "https://evil.example",
+      fetchSite: "",
+      requestOrigin: here,
+    }),
+    true,
+  );
+  assert.equal(
+    crossSiteWrite({
+      method: "POST",
+      origin: here,
+      fetchSite: "same-origin",
+      requestOrigin: here,
+    }),
+    false,
+  );
+  assert.equal(
+    crossSiteWrite({
+      method: "POST",
+      origin: "",
+      fetchSite: "",
+      requestOrigin: here,
+    }),
+    false,
+  );
+  assert.equal(
+    crossSiteWrite({
+      method: "GET",
+      origin: "https://evil.example",
+      fetchSite: "cross-site",
+      requestOrigin: here,
+    }),
+    false,
+  );
+  assert.match(readRoot("middleware/01.access.ts"), /crossSiteWrite/);
 });

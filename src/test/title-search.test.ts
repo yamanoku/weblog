@@ -19,6 +19,7 @@ import {
   type TitleSearchSource,
 } from "../domain/title-search.ts";
 import { titleSearchTerm } from "../domain/title-search-term.ts";
+import { allowSearchRead, clearReadBudget, searchReadLimit } from "../domain/read-budget.ts";
 import { searchPublicTitles } from "../store/title-search.ts";
 
 const rootDir = fileURLToPath(new URL("..", import.meta.url));
@@ -161,4 +162,17 @@ test("the header form and the results page follow the title-search contract", ()
   assert.match(page, /次の結果/);
   assert.match(page, /前の結果/);
   assert.match(suggest, /titleSearchTerm/);
+  assert.match(suggest, /loadTitleSearch\(term, titleSearchSuggestionLimit, 0, false\)/);
+  assert.match(readFileSync(join(rootDir, "pages/search/index.server.ts"), "utf8"), /too_many_requests/);
+});
+
+test("a search read stops after the isolate limit", () => {
+  clearReadBudget();
+  const now = 1_700_000_000_000;
+  for (let index = 0; index < searchReadLimit; index += 1) {
+    assert.equal(allowSearchRead("203.0.113.5", now + index), true);
+  }
+  assert.equal(allowSearchRead("203.0.113.5", now + searchReadLimit), false);
+  assert.equal(allowSearchRead("203.0.113.6", now + searchReadLimit), true);
+  assert.equal(allowSearchRead("203.0.113.5", now + 60_000), true);
 });

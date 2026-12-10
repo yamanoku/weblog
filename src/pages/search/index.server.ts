@@ -1,4 +1,5 @@
 import { defineHandler } from "void";
+import { allowSearchRead, searchBudgetKey } from "../../domain/read-budget.ts";
 import {
   titleSearchItems,
   titleSearchPage,
@@ -13,6 +14,19 @@ export const loader = defineHandler(async (c) => {
   c.header("cache-control", "private, no-store");
   const term = titleSearchTerm(c.req.query("q"));
   const page = titleSearchPage(c.req.query("page"));
+  if (
+    term != null &&
+    !allowSearchRead(searchBudgetKey(c.req.header("cf-connecting-ip")), Date.now())
+  ) {
+    return new Response("too_many_requests", {
+      status: 429,
+      headers: {
+        "content-type": "text/plain; charset=utf-8",
+        "cache-control": "no-store",
+        "retry-after": "60",
+      },
+    });
+  }
   if (term == null) {
     return {
       documentTitle: "検索 - weblog.yamanoku.net",

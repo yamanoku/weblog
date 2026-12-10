@@ -18,7 +18,7 @@ export function articlePathTitle(title: string): string {
 export function publicArticleHref(article: { id: string; title: string }): string {
   const path = articlePathTitle(article.title);
   if (path.length === 0 || isReservedTitle(path)) return "/e/" + article.id;
-  return "/" + path;
+  return "/" + encodeURIComponent(path);
 }
 
 // A missing title opens the article form with that path title already filled in.
