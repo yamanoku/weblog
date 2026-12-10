@@ -2,73 +2,54 @@ import { URL } from "node:url";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "vitest";
-import { renderXPosts, type XWidgetDocument, type XWidgetScript, type XWidgetView } from "../ui/x-embeds.ts";
+import {
+  applyXEmbedHeight,
+  renderXPosts,
+  xEmbedHeight,
+  type XEmbedDocument,
+  type XEmbedEvent,
+  type XEmbedFrame,
+} from "../ui/x-embeds.ts";
 
-const widgets = "https://platform.x.com/widgets.js";
-
-function page(hasTweet: boolean): { doc: XWidgetDocument; view: XWidgetView; scripts: XWidgetScript[] } {
-  const scripts: XWidgetScript[] = [];
-  const view: XWidgetView = {};
-  const doc: XWidgetDocument = {
-    querySelector(selector) {
-      if (selector === "blockquote.twitter-tweet") return hasTweet ? {} : null;
-      if (selector === "script[data-x-embed-loader]") {
-        return scripts.find((script) => script.loader) ?? null;
-      }
-      return null;
-    },
-    createElement() {
-      const script: XWidgetScript = {
-        async: false,
-        src: "",
-        loader: false,
-        setAttribute(name) {
-          if (name === "data-x-embed-loader") script.loader = true;
-        },
-      };
-      return script;
-    },
-    body: {
-      appendChild(script) {
-        scripts.push(script);
-      },
-    },
+test("an x embed height is accepted only from the matching frame", () => {
+  assert.equal(xEmbedHeight({ source: "weblog-x-embed", height: 320.2 }), 321);
+  assert.equal(xEmbedHeight({ source: "weblog-x-embed", height: 5000 }), 2000);
+  assert.equal(xEmbedHeight({ source: "other", height: 10 }), null);
+  assert.equal(xEmbedHeight({ source: "weblog-x-embed", height: -1 }), null);
+  const frame: XEmbedFrame = { contentWindow: { id: "frame" }, style: { height: "" } };
+  const other: XEmbedFrame = { contentWindow: { id: "other" }, style: { height: "" } };
+  const event: XEmbedEvent = {
+    source: frame.contentWindow,
+    data: { source: "weblog-x-embed", height: 180 },
   };
-  return { doc, view, scripts };
-}
-
-test("an x post asks the loaded widget script to scan again", () => {
-  const loaded = page(true);
-  const calls: unknown[] = [];
-  loaded.view.twttr = { widgets: { load: (root) => calls.push(root) } };
-  renderXPosts(loaded.doc, loaded.view);
-  assert.equal(calls.length, 1);
-  assert.equal(loaded.scripts.length, 0);
-
-  const queued = page(true);
-  const seen: Array<() => void> = [];
-  queued.view.twttr = { ready: (fn) => seen.push(fn) };
-  renderXPosts(queued.doc, queued.view);
-  assert.equal(seen.length, 1);
-  assert.equal(queued.scripts.length, 0);
+  applyXEmbedHeight([frame, other], event);
+  assert.equal(frame.style.height, "180px");
+  assert.equal(other.style.height, "");
+  applyXEmbedHeight([frame], { source: {}, data: { source: "weblog-x-embed", height: 10 } });
+  assert.equal(frame.style.height, "180px");
 });
 
-test("a page without the widget script loads it once and queues the scan", () => {
-  const first = page(true);
-  renderXPosts(first.doc, first.view);
-  assert.equal(first.scripts.length, 1);
-  assert.equal(first.scripts[0]?.src, widgets);
-  assert.equal(first.scripts[0]?.async, true);
-  assert.equal(first.view.twttr?._e?.length, 1);
-
-  renderXPosts(first.doc, first.view);
-  assert.equal(first.scripts.length, 1);
-  assert.equal(first.view.twttr?._e?.length, 2);
-
-  const empty = page(false);
-  renderXPosts(empty.doc, empty.view);
-  assert.equal(empty.scripts.length, 0);
-  assert.equal(empty.view.twttr, undefined);
+test("the parent listens for the frame height and does not load widgets.js", () => {
+  const frames: XEmbedFrame[] = [];
+  const listeners: Array<(event: XEmbedEvent) => void> = [];
+  const doc: XEmbedDocument = {
+    querySelectorAll() {
+      return frames;
+    },
+  };
+  const view = {
+    document: doc,
+    addEventListener(_type: "message", listener: (event: XEmbedEvent) => void) {
+      listeners.push(listener);
+    },
+  };
+  renderXPosts(doc, view);
+  renderXPosts(doc, view);
+  assert.equal(listeners.length, 1);
+  const frame: XEmbedFrame = { contentWindow: { id: "frame" }, style: { height: "" } };
+  frames.push(frame);
+  listeners[0]?.({ source: frame.contentWindow, data: { source: "weblog-x-embed", height: 240 } });
+  assert.equal(frame.style.height, "240px");
 });
 
 test("the public shell scans x posts after the page is idle", () => {
@@ -76,4 +57,5 @@ test("the public shell scans x posts after the page is idle", () => {
   assert.match(layout, /useNavigation\(\)/);
   assert.match(layout, /navigation\.state !== "idle"/);
   assert.match(layout, /renderXPosts\(\)/);
+  assert.equal(layout.includes("widgets.js"), false);
 });

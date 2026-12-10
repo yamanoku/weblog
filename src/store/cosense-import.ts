@@ -26,13 +26,11 @@ import {
   pathRedirects,
 } from "../db/schema.ts";
 import { tokenMatches } from "./owner-token.ts";
+import { prepareBatchStatements, runBatch } from "./write-batch.ts";
+
+export { prepareBatchStatements };
 
 export type ImportDatabase = BetterSQLite3Database;
-
-type BatchDatabase = ImportDatabase & {
-  batch?: (queries: readonly object[]) => Promise<unknown>;
-  transaction?: (run: (tx: ImportDatabase) => Promise<void>) => Promise<void>;
-};
 
 export type ImportWalkState = {
   finished: boolean;
@@ -208,42 +206,6 @@ async function viewPathFor(
 
 function edgeJson(sourceTitles: string[], targets: Map<string, string>): string {
   return JSON.stringify(sourceTitles.map((title) => ({ t: title, id: targets.get(title) ?? null })));
-}
-
-type BatchPrepared = {
-  stmt?: { bind: (...params: unknown[]) => unknown };
-  getQuery: () => { sql: string; params: unknown[] };
-  mapResult: (result: unknown, fromBatch: boolean) => unknown;
-};
-
-// D1's batch calls prepared.stmt.bind. db.run() is a raw query with getQuery and no stmt.
-export function prepareBatchStatements(database: ImportDatabase, statements: readonly object[]): object[] {
-  const session = (database as ImportDatabase & {
-    session?: {
-      prepareQuery?: (
-        query: { sql: string; params: unknown[] },
-        fields: undefined,
-        method: "run",
-        arrayMode: false,
-      ) => BatchPrepared;
-    };
-  }).session;
-  return statements.map((statement) => {
-    const raw = statement as { getQuery?: () => { sql: string; params: unknown[] } };
-    if (typeof raw.getQuery !== "function" || !session?.prepareQuery) return statement;
-    const query = raw.getQuery();
-    return { _prepare: () => session.prepareQuery!(query, undefined, "run", false) };
-  });
-}
-
-async function runBatch(database: ImportDatabase, statements: object[]): Promise<void> {
-  if (statements.length === 0) return;
-  const batchDb = database as BatchDatabase;
-  if (typeof batchDb.batch === "function") {
-    await batchDb.batch(prepareBatchStatements(database, statements));
-    return;
-  }
-  for (const statement of statements) await statement;
 }
 
 export async function commitImportPage(

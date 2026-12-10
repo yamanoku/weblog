@@ -1,60 +1,57 @@
-// widgets.js scans once, often before Svelte has placed the blockquote, and an
-// in-app navigation inserts the blockquote without running the script again.
-const WIDGETS_SRC = "https://platform.x.com/widgets.js";
+// widgets.js runs inside the sandboxed frame. The parent only applies the height that frame reports.
 
-type Twttr = {
-  ready?: (fn: () => void) => void;
-  widgets?: { load?: (root?: object) => void };
-  _e?: Array<() => void>;
+export const xEmbedMessage = "weblog-x-embed";
+const maxEmbedHeight = 2000;
+
+export type XEmbedFrame = {
+  contentWindow: unknown;
+  style: { height: string };
 };
 
-export type XWidgetView = {
-  twttr?: Twttr;
+export type XEmbedDocument = {
+  querySelectorAll(selector: string): Iterable<XEmbedFrame>;
 };
 
-export type XWidgetDocument = {
-  querySelector(selector: string): unknown;
-  createElement(tag: "script"): XWidgetScript;
-  body: { appendChild(node: XWidgetScript): void } | null;
+export type XEmbedEvent = {
+  source: unknown;
+  data: unknown;
 };
 
-export type XWidgetScript = {
-  async: boolean;
-  src: string;
-  loader?: boolean;
-  setAttribute(name: string, value: string): void;
+type XEmbedHost = {
+  document?: XEmbedDocument;
+  addEventListener?(type: "message", listener: (event: XEmbedEvent) => void): void;
 };
 
-const host = globalThis as { document?: XWidgetDocument } & XWidgetView;
+let boundHost: XEmbedHost | null = null;
+let currentDocument: XEmbedDocument | undefined;
+
+export function xEmbedHeight(data: unknown): number | null {
+  if (!data || typeof data !== "object") return null;
+  const record = data as { source?: unknown; height?: unknown };
+  if (record.source !== xEmbedMessage) return null;
+  if (typeof record.height !== "number" || !Number.isFinite(record.height) || record.height < 0) return null;
+  return Math.min(Math.ceil(record.height), maxEmbedHeight);
+}
+
+export function applyXEmbedHeight(frames: Iterable<XEmbedFrame>, event: XEmbedEvent): void {
+  const height = xEmbedHeight(event.data);
+  if (height === null) return;
+  for (const frame of frames) {
+    if (frame.contentWindow !== event.source) continue;
+    frame.style.height = `${height}px`;
+  }
+}
 
 export function renderXPosts(
-  doc: XWidgetDocument | undefined = host.document,
-  view: XWidgetView | undefined = host,
+  doc: XEmbedDocument | undefined = (globalThis as XEmbedHost).document,
+  view: XEmbedHost | undefined = globalThis as XEmbedHost,
 ): void {
-  if (!doc?.querySelector("blockquote.twitter-tweet") || !view) return;
-  const scan = () => {
-    view.twttr?.widgets?.load?.();
-  };
-  const api = view.twttr;
-  if (api?.widgets?.load || api?.ready) {
-    if (api.ready) api.ready(scan);
-    else scan();
-    return;
-  }
-  const queue = api?._e ?? [];
-  const stub: Twttr = api ?? {};
-  stub._e = queue;
-  stub.ready = (fn) => {
-    queue.push(fn);
-  };
-  view.twttr = stub;
-  stub.ready(scan);
-  // A script tag inside {@html} is not executed. Add one loader the browser will run.
-  if (doc.querySelector("script[data-x-embed-loader]") || !doc.body) return;
-  const script = doc.createElement("script");
-  script.async = true;
-  script.src = WIDGETS_SRC;
-  script.setAttribute("charset", "utf-8");
-  script.setAttribute("data-x-embed-loader", "");
-  doc.body.appendChild(script);
+  if (!doc || !view) return;
+  currentDocument = doc;
+  if (boundHost === view || !view.addEventListener) return;
+  boundHost = view;
+  view.addEventListener("message", (event) => {
+    if (!currentDocument) return;
+    applyXEmbedHeight(currentDocument.querySelectorAll("iframe.twitter-embed"), event);
+  });
 }

@@ -1,14 +1,6 @@
 import type { BetterSQLite3Database } from "drizzle-orm/better-sqlite3";
 import { and, asc, desc, eq, inArray, or } from "void/db";
-import {
-  deliveryRecords,
-  edges,
-  entries,
-  noteImages,
-  pastTitles,
-  pathRedirects,
-  tombstones,
-} from "../db/schema.ts";
+import { deliveryRecords, entries, noteImages } from "../db/schema.ts";
 import {
   noteFromEditField,
   noteFromHomeField,
@@ -16,7 +8,8 @@ import {
   type NoteThreadView,
 } from "../domain/edit-note.ts";
 import { noteImageAltLimit, noteImagePath, type NoteImageBytes } from "../domain/note-image.ts";
-import { deleteEntryImages } from "./entry-images.ts";
+import { deleteStoredEntryRows } from "./remove-entry.ts";
+import { runBatch } from "./write-batch.ts";
 import { commitEntry, readStoredEntry } from "./entries.ts";
 import { applyDayDiary, planDayDiary } from "./day-diary.ts";
 
@@ -100,14 +93,7 @@ export async function deleteNoteFromEdit(
     .select()
     .from(deliveryRecords)
     .where(eq(deliveryRecords.entryId, id));
-  await database.delete(edges).where(eq(edges.sourceId, id));
-  await database.delete(pastTitles).where(eq(pastTitles.entryId, id));
-  await database.delete(pathRedirects).where(eq(pathRedirects.entryId, id));
-  await deleteEntryImages(database, id, objects);
-  await database.delete(entries).where(and(eq(entries.id, id), eq(entries.kind, "note")));
-  if (delivered.length > 0) {
-    await database.insert(tombstones).values({ entryId: id, deletedAt });
-  }
+  await deleteStoredEntryRows(database, id, "note", deletedAt, delivered.length > 0, objects);
   await applyDayDiary(database, plan, deletedAt);
   return { ok: true };
 }
@@ -220,8 +206,8 @@ export async function submitNoteFromEdit(
     cosensePageId: null,
     inReplyToId: null,
   });
-  try {
-    await commitEntry(database, {
+  const statements: object[] = [
+    database.insert(entries).values({
       id,
       kind: "note",
       title: "",
@@ -230,9 +216,11 @@ export async function submitNoteFromEdit(
       publishedAt: now,
       createdAt: now,
       updatedAt: now,
-    });
-    if (image) {
-      await database.insert(noteImages).values({
+    }),
+  ];
+  if (image) {
+    statements.push(
+      database.insert(noteImages).values({
         id,
         entryId: id,
         position: 0,
@@ -240,10 +228,13 @@ export async function submitNoteFromEdit(
         byteLength: image.bytes.byteLength,
         altText: imageAlt ?? "",
         ogImage: 0,
-      });
-    }
+      }),
+    );
+  }
+  try {
+    await runBatch(database, statements);
   } catch {
-    if (image && objects) await objects.delete(id).catch(() => undefined);
+    await deleteStoredEntryRows(database, id, "note", now, false, objects).catch(() => undefined);
     return { error: "image_store" };
   }
   await applyDayDiary(database, plan, now);

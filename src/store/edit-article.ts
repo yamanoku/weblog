@@ -10,17 +10,11 @@ import {
 import { articlePathTitle } from "../domain/public-article.ts";
 import { isReservedTitle } from "../domain/catalog.ts";
 import { entryImagesWithoutShare, type EntryImageDraft } from "../domain/entry-image.ts";
-import { deleteEntryImages, replaceEntryImages, type EntryImageObjects } from "./entry-images.ts";
+import { replaceEntryImages, type EntryImageObjects } from "./entry-images.ts";
+import { deleteStoredEntryRows } from "./remove-entry.ts";
 import { commitEntry, readStoredEntry, type StoredEntry } from "./entries.ts";
 import { applyDayDiary, planDayDiary } from "./day-diary.ts";
-import {
-  deliveryRecords,
-  edges,
-  entries,
-  pastTitles,
-  pathRedirects,
-  tombstones,
-} from "../db/schema.ts";
+import { deliveryRecords, entries } from "../db/schema.ts";
 
 export type OwnerArticle = {
   id: string;
@@ -70,7 +64,7 @@ export async function submitArticleFromEdit(
     cosensePageId: null,
     inReplyToId: null,
   });
-  const saved = await commitEntry(database, {
+  const values = {
     id,
     kind: article.kind,
     title: article.title,
@@ -80,15 +74,23 @@ export async function submitArticleFromEdit(
     viewPath: await articleViewPath(database, id, article.title, article.visibility),
     createdAt: stamped,
     updatedAt: now,
-  });
+  };
   if (images) {
-    const written = await replaceEntryImages(database, saved.id, images, objects ?? failingObjects);
+    const written = await replaceEntryImages(database, id, images, objects ?? failingObjects, [
+      database.insert(entries).values(values),
+    ]);
     if ("error" in written) {
-      await deleteEntryImages(database, saved.id, objects);
-      await database.delete(entries).where(eq(entries.id, saved.id));
-      return written;
+      if (written.error === "image_store" && written.committed) {
+        await deleteStoredEntryRows(database, id, article.kind, now, false, objects);
+      }
+      return { error: written.error };
     }
+    const saved = await readStoredEntry(database, id);
+    if (!saved) throw new Error("entry was not stored");
+    await applyDayDiary(database, plan, now);
+    return saved;
   }
+  const saved = await commitEntry(database, values);
   await applyDayDiary(database, plan, now);
   return saved;
 }
@@ -104,7 +106,7 @@ export async function submitDiaryFromEdit(
   if ("error" in diary) return diary;
   const now = new Date().toISOString();
   const id = crypto.randomUUID();
-  const saved = await commitEntry(database, {
+  const values = {
     id,
     kind: diary.kind,
     title: diary.title,
@@ -114,19 +116,19 @@ export async function submitDiaryFromEdit(
     viewPath: await articleViewPath(database, id, diary.title, diary.visibility),
     createdAt: now,
     updatedAt: now,
-  });
-  if (!images) return saved;
-  const written = await replaceEntryImages(
-    database,
-    saved.id,
-    entryImagesWithoutShare(images),
-    objects ?? failingObjects,
-  );
+  };
+  if (!images) return commitEntry(database, values);
+  const written = await replaceEntryImages(database, id, entryImagesWithoutShare(images), objects ?? failingObjects, [
+    database.insert(entries).values(values),
+  ]);
   if ("error" in written) {
-    await deleteEntryImages(database, saved.id, objects);
-    await database.delete(entries).where(eq(entries.id, saved.id));
-    return written;
+    if (written.error === "image_store" && written.committed) {
+      await deleteStoredEntryRows(database, id, "diary", now, false, objects);
+    }
+    return { error: written.error };
   }
+  const saved = await readStoredEntry(database, id);
+  if (!saved) throw new Error("entry was not stored");
   return saved;
 }
 
@@ -195,14 +197,7 @@ async function deleteOwnedKindFromEdit(
     .select()
     .from(deliveryRecords)
     .where(eq(deliveryRecords.entryId, id));
-  await database.delete(edges).where(eq(edges.sourceId, id));
-  await database.delete(pastTitles).where(eq(pastTitles.entryId, id));
-  await database.delete(pathRedirects).where(eq(pathRedirects.entryId, id));
-  await deleteEntryImages(database, id, objects);
-  await database.delete(entries).where(and(eq(entries.id, id), eq(entries.kind, kind)));
-  if (delivered.length > 0) {
-    await database.insert(tombstones).values({ entryId: id, deletedAt });
-  }
+  await deleteStoredEntryRows(database, id, kind, deletedAt, delivered.length > 0, objects);
   if (plan) plan.allowCreate = false;
   await applyDayDiary(database, plan, deletedAt);
   return { ok: true };
@@ -258,15 +253,6 @@ export async function updateArticleFromEdit(
     cosensePageId: current.cosensePageId,
     inReplyToId: current.inReplyToId,
   });
-  if (images) {
-    const written = await replaceEntryImages(
-      database,
-      id,
-      current.kind === "article" ? images : entryImagesWithoutShare(images),
-      objects ?? failingObjects,
-    );
-    if ("error" in written) return written;
-  }
   const publishedAt =
     update.visibility === "public"
       ? current.visibility === "public" && current.publishedAt
@@ -274,7 +260,7 @@ export async function updateArticleFromEdit(
         : now
       : null;
   const viewPath = await articleViewPath(database, id, update.title, update.visibility);
-  await database
+  const entryWrite = database
     .update(entries)
     .set({
       title: update.title,
@@ -285,6 +271,33 @@ export async function updateArticleFromEdit(
       updatedAt: now,
     })
     .where(and(eq(entries.id, id), or(eq(entries.kind, "article"), eq(entries.kind, "diary"))));
+  if (images) {
+    const written = await replaceEntryImages(
+      database,
+      id,
+      current.kind === "article" ? images : entryImagesWithoutShare(images),
+      objects ?? failingObjects,
+      [entryWrite],
+    );
+    if ("error" in written) {
+      if (written.error === "image_store" && written.committed) {
+        await database
+          .update(entries)
+          .set({
+            title: current.title,
+            body: current.body,
+            visibility: current.visibility,
+            publishedAt: current.publishedAt,
+            viewPath: current.viewPath,
+            updatedAt: current.updatedAt,
+          })
+          .where(and(eq(entries.id, id), or(eq(entries.kind, "article"), eq(entries.kind, "diary"))));
+      }
+      return { error: written.error };
+    }
+  } else {
+    await entryWrite;
+  }
   const saved = await readStoredEntry(database, id);
   if (!saved) return { error: "not_found" };
   await applyDayDiary(database, plan, now);

@@ -35,12 +35,8 @@ export async function updatePageFromEdit(
   if (!current || current.kind !== "page") return { error: "not_found" };
   const update = pageUpdateFromEditForm(form);
   if ("error" in update) return update;
-  if (images) {
-    const written = await replaceEntryImages(database, id, entryImagesWithoutShare(images), objects ?? failingObjects);
-    if ("error" in written) return written;
-  }
   const viewPath = await pageViewPath(database, id, update.title, current.visibility);
-  await database
+  const entryWrite = database
     .update(entries)
     .set({
       title: update.title,
@@ -49,6 +45,27 @@ export async function updatePageFromEdit(
       updatedAt: now,
     })
     .where(and(eq(entries.id, id), eq(entries.kind, "page")));
+  if (images) {
+    const written = await replaceEntryImages(database, id, entryImagesWithoutShare(images), objects ?? failingObjects, [
+      entryWrite,
+    ]);
+    if ("error" in written) {
+      if (written.error === "image_store" && written.committed) {
+        await database
+          .update(entries)
+          .set({
+            title: current.title,
+            body: current.body,
+            viewPath: current.viewPath,
+            updatedAt: current.updatedAt,
+          })
+          .where(and(eq(entries.id, id), eq(entries.kind, "page")));
+      }
+      return { error: written.error };
+    }
+  } else {
+    await entryWrite;
+  }
   const saved = await readStoredEntry(database, id);
   if (!saved) return { error: "not_found" };
   return { entry: saved };

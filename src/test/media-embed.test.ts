@@ -161,20 +161,17 @@ test("an x or twitter post embeds only for an entry created on or after 2026-11-
     {},
     xCreated,
   );
-  assert.match(embedded, /<blockquote class="twitter-tweet" data-dnt="true" data-lang="ja">/);
-  assert.match(
-    embedded,
-    /<a href="https:\/\/x\.com\/rbuckton\/status\/1922364558426911039">https:\/\/x\.com\/rbuckton\/status\/1922364558426911039<\/a>/,
-  );
+  assert.match(embedded, /&lt;blockquote class=&quot;twitter-tweet&quot; data-dnt=&quot;true&quot; data-lang=&quot;ja&quot;&gt;/);
+  assert.match(embedded, /https:\/\/x\.com\/rbuckton\/status\/1922364558426911039/);
   assert.match(embedded, /<span class="media-embed__label">投稿<\/span>/);
   assert.match(embedded, /https:\/\/x\.com\/yamanoku\/status\/20/);
   assert.match(embedded, /https:\/\/x\.com\/i\/status\/21/);
-  assert.match(embedded, /src="https:\/\/platform\.x\.com\/widgets\.js"/);
-  assert.match(
-    embedded,
-    /<div class="twitter-embed"><blockquote class="twitter-tweet" data-dnt="true" data-lang="ja">/,
-  );
-  assert.equal(embedded.includes("<p><div class=\"twitter-embed\""), false);
+  assert.match(embedded, /platform\.x\.com\/widgets\.js/);
+  assert.match(embedded, /sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"/);
+  assert.equal(embedded.includes("allow-same-origin"), false);
+  assert.equal(embedded.includes("<script"), false);
+  assert.match(embedded, /<iframe class="twitter-embed"/);
+  assert.equal(embedded.includes("<p><iframe"), false);
   assert.equal(embedded.includes("<p></p>"), false);
   assert.equal(embedded.includes("<p><blockquote"), false);
   assert.equal(embedded.includes("Tweet.html"), false);
@@ -216,7 +213,9 @@ test("an x or twitter post embeds only for an entry created on or after 2026-11-
   assert.equal(previousDecember.includes("twitter-tweet"), false);
 
   const official = mediaEmbedHtml(xPost, null, {}, "eager", true);
-  assert.match(official ?? "", /class="twitter-tweet"/);
+  assert.match(official ?? "", /twitter-tweet/);
+  assert.match(official ?? "", /sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"/);
+  assert.equal((official ?? "").includes("allow-same-origin"), false);
   assert.match(official ?? "", /platform\.x\.com\/widgets\.js/);
   assert.equal(mediaEmbedHtml(xPost, null, {}, "eager", false), null);
 });

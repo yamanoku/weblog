@@ -221,6 +221,16 @@ export function mediaEmbed(
   );
 }
 
+const xSandbox = "allow-scripts allow-popups allow-popups-to-escape-sandbox";
+
+// The frame document is srcdoc, not a route on this host. widgets.js runs there, not in the parent.
+function xPostFrame(href: string): string {
+  const srcdoc = escapeHtml(
+    `<!DOCTYPE html><html><head><meta charset="utf-8"><style>html,body{margin:0}blockquote{margin:0}</style></head><body><blockquote class="twitter-tweet" data-dnt="true" data-lang="ja"><a href="${href}">${href}</a></blockquote><script async src="https://platform.x.com/widgets.js" charset="utf-8"></script><script>(function(){var send=function(){parent.postMessage({source:"weblog-x-embed",height:document.documentElement.scrollHeight},"*")};send();if(window.ResizeObserver)new ResizeObserver(send).observe(document.documentElement)})()</script></body></html>`,
+  );
+  return `<iframe class="twitter-embed" sandbox="${xSandbox}" referrerpolicy="no-referrer" title="X" srcdoc="${srcdoc}"></iframe>`;
+}
+
 function escapeHtml(value: string): string {
   return value
     .replaceAll("&", "&amp;")
@@ -244,7 +254,7 @@ export function mediaEmbedHtml(
   const caption = titled ? `<span class="media-embed__label">${escapeHtml(visible)}</span>` : "";
   if (embed.shape === "post") {
     const href = escapeHtml(embed.src);
-    return `${caption}<div class="twitter-embed"><blockquote class="twitter-tweet" data-dnt="true" data-lang="ja"><a href="${href}">${href}</a></blockquote><script async src="https://platform.x.com/widgets.js" charset="utf-8"></script></div>`;
+    return `${caption}${xPostFrame(href)}`;
   }
   return `${caption}<iframe class="media-embed" data-shape="${embed.shape}" src="${escapeHtml(embed.src)}" title="${escapeHtml(title)}" width="${embed.width}" height="${embed.height}" loading="${loading}" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen" allowfullscreen></iframe>`;
 }

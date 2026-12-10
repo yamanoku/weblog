@@ -1,13 +1,6 @@
 import type { BetterSQLite3Database } from "drizzle-orm/better-sqlite3";
 import { and, desc, eq } from "void/db";
-import {
-  deliveryRecords,
-  edges,
-  entries,
-  pastTitles,
-  pathRedirects,
-  tombstones,
-} from "../db/schema.ts";
+import { deliveryRecords, entries } from "../db/schema.ts";
 import { isReservedTitle } from "../domain/catalog.ts";
 import {
   bookmarkFromEditForm,
@@ -17,7 +10,8 @@ import {
 } from "../domain/edit-bookmark.ts";
 import { articlePathTitle } from "../domain/public-article.ts";
 import { entryImagesWithoutShare, type EntryImageDraft } from "../domain/entry-image.ts";
-import { deleteEntryImages, replaceEntryImages, type EntryImageObjects } from "./entry-images.ts";
+import { replaceEntryImages, type EntryImageObjects } from "./entry-images.ts";
+import { deleteStoredEntryRows } from "./remove-entry.ts";
 import { readStoredEntry, type StoredEntry } from "./entries.ts";
 import { applyDayDiary, planDayDiary } from "./day-diary.ts";
 
@@ -99,9 +93,9 @@ export async function submitBookmarkFromEdit(
     cosensePageId: null,
     inReplyToId: null,
   });
-  await database.insert(entries).values({
+  const values = {
     id,
-    kind: "bookmark",
+    kind: "bookmark" as const,
     title: bookmark.title,
     body: bookmark.body,
     visibility: bookmark.visibility,
@@ -110,14 +104,19 @@ export async function submitBookmarkFromEdit(
     createdAt: stamped,
     updatedAt: now,
     viewPath: await bookmarkViewPath(database, id, bookmark.title, bookmark.visibility),
-  });
+  };
   if (images) {
-    const written = await replaceEntryImages(database, id, entryImagesWithoutShare(images), objects ?? failingObjects);
+    const written = await replaceEntryImages(database, id, entryImagesWithoutShare(images), objects ?? failingObjects, [
+      database.insert(entries).values(values),
+    ]);
     if ("error" in written) {
-      await deleteEntryImages(database, id, objects);
-      await database.delete(entries).where(eq(entries.id, id));
-      return written;
+      if (written.error === "image_store" && written.committed) {
+        await deleteStoredEntryRows(database, id, "bookmark", now, false, objects);
+      }
+      return { error: written.error };
     }
+  } else {
+    await database.insert(entries).values(values);
   }
   await applyDayDiary(database, plan, now);
   const saved = await readStoredEntry(database, id);
@@ -145,10 +144,6 @@ export async function updateBookmarkFromEdit(
     cosensePageId: current.cosensePageId,
     inReplyToId: current.inReplyToId,
   });
-  if (images) {
-    const written = await replaceEntryImages(database, id, entryImagesWithoutShare(images), objects ?? failingObjects);
-    if ("error" in written) return written;
-  }
   const publishedAt =
     update.visibility === "public"
       ? current.visibility === "public" && current.publishedAt
@@ -156,7 +151,7 @@ export async function updateBookmarkFromEdit(
         : now
       : null;
   const viewPath = await bookmarkViewPath(database, id, update.title, update.visibility);
-  await database
+  const entryWrite = database
     .update(entries)
     .set({
       title: update.title,
@@ -168,6 +163,30 @@ export async function updateBookmarkFromEdit(
       updatedAt: now,
     })
     .where(and(eq(entries.id, id), eq(entries.kind, "bookmark")));
+  if (images) {
+    const written = await replaceEntryImages(database, id, entryImagesWithoutShare(images), objects ?? failingObjects, [
+      entryWrite,
+    ]);
+    if ("error" in written) {
+      if (written.error === "image_store" && written.committed) {
+        await database
+          .update(entries)
+          .set({
+            title: current.title,
+            body: current.body,
+            visibility: current.visibility,
+            bookmarkUrl: current.bookmarkUrl,
+            publishedAt: current.publishedAt,
+            viewPath: current.viewPath,
+            updatedAt: current.updatedAt,
+          })
+          .where(and(eq(entries.id, id), eq(entries.kind, "bookmark")));
+      }
+      return { error: written.error };
+    }
+  } else {
+    await entryWrite;
+  }
   const saved = await readStoredEntry(database, id);
   if (!saved) return { error: "not_found" };
   await applyDayDiary(database, plan, now);
@@ -194,14 +213,7 @@ export async function deleteBookmarkFromEdit(
     .select()
     .from(deliveryRecords)
     .where(eq(deliveryRecords.entryId, id));
-  await database.delete(edges).where(eq(edges.sourceId, id));
-  await database.delete(pastTitles).where(eq(pastTitles.entryId, id));
-  await database.delete(pathRedirects).where(eq(pathRedirects.entryId, id));
-  await deleteEntryImages(database, id, objects);
-  await database.delete(entries).where(and(eq(entries.id, id), eq(entries.kind, "bookmark")));
-  if (delivered.length > 0) {
-    await database.insert(tombstones).values({ entryId: id, deletedAt });
-  }
+  await deleteStoredEntryRows(database, id, "bookmark", deletedAt, delivered.length > 0, objects);
   await applyDayDiary(database, plan, deletedAt);
   return { ok: true };
 }

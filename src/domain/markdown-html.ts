@@ -376,8 +376,7 @@ function renderTable(
 // A p cannot contain the tweet blockquote. The browser would close that p
 // early and leave an empty p on each side after the widget loads.
 function blocksFromInline(html: string): string[] {
-  const twitterEmbed =
-    /<div class="twitter-embed"><blockquote class="twitter-tweet"[\s\S]*?<\/script><\/div>/g;
+  const twitterEmbed = /<iframe class="twitter-embed"[\s\S]*?<\/iframe>/g;
   const blocks: string[] = [];
   let last = 0;
   for (const match of html.matchAll(twitterEmbed)) {

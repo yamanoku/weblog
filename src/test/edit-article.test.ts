@@ -875,6 +875,65 @@ test("an article stores one share image and drops it when that image is removed"
   sqlite.close();
 });
 
+test("creating an article with images commits the entry and image rows in one batch", async () => {
+  const sqlite = applyShippedMigrations();
+  const database = drizzle(sqlite);
+  const sizes: number[] = [];
+  (database as unknown as { batch: (queries: { _prepare: () => { run: () => unknown } }[]) => Promise<void> }).batch =
+    async (queries) => {
+      sizes.push(queries.length);
+      for (const query of queries) query._prepare().run();
+    };
+  const accepted = acceptNoteImage(png);
+  assert.ok(!("error" in accepted));
+  const images = memoryImages();
+  const saved = await submitArticleFromEdit(
+    database,
+    { title: "Batch", body: "text", visibility: "draft" },
+    [{ id: firstImage, alt: "a", image: accepted.image, og: false }],
+    images.objects,
+  );
+  assert.equal("error" in saved, false);
+  assert.deepEqual(sizes, [2]);
+  sqlite.close();
+});
+
+test("a failed image batch does not overwrite an existing object's bytes", async () => {
+  const sqlite = applyShippedMigrations();
+  const database = drizzle(sqlite);
+  const accepted = acceptNoteImage(png);
+  assert.ok(!("error" in accepted));
+  const images = memoryImages();
+  const saved = await submitArticleFromEdit(
+    database,
+    { title: "Keep", body: "text", visibility: "draft" },
+    [{ id: firstImage, alt: "a", image: accepted.image, og: false }],
+    images.objects,
+  );
+  assert.equal("error" in saved, false);
+  const puts: string[] = [];
+  images.objects.put = async (id, image) => {
+    puts.push(id);
+    images.saved.set(id, image);
+  };
+  (database as unknown as { batch: () => Promise<void> }).batch = async () => {
+    throw new Error("batch failed");
+  };
+  const result = await updateArticleFromEdit(
+    database,
+    "id" in saved ? saved.id : "",
+    { title: "Changed", body: "text", visibility: "draft" },
+    "2026-11-18T02:00:00.000Z",
+    [{ id: firstImage, alt: "a", image: accepted.image, og: false }],
+    images.objects,
+  );
+  assert.deepEqual(result, { error: "image_store" });
+  assert.deepEqual(puts, []);
+  const stored = await readStoredEntry(database, "id" in saved ? saved.id : "");
+  assert.equal(stored?.title, "Keep");
+  sqlite.close();
+});
+
 test("an entry create can name a posted day", async () => {
   assert.deepEqual(postedDateFromField(undefined), { absent: true });
   assert.deepEqual(postedDateFromField("  "), { absent: true });

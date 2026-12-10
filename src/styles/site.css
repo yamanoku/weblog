@@ -339,8 +339,11 @@ ol.dads-breadcrumb__list {
   display: block;
 }
 
-.twitter-embed {
+iframe.twitter-embed {
   display: block;
+  inline-size: 100%;
+  block-size: 12rem;
+  border: 0;
 }
 
 .entry-body {

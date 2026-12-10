@@ -1,6 +1,7 @@
 import type { BetterSQLite3Database } from "drizzle-orm/better-sqlite3";
 import { eq, sql } from "void/db";
 import { ownerToken } from "../db/schema.ts";
+import { runBatch } from "./write-batch.ts";
 
 export type TokenDatabase = BetterSQLite3Database;
 
@@ -52,20 +53,22 @@ export async function issueOwnerToken(database: TokenDatabase, now = new Date())
   const hash = hex(await digestBytes(token));
   const issuedAt = now.toISOString();
   const rows = await database.select({ hash: ownerToken.hash }).from(ownerToken);
+  const statements: object[] = [];
   if (rows.length === 0) {
-    await database.insert(ownerToken).values({ hash, issuedAt });
-    return token;
+    statements.push(database.insert(ownerToken).values({ hash, issuedAt }));
+  } else {
+    const seen = new Set<string>();
+    for (const row of rows) {
+      if (seen.has(row.hash)) continue;
+      seen.add(row.hash);
+      statements.push(database.update(ownerToken).set({ hash, issuedAt }).where(eq(ownerToken.hash, row.hash)));
+    }
+    if (rows.length > 1) {
+      statements.push(
+        database.run(sql`delete from owner_token where rowid not in (select min(rowid) from owner_token)`),
+      );
+    }
   }
-  const seen = new Set<string>();
-  for (const row of rows) {
-    if (seen.has(row.hash)) continue;
-    seen.add(row.hash);
-    await database.update(ownerToken).set({ hash, issuedAt }).where(eq(ownerToken.hash, row.hash));
-  }
-  if (rows.length > 1) {
-    await database.run(
-      sql`delete from owner_token where rowid not in (select min(rowid) from owner_token)`,
-    );
-  }
+  await runBatch(database, statements);
   return token;
 }
