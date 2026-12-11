@@ -1,4 +1,5 @@
 import { HTTPException } from "hono/http-exception";
+import { homeShare } from "../domain/article-share.ts";
 import { catalogMonthHrefs } from "../domain/catalog.ts";
 import {
   monthDocumentTitle,
@@ -37,8 +38,10 @@ export const loader = defineHandler(async (c) => {
   const hrefs = readsDevCatalog()
     ? catalogMonthHrefs(month)
     : await listMonthDiaryHrefs(editArticleDatabase(), month);
+  const path = monthHref(month, todayMonth);
   return {
     documentTitle: monthDocumentTitle(month),
+    share: homeShare(monthDocumentTitle(month), path),
     label: monthLabel(month),
     previousHref: monthHref(shiftMonth(month, -1), todayMonth),
     nextHref: monthHref(shiftMonth(month, 1), todayMonth),

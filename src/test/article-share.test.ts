@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { URL, fileURLToPath } from "node:url";
 import { test } from "vitest";
-import { articleShare, defaultArticleOgImageUrl } from "../domain/article-share.ts";
+import { articleShare, defaultArticleOgImageUrl, homeShare } from "../domain/article-share.ts";
 import { articleDescriptionLimit } from "../domain/card-excerpt.ts";
 
 const rootDir = fileURLToPath(new URL("..", import.meta.url));
@@ -37,6 +37,16 @@ test("an article share card uses the chosen image or the default png", () => {
   });
   assert.equal(articleShare({ id: "day", title: "2026-11-21", kind: "diary" }, imageId), null);
   assert.equal(defaultArticleOgImageUrl, "https://weblog.yamanoku.net/default-og-image.png");
+  assert.deepEqual(homeShare("2026年12月 - weblog.yamanoku.net", "/"), {
+    title: "2026年12月 - weblog.yamanoku.net",
+    url: "https://weblog.yamanoku.net/",
+    image: "https://weblog.yamanoku.net/og-image-weblog.png",
+    card: "summary_large_image",
+  });
+  assert.equal(
+    homeShare("2026年10月 - weblog.yamanoku.net", "/?month=2026-10").url,
+    "https://weblog.yamanoku.net/?month=2026-10",
+  );
 });
 
 test("article html emits the share tags and only the article form offers the checkbox", () => {
@@ -52,6 +62,15 @@ test("article html emits the share tags and only the article form offers the che
   const canonical = readFileSync(join(rootDir, "pages/e/[id].svelte"), "utf8");
   assert.match(title, /<ArticleShare \{share\} \/>/);
   assert.match(canonical, /<ArticleShare \{share\} \/>/);
+  const home = readFileSync(join(rootDir, "pages/index.svelte"), "utf8");
+  const homeTags = readFileSync(join(rootDir, "ui/home-share.svelte"), "utf8");
+  assert.match(home, /<HomeShareTags \{share\} \/>/);
+  assert.match(homeTags, /content="website"/);
+  assert.match(homeTags, /content=\{share\.card\}/);
+  assert.equal(homeTags.includes("og:description"), false);
+  const titleLoader = readFileSync(join(rootDir, "pages/[title].server.ts"), "utf8");
+  assert.match(titleLoader, /og-image-weblog\.png/);
+  assert.match(titleLoader, /ASSETS/);
   const field = readFileSync(join(rootDir, "ui/entry-images-field.svelte"), "utf8");
   assert.match(field, /OG画像にする/);
   assert.match(field, /\{#if shareImage\}/);

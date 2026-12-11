@@ -107,8 +107,18 @@ Scenario: 説明は、見える本文の先頭 200 字である
 Scenario: 他の公開ページは共有タグを含まない
 
 - Given: 公開の diary、公開の note、公開の bookmark、公開の page がある。
-- When: 未認証のクライアントが、それらの HTML と GET `/` を要求する。
+- When: 未認証のクライアントが、それらの HTML を要求する。
 - Then: それらの応答は `twitter:card`、`og:image`、`og:title` を含まない。
+
+Scenario: ホームは、サイトの画像を大きいカードで名付ける
+
+- When: 未認証のクライアントが `GET /` を要求する。別の要求は `GET /?month=2026-10` である。三つ目の要求は `GET /?page=2` である。
+- Then: 各応答は 200 の HTML である。head の共有タグは、`meta name="twitter:card"` と内容 `summary_large_image` から始まる。文書タイトルを内容にする `meta property="og:title"` と `meta name="twitter:title"`、内容 `website` の `meta property="og:type"`、`https://weblog.yamanoku.net/og-image-weblog.png` を内容にする `meta property="og:image"` と `meta name="twitter:image"` も含む。示す月が東京の今月であるとき、`og:url` は `https://weblog.yamanoku.net/` である。10 月の要求では `https://weblog.yamanoku.net/?month=2026-10` である。head は `og:description` と `twitter:description` を出さない。`GET /?month=2026-13` は平文の `invalid_month` のままであり、それらのタグを含まない。
+
+Scenario: ホームの共有画像は、同梱した PNG である
+
+- When: クライアントが `https://weblog.yamanoku.net/og-image-weblog.png` を要求する。
+- Then: 応答は 200 であり、本文は `public/og-image-weblog.png` として同梱した PNG である。
 
 Scenario: 下書きの article は、所有者にだけ共有タグを出す
 
@@ -576,13 +586,19 @@ bookmark の閲覧用パスと正規 URL では、メディアの埋め込みで
 
 ##### article の共有タグ
 
-公開 article の閲覧用パスと正規 URL、および下書き article の所有者向け正規 URL は、文書の head に共有タグを含む。diary、note、bookmark、page、GET `/`、フィード、エントリの無いタイトルは含まない。下書きへの未認証の応答も含まない。
+公開 article の閲覧用パスと正規 URL、および下書き article の所有者向け正規 URL は、文書の head に共有タグを含む。diary、note、bookmark、page、フィード、エントリの無いタイトルは含まない。下書きへの未認証の応答も含まない。
 
 それらの先頭は `meta name="twitter:card"` である。共有画像があるとき、内容は `summary_large_image` である。無いとき、内容は `summary` である。
 
 残りのタグは、画像の URL を除き、両方で同じ値である。`meta property="og:title"` と `meta name="twitter:title"` は文書タイトルである。`meta property="og:type"` は `article` である。`meta property="og:url"` は `https://weblog.yamanoku.net/e/{id}` である。`meta property="og:image"` と `meta name="twitter:image"` は、一つの絶対 URL である。`meta property="og:description"` は、保存した本文の見える文字である。その文字は、article の HTML が見せるものと同じである。Markdown を描画し、タグを外し、画像はその代替テキストになり、空白は一つの空白へ畳む。内容は Unicode スカラー値で 200 までである。短いときは、その全体を使う。説明に省略記号は足さない。`twitter:description` は、それと同じ内容である。結果が空なら、両方の説明タグは出さない。
 
 共有画像があるとき、その URL は、その画像の `https://weblog.yamanoku.net/note-images/{id}` である。無いときは `https://weblog.yamanoku.net/default-og-image.png` であり、これは `public/default-og-image.png` として同梱した PNG である。下書きの画像は、公開の画像 URL からは返さない。
+
+##### ホームの共有タグ
+
+`GET /` の成功した HTML は、文書の head に共有タグを含む。正しい `month` と、無視する `page` も含む。400 の `invalid_month` は含まない。
+
+先頭は `meta name="twitter:card"` であり、内容は `summary_large_image` である。`meta property="og:title"` と `meta name="twitter:title"` は文書タイトルである。`meta property="og:type"` は `website` である。`meta property="og:url"` は、示す月が `Asia/Tokyo` の今月であるとき `https://weblog.yamanoku.net/` である。別の月では `https://weblog.yamanoku.net/?month=YYYY-MM` である。`meta property="og:image"` と `meta name="twitter:image"` は `https://weblog.yamanoku.net/og-image-weblog.png` であり、これは `public/og-image-weblog.png` として同梱した PNG である。head は `og:description` と `twitter:description` を出さない。
 
 保存された `[/プロジェクト]` または `[/プロジェクト/ページ]` は、`https://scrapbox.io/プロジェクト` または `https://scrapbox.io/プロジェクト/` に百分率符号化したページ名を足した URL へのリンクである。表示はページ名であり、ページが無いときはプロジェクト名である。プロジェクト名は、最初のパス要素である。このリンクは、このホストの辺にしない。インラインコードとフェンスの外にある `[タイトル.icon]` は、ページアイコンのストーリーにある、そのページのアイコンである。本文に残った数式と、行頭の `$` と `%` は、ソースのテキストのまま見せる。それらを HTML にする順序は、その描画の Requirements を書くときに所有者が決める。
 

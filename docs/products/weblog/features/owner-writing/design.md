@@ -102,7 +102,7 @@ Timestamps are UTC ISO 8601 strings. `publishedAt` is set to the commit time onl
 
 The view-path comparison key is the normalized title with each space replaced by `_`. Percent-encoding is applied only when emitting a URL. Titles whose keys match before encoding collide. A colliding entry's `view_path` is NULL, and its public URL is only the canonical URL.
 
-These comparison keys are used by the API, the edit screen, Gyazo images, the human-readable feeds, the install manifest, the default article share image, and title search. A title whose comparison key matches one of them gets no view path. `manifest.webmanifest` is the document [Install](../install/requirements.md) serves at that path. `default-og-image.png` is the PNG [Public reading](../public-reading/requirements.md) serves at that path. `search` is the results page [Title search](../search/requirements.md) serves at that path.
+These comparison keys are used by the API, the edit screen, Gyazo images, the human-readable feeds, the install manifest, the default article share image, the home share image, and title search. A title whose comparison key matches one of them gets no view path. `manifest.webmanifest` is the document [Install](../install/requirements.md) serves at that path. `default-og-image.png` is the article PNG [Public reading](../public-reading/requirements.md) serves at that path. `og-image-weblog.png` is the home PNG that feature serves at that path. `search` is the results page [Title search](../search/requirements.md) serves at that path.
 
 - `e`
 - `edit`
@@ -120,6 +120,7 @@ These comparison keys are used by the API, the edit screen, Gyazo images, the hu
 - `.well-known`
 - `manifest.webmanifest`
 - `default-og-image.png`
+- `og-image-weblog.png`
 
 An old key dropped because of a collision or a reserved name redirects with 301 to that entry's canonical URL. If the destination entry is public and still has a view path, the redirect target is that view path.
 

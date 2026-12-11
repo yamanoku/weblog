@@ -29,7 +29,7 @@
 
 HTML のページでない経路は `src/routes/` に置く。フィード、画像のバイト列、Activity Streams、所有者向けの JSON API がそれである。ローダはドメインを呼び、props を返す。action は、CLI と同じ書き込み処理を呼ぶ。ドメインは Svelte を import しない。ドメインは `void/db` を import しない。ページのファイルは `void/db` を import しない。
 
-Worker は、タイトルの経路より前に固定の経路を一致させる。タイトルはパス要素一つである。所有者の書き込みは、次の比較キーを予約する。タイトルは、その URL を取らない。前半のキーは `e`、`edit`、`entries`、`tokens`、`feed`、`feed.xml`、`feed.json` である。残りのキーは `users`、`gyazo`、`note-images`、`new`、`login`、`search`、`.well-known`、`manifest.webmanifest`、`default-og-image.png` である。`GET /pages` は Svelte のページではない。比較キー `pages` のタイトルパスである。
+Worker は、タイトルの経路より前に固定の経路を一致させる。タイトルはパス要素一つである。所有者の書き込みは、次の比較キーを予約する。タイトルは、その URL を取らない。前半のキーは `e`、`edit`、`entries`、`tokens`、`feed`、`feed.xml`、`feed.json` である。残りのキーは `users`、`gyazo`、`note-images`、`new`、`login`、`search`、`.well-known`、`manifest.webmanifest`、`default-og-image.png`、`og-image-weblog.png` である。`GET /pages` は Svelte のページではない。比較キー `pages` のタイトルパスである。
 
 ## アーキテクチャ・シーケンス図
 
@@ -105,7 +105,7 @@ Worker は、タイトルの経路より前に固定の経路を一致させる�
 
 `GET /e/{id}` は URL 一つである。Activity Streams の Accept は、Svelte のページより前に判定する。HTML のページは、活動文書を描かない。
 
-`GET /manifest.webmanifest`、`GET /icons/icon-192.png`、`GET /icons/icon-512.png` は静的ファイルである。`routes/` のハンドラではない。未認証の GET は、インストール文書とアイコンのバイト列を返す。振る舞いは [インストール](../../products/weblog/features/install/requirements.ja.md) にある。`GET /default-og-image.png` は静的ファイル `public/default-og-image.png` である。未認証の GET は、その PNG を返す。振る舞いは [公開閲覧](../../products/weblog/features/public-reading/requirements.ja.md) にある。
+`GET /manifest.webmanifest`、`GET /icons/icon-192.png`、`GET /icons/icon-512.png` は静的ファイルである。`routes/` のハンドラではない。未認証の GET は、インストール文書とアイコンのバイト列を返す。振る舞いは [インストール](../../products/weblog/features/install/requirements.ja.md) にある。`GET /default-og-image.png` は静的ファイル `public/default-og-image.png` である。`GET /og-image-weblog.png` は静的ファイル `public/og-image-weblog.png` である。未認証の GET は、そのパスの PNG を返す。振る舞いは [公開閲覧](../../products/weblog/features/public-reading/requirements.ja.md) にある。
 
 ## 外部サービスとの連携方式
 

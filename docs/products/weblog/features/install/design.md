@@ -22,6 +22,8 @@ The [start URL member](https://www.w3.org/TR/appmanifest/#start_url-member) of t
 
 [Installing web applications](https://developer.chrome.com/docs/modern-web-guidance/guides/pwa/install-web-app), published 2026-11-08, says the current document links its manifest and the manifest should declare a stable `id`. An in-page install control is outside [Install](requirements.md).
 
+[Add a web app manifest](https://web.dev/articles/add-manifest), the members in its typical file, supplies `short_name`, `name`, `icons`, `id`, `start_url`, `background_color`, `display`, `scope`, `theme_color`, and `description`. `shortcuts` and `screenshots` stay out. This host has no shortcut targets and no screenshot files. `id` stays `/`. The sample query `/?source=pwa` is not used, so an already installed app keeps the same identity and `start_url` stays the public home.
+
 ### Outside this document
 
 - Offline reading, push, and background sync
@@ -38,11 +40,11 @@ The manifest is `public/manifest.webmanifest`. The icons are `public/icons/icon-
 
 `src/pages/layout.svelte` puts `<link rel="manifest" href="/manifest.webmanifest">` in `<svelte:head>`. That layout wraps every HTML page, so the first response and a later in-host navigation both expose the link. Feeds and other non-page responses do not use the layout.
 
-The manifest sets `id` to `/`, `name` and `short_name` to `ウェブログ`, `start_url` and `scope` to `/`, and `display` to `standalone`. It omits `prefer_related_applications`. Each icon sets `purpose` to `any` and `type` to `image/png`.
+The manifest sets `short_name` and `name` to `ウェブログ`, `lang` to `ja`, `id` to `/`, `start_url` and `scope` to `/`, and `display` to `standalone`. `background_color` and `theme_color` are `#ffffff`, the same value as the document `theme-color`. `description` is `yamanoku の公開ハイパーテキスト`. It omits `prefer_related_applications`, `shortcuts`, and `screenshots`. Each icon sets `src`, `type`, `sizes`, and `purpose` `any`. The type is `image/png`.
 
-The icon picture is the path already drawn in the header of `src/pages/layout.svelte`. The fill is `#1a1a1a`, the header color `--color-neutral-solid-gray-900`. The background is white, the page background. The raster is square, 192 and 512.
+The icon picture is `public/default-og-image.png`, the default article share image, scaled to a square. The raster is 192 and 512.
 
-The comparison key `manifest.webmanifest` is reserved with the view-path keys [Owner writing](../owner-writing/requirements.md) already refuses, so a title does not take that URL. The icon files live under `/icons/`, which is not a one-segment title path.
+The comparison key `manifest.webmanifest` is reserved with the view-path keys [Owner writing](../owner-writing/requirements.md) already refuses, so a title does not take that URL. The title loader matches that one path segment before static assets. It returns the asset binding's response for `manifest.webmanifest`, so the body is the file in `public/` and not `Not a title`. The icon files live under `/icons/`, which is not a one-segment title path.
 
 No script calls `navigator.serviceWorker`. No service worker file is added.
 
@@ -92,7 +94,7 @@ No credential is required. An Access header on these URLs does not switch the bo
 
 ## Security considerations
 
-The files contain the site name and the header mark. They contain no token and no entry body.
+The files contain the site name and the install icons. They contain no token and no entry body.
 
 ## Deployment notes
 
@@ -110,7 +112,7 @@ The browser already offers install UI when its own rules match. The requirements
 
 ### A new icon
 
-The product excludes a new visual system. The selected design repeats the header mark at the two sizes installability asks for.
+The product excludes a new visual system. The selected design repeats the default article share image at the two sizes installability asks for.
 
 ### A route handler that builds the JSON
 

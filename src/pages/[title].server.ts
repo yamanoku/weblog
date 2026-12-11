@@ -63,9 +63,29 @@ function emptyTitlePage(
   };
 }
 
+const shippedFiles = new Set(["default-og-image.png", "og-image-weblog.png", "manifest.webmanifest"]);
+
+// The title page matches one path segment before static assets. These reserved
+// names are files in public/, so the asset binding returns them.
+async function shippedFile(
+  env: unknown,
+  url: string,
+  title: string,
+): Promise<Response | null> {
+  if (!shippedFiles.has(title)) return null;
+  if (!env || typeof env !== "object" || !("ASSETS" in env)) return null;
+  const assets = (env as { ASSETS?: { fetch?: (input: Request) => Promise<Response> } }).ASSETS;
+  if (!assets?.fetch) return null;
+  const response = await assets.fetch(new Request(url, { method: "GET" }));
+  if (!response.ok) return null;
+  return response;
+}
+
 export const loader = defineHandler(async (c) => {
   const title = c.req.param("title") ?? "";
   if (isReservedTitle(title)) {
+    const file = await shippedFile(c.env, c.req.url, title);
+    if (file) return file;
     throw new HTTPException(404, { message: "Not a title" });
   }
   // Local `vp dev` has no Access login. A deployed title page includes the link only for the owner.

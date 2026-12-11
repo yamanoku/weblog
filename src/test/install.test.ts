@@ -114,6 +114,11 @@ test("the shared page shell links the installable manifest and its icons", () =>
     display?: string;
     display_override?: string[];
     prefer_related_applications?: boolean;
+    background_color?: string;
+    theme_color?: string;
+    description?: string;
+    shortcuts?: unknown;
+    screenshots?: unknown;
     icons?: IconMember[];
   };
 
@@ -141,6 +146,11 @@ test("the shared page shell links the installable manifest and its icons", () =>
   if (manifest.prefer_related_applications !== undefined) {
     assert.equal(manifest.prefer_related_applications, false);
   }
+  assert.equal(manifest.background_color, "#ffffff");
+  assert.equal(manifest.theme_color, "#ffffff");
+  assert.equal(manifest.description, "yamanoku の公開ハイパーテキスト");
+  assert.equal(manifest.shortcuts, undefined);
+  assert.equal(manifest.screenshots, undefined);
 
   const icons = Array.isArray(manifest.icons) ? manifest.icons : [];
   for (const size of [192, 512]) {
@@ -156,4 +166,7 @@ test("the shared page shell links the installable manifest and its icons", () =>
 
   assert.equal(layout.includes("serviceWorker"), false);
   assert.equal(isReservedTitle("manifest.webmanifest"), true);
+  const titleLoader = readFileSync(join(root, "src/pages/[title].server.ts"), "utf8");
+  assert.match(titleLoader, /manifest\.webmanifest/);
+  assert.match(titleLoader, /ASSETS/);
 });

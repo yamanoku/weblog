@@ -1,8 +1,11 @@
 <script lang="ts">
+  import { homeShare } from "../domain/article-share.ts";
   import type { CalendarDay } from "../domain/home-calendar.ts";
+  import HomeShareTags from "../ui/home-share.svelte";
 
   let {
     documentTitle = "weblog.yamanoku.net",
+    share = homeShare("weblog.yamanoku.net", "/"),
     label = "",
     previousHref = "/",
     nextHref = "/",
@@ -13,6 +16,7 @@
 <svelte:head>
   <title>{documentTitle}</title>
 </svelte:head>
+<HomeShareTags {share} />
 
 <div class="dads-heading" data-size="32">
   <h1 class="dads-heading__heading">

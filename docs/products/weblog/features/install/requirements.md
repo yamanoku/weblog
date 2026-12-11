@@ -18,7 +18,7 @@ An unauthenticated visitor can install this host as an app. The parent product i
 
 - Offline reading, a cache, push, and background sync
 - An install button on the page, and the operating-system install dialog
-- A new visual system. The icons repeat the mark already drawn in the page header
+- A new visual system. The icons are the default article share image at the sizes below
 - The browser-extension manifest in `packages/clip`
 - Who may read or write, feeds, ActivityPub, and the edit flow. Those stay in the features that already own them
 
@@ -105,11 +105,11 @@ Feeds, image bytes, and Activity Streams documents do not gain this link. Their 
 
 ##### Manifest members
 
-The manifest has `name` or `short_name`. `start_url` resolves to `/`, the public home, and lies inside `scope`. `scope` is `/`. `display` is `standalone`. `prefer_related_applications` is absent. `icons` names a 192px PNG and a 512px PNG. Each icon's `purpose` includes `any`.
+The manifest has `name` and `short_name`. `id` is `/`. `start_url` resolves to `/`, the public home, and lies inside `scope`. `scope` is `/`. `display` is `standalone`. `prefer_related_applications` is absent. `background_color` and `theme_color` are `#ffffff`. `theme_color` matches the document `theme-color`. `description` is present and is at most 300 characters. `icons` names a 192px PNG and a 512px PNG. Each icon has `src`, `sizes`, and `type`, and its `purpose` includes `any`. The manifest has no `shortcuts` and no `screenshots`.
 
 ##### Icon bytes
 
-Each required icon is a PNG whose width and height equal the size named in the manifest. The picture is the mark already drawn in the page header.
+Each required icon is a PNG whose width and height equal the size named in the manifest. The picture is `public/default-og-image.png` scaled to that size.
 
 #### Exceptional behavior
 
@@ -122,7 +122,7 @@ An owner cookie or an Access header does not change the manifest or the icon byt
 ### Required data
 
 - **Web app manifest:** The public description of the installable app: name, start URL, scope, display mode, and the icon URLs. This feature does not store it in the entry database.
-- **Icons:** The header mark at 192px and at 512px. This feature does not store them as entries.
+- **Icons:** `public/default-og-image.png` scaled to 192px and to 512px. This feature does not store them as entries.
 
 ### Relationships
 

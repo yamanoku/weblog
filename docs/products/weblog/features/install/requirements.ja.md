@@ -18,7 +18,7 @@
 
 - オフラインでの閲覧、キャッシュ、プッシュ、バックグラウンド同期
 - ページ内のインストールボタンと、OS のインストールダイアログ
-- 新しい見た目。アイコンは、ページ見出しに既にある印を繰り返す
+- 新しい見た目。アイコンは、下の大きさの、article の既定の共有画像である
 - `packages/clip` にあるブラウザ拡張のマニフェスト
 - 誰が読めるか、誰が書けるか、フィード、ActivityPub、編集の流れ。これらは、既に持つ機能に残す
 
@@ -105,11 +105,11 @@ Scenario: When a title would use the manifest path, the manifest stays the manif
 
 ##### マニフェストの項目
 
-マニフェストは `name` または `short_name` を持つ。`start_url` は公開ホーム `/` に解決され、`scope` の内側にある。`scope` は `/` である。`display` は `standalone` である。`prefer_related_applications` は無い。`icons` は 192px の PNG と 512px の PNG を名付ける。各アイコンの `purpose` は `any` を含む。
+マニフェストは `name` と `short_name` を持つ。`id` は `/` である。`start_url` は公開ホーム `/` に解決され、`scope` の内側にある。`scope` は `/` である。`display` は `standalone` である。`prefer_related_applications` は無い。`background_color` と `theme_color` は `#ffffff` である。`theme_color` は、文書の `theme-color` と同じである。`description` があり、300 字までである。`icons` は 192px の PNG と 512px の PNG を名付ける。各アイコンは `src`、`sizes`、`type` を持ち、`purpose` は `any` を含む。`shortcuts` と `screenshots` は無い。
 
 ##### アイコンのバイト列
 
-必要な各アイコンは PNG である。幅と高さは、マニフェストが名付けた大きさと等しい。絵は、ページ見出しに既に描いてある印である。
+必要な各アイコンは PNG である。幅と高さは、マニフェストが名付けた大きさと等しい。絵は `public/default-og-image.png` をその大きさに縮めたものである。
 
 #### 例外
 
@@ -122,7 +122,7 @@ Scenario: When a title would use the manifest path, the manifest stays the manif
 ### 必要なデータ
 
 - **ウェブアプリマニフェスト:** インストールできるアプリの公開の説明。名前、開始 URL、範囲、表示モード、アイコンの URL を持つ。この機能は、エントリのデータベースへは保存しない。
-- **アイコン:** 見出しの印を 192px と 512px にしたもの。この機能は、エントリとしては保存しない。
+- **アイコン:** `public/default-og-image.png` を 192px と 512px に縮めたもの。この機能は、エントリとしては保存しない。
 
 ### 関係
 

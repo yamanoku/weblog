@@ -107,8 +107,18 @@ Scenario: The description is the first 200 characters of the visible body
 Scenario: Other public pages do not include the share tags
 
 - Given: A public diary, a public note, a public bookmark, and a public page exist.
-- When: An unauthenticated client requests each of those HTML pages and GET `/`.
+- When: An unauthenticated client requests each of those HTML pages.
 - Then: Those responses do not include `twitter:card`, `og:image`, or `og:title`.
+
+Scenario: The home page names the site image with a large card
+
+- When: An unauthenticated client requests `GET /`. Another request is `GET /?month=2026-10`. A third request is `GET /?page=2`.
+- Then: Each response is 200 HTML. The head starts the share tags with `meta name="twitter:card"` and content `summary_large_image`. It also includes `meta property="og:title"` and `meta name="twitter:title"` with the document title, `meta property="og:type"` with content `website`, and `meta property="og:image"` and `meta name="twitter:image"` with `https://weblog.yamanoku.net/og-image-weblog.png`. `og:url` is `https://weblog.yamanoku.net/` when the month is the current Tokyo month, and `https://weblog.yamanoku.net/?month=2026-10` for that October request. The head omits `og:description` and `twitter:description`. `GET /?month=2026-13` stays plain text `invalid_month` and does not include those tags.
+
+Scenario: The home share image is the shipped PNG
+
+- When: A client requests `https://weblog.yamanoku.net/og-image-weblog.png`.
+- Then: The response is 200 and the body is the PNG shipped as `public/og-image-weblog.png`.
 
 Scenario: A draft article shows the share tags only to the owner
 
@@ -576,13 +586,19 @@ When the request is verified as the owner, the view path and the canonical page 
 
 ##### Share tags on an article
 
-A public article's view path and canonical URL, and the owner's canonical URL of a draft article, include share tags in the document head. A diary, a note, a bookmark, a page, GET `/`, a feed, and a title with no entry do not include them. An unverified response for a draft does not include them.
+A public article's view path and canonical URL, and the owner's canonical URL of a draft article, include share tags in the document head. A diary, a note, a bookmark, a page, a feed, and a title with no entry do not include them. An unverified response for a draft does not include them.
 
 The first of those tags is `meta name="twitter:card"`. When the article has a share image, its content is `summary_large_image`. When it does not, the content is `summary`.
 
 The other tags use the same values in both cases, except the image URL. `meta property="og:title"` and `meta name="twitter:title"` use the document title. `meta property="og:type"` is `article`. `meta property="og:url"` is `https://weblog.yamanoku.net/e/{id}`. `meta property="og:image"` and `meta name="twitter:image"` use one absolute image URL. `meta property="og:description"` is the visible text of the stored body. That text is what article HTML would show: Markdown is rendered, tags are removed, an image contributes its alt text, and whitespace collapses to a single space. The content is at most 200 Unicode scalar values. A shorter text is used whole. The description does not add an ellipsis. `twitter:description` uses that same content. An empty result omits both description tags.
 
 When a share image is stored, that URL is `https://weblog.yamanoku.net/note-images/{id}` for that image. Otherwise it is `https://weblog.yamanoku.net/default-og-image.png`, the PNG shipped as `public/default-og-image.png`. A draft image stays off the public image URL.
+
+##### Share tags on the home page
+
+A successful HTML response for `GET /` includes share tags in the document head. That includes a valid `month` query and an ignored `page` query. A 400 `invalid_month` response does not include them.
+
+The first tag is `meta name="twitter:card"` with content `summary_large_image`. `meta property="og:title"` and `meta name="twitter:title"` use the document title. `meta property="og:type"` is `website`. `meta property="og:url"` is `https://weblog.yamanoku.net/` when the shown month is the current month in `Asia/Tokyo`. For another month it is `https://weblog.yamanoku.net/?month=YYYY-MM`. `meta property="og:image"` and `meta name="twitter:image"` are `https://weblog.yamanoku.net/og-image-weblog.png`, the PNG shipped as `public/og-image-weblog.png`. The head omits `og:description` and `twitter:description`.
 
 A stored bracket `[/project]` or `[/project/page title]` is a link to `https://scrapbox.io/project` or `https://scrapbox.io/project/` plus the percent-encoded page title. The link text is the page title, or the project name when the bracket has no page. The project name is the first path segment. This link is not an edge on this host. A bracket `[Title.icon]` outside inline code and fenced code is that page's icon, as the page-icon story says. Formulas and lines that start with `$` or `%` that remain in the body stay source text. The order of HTML for those is decided when that rendering's requirements are written.
 

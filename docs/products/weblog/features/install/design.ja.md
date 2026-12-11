@@ -22,6 +22,8 @@ Lighthouse のインストール検査は、2024-04-16 の [installable-manifest
 
 [Installing web applications](https://developer.chrome.com/docs/modern-web-guidance/guides/pwa/install-web-app)（2026-11-08 公開）は、今の文書が自分のマニフェストをリンクし、マニフェストが安定した `id` を宣言するとよいと説明している。ページ内のインストール操作は [インストール](requirements.ja.md) の外である。
 
+[ウェブアプリマニフェストを追加する](https://web.dev/articles/add-manifest) の典型ファイルにある項目は、`short_name`、`name`、`icons`、`id`、`start_url`、`background_color`、`display`、`scope`、`theme_color`、`description` である。`shortcuts` と `screenshots` は置かない。このホストには、ショートカットの行き先も、スクリーンショットのファイルも無い。`id` は `/` のままである。見本のクエリ `/?source=pwa` は使わない。既に入れたアプリの識別を保ち、`start_url` は公開ホームのままである。
+
 ### このドキュメントの外
 
 - オフラインでの閲覧、プッシュ、バックグラウンド同期
@@ -38,11 +40,11 @@ Lighthouse のインストール検査は、2024-04-16 の [installable-manifest
 
 `src/pages/layout.svelte` は、`<svelte:head>` に `<link rel="manifest" href="/manifest.webmanifest">` を置く。このレイアウトはすべての HTML ページを包む。最初の応答も、このホスト内の後の移動も、リンクを出す。フィードなど、ページでない応答はレイアウトを使わない。
 
-マニフェストの `id` は `/`、`name` と `short_name` は `ウェブログ`、`start_url` と `scope` は `/`、`display` は `standalone` である。`prefer_related_applications` は書かない。各アイコンの `purpose` は `any`、`type` は `image/png` である。
+マニフェストの `short_name` と `name` は `ウェブログ`、`lang` は `ja`、`id` は `/`、`start_url` と `scope` は `/`、`display` は `standalone` である。`background_color` と `theme_color` は `#ffffff` であり、文書の `theme-color` と同じ値である。`description` は `yamanoku の公開ハイパーテキスト` である。`prefer_related_applications`、`shortcuts`、`screenshots` は書かない。各アイコンは `src`、`type`、`sizes`、`purpose` `any` を置く。`type` は `image/png` である。
 
-アイコンの絵は、`src/pages/layout.svelte` の見出しに既にあるパスである。塗りは `#1a1a1a` で、見出しの色 `--color-neutral-solid-gray-900` と同じである。背景は白で、ページの背景と同じである。ラスタは正方形で、一辺は 192 と 512 である。
+アイコンの絵は、article の既定の共有画像 `public/default-og-image.png` を正方形に縮めたものである。ラスタの一辺は 192 と 512 である。
 
-比較キー `manifest.webmanifest` は、[所有者の書き込み](../owner-writing/requirements.ja.md) が既に拒む閲覧用パスのキーに加える。タイトルはその URL を取らない。アイコンは `/icons/` の下に置く。そこは、パス要素一つのタイトルではない。
+比較キー `manifest.webmanifest` は、[所有者の書き込み](../owner-writing/requirements.ja.md) が既に拒む閲覧用パスのキーに加える。タイトルはその URL を取らない。タイトルのローダーは、静的ファイルより前に、そのパス要素一つの要求を受ける。`manifest.webmanifest` ではアセットバインディングの応答を返す。本文は `public/` のファイルであり、`Not a title` ではない。アイコンは `/icons/` の下に置く。そこは、パス要素一つのタイトルではない。
 
 `navigator.serviceWorker` を呼ぶスクリプトは無い。サービスワーカーのファイルも足さない。
 
@@ -92,7 +94,7 @@ sequenceDiagram
 
 ## セキュリティ
 
-ファイルが持つのは、サイト名と見出しの印である。トークンも、エントリ本文も含まない。
+ファイルが持つのは、サイト名とインストール用のアイコンである。トークンも、エントリ本文も含まない。
 
 ## デプロイ
 
@@ -110,7 +112,7 @@ Chrome のメニューからのインストールは、そのハンドラを必�
 
 ### 新しいアイコン
 
-プロダクトは、新しい見た目を外している。採用した設計は、インストール可能性が求める二つの大きさで、見出しの印を繰り返す。
+プロダクトは、新しい見た目を外している。採用した設計は、インストール可能性が求める二つの大きさで、article の既定の共有画像を繰り返す。
 
 ### JSON を組み立てる経路ハンドラ
 

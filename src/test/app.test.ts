@@ -191,6 +191,7 @@ test("pages render the shipped mock and leave reserved keys off the title entry"
     ".well-known",
     "manifest.webmanifest",
     "default-og-image.png",
+    "og-image-weblog.png",
   ]);
   for (const key of reservedTitles) {
     assert.equal(isReservedTitle(key), true);

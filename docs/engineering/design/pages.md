@@ -29,7 +29,7 @@ The deliverable is one map for the paths the requirements already name. [Install
 
 A path whose response is not an HTML page stays under `src/routes/`. Feeds, image bytes, Activity Streams, and the owner JSON API are those paths. A loader calls the domain and returns props. An action calls the same write operation as the CLI. The domain does not import Svelte or `void/db`. Page files do not import `void/db`.
 
-The Worker matches a fixed path before a title path. A title is one path segment. Owner writing reserves these comparison keys, so a title does not take their URL: `e`, `edit`, `entries`, `tokens`, `feed`, `feed.xml`, `feed.json`, `users`, `gyazo`, `note-images`, `new`, `login`, `search`, `.well-known`, `manifest.webmanifest`, and `default-og-image.png`. `GET /pages` is not a Svelte page. It is the title path for the comparison key `pages`.
+The Worker matches a fixed path before a title path. A title is one path segment. Owner writing reserves these comparison keys, so a title does not take their URL: `e`, `edit`, `entries`, `tokens`, `feed`, `feed.xml`, `feed.json`, `users`, `gyazo`, `note-images`, `new`, `login`, `search`, `.well-known`, `manifest.webmanifest`, `default-og-image.png`, and `og-image-weblog.png`. `GET /pages` is not a Svelte page. It is the title path for the comparison key `pages`.
 
 ## Architecture and sequence diagrams
 
@@ -105,7 +105,7 @@ Feed cursors stay on the feed path. There is no per-kind JSON Feed. A public dia
 
 `GET /e/{id}` is one URL. The Activity Streams Accept check runs before the Svelte page. The HTML page does not render the activity document.
 
-`GET /manifest.webmanifest`, `GET /icons/icon-192.png`, and `GET /icons/icon-512.png` are static files. They are not handlers under `routes/`. An unauthenticated GET returns the install document and the icon bytes. The behavior is [Install](../../products/weblog/features/install/requirements.md). `GET /default-og-image.png` is the static file `public/default-og-image.png`. An unauthenticated GET returns that PNG. The behavior is [Public reading](../../products/weblog/features/public-reading/requirements.md).
+`GET /manifest.webmanifest`, `GET /icons/icon-192.png`, and `GET /icons/icon-512.png` are static files. They are not handlers under `routes/`. An unauthenticated GET returns the install document and the icon bytes. The behavior is [Install](../../products/weblog/features/install/requirements.md). `GET /default-og-image.png` is the static file `public/default-og-image.png`. `GET /og-image-weblog.png` is the static file `public/og-image-weblog.png`. An unauthenticated GET returns the PNG for that path. The behavior is [Public reading](../../products/weblog/features/public-reading/requirements.md).
 
 ## External service integration
 
