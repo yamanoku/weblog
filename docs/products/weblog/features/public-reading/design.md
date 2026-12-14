@@ -198,6 +198,10 @@ Public HTML keeps the same read source. `vp dev` reads only the in-memory catalo
 
 #### Feeds
 
+`GET /feed` returns a new unauthenticated HTML list alongside the existing Atom and JSON Feed representations. Each row is rendered as a card showing its kind, update time, entry link, and a body excerpt of at most 100 characters. Bookmark cards also show their saved external URL.
+
+The HTML page validates `before` / `before_id`, reads 11 rows through the existing public read source, and renders 10. Development reads the catalog; preview and deployment read D1. D1 applies the compound descending cursor predicate over `updated_at` and `id`. The next-page URL points to `/feed` with the last displayed row's `updated_at` and id. It is omitted when there is no extra 11th row. An invalid cursor returns 400 `invalid_cursor`, not HTML.
+
 The first feed page has no query. A later page sets `before` and `before_id` on that same path.
 
 The response reads 11 rows. It returns the first 10. When an 11th row exists, the next URL is absolute and uses the 10th row's stored sort value as `before` and that row's id as `before_id`. The last page omits the next URL. The predicate for a descending sort is `sort_column < ? OR (sort_column = ? AND id < ?)`. The pages partition that order. A cursor whose row was later deleted still continues from that position.

@@ -14,7 +14,8 @@ The parent product is [weblog.yamanoku.net](../../product.md). Write rules are i
 - The month calendar on the home page
 - Links, under a date-titled diary, to the public entries created on that day
 - A related-pages list on an individual entry
-- Human-readable feeds
+- Human-readable feeds (Atom / JSON Feed)
+- The unauthenticated HTML feed list at `GET /feed`
 - Empty pages for titles that have public inbound edges and no public entry
 - The public Gyazo image URL and the bytes it returns
 - Links in public HTML
@@ -394,6 +395,30 @@ Scenario: When the reader asks for one kind, the Atom feed contains only that ki
 - Given: Deliverable articles, notes, and bookmarks exist.
 - When: An unauthenticated client requests `GET /feed/articles.xml`, `GET /feed/notes.xml`, or `GET /feed/bookmarks.xml`.
 - Then: Each feed contains only that kind, with the same page size and order as `GET /feed.xml`.
+
+Scenario: The HTML feed shows at most ten cards ordered by update time
+
+- Given: At least eleven public deliverable entries exist, along with a public page and a reply.
+- When: An unauthenticated reader opens `GET /feed`.
+- Then: The 200 HTML response shows only the first ten deliverable entries as cards, ordered by `updated_at` descending and then id descending. It omits public pages, replies, and drafts. Each card shows a link to the entry, its kind, update time, and an excerpt of at most 100 body characters. When more entries remain, it includes a link to the next page.
+
+Scenario: The HTML feed uses a cursor to show the next ten entries
+
+- Given: At least eleven deliverable entries exist and the first page has a next-page link.
+- When: The reader follows that link.
+- Then: The page uses `before` and `before_id` to show entries after the first page without duplicates. It includes a next-page link only when more entries remain.
+
+Scenario: An invalid HTML feed cursor does not return a list
+
+- Given: Only one of `before` and `before_id` is present, or a value does not meet the cursor format.
+- When: An unauthenticated reader requests `GET /feed`.
+- Then: The response is 400 `invalid_cursor` and does not display an HTML list.
+
+Scenario: An HTML feed with no entries shows an empty list
+
+- Given: No deliverable entries exist.
+- When: An unauthenticated reader requests `GET /feed`.
+- Then: The response is 200 HTML with no cards or next-page link.
 
 ### See related pages
 

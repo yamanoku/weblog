@@ -95,6 +95,7 @@
   <div class="site-tools">
     <TitleSearch />
     <nav class="site-nav" aria-label="ヘッダー">
+      <Link class="dads-link" href="/feed" aria-current={here("/feed")}>フィード</Link>
       <Link class="dads-link site-login" href="/login" aria-current={here("/login")}>
         <span class="dads-u-visually-hidden">{ownerVerified ? "ログイン済み" : "ログイン"}</span>
         <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">

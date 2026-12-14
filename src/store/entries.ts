@@ -152,6 +152,30 @@ function publicEntryRow(row: {
   };
 }
 
+// One cursor page of public deliverable entries, ordered by updated time then id.
+export async function listPublicFeedPage(
+  database: BetterSQLite3Database,
+  cursor: { before: string; beforeId: string } | null,
+): Promise<{ rows: PublicEntryRow[]; hasMore: boolean }> {
+  const result = await database
+    .select()
+    .from(entries)
+    .where(
+      and(
+        deliverableWhere,
+        cursor
+          ? sql`(${entries.updatedAt} < ${cursor.before} OR (${entries.updatedAt} = ${cursor.before} AND ${entries.id} < ${cursor.beforeId}))`
+          : undefined,
+      ),
+    )
+    .orderBy(desc(entries.updatedAt), desc(entries.id))
+    .limit(11);
+  return {
+    rows: result.slice(0, 10).map(publicEntryRow),
+    hasMore: result.length > 10,
+  };
+}
+
 // Public articles, notes, and bookmarks that have a published time. Pages and drafts stay out.
 export async function listDeliverableEntries(
   database: BetterSQLite3Database,
@@ -340,10 +364,7 @@ export async function publicComparisonKeyHeld(
     .select({ id: entries.id })
     .from(entries)
     .where(
-      and(
-        eq(entries.visibility, "public"),
-        sql`replace(${entries.title}, ' ', '_') = ${pathKey}`,
-      ),
+      and(eq(entries.visibility, "public"), sql`replace(${entries.title}, ' ', '_') = ${pathKey}`),
     )
     .limit(1);
   return rows.length > 0;
