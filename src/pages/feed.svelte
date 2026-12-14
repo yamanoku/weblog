@@ -45,7 +45,7 @@
 <style>
   .feed-list { list-style: none; margin: 0; padding: 0; }
   .feed-pagination { display: flex; justify-content: space-between; }
-  .feed-card { border: 1px solid var(--color-neutral-solid-gray-200); border-radius: .5rem; padding: 1rem; margin-block: 1rem; }
+  .feed-card { border: 1px solid var(--color-neutral-solid-gray-200); border-radius: .5rem; padding: 1rem; margin-block: 1rem; word-break: break-word; }
   .feed-card h2 { margin-block: .25rem .75rem; font-size: 1.25rem; }
   .feed-meta { margin: 0; color: var(--color-neutral-solid-gray-600); font-size: .875rem; }
   .feed-card p:last-child { margin-block-end: 0; }
