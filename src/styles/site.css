@@ -495,18 +495,18 @@ iframe.twitter-embed {
 }
 
 .image-previews {
+  --reel-item-width: min(18rem, 85%);
   display: flex;
-  flex-flow: row nowrap;
+  flex-direction: row;
   gap: 1rem;
-  min-inline-size: 0;
+  inline-size: 100%;
   overflow-x: auto;
   overscroll-behavior-inline: contain;
-  scrollbar-gutter: stable;
-  padding-block-end: 0.25rem;
+  padding-block: 1rem;
 }
 
-.image-previews .preview {
-  flex: 0 0 min(18rem, 85%);
+.image-previews > * {
+  flex: 0 0 var(--reel-item-width);
   min-inline-size: 0;
 }
 
