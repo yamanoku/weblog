@@ -1,7 +1,7 @@
 import { HTTPException } from "hono/http-exception";
 import { deliverableEntries } from "../domain/catalog.ts";
 import { cardBodyExcerpt } from "../domain/card-excerpt.ts";
-import { feedCards, feedNextHref, feedPageSize, parseFeedCursor } from "../domain/feed-page.ts";
+import { feedCards, feedCursorHref, feedPageSize, parseFeedCursor } from "../domain/feed-page.ts";
 import { defineHandler } from "void";
 import { editArticleDatabase } from "../store/edit-article.ts";
 import { listPublicFeedPage, type PublicEntryRow } from "../store/entries.ts";
@@ -9,7 +9,12 @@ import { readsDevCatalog } from "../store/read-source.ts";
 
 export const loader = defineHandler(async (c) => {
   c.header("cache-control", "no-store");
-  const cursor = parseFeedCursor(c.req.query("before"), c.req.query("before_id"));
+  const cursor = parseFeedCursor(
+    c.req.query("before"),
+    c.req.query("before_id"),
+    c.req.query("after"),
+    c.req.query("after_id"),
+  );
   if (cursor === undefined) {
     throw new HTTPException(400, {
       res: new Response("invalid_cursor", {
@@ -32,18 +37,20 @@ export const loader = defineHandler(async (c) => {
         createdAt: entry.createdAt ?? entry.publishedAt ?? "",
         updatedAt: entry.updatedAt ?? entry.publishedAt ?? "",
       }))
-      .filter(
-        (entry) => !entry.kind || ["article", "diary", "note", "bookmark"].includes(entry.kind),
-      );
+      .filter((entry) => ["article", "diary", "note", "bookmark"].includes(entry.kind));
     const remaining = cursor
-      ? all.filter(
-          (entry) =>
-            entry.updatedAt < cursor.before ||
-            (entry.updatedAt === cursor.before && entry.id < cursor.beforeId),
+      ? all.filter((entry) =>
+          cursor.direction === "before"
+            ? entry.updatedAt < cursor.value ||
+              (entry.updatedAt === cursor.value && entry.id < cursor.id)
+            : entry.updatedAt > cursor.value ||
+              (entry.updatedAt === cursor.value && entry.id > cursor.id),
         )
       : all;
-    rows = remaining.slice(0, feedPageSize);
-    hasMore = remaining.length > feedPageSize;
+    const ordered = cursor?.direction === "after" ? [...remaining].reverse() : remaining;
+    const selected = ordered.slice(0, feedPageSize);
+    rows = cursor?.direction === "after" ? selected.reverse() : selected;
+    hasMore = ordered.length > feedPageSize;
   } else {
     ({ rows, hasMore } = await listPublicFeedPage(editArticleDatabase(), cursor));
   }
@@ -51,9 +58,19 @@ export const loader = defineHandler(async (c) => {
     ...card,
     excerpt: cardBodyExcerpt(card.body, card.kind),
   }));
+  const base = `${new URL(c.req.url).origin}/feed`;
   return {
     documentTitle: "フィード - weblog.yamanoku.net",
     cards,
-    nextHref: feedNextHref(`${new URL(c.req.url).origin}/feed`, rows.at(-1), hasMore),
+    nextHref:
+      cursor?.direction === "after"
+        ? feedCursorHref(base, rows.at(-1), "before")
+        : feedCursorHref(base, hasMore ? rows.at(-1) : undefined, "before"),
+    previousHref:
+      cursor?.direction === "after"
+        ? feedCursorHref(base, hasMore ? rows[0] : undefined, "after")
+        : cursor && rows.length > 0
+          ? feedCursorHref(base, rows[0], "after")
+          : null,
   };
 });

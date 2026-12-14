@@ -155,7 +155,7 @@ function publicEntryRow(row: {
 // One cursor page of public deliverable entries, ordered by updated time then id.
 export async function listPublicFeedPage(
   database: BetterSQLite3Database,
-  cursor: { before: string; beforeId: string } | null,
+  cursor: { direction: "before" | "after"; value: string; id: string } | null,
 ): Promise<{ rows: PublicEntryRow[]; hasMore: boolean }> {
   const result = await database
     .select()
@@ -164,14 +164,20 @@ export async function listPublicFeedPage(
       and(
         deliverableWhere,
         cursor
-          ? sql`(${entries.updatedAt} < ${cursor.before} OR (${entries.updatedAt} = ${cursor.before} AND ${entries.id} < ${cursor.beforeId}))`
+          ? cursor.direction === "before"
+            ? sql`(${entries.updatedAt} < ${cursor.value} OR (${entries.updatedAt} = ${cursor.value} AND ${entries.id} < ${cursor.id}))`
+            : sql`(${entries.updatedAt} > ${cursor.value} OR (${entries.updatedAt} = ${cursor.value} AND ${entries.id} > ${cursor.id}))`
           : undefined,
       ),
     )
-    .orderBy(desc(entries.updatedAt), desc(entries.id))
+    .orderBy(
+      cursor?.direction === "after" ? asc(entries.updatedAt) : desc(entries.updatedAt),
+      cursor?.direction === "after" ? asc(entries.id) : desc(entries.id),
+    )
     .limit(11);
+  const selected = result.slice(0, 10);
   return {
-    rows: result.slice(0, 10).map(publicEntryRow),
+    rows: (cursor?.direction === "after" ? selected.reverse() : selected).map(publicEntryRow),
     hasMore: result.length > 10,
   };
 }

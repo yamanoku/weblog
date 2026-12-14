@@ -400,17 +400,17 @@ Scenario: The HTML feed shows at most ten cards ordered by update time
 
 - Given: At least eleven public deliverable entries exist, along with a public page and a reply.
 - When: An unauthenticated reader opens `GET /feed`.
-- Then: The 200 HTML response shows only the first ten deliverable entries as cards, ordered by `updated_at` descending and then id descending. It omits public pages, replies, and drafts. Each card shows a link to the entry, its kind, update time, and an excerpt of at most 100 body characters. When more entries remain, it includes a link to the next page.
+- Then: The 200 HTML response shows only the first ten deliverable entries as cards, ordered by `updated_at` descending and then id descending. It omits public pages, replies, and drafts. Each card shows a link to the entry, its kind, update time, and an excerpt of at most 100 body characters. When more entries remain, it includes a link to the next page. The first page has no previous-page link.
 
 Scenario: The HTML feed uses a cursor to show the next ten entries
 
 - Given: At least eleven deliverable entries exist and the first page has a next-page link.
 - When: The reader follows that link.
-- Then: The page uses `before` and `before_id` to show entries after the first page without duplicates. It includes a next-page link only when more entries remain.
+- Then: The page uses `before` and `before_id` to show entries after the first page without duplicates. It includes a next-page link only when more entries remain, and a previous-page link when newer entries exist. Following that link shows the immediately preceding ten entries. The first page has no previous-page link.
 
 Scenario: An invalid HTML feed cursor does not return a list
 
-- Given: Only one of `before` and `before_id` is present, or a value does not meet the cursor format.
+- Given: The `before` / `before_id` or `after` / `after_id` pair is incomplete, both pairs are present, or a value does not meet the cursor format.
 - When: An unauthenticated reader requests `GET /feed`.
 - Then: The response is 400 `invalid_cursor` and does not display an HTML list.
 
@@ -418,7 +418,7 @@ Scenario: An HTML feed with no entries shows an empty list
 
 - Given: No deliverable entries exist.
 - When: An unauthenticated reader requests `GET /feed`.
-- Then: The response is 200 HTML with no cards or next-page link.
+- Then: The response is 200 HTML with no cards or previous- or next-page link.
 
 ### See related pages
 

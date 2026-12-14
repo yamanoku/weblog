@@ -2,7 +2,12 @@
   import { Link } from "@void/svelte";
   const kindLabels: Record<string, string> = { article: "記事", diary: "日記", note: "ミニブログ", bookmark: "ブックマーク" };
 
-  let { documentTitle = "フィード - weblog.yamanoku.net", cards = [], nextHref = null } = $props();
+  let {
+    documentTitle = "フィード - weblog.yamanoku.net",
+    cards = [],
+    previousHref = null,
+    nextHref = null,
+  } = $props();
 </script>
 
 <svelte:head><title>{documentTitle}</title></svelte:head>
@@ -24,10 +29,16 @@
     {/each}
   </ol>
 {/if}
-{#if nextHref}<nav aria-label="フィード"><Link class="dads-link" href={nextHref}>次へ</Link></nav>{/if}
+{#if previousHref || nextHref}
+  <nav class="feed-pagination" aria-label="フィード">
+    {#if previousHref}<Link class="dads-link" href={previousHref}>前へ</Link>{/if}
+    {#if nextHref}<Link class="dads-link" href={nextHref}>次へ</Link>{/if}
+  </nav>
+{/if}
 
 <style>
   .feed-list { list-style: none; margin: 0; padding: 0; }
+  .feed-pagination { display: flex; justify-content: space-between; }
   .feed-card { border: 1px solid var(--color-neutral-solid-gray-200); border-radius: .5rem; padding: 1rem; margin-block: 1rem; }
   .feed-card h2 { margin-block: .25rem .75rem; font-size: 1.25rem; }
   .feed-meta { margin: 0; color: var(--color-neutral-solid-gray-600); font-size: .875rem; }

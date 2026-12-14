@@ -3,26 +3,36 @@ import type { PublicEntryRow } from "../store/entries.ts";
 export const feedPageSize = 10;
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 
-export type FeedCursor = { before: string; beforeId: string };
+export type FeedCursor = { direction: "before" | "after"; value: string; id: string };
 
 export function parseFeedCursor(
   before: string | undefined,
   beforeId: string | undefined,
+  after: string | undefined,
+  afterId: string | undefined,
 ): FeedCursor | null | undefined {
-  if (before === undefined && beforeId === undefined) return null;
-  const validId =
-    beforeId !== undefined && (uuid.test(beforeId) || /^entry-[a-z0-9-]+$/.test(beforeId));
-  if (!before || before.length > 40 || /\s/.test(before) || !validId) return undefined;
-  return { before, beforeId };
+  const hasBefore = before !== undefined || beforeId !== undefined;
+  const hasAfter = after !== undefined || afterId !== undefined;
+  if (!hasBefore && !hasAfter) return null;
+  if (hasBefore === hasAfter) return undefined;
+  const direction = hasBefore ? "before" : "after";
+  const value = hasBefore ? before : after;
+  const id = hasBefore ? beforeId : afterId;
+  const validId = id !== undefined && (uuid.test(id) || /^entry-[a-z0-9-]+$/.test(id));
+  if (!value || value.length > 40 || /\s/.test(value) || !validId) return undefined;
+  return { direction, value, id };
 }
 
-export function feedNextHref(
+export function feedCursorHref(
   path: string,
   last: PublicEntryRow | undefined,
-  hasMore: boolean,
+  direction: "before" | "after",
 ): string | null {
-  if (!last || !hasMore) return null;
-  const query = new URLSearchParams({ before: last.updatedAt, before_id: last.id });
+  if (!last) return null;
+  const query = new URLSearchParams({
+    [direction]: last.updatedAt,
+    [`${direction}_id`]: last.id,
+  });
   return `${path}?${query.toString()}`;
 }
 

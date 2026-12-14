@@ -26,7 +26,12 @@ import {
   noteActivityAttachment,
   noteImageIsPublic,
 } from "../domain/note-image.ts";
-import { articleOgImageId, entryImageViews, entryImagesForEdit, type EntryImageObjects } from "../store/entry-images.ts";
+import {
+  articleOgImageId,
+  entryImageViews,
+  entryImagesForEdit,
+  type EntryImageObjects,
+} from "../store/entry-images.ts";
 import type { NoteImageBytes } from "../domain/note-image.ts";
 import {
   missingTitleCreateHref,
@@ -43,6 +48,7 @@ import {
   listDeliverableEntries,
   listDeliverableEntryPage,
   listMonthDiaryHrefs,
+  listPublicFeedPage,
   readPublicEntryByPath,
   readPublicPathRedirect,
   readStoredEntry,
@@ -80,6 +86,46 @@ function applyShippedMigrations() {
   }
   return sqlite;
 }
+
+test("the public feed cursor moves to older and immediately previous pages", async () => {
+  const sqlite = applyShippedMigrations();
+  const database = drizzle(sqlite);
+  for (let index = 0; index < 12; index += 1) {
+    const suffix = String(index + 1).padStart(12, "0");
+    const id = `00000000-0000-4000-8000-${suffix}`;
+    const updatedAt = `2026-11-${String(30 - index).padStart(2, "0")}T00:00:00.000Z`;
+    await commitEntry(database, {
+      id,
+      kind: "article",
+      title: `Entry ${index}`,
+      body: "body",
+      visibility: "public",
+      publishedAt: updatedAt,
+      createdAt: updatedAt,
+      updatedAt,
+    });
+  }
+  const first = await listPublicFeedPage(database, null);
+  assert.equal(first.rows.length, 10);
+  assert.equal(first.hasMore, true);
+  const older = await listPublicFeedPage(database, {
+    direction: "before",
+    value: first.rows[9]!.updatedAt,
+    id: first.rows[9]!.id,
+  });
+  assert.equal(older.rows.length, 2);
+  assert.equal(older.hasMore, false);
+  const previous = await listPublicFeedPage(database, {
+    direction: "after",
+    value: older.rows[0]!.updatedAt,
+    id: older.rows[0]!.id,
+  });
+  assert.deepEqual(
+    previous.rows.map((row) => row.id),
+    first.rows.map((row) => row.id),
+  );
+  assert.equal(previous.hasMore, false);
+});
 
 const title = "Markdown morning";
 const markdown = [
@@ -167,7 +213,9 @@ test("the create form posts the markdown body to the article submit", () => {
   assert.match(page, /id="bookmark-visibility"/);
   assert.match(page, /type="date"/);
   assert.equal(page.includes('id="diary-posted"'), false);
-  const diaryFields = server.match(/submitDiaryFromEdit\(\s*editArticleDatabase\(\),\s*\{([^}]*)\}/);
+  const diaryFields = server.match(
+    /submitDiaryFromEdit\(\s*editArticleDatabase\(\),\s*\{([^}]*)\}/,
+  );
   assert.equal(/\bposted\s*:/.test(diaryFields?.[1] ?? ""), false);
   assert.match(server, /posted:\s*postedText\(\s*posted\.posted\s*\)/);
   assert.match(page, /visibility:\s*"public"/);
@@ -483,10 +531,16 @@ test("a public article or bookmark shows an edit link for the owner", () => {
       page,
       /owner && \(entry\.kind === "article" \|\| entry\.kind === "diary" \|\| entry\.kind === "bookmark" \|\| entry\.kind === "page"\)/,
     );
-    assert.match(page, /editHref=\{owner && \(entry\.kind === "article" \|\| entry\.kind === "diary" \|\| entry\.kind === "bookmark" \|\| entry\.kind === "page"\) \? `\/edit\/\$\{entry\.id\}` : null\}/);
+    assert.match(
+      page,
+      /editHref=\{owner && \(entry\.kind === "article" \|\| entry\.kind === "diary" \|\| entry\.kind === "bookmark" \|\| entry\.kind === "page"\) \? `\/edit\/\$\{entry\.id\}` : null\}/,
+    );
   }
   const heading = readRoot("ui/entry-heading.svelte");
-  assert.match(heading, /<div class="dads-heading" data-size="32">[\s\S]*href=\{editHref\}>edit<\/Link>/);
+  assert.match(
+    heading,
+    /<div class="dads-heading" data-size="32">[\s\S]*href=\{editHref\}>edit<\/Link>/,
+  );
   const title = readRoot("pages/[title].server.ts");
   assert.match(title, /verifiedOwner\(/);
   assert.match(title, /private, no-store/);
@@ -850,7 +904,10 @@ test("an article stores one share image and drops it when that image is removed"
     listed.map((image) => image.og),
     [true, false],
   );
-  assert.equal(articleShare({ id: saved.id, title: "Share", kind: "article" }, firstImage)?.card, "summary_large_image");
+  assert.equal(
+    articleShare({ id: saved.id, title: "Share", kind: "article" }, firstImage)?.card,
+    "summary_large_image",
+  );
   const cleared = await updateArticleFromEdit(
     database,
     saved.id,
@@ -890,11 +947,14 @@ test("creating an article with images commits the entry and image rows in one ba
   const sqlite = applyShippedMigrations();
   const database = drizzle(sqlite);
   const sizes: number[] = [];
-  (database as unknown as { batch: (queries: { _prepare: () => { run: () => unknown } }[]) => Promise<void> }).batch =
-    async (queries) => {
-      sizes.push(queries.length);
-      for (const query of queries) query._prepare().run();
-    };
+  (
+    database as unknown as {
+      batch: (queries: { _prepare: () => { run: () => unknown } }[]) => Promise<void>;
+    }
+  ).batch = async (queries) => {
+    sizes.push(queries.length);
+    for (const query of queries) query._prepare().run();
+  };
   const accepted = acceptNoteImage(png);
   assert.ok(!("error" in accepted));
   const images = memoryImages();
@@ -1225,7 +1285,9 @@ test("deleting a diary or an article removes only that kind", async () => {
     createdAt: now,
     updatedAt: now,
   });
-  await database.insert(edges).values({ sourceId: "diary-new", writtenTitle: "Luma", targetId: null });
+  await database
+    .insert(edges)
+    .values({ sourceId: "diary-new", writtenTitle: "Luma", targetId: null });
   await database.insert(pastTitles).values({
     entryId: "diary-new",
     title: "2026-11-02-old",
@@ -1277,13 +1339,17 @@ test("deleting a diary or an article removes only that kind", async () => {
     .from(deliveryRecords)
     .where(eq(deliveryRecords.entryId, "diary-new"));
   assert.equal(record.length, 1);
-  assert.equal((await database.select().from(edges).where(eq(edges.sourceId, "diary-new"))).length, 0);
+  assert.equal(
+    (await database.select().from(edges).where(eq(edges.sourceId, "diary-new"))).length,
+    0,
+  );
   assert.equal(
     (await database.select().from(pastTitles).where(eq(pastTitles.entryId, "diary-new"))).length,
     0,
   );
   assert.equal(
-    (await database.select().from(pathRedirects).where(eq(pathRedirects.entryId, "diary-new"))).length,
+    (await database.select().from(pathRedirects).where(eq(pathRedirects.entryId, "diary-new")))
+      .length,
     0,
   );
   const stone = await database.select().from(tombstones).where(eq(tombstones.entryId, "diary-new"));

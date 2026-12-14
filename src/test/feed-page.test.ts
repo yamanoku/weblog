@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "vitest";
-import { feedNextHref, parseFeedCursor, type FeedCursor } from "../domain/feed-page.ts";
+import { feedCursorHref, parseFeedCursor } from "../domain/feed-page.ts";
 import type { PublicEntryRow } from "../store/entries.ts";
 
 const entry: PublicEntryRow = {
@@ -14,22 +14,33 @@ const entry: PublicEntryRow = {
   updatedAt: "2026-11-02T00:00:00.000Z",
 };
 
-test("feed cursors require a paired timestamp and id", () => {
-  assert.equal(parseFeedCursor(undefined, undefined), null);
-  assert.deepEqual(parseFeedCursor(entry.updatedAt, entry.id), {
-    before: entry.updatedAt,
-    beforeId: entry.id,
-  } satisfies FeedCursor);
-  assert.equal(parseFeedCursor(entry.updatedAt, undefined), undefined);
-  assert.equal(parseFeedCursor(undefined, entry.id), undefined);
-  assert.equal(parseFeedCursor("bad time", entry.id), undefined);
-  assert.equal(parseFeedCursor(entry.updatedAt, "not-an-id"), undefined);
+test("feed cursors require one paired timestamp and id", () => {
+  assert.equal(parseFeedCursor(undefined, undefined, undefined, undefined), null);
+  assert.deepEqual(parseFeedCursor(entry.updatedAt, entry.id, undefined, undefined), {
+    direction: "before",
+    value: entry.updatedAt,
+    id: entry.id,
+  });
+  assert.deepEqual(parseFeedCursor(undefined, undefined, entry.updatedAt, entry.id), {
+    direction: "after",
+    value: entry.updatedAt,
+    id: entry.id,
+  });
+  assert.equal(parseFeedCursor(entry.updatedAt, undefined, undefined, undefined), undefined);
+  assert.equal(parseFeedCursor(undefined, entry.id, undefined, undefined), undefined);
+  assert.equal(parseFeedCursor("bad time", entry.id, undefined, undefined), undefined);
+  assert.equal(parseFeedCursor(entry.updatedAt, "not-an-id", undefined, undefined), undefined);
+  assert.equal(parseFeedCursor(entry.updatedAt, entry.id, entry.updatedAt, entry.id), undefined);
 });
 
-test("next link uses the last visible row only when an extra row exists", () => {
-  assert.equal(feedNextHref("/feed", entry, false), null);
+test("cursor links use the requested direction and visible row", () => {
   assert.equal(
-    feedNextHref("/feed", entry, true),
+    feedCursorHref("/feed", entry, "before"),
     "/feed?before=2026-11-02T00%3A00%3A00.000Z&before_id=aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
   );
+  assert.equal(
+    feedCursorHref("/feed", entry, "after"),
+    "/feed?after=2026-11-02T00%3A00%3A00.000Z&after_id=aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+  );
+  assert.equal(feedCursorHref("/feed", undefined, "before"), null);
 });
