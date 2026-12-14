@@ -198,7 +198,7 @@ Public HTML keeps the same read source. `vp dev` reads only the in-memory catalo
 
 #### Feeds
 
-`GET /feed` returns a new unauthenticated HTML list alongside the existing Atom and JSON Feed representations. Each row is rendered as a card showing its kind, update time, entry link, and a body excerpt of at most 100 characters. Bookmark cards also show their saved external URL. The navigation after the list places previous and next links together.
+`GET /feed` returns a new unauthenticated HTML list alongside the existing Atom and JSON Feed representations. A shared breadcrumb appears above the page and lets the reader navigate to `/` through `トップ`. Each row is rendered as a card showing its kind, update time, entry link, and a body excerpt of at most 100 characters. Bookmark cards also show their saved external URL. The navigation after the list places previous and next links together.
 
 The HTML page validates one cursor pair, `before` / `before_id` or `after` / `after_id`, reads up to 11 rows through the existing public read source, and renders 10. Development reads the catalog; preview and deployment read D1. `before` moves toward older rows using the compound descending cursor over `updated_at` and `id`. `after` finds newer rows in the same order and returns the immediately preceding ten in descending display order. The next-page URL uses the last displayed row as `before`; the previous-page URL uses the first displayed row as `after`. The first page omits the previous link and the last page omits the next link. An invalid cursor returns 400 `invalid_cursor`, not HTML.
 

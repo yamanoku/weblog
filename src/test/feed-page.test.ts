@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test } from "vitest";
 import { feedCursorHref, parseFeedCursor } from "../domain/feed-page.ts";
 import type { PublicEntryRow } from "../store/entries.ts";
@@ -31,6 +32,13 @@ test("feed cursors require one paired timestamp and id", () => {
   assert.equal(parseFeedCursor("bad time", entry.id, undefined, undefined), undefined);
   assert.equal(parseFeedCursor(entry.updatedAt, "not-an-id", undefined, undefined), undefined);
   assert.equal(parseFeedCursor(entry.updatedAt, entry.id, entry.updatedAt, entry.id), undefined);
+});
+
+test("the feed breadcrumb links back to the home page", () => {
+  const page = readFileSync(new URL("../pages/feed.svelte", import.meta.url), "utf8");
+  assert.match(page, /import Breadcrumb from "\.\.\/ui\/breadcrumb\.svelte"/);
+  assert.match(page, /\{ href: "\/", label: "トップ" \}/);
+  assert.match(page, /\{ href: "\/feed", label: "フィード", current: true \}/);
 });
 
 test("cursor links use the requested direction and visible row", () => {

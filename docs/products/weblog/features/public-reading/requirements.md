@@ -396,6 +396,12 @@ Scenario: When the reader asks for one kind, the Atom feed contains only that ki
 - When: An unauthenticated client requests `GET /feed/articles.xml`, `GET /feed/notes.xml`, or `GET /feed/bookmarks.xml`.
 - Then: Each feed contains only that kind, with the same page size and order as `GET /feed.xml`.
 
+Scenario: The HTML feed breadcrumb navigates to the home page
+
+- Given: A reader is on the feed page.
+- When: The reader selects `トップ` in the breadcrumb.
+- Then: The browser navigates to the home page `/`.
+
 Scenario: The HTML feed shows at most ten cards ordered by update time
 
 - Given: At least eleven public deliverable entries exist, along with a public page and a reply.

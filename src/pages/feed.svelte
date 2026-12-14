@@ -1,5 +1,6 @@
 <script lang="ts">
   import { Link } from "@void/svelte";
+  import Breadcrumb from "../ui/breadcrumb.svelte";
   const kindLabels: Record<string, string> = { article: "記事", diary: "日記", note: "ミニブログ", bookmark: "ブックマーク" };
 
   let {
@@ -11,6 +12,11 @@
 </script>
 
 <svelte:head><title>{documentTitle}</title></svelte:head>
+
+<Breadcrumb items={[
+  { href: "/", label: "トップ" },
+  { href: "/feed", label: "フィード", current: true },
+]} />
 
 <div class="dads-heading" data-size="32"><h1 class="dads-heading__heading">フィード</h1></div>
 {#if cards.length === 0}

@@ -396,6 +396,12 @@ Scenario: 種類を指定した場合、その種類だけの Atom を返す
 - When: 未認証のクライアントが `GET /feed/articles.xml`、`GET /feed/notes.xml`、`GET /feed/bookmarks.xml` のいずれかを要求する。
 - Then: 各フィードはその種類だけを含む。件数と順序は `GET /feed.xml` と同じである。
 
+Scenario: HTML フィードからパンくずでトップへ移動できる
+
+- Given: 閲覧者がフィードページにいる。
+- When: 閲覧者がパンくずの `トップ` を選ぶ。
+- Then: トップページ `/` へ移動する。
+
 Scenario: HTML フィードは更新日時順にカードを最大 10 件表示する
 
 - Given: 公開済みの配送対象が 11 件以上あり、公開 page と返信もある。
