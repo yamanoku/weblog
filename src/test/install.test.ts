@@ -146,9 +146,9 @@ test("the shared page shell links the installable manifest and its icons", () =>
   if (manifest.prefer_related_applications !== undefined) {
     assert.equal(manifest.prefer_related_applications, false);
   }
-  assert.equal(manifest.background_color, "#ffffff");
-  assert.equal(manifest.theme_color, "#ffffff");
-  assert.equal(manifest.description, "yamanoku の公開ハイパーテキスト");
+  assert.equal(manifest.background_color, "#F0F0F0");
+  assert.equal(manifest.theme_color, "#F0F0F0");
+  assert.equal(manifest.description, "yamanokuのWeblog");
   assert.equal(manifest.shortcuts, undefined);
   assert.equal(manifest.screenshots, undefined);
 
