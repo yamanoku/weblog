@@ -18,7 +18,6 @@ import { gyazoIndexForBody } from "../store/gyazo-objects.ts";
 import { pageIconsForBody } from "../store/page-icons.ts";
 import {
   listSameDayLinks,
-  publicComparisonKeyHeld,
   readPublicEntryByPath,
   readPublicPathRedirect,
 } from "../store/entries.ts";
@@ -27,19 +26,6 @@ import { readsDevCatalog } from "../store/read-source.ts";
 
 function editableKind(kind: string | undefined): boolean {
   return kind === "article" || kind === "diary" || kind === "bookmark" || kind === "page";
-}
-
-function missingTitleResponse(): Response {
-  return new Response(
-    "<!doctype html><html lang=\"ja\"><meta charset=\"utf-8\"><title>見つかりません</title><p>見つかりません</p>",
-    {
-      status: 404,
-      headers: {
-        "content-type": "text/html; charset=utf-8",
-        "cache-control": "no-cache",
-      },
-    },
-  );
 }
 
 function emptyTitlePage(
@@ -94,7 +80,6 @@ export const loader = defineHandler(async (c) => {
     const entry = publicEntryByTitle(title);
     if (!entry) {
       const related = catalogEmptyPageLinks(title);
-      if (related.length === 0) throw new HTTPException(404, { res: missingTitleResponse() });
       return emptyTitlePage(c, title, owner, related);
     }
     if (owner && editableKind(entry.kind)) {
@@ -118,11 +103,7 @@ export const loader = defineHandler(async (c) => {
       c.header("cache-control", "no-cache");
       return c.redirect(publicAbsoluteHref(redirect), 301);
     }
-    if (await publicComparisonKeyHeld(editArticleDatabase(), title)) {
-      throw new HTTPException(404, { res: missingTitleResponse() });
-    }
     const related = await listEmptyPageSources(editArticleDatabase(), title);
-    if (related.length === 0) throw new HTTPException(404, { res: missingTitleResponse() });
     return emptyTitlePage(c, title, owner, related);
   }
   if (owner && editableKind(entry.kind)) {

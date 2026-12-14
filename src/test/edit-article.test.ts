@@ -449,7 +449,7 @@ test("a missing title links the owner to a new article with that title", () => {
   assert.match(loader, /requestedTitle: title/);
   assert.match(loader, /listEmptyPageSources\(/);
   assert.match(loader, /catalogEmptyPageLinks\(/);
-  assert.match(loader, /見つかりません/);
+  assert.equal(loader.includes("missingTitleResponse"), false);
   const created = readRoot("pages/new/index.svelte");
   assert.match(
     created,

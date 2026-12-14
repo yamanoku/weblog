@@ -251,7 +251,10 @@ test("the sample catalog opens a missing title from morning-note", () => {
     ["morning-note"],
   );
   assert.equal(links[0]?.href, "/morning-note");
-  assert.equal(catalogEmptyPageLinks("nobody-wrote-this").length, 0);
+  assert.deepEqual(catalogEmptyPageLinks("nobody-wrote-this"), []);
+  const loader = readFileSync(join(rootDir, "pages/[title].server.ts"), "utf8");
+  assert.match(loader, /return emptyTitlePage\(c, title, owner, related\)/);
+  assert.equal(loader.includes("missingTitleResponse"), false);
 });
 
 test("the sample catalog links articles to each other and the entry pages render the list", () => {

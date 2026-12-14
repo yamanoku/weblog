@@ -437,11 +437,11 @@ Scenario: When a title has no public entry and has a public inbound edge, the ho
 - When: An unauthenticated client requests that title path.
 - Then: The response is 200. It includes the title and the current titles of the public sources. It does not include a draft body. It does not create an entry.
 
-Scenario: When a title has no public entry and no public inbound edge, the response is 404
+Scenario: When a title has no public entry and no public inbound edge, the host returns an empty page
 
 - Given: No public entry has the title. No public inbound edge points at the title.
 - When: An unauthenticated client requests that title path.
-- Then: The response is 404. It does not include a draft body. It does not create an entry.
+- Then: The response is 200 HTML and shows the title. It has no source list, includes no draft body, and creates no entry.
 
 Scenario: The owner can start an entry from a missing title
 
@@ -610,9 +610,7 @@ The canonical page of a public note lists every public note in its thread. The o
 
 ##### Empty pages
 
-When no public entry has the requested title, and a public entry has an inbound edge to that title, the response is 200. The page shows the title and the current titles of those public sources. Each source links to its view path, or to its canonical URL when it has no view path. The page does not include a draft body and does not say that a draft exists.
-
-When no public entry has the title and no public inbound edge points at it, the response is 404.
+When no public entry has the requested title, the response is 200 regardless of whether a public inbound edge points to it. The page shows the title and, when public inbound edges exist, the current titles of those public sources. Each source links to its view path, or to its canonical URL when it has no view path. With no public sources, the page has no source list. The page does not include a draft body and does not say that a draft exists.
 
 When no public entry has the title and the request is verified as the owner, the title path includes a link whose visible text is `作成`. The target is GET `/new?title=` plus the path title percent-encoded. An unverified request omits the link. The host stores no entry. Owner writing defines the create form that link opens.
 
