@@ -26,6 +26,7 @@
   const year = new Date().getFullYear();
   const navigation = useNavigation();
   let pathname = $state("");
+  let ownerVerified = $state(false);
 
   // Idle means the new page is already in the document. pushState runs after that paint.
   $effect(() => {
@@ -49,6 +50,14 @@
       sync();
     };
     sync();
+    fetch("/login/status", { credentials: "same-origin", headers: { accept: "application/json" } })
+      .then((response) => (response.ok ? response.json() : { owner: false }))
+      .then((status: { owner?: boolean }) => {
+        ownerVerified = status.owner === true;
+      })
+      .catch(() => {
+        ownerVerified = false;
+      });
     window.addEventListener("popstate", sync);
     return () => {
       history.pushState = pushState;
@@ -87,12 +96,19 @@
     <TitleSearch />
     <nav class="site-nav" aria-label="ヘッダー">
       <Link class="dads-link site-login" href="/login" aria-current={here("/login")}>
-        <span class="dads-u-visually-hidden">ログイン</span>
+        <span class="dads-u-visually-hidden">{ownerVerified ? "ログイン済み" : "ログイン"}</span>
         <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
-          <path
-            fill="currentcolor"
-            d="M11 7 9.6 8.4l2.6 2.6H2v2h10.2l-2.6 2.6L11 17l5-5zm9 12h-8v2h8c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2h-8v2h8z"
-          />
+          {#if ownerVerified}
+            <path
+              fill="currentcolor"
+              d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"
+            />
+          {:else}
+            <path
+              fill="currentcolor"
+              d="M11 7 9.6 8.4l2.6 2.6H2v2h10.2l-2.6 2.6L11 17l5-5zm9 12h-8v2h8c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2h-8v2h8z"
+            />
+          {/if}
         </svg>
       </Link>
     </nav>
