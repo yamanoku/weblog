@@ -498,6 +498,7 @@ iframe.twitter-embed {
   --reel-item-width: min(18rem, 85%);
   display: flex;
   flex-direction: row;
+  align-items: baseline;
   gap: 1rem;
   inline-size: 100%;
   overflow-x: auto;
