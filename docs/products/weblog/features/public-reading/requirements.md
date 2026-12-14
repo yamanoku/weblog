@@ -669,7 +669,7 @@ The response lists every date from the first through the last day of that month.
 
 A date is a link when a public diary meets all of the following. Its visibility is public. Its kind is diary. Its title equals that date written as `YYYY-MM-DD`. It has a view path. The link target is that view path. A draft, an article, a note, a bookmark, a page, a diary whose title is not a date, and a diary with no view path are not links. The home page does not show their bodies or titles. It is not a card grid.
 
-The page links to the previous month and the next month. The texts are `前の月` and `次の月`. When the target month is the current month in Tokyo, the href is `/`. Otherwise the href is `/?month=` plus `YYYY-MM`. A month with no diary is still 200, and its dates are not links.
+The page links to the previous month and the next month. The texts are `前の月` and `次の月`. When the target month is the current month in Tokyo, the href is `/`. Otherwise the href is `/?month=` plus `YYYY-MM`. A month with no diary is still 200, and its dates are not links. Below the calendar, the page links to `/feed` with the text `フィードに切り替える`.
 
 Stored rows are unchanged. No new column is required.
 
@@ -697,6 +697,7 @@ This list is not in the feeds. It is not on the home calendar.
 
 **Input:** One of the following paths. A later page uses the next-page URL from the previous response.
 
+- `GET /feed` (HTML)
 - `GET /feed.xml`
 - `GET /feed.json`
 - `GET /feed/articles.xml`
@@ -721,7 +722,7 @@ The owner's API list of 50 entries is a different list. It does not share this p
 
 A feed response returns ten items. The last page may be shorter. When no item exists, the response is 200 and the list is empty. When more items exist, the response includes the URL of the next page. The last page omits that URL. The pages partition the ordered list. They do not repeat an item or skip an item.
 
-A feed's next-page URL is the shape Design records for that feed.
+The HTML feed places pagination links `前へ` and `次へ` below the entries, followed by a link to `/` with the text `カレンダービューに切り替える`. This link is present even when there are no entries. A feed's next-page URL is the shape Design records for that feed.
 
 ### Return a Gyazo image
 

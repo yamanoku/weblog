@@ -1,5 +1,6 @@
 <script lang="ts">
   import { homeShare } from "../domain/article-share.ts";
+  import { Link } from "@void/svelte";
   import type { CalendarDay } from "../domain/home-calendar.ts";
   import HomeShareTags from "../ui/home-share.svelte";
 
@@ -66,6 +67,7 @@
   </table>
 </div>
 </div>
+<p><Link class="dads-link" href="/feed">フィードに切り替える</Link></p>
 
 <style>
   h1 {

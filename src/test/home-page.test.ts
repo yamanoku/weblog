@@ -189,6 +189,7 @@ test("the home page is a month table and a dated diary lists the same day", () =
   const page = readFileSync(join(rootDir, "pages/index.svelte"), "utf8");
   const loader = readFileSync(join(rootDir, "pages/index.server.ts"), "utf8");
   assert.match(page, /class="month-calendar"/);
+  assert.match(page, /<Link[^>]*href="\/feed"[^>]*>フィードに切り替える<\/Link>/);
   assert.match(page, /<caption/);
   assert.match(page, /scope="col">日/);
   assert.match(page, /aria-label="月"/);

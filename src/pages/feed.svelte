@@ -41,6 +41,7 @@
     {#if nextHref}<Link class="dads-link" href={nextHref}>次へ</Link>{/if}
   </nav>
 {/if}
+<p><Link class="dads-link" href="/">カレンダービューに切り替える</Link></p>
 
 <style>
   .feed-list { list-style: none; margin: 0; padding: 0; }

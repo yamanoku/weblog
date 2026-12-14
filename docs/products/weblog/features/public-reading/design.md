@@ -186,7 +186,7 @@ The dates are a table. The week starts on Sunday. The headers are `日`, `月`, 
 
 The rows read are `visibility = 'public'`, `kind = 'diary'`, `view_path` not NULL, and `title` from the first day of the month through the instant before the first day of the next month. A title that remains is a `YYYY-MM-DD` of length 10 and a real day of that month. The title bounds use the index `entries_visibility_title`.
 
-GET `/` does not include the note field. A `month` query does not add it.
+GET `/` does not include the note field. A `month` query does not add it. After the calendar, the page links to `/feed` with the text `フィードに切り替える`.
 
 #### Same-day entries on a dated diary
 
@@ -202,7 +202,7 @@ Public HTML keeps the same read source. `vp dev` reads only the in-memory catalo
 
 The HTML page validates one cursor pair, `before` / `before_id` or `after` / `after_id`, reads up to 11 rows through the existing public read source, and renders 10. Development reads the catalog; preview and deployment read D1. `before` moves toward older rows using the compound descending cursor over `updated_at` and `id`. `after` finds newer rows in the same order and returns the immediately preceding ten in descending display order. The next-page URL uses the last displayed row as `before`; the previous-page URL uses the first displayed row as `after`. The first page omits the previous link and the last page omits the next link. An invalid cursor returns 400 `invalid_cursor`, not HTML.
 
-The first feed page has no query. A next page sets `before` / `before_id`, and a previous page sets `after` / `after_id` on that same path.
+The first feed page has no query. A next page sets `before` / `before_id`, and a previous page sets `after` / `after_id` on that same path. After pagination, the page links to `/` with the text `カレンダービューに切り替える`, even when the list is empty.
 
 The response reads 11 rows. It returns the first 10. When an 11th row exists, the next URL is absolute and uses the 10th row's stored sort value as `before` and that row's id as `before_id`. The last page omits the next URL. The predicate for a descending sort is `sort_column < ? OR (sort_column = ? AND id < ?)`. The pages partition that order. A cursor whose row was later deleted still continues from that position.
 

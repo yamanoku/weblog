@@ -39,6 +39,7 @@ test("the feed breadcrumb links back to the home page", () => {
   assert.match(page, /import Breadcrumb from "\.\.\/ui\/breadcrumb\.svelte"/);
   assert.match(page, /\{ href: "\/", label: "トップ" \}/);
   assert.match(page, /\{ href: "\/feed", label: "フィード", current: true \}/);
+  assert.match(page, /<Link[^>]*href="\/"[^>]*>カレンダービューに切り替える<\/Link>/);
 });
 
 test("cursor links use the requested direction and visible row", () => {
