@@ -611,6 +611,8 @@ On a public HTML page, an anchor whose href starts with `http://` or `https://` 
 
 Public HTML for a note keeps the stored lines.
 
+A public bookmark's view path and canonical URL include `meta name="robots"` with content `noindex, follow` in the document head. Other entry kinds do not get this directive. This prevents bookmark pages, whose content is primarily quoted material, from being indexed without preventing crawlers from following their links.
+
 On a bookmark's view path and canonical page, an external URL that is not a media embed is shown beside the title. An `http` or `https` value that is a YouTube or Spotify media URL from the rule above, or a Speaker Deck URL whose player is known, or an X post URL from the rule above when the bookmark's Tokyo creation date is `2026-11-27` or later, or when the bookmark title is a calendar date on or after `2026-12-01`, is that embed, not an anchor. The article contains that embed after the heading, and the heading does not contain the iframe. Any other `http` or `https` value is an external link whose text is the URL, beside the title. Any other non-empty value is text, and it is not a link. The host does not insert that URL into the stored body.
 
 When the request is verified as the owner, the view path and the canonical page of a public article, a public bookmark, or a public page include, inside the heading beside the title, a link whose visible text is `edit` and whose target is GET `/edit/{id}` for that entry. An unverified request omits that link. A public note omits it. The stored body does not change. Owner writing defines the edit screen that link opens.

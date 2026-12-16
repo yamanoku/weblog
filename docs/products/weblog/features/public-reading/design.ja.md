@@ -269,6 +269,8 @@ article の閲覧用パス、正規 URL、所有者向けの下書きの正規 U
 
 GET `/` の成功した HTML は、文書タイトルのあとに、ホーム用の共有タグを足す。ドメインの関数は、文書タイトルとパスを受け取る。パスは `/` または `/?month=YYYY-MM` である。タグは `twitter:card`、`og:title`、`og:type`、`og:url`、`og:image`、`twitter:title`、`twitter:image` である。`twitter:card` は `summary_large_image` である。`og:type` は `website` である。`og:url` は `https://weblog.yamanoku.net` にそのパスを足したものである。`og:image` と `twitter:image` は `https://weblog.yamanoku.net/og-image-weblog.png` である。ファイルは `public/og-image-weblog.png` であり、静的ファイルとして返す。比較キー `og-image-weblog.png` は、ほかの閲覧用パスのキーと同じく予約する。タイトルはその URL を取らない。タイトルのローダーは、静的ファイルより前に、パス要素一つの要求を受ける。`default-og-image.png`、`og-image-weblog.png`、`manifest.webmanifest` では、アセットバインディングの応答を返す。ほかの予約キーは `Not a title` のままである。head は、両方の説明タグを出さない。400 の `invalid_month` は、このページを使わない。
 
+共通のエントリコンポーネントは、読み込んだ種類が `bookmark` の場合に限り、head に `<meta name="robots" content="noindex, follow">` を出す。タイトルの閲覧パスと `/e/{id}` の正規ページの両方が対象である。ほかの種類、タイトルが未登録のページ、エントリ以外の応答には出さない。
+
 エントリの HTML は、正規 URL への canonical リンクを持つ。`/feed.xml` と `/feed.json` への alternate リンクも持つ。`h1` は現在のタイトルである。bookmark では、メディアの埋め込みでない外部 URL を、その見出しの横に置く。YouTube、Spotify、プレーヤーが分かっている Speaker Deck、または条件を満たす X の投稿 URL は、記事の中で見出しのあとに置く埋め込みである。タイトルが空なら `h1` を省く。文書タイトルは正規 URL にする。エントリの無いタイトルページの文書タイトルは `weblog.yamanoku.net` である。note のスレッドは、開いた note のタイトルを文書タイトルにする。そのタイトルが空なら、その note の正規 URL にする。フィードも、同じ head のリンクを持つ。
 
 公開 note の GET `/e/{id}` は、スレッドを並べる。スレッドの根は、その note に `thread_root_id` があるときはその値であり、無いときはその note の id である。行は、id が根である公開 note と、`thread_root_id` が根である公開 note である。順序は `created_at` の昇順、次に `id` の昇順である。各本文をその順で出す。`in_reply_to_id` がまだスレッドにある返信は、同じページ内でその note へリンクする。返信先が無い返信は、返信先のリンクを出さない。article、bookmark、page は一件を読み、スレッドの問い合わせはしない。

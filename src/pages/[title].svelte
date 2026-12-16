@@ -14,6 +14,9 @@
 
 <svelte:head>
   <title>{headTitle}</title>
+  {#if entry?.kind === "bookmark"}
+    <meta name="robots" content="noindex, follow" />
+  {/if}
 </svelte:head>
 <ArticleShare {share} />
 
