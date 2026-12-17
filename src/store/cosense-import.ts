@@ -75,7 +75,10 @@ export async function importTokenMatches(stored: string, token: string): Promise
 }
 
 export async function readImportWalk(database: ImportDatabase): Promise<ImportWalkState> {
-  const rows = await database.select().from(importWalk).where(eq(importWalk.project, importWalkProject));
+  const rows = await database
+    .select()
+    .from(importWalk)
+    .where(eq(importWalk.project, importWalkProject));
   const row = rows[0];
   if (!row) return { finished: false, lastCompletedPageId: null };
   return {
@@ -91,8 +94,14 @@ export async function authorizeImport(database: ImportDatabase, token: string): 
   return importTokenMatches(hash, token);
 }
 
-async function entryByPageId(database: ImportDatabase, cosensePageId: string): Promise<EntryRow | null> {
-  const rows = await database.select().from(entries).where(eq(entries.cosensePageId, cosensePageId));
+async function entryByPageId(
+  database: ImportDatabase,
+  cosensePageId: string,
+): Promise<EntryRow | null> {
+  const rows = await database
+    .select()
+    .from(entries)
+    .where(eq(entries.cosensePageId, cosensePageId));
   const row = rows[0];
   if (!row) return null;
   return {
@@ -114,18 +123,21 @@ export async function planImportPages(
   pages: { cosensePageId: string; sourceUpdatedAt: number }[],
 ): Promise<{ cosensePageId: string; action: PlanAction }[]> {
   const ids = pages.map((page) => page.cosensePageId);
-  const rows = ids.length === 0
-    ? []
-    : await database
-        .select({
-          cosensePageId: entries.cosensePageId,
-          body: entries.body,
-          lastImportedBody: entries.lastImportedBody,
-          sourceUpdatedAt: entries.sourceUpdatedAt,
-        })
-        .from(entries)
-        .where(inArray(entries.cosensePageId, ids));
-  const byId = new Map(rows.flatMap((row) => (row.cosensePageId ? [[row.cosensePageId, row] as const] : [])));
+  const rows =
+    ids.length === 0
+      ? []
+      : await database
+          .select({
+            cosensePageId: entries.cosensePageId,
+            body: entries.body,
+            lastImportedBody: entries.lastImportedBody,
+            sourceUpdatedAt: entries.sourceUpdatedAt,
+          })
+          .from(entries)
+          .where(inArray(entries.cosensePageId, ids));
+  const byId = new Map(
+    rows.flatMap((row) => (row.cosensePageId ? [[row.cosensePageId, row] as const] : [])),
+  );
   return pages.map((page) => {
     const row = byId.get(page.cosensePageId);
     return {
@@ -145,7 +157,10 @@ export async function planImportPages(
 }
 
 async function tally(database: ImportDatabase, date: string): Promise<number> {
-  const rows = await database.select().from(importWriteTally).where(eq(importWriteTally.utcDate, date));
+  const rows = await database
+    .select()
+    .from(importWriteTally)
+    .where(eq(importWriteTally.utcDate, date));
   return rows[0]?.rowsWritten ?? 0;
 }
 
@@ -194,7 +209,10 @@ async function viewPathFor(
 ): Promise<string | null> {
   const path = articlePathTitle(title);
   if (path.length === 0 || isReservedTitle(path)) return null;
-  const taken = await database.select({ id: entries.id }).from(entries).where(eq(entries.viewPath, path));
+  const taken = await database
+    .select({ id: entries.id })
+    .from(entries)
+    .where(eq(entries.viewPath, path));
   if (taken.some((row) => row.id !== id)) return null;
   const redirected = await database
     .select({ entryId: pathRedirects.entryId })
@@ -205,7 +223,9 @@ async function viewPathFor(
 }
 
 function edgeJson(sourceTitles: string[], targets: Map<string, string>): string {
-  return JSON.stringify(sourceTitles.map((title) => ({ t: title, id: targets.get(title) ?? null })));
+  return JSON.stringify(
+    sourceTitles.map((title) => ({ t: title, id: targets.get(title) ?? null })),
+  );
 }
 
 export async function commitImportPage(
@@ -215,7 +235,8 @@ export async function commitImportPage(
 ): Promise<PageOutcome> {
   const entry = await entryByPageId(database, input.cosensePageId);
   if (!entry) {
-    if (input.sourceCreatedAt === undefined || !createdIsInSet(input.sourceCreatedAt)) return "outside_target";
+    if (input.sourceCreatedAt === undefined || !createdIsInSet(input.sourceCreatedAt))
+      return "outside_target";
     if (input.body === null) return "need_body";
     if (isEmptyImportBody(input.body)) return "empty_body";
     const title = normalizeImportedTitle(input.title);
@@ -224,7 +245,8 @@ export async function commitImportPage(
     return writePage(database, null, input, title, now);
   }
   if (entry.lastImportedBody === null || entry.body !== entry.lastImportedBody) return "local_edit";
-  if (entry.sourceUpdatedAt !== null && input.sourceUpdatedAt <= entry.sourceUpdatedAt) return "unchanged";
+  if (entry.sourceUpdatedAt !== null && input.sourceUpdatedAt <= entry.sourceUpdatedAt)
+    return "unchanged";
   if (input.body === null) return "need_body";
   if (isEmptyImportBody(input.body)) return "empty_body";
   const title = normalizeImportedTitle(input.title);
@@ -370,4 +392,3 @@ export async function finishImportWalk(database: ImportDatabase): Promise<void> 
       set: { finished: 1 },
     });
 }
-

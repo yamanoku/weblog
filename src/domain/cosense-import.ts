@@ -91,7 +91,9 @@ export type SearchTitle = { id: string; title: string; updated: number };
 export function titlesFromSearchBody(payload: unknown): SearchTitle[] {
   const pages = Array.isArray(payload)
     ? payload
-    : payload !== null && typeof payload === "object" && Array.isArray((payload as { pages?: unknown }).pages)
+    : payload !== null &&
+        typeof payload === "object" &&
+        Array.isArray((payload as { pages?: unknown }).pages)
       ? (payload as { pages: unknown[] }).pages
       : [];
   return pages.flatMap((page) => {

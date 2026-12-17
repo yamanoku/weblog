@@ -6,7 +6,12 @@ import Database from "better-sqlite3";
 import { drizzle } from "drizzle-orm/better-sqlite3";
 import { test } from "vitest";
 import { catalogEmptyPageLinks, catalogRelatedPages } from "../domain/catalog.ts";
-import { emptyPageLinks, pageLinkTitles, relatedPageLinks, type RelatedSource } from "../domain/related-pages.ts";
+import {
+  emptyPageLinks,
+  pageLinkTitles,
+  relatedPageLinks,
+  type RelatedSource,
+} from "../domain/related-pages.ts";
 import { edges, pastTitles } from "../db/schema.ts";
 import { commitEntry, publicComparisonKeyHeld } from "../store/entries.ts";
 import { listEmptyPageSources, listRelatedPages } from "../store/related-pages.ts";
@@ -111,10 +116,7 @@ test("a bookmark related page stays on this host", () => {
 
 test("two public rows with one title are not a related page", () => {
   const host = source({ id: "host", title: "Host", body: "[Twin](/Twin)" });
-  const twins = [
-    source({ id: "twin-a", title: "Twin" }),
-    source({ id: "twin-b", title: "Twin" }),
-  ];
+  const twins = [source({ id: "twin-a", title: "Twin" }), source({ id: "twin-b", title: "Twin" })];
   const links = relatedPageLinks(host, () => null, twins);
   assert.deepEqual(links, []);
 });
@@ -178,7 +180,12 @@ test("stored rows list both directions and a past title", async () => {
 
 test("an empty page lists each public source once, newest first", () => {
   const links = emptyPageLinks([
-    source({ id: "older", title: "Older", viewPath: "Older", updatedAt: "2026-01-01T00:00:00.000Z" }),
+    source({
+      id: "older",
+      title: "Older",
+      viewPath: "Older",
+      updatedAt: "2026-01-01T00:00:00.000Z",
+    }),
     source({ id: "newer", title: "Newer", viewPath: null, updatedAt: "2026-06-01T00:00:00.000Z" }),
     source({ id: "newer", title: "Newer", viewPath: null, updatedAt: "2026-06-01T00:00:00.000Z" }),
     source({ id: "tie-a", title: "", viewPath: "Tie", updatedAt: "2026-06-01T00:00:00.000Z" }),
@@ -263,8 +270,14 @@ test("the sample catalog links articles to each other and the entry pages render
     title: "見出しはページに一つ",
     body: "[morning-note](/morning-note)",
   });
-  assert.equal(links.some((link) => link.text === "morning-note" && link.href === "/morning-note"), true);
-  assert.equal(links.some((link) => link.id === "entry-article-20261121"), false);
+  assert.equal(
+    links.some((link) => link.text === "morning-note" && link.href === "/morning-note"),
+    true,
+  );
+  assert.equal(
+    links.some((link) => link.id === "entry-article-20261121"),
+    false,
+  );
   const title = readFileSync(join(rootDir, "pages/[title].svelte"), "utf8");
   const canonical = readFileSync(join(rootDir, "pages/e/[id].svelte"), "utf8");
   const section = readFileSync(join(rootDir, "ui/related-pages.svelte"), "utf8");

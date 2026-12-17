@@ -99,9 +99,14 @@ async function publicByPastTitle(
   }
   for (const [title, group] of byTitle) {
     const latest = group.reduce((max, hit) => (hit.recordedAt > max ? hit.recordedAt : max), "");
-    const winners = [...new Set(group.filter((hit) => hit.recordedAt === latest).map((hit) => hit.entryId))];
+    const winners = [
+      ...new Set(group.filter((hit) => hit.recordedAt === latest).map((hit) => hit.entryId)),
+    ];
     const publicWinners = winners.filter((id) => publics.has(id));
-    resolved.set(title, publicWinners.length === 1 ? (publics.get(publicWinners[0] ?? "") ?? null) : null);
+    resolved.set(
+      title,
+      publicWinners.length === 1 ? (publics.get(publicWinners[0] ?? "") ?? null) : null,
+    );
   }
   return resolved;
 }
@@ -192,13 +197,13 @@ export async function listRelatedPages(
     .from(pastTitles)
     .where(eq(pastTitles.entryId, subject.id));
   const names = [
-    ...new Set([subject.title, ...past.map((row) => row.title)].map((title) => normalizeLinkTitle(title))),
+    ...new Set(
+      [subject.title, ...past.map((row) => row.title)].map((title) => normalizeLinkTitle(title)),
+    ),
   ].filter((title) => title.length > 0);
-  const inbound = await inboundCandidates(
-    database,
-    subject.id,
-    [...new Set(names.flatMap((title) => titlePathNeedles(title)))],
-  );
+  const inbound = await inboundCandidates(database, subject.id, [
+    ...new Set(names.flatMap((title) => titlePathNeedles(title))),
+  ]);
   const mentioned = [
     ...new Set([...outgoing, ...names, ...inbound.flatMap((row) => pageLinkTitles(row.body))]),
   ];

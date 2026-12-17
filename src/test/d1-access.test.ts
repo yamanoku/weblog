@@ -14,7 +14,11 @@ import {
   localEditPreview,
   importAccessPublicKey,
 } from "../access/edit-gate.ts";
-import { certificatesForToken, clearTeamCertificateCache, teamCertificateUrl } from "../access/team-certs.ts";
+import {
+  certificatesForToken,
+  clearTeamCertificateCache,
+  teamCertificateUrl,
+} from "../access/team-certs.ts";
 import { crossSiteWrite, requestOrigin } from "../access/write-origin.ts";
 import { importWalkProject } from "../db/schema.ts";
 import { commitEntry } from "../store/entries.ts";
@@ -319,15 +323,18 @@ test("edit access accepts only a verified owner JWT on /edit, /edit/*, and /new"
   assert.equal((await editAccessDecision("/login", "", settings(publicKey))).status, 401);
   assert.equal(localEditPreview({ method: "GET", localPreview: true }), true);
   assert.equal(
-    (await editAccessDecision("/edit", "", settings(null), { method: "GET", localPreview: true })).ok,
+    (await editAccessDecision("/edit", "", settings(null), { method: "GET", localPreview: true }))
+      .ok,
     true,
   );
   assert.equal(
-    (await editAccessDecision("/new", "", settings(null), { method: "GET", localPreview: true })).ok,
+    (await editAccessDecision("/new", "", settings(null), { method: "GET", localPreview: true }))
+      .ok,
     true,
   );
   assert.equal(
-    (await editAccessDecision("/login", "", settings(null), { method: "GET", localPreview: true })).ok,
+    (await editAccessDecision("/login", "", settings(null), { method: "GET", localPreview: true }))
+      .ok,
     true,
   );
   assert.equal(
@@ -350,8 +357,12 @@ test("edit access accepts only a verified owner JWT on /edit, /edit/*, and /new"
     404,
   );
   assert.equal(
-    (await editAccessDecision("/edit/tokens", "", settings(null), { method: "POST", localPreview: true }))
-      .status,
+    (
+      await editAccessDecision("/edit/tokens", "", settings(null), {
+        method: "POST",
+        localPreview: true,
+      })
+    ).status,
     404,
   );
   assert.equal(
@@ -481,7 +492,10 @@ test("domain and pages stay free of the store and the Access check", () => {
   assert.equal(config.includes("queues"), false);
   assert.equal(config.includes("durable_objects"), false);
   assert.equal(config.includes("crons"), false);
-  assert.match(readRoot("pages/index.svelte"), /weblog\.<\/span><span class="domain">yamanoku\.net/);
+  assert.match(
+    readRoot("pages/index.svelte"),
+    /weblog\.<\/span><span class="domain">yamanoku\.net/,
+  );
   assert.equal(readRoot("pages/index.svelte").includes("OWNER_EMAIL"), false);
   assert.match(readRoot("middleware/01.access.ts"), /editAccessDecision/);
   assert.match(readRoot("middleware/01.access.ts"), /readsDevCatalog\(\)/);
@@ -495,22 +509,31 @@ test("login verification uses the current team certificate for the JWT kid", asy
   clearTeamCertificateCache();
   const current = await keyPair();
   const previous = await keyPair();
-  const currentJwk = { ...(await crypto.subtle.exportKey("jwk", current.publicKey)), kid: "current", alg: "RS256" };
+  const currentJwk = {
+    ...(await crypto.subtle.exportKey("jwk", current.publicKey)),
+    kid: "current",
+    alg: "RS256",
+  };
   const previousJwk = {
     ...(await crypto.subtle.exportKey("jwk", previous.publicKey)),
     kid: "previous",
     alg: "RS256",
   };
   const claims = { iss: issuer, aud: audience, exp: 1_700_000_060, email: ownerEmail };
-  const token = await signJwt(current.privateKey, claims, { alg: "RS256", typ: "JWT", kid: "current" });
+  const token = await signJwt(current.privateKey, claims, {
+    alg: "RS256",
+    typ: "JWT",
+    kid: "current",
+  });
   assert.equal(accessTokenKid(token), "current");
   let fetches = 0;
   const keys = await certificatesForToken("team.example", token, now, async (url) => {
     fetches += 1;
     assert.equal(url, teamCertificateUrl("team.example"));
-    const body = fetches === 1
-      ? JSON.stringify({ keys: [previousJwk] })
-      : JSON.stringify({ keys: [previousJwk, currentJwk] });
+    const body =
+      fetches === 1
+        ? JSON.stringify({ keys: [previousJwk] })
+        : JSON.stringify({ keys: [previousJwk, currentJwk] });
     return { ok: true, text: async () => body };
   });
   assert.equal(fetches, 2);
@@ -521,7 +544,10 @@ test("login verification uses the current team certificate for the JWT kid", asy
   const again = await certificatesForToken("team.example", token, now + 1000, async () => {
     throw new Error("cached");
   });
-  assert.equal(again?.keys.some((item) => item.kid === "current"), true);
+  assert.equal(
+    again?.keys.some((item) => item.kid === "current"),
+    true,
+  );
   clearTeamCertificateCache();
   const missing = await certificatesForToken("team.example", token, now, async () => ({
     ok: false,
@@ -541,7 +567,11 @@ test("login verification uses the current team certificate for the JWT kid", asy
     refreshes += 1;
     return { ok: true, text: async () => JSON.stringify({ keys: [previousJwk] }) };
   });
-  const unknown = await signJwt(current.privateKey, claims, { alg: "RS256", typ: "JWT", kid: "other" });
+  const unknown = await signJwt(current.privateKey, claims, {
+    alg: "RS256",
+    typ: "JWT",
+    kid: "other",
+  });
   await certificatesForToken("team.example", unknown, now + 1000, async () => {
     refreshes += 1;
     return { ok: true, text: async () => JSON.stringify({ keys: [previousJwk, currentJwk] }) };

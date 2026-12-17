@@ -15,11 +15,6 @@
     "noUncheckedIndexedAccess": false,
     "forceConsistentCasingInFileNames": true
   },
-  "include": [
-    "src/**/*.ts",
-    "vite.config.ts",
-    "void.config.ts",
-    "packages/clip/**/*.ts"
-  ],
+  "include": ["src/**/*.ts", "vite.config.ts", "void.config.ts", "packages/clip/**/*.ts"],
   "exclude": ["dist", "node_modules", "src/db/migrations", "packages/clip/extension.js"]
 }

@@ -20,10 +20,14 @@ function tooMany(): Response {
 
 export const GET = defineHandler(async (c) => {
   const term = titleSearchTerm(c.req.query("q"));
-  if (term != null && !allowSearchRead(searchBudgetKey(c.req.header("cf-connecting-ip")), Date.now())) {
+  if (
+    term != null &&
+    !allowSearchRead(searchBudgetKey(c.req.header("cf-connecting-ip")), Date.now())
+  ) {
     return tooMany();
   }
-  const rows = term == null ? [] : (await loadTitleSearch(term, titleSearchSuggestionLimit, 0, false)).rows;
+  const rows =
+    term == null ? [] : (await loadTitleSearch(term, titleSearchSuggestionLimit, 0, false)).rows;
   return new Response(JSON.stringify({ items: titleSearchItems(rows) }), {
     headers: {
       "content-type": "application/json; charset=utf-8",

@@ -11,7 +11,10 @@ test("a home card keeps at most 100 characters of the body", () => {
   const spaced = cardBodyExcerpt("一行目\n\n二行目", "note");
   assert.equal(spaced, "一行目 二行目");
 
-  const article = cardBodyExcerpt(`# 見出し\n\n**太字**と[表示](https://example.com/${"x".repeat(80)})`, "article");
+  const article = cardBodyExcerpt(
+    `# 見出し\n\n**太字**と[表示](https://example.com/${"x".repeat(80)})`,
+    "article",
+  );
   assert.equal(article.startsWith("見出し 太字と表示"), true);
   assert.equal(article.includes("https://"), false);
   assert.equal(article.includes("**"), false);

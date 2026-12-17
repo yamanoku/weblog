@@ -2,10 +2,7 @@
 
 const CALENDAR_DAY = /^(\d{4})-(\d{2})-(\d{2})$/;
 
-export type PostedDate =
-  | { at: string }
-  | { absent: true }
-  | { error: "invalid_posted_date" };
+export type PostedDate = { at: string } | { absent: true } | { error: "invalid_posted_date" };
 
 // An empty field means the create uses the commit time. Any other value must be a real day.
 export function postedDateFromField(value: string | undefined): PostedDate {

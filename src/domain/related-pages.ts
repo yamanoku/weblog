@@ -65,8 +65,7 @@ function markdownPathLink(
 
 export type PageLinkRef = { title: string } | { id: string };
 
-const canonicalEntryPath =
-  /^\/e\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
+const canonicalEntryPath = /^\/e\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
 
 // `/e/{id}` names that entry. The label is not a title. Any other path uses the label.
 export function canonicalEntryId(url: string): string | null {

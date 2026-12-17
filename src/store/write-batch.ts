@@ -19,7 +19,10 @@ type BatchDatabase = BetterSQLite3Database & {
 };
 
 // D1's batch calls prepared.stmt.bind. db.run() is a raw query with getQuery and no stmt.
-export function prepareBatchStatements(database: BetterSQLite3Database, statements: readonly object[]): object[] {
+export function prepareBatchStatements(
+  database: BetterSQLite3Database,
+  statements: readonly object[],
+): object[] {
   const session = (database as BatchDatabase).session;
   return statements.map((statement) => {
     const raw = statement as { getQuery?: () => { sql: string; params: unknown[] } };
@@ -29,7 +32,10 @@ export function prepareBatchStatements(database: BetterSQLite3Database, statemen
   });
 }
 
-export async function runBatch(database: BetterSQLite3Database, statements: readonly object[]): Promise<void> {
+export async function runBatch(
+  database: BetterSQLite3Database,
+  statements: readonly object[],
+): Promise<void> {
   if (statements.length === 0) return;
   const batchDb = database as BatchDatabase;
   if (typeof batchDb.batch === "function") {

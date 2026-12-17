@@ -7,7 +7,12 @@ import { isReservedTitle } from "../domain/catalog.ts";
 
 const root = fileURLToPath(new URL("../..", import.meta.url));
 const origin = "https://weblog.yamanoku.net";
-const installDisplays = new Set(["standalone", "fullscreen", "minimal-ui", "window-controls-overlay"]);
+const installDisplays = new Set([
+  "standalone",
+  "fullscreen",
+  "minimal-ui",
+  "window-controls-overlay",
+]);
 
 type IconMember = {
   src?: string;
@@ -105,7 +110,11 @@ test("the shared page shell links the installable manifest and its icons", () =>
   assert.equal(href.includes("packages/clip"), false);
 
   const manifestUrl = new URL(href, `${origin}/`);
-  const manifestPath = join(root, "public", decodeURIComponent(manifestUrl.pathname).replace(/^\//, ""));
+  const manifestPath = join(
+    root,
+    "public",
+    decodeURIComponent(manifestUrl.pathname).replace(/^\//, ""),
+  );
   const manifest = JSON.parse(read(manifestPath).toString("utf8")) as {
     name?: string;
     short_name?: string;
@@ -160,7 +169,10 @@ test("the shared page shell links the installable manifest and its icons", () =>
     assert.equal(iconUrl.origin, origin);
     const file = join(root, "public", decodeURIComponent(iconUrl.pathname).replace(/^\//, ""));
     const bytes = read(file);
-    assert.equal(bytes.subarray(0, 1).toString("utf8") === "<" && bytes.includes(Buffer.from("html")), false);
+    assert.equal(
+      bytes.subarray(0, 1).toString("utf8") === "<" && bytes.includes(Buffer.from("html")),
+      false,
+    );
     assertIconBytes(bytes, icon.type, size, size);
   }
 

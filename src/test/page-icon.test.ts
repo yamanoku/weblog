@@ -7,7 +7,12 @@ import { drizzle } from "drizzle-orm/better-sqlite3";
 import { test } from "vitest";
 import { entries, gyazoObjects } from "../db/schema.ts";
 import { markdownToHtml } from "../domain/markdown-html.ts";
-import { archivedPageIconKey, firstPageIcon, iconTitles, pageIconSrc } from "../domain/page-icon.ts";
+import {
+  archivedPageIconKey,
+  firstPageIcon,
+  iconTitles,
+  pageIconSrc,
+} from "../domain/page-icon.ts";
 import { pageIconsForBody } from "../store/page-icons.ts";
 
 const rootDir = fileURLToPath(new URL("..", import.meta.url));
@@ -31,23 +36,30 @@ function applyShippedMigrations() {
 }
 
 test("icon titles skip code, and the first image file is the page icon", () => {
-  assert.deepEqual(iconTitles("see [Copilot.icon] and [Copilot.icon]\n`[GitHub.icon]`\n```\n[Hidden.icon]\n```"), [
-    "Copilot",
-  ]);
+  assert.deepEqual(
+    iconTitles("see [Copilot.icon] and [Copilot.icon]\n`[GitHub.icon]`\n```\n[Hidden.icon]\n```"),
+    ["Copilot"],
+  );
   assert.deepEqual(firstPageIcon(`[https://gyazo.com/${copilotId}]`), {
     kind: "gyazo",
     imageId: copilotId,
     extension: null,
   });
-  assert.deepEqual(firstPageIcon(`![](https://pbs.twimg.com/media/x.jpg)\n[https://gyazo.com/${copilotId}]`), {
-    kind: "file",
-    src: "https://pbs.twimg.com/media/x.jpg",
-  });
+  assert.deepEqual(
+    firstPageIcon(`![](https://pbs.twimg.com/media/x.jpg)\n[https://gyazo.com/${copilotId}]`),
+    {
+      kind: "file",
+      src: "https://pbs.twimg.com/media/x.jpg",
+    },
+  );
   assert.deepEqual(firstPageIcon("![pixel](/note-images/abc)"), {
     kind: "file",
     src: "/note-images/abc",
   });
-  assert.equal(firstPageIcon(`![](https://example.com/clip.mp4)\n[https://gyazo.com/${copilotId}]`), null);
+  assert.equal(
+    firstPageIcon(`![](https://example.com/clip.mp4)\n[https://gyazo.com/${copilotId}]`),
+    null,
+  );
   assert.equal(firstPageIcon("```\nhttps://gyazo.com/hidden\n```\nno image"), null);
   assert.equal(pageIconSrc({ imageId: copilotId, extension: null }, ["png", "mp4"]), copilotSrc);
   assert.equal(pageIconSrc({ imageId: copilotId, extension: null }, ["png", "jpg"]), null);
@@ -65,8 +77,14 @@ test("a resolved page icon is an image from the gyazo archive", () => {
   );
   assert.equal(markdownToHtml("[Missing.icon]", {}, {}, icons).includes("<img"), false);
   assert.match(markdownToHtml("[Missing.icon]", {}, {}, icons), /\[Missing\.icon\]/);
-  assert.equal(markdownToHtml("```\n[Copilot.icon]\n```", {}, {}, icons).includes("page-icon"), false);
-  assert.match(markdownToHtml("`[Copilot.icon]`", {}, {}, icons), /<code>\[Copilot\.icon\]<\/code>/);
+  assert.equal(
+    markdownToHtml("```\n[Copilot.icon]\n```", {}, {}, icons).includes("page-icon"),
+    false,
+  );
+  assert.match(
+    markdownToHtml("`[Copilot.icon]`", {}, {}, icons),
+    /<code>\[Copilot\.icon\]<\/code>/,
+  );
   const nested = markdownToHtml("- parent\n  - [Copilot.icon]\n", {}, {}, icons);
   assert.match(nested, /<ul><li>parent<ul><li><a href="\/Copilot"><img class="page-icon"/);
 });
@@ -129,7 +147,10 @@ test("a shipped icon is used when no public entry has that title", async () => {
     "916c3640-cadb-40b0-a2da-8e61ec874755-25/81fa38a548179c43f8adb8e77d686803.png",
   );
   assert.equal(archivedPageIconKey(copilotId, "jpg"), null);
-  const seeded = await pageIconsForBody(database, "[Copilot.icon] and [ChatGPT 4o.icon] and [Unknown.icon]");
+  const seeded = await pageIconsForBody(
+    database,
+    "[Copilot.icon] and [ChatGPT 4o.icon] and [Unknown.icon]",
+  );
   assert.equal(seeded.Copilot?.href, "/Copilot");
   assert.equal(seeded.Copilot?.src, copilotSrc);
   assert.equal(seeded["ChatGPT 4o"]?.href, "/ChatGPT_4o");

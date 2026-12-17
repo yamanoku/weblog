@@ -82,7 +82,10 @@ test("the app manifest declares the Svelte Void packages", () => {
   assert.match(layout, /ownerVerified \? "ログイン済み" : "ログイン"/);
   assert.match(layout, /\{#if ownerVerified\}/);
   assert.match(layout, /fetch\("\/login\/status"/);
-  assert.match(layout, /class="dads-u-visually-hidden">\{ownerVerified \? "ログイン済み" : "ログイン"\}<\/span>/);
+  assert.match(
+    layout,
+    /class="dads-u-visually-hidden">\{ownerVerified \? "ログイン済み" : "ログイン"\}<\/span>/,
+  );
   assert.match(layout, /class="site-header"/);
   assert.match(layout, /class="site-tools"/);
 });

@@ -61,11 +61,15 @@ export async function issueOwnerToken(database: TokenDatabase, now = new Date())
     for (const row of rows) {
       if (seen.has(row.hash)) continue;
       seen.add(row.hash);
-      statements.push(database.update(ownerToken).set({ hash, issuedAt }).where(eq(ownerToken.hash, row.hash)));
+      statements.push(
+        database.update(ownerToken).set({ hash, issuedAt }).where(eq(ownerToken.hash, row.hash)),
+      );
     }
     if (rows.length > 1) {
       statements.push(
-        database.run(sql`delete from owner_token where rowid not in (select min(rowid) from owner_token)`),
+        database.run(
+          sql`delete from owner_token where rowid not in (select min(rowid) from owner_token)`,
+        ),
       );
     }
   }

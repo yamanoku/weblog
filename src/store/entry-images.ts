@@ -84,10 +84,7 @@ export async function replaceEntryImages(
   alongside: readonly object[] = [],
 ): Promise<EntryImageWriteResult> {
   if (images.filter((image) => image.og).length > 1) return { error: "og_image" };
-  const current = await database
-    .select()
-    .from(noteImages)
-    .where(eq(noteImages.entryId, entryId));
+  const current = await database.select().from(noteImages).where(eq(noteImages.entryId, entryId));
   const owned = new Map(current.map((row) => [row.id, row]));
   for (const image of images) {
     if (!owned.has(image.id)) {

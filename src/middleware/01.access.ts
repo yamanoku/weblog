@@ -47,7 +47,9 @@ async function accessSettings(context: AccessContext, assertion: string) {
   const teamDomain = readSetting(context, "ACCESS_TEAM_DOMAIN");
   const now = Date.now();
   const publicKey =
-    assertion.length > 0 ? await certificatesForToken(teamDomain, assertion, now, fetchTeamCerts) : null;
+    assertion.length > 0
+      ? await certificatesForToken(teamDomain, assertion, now, fetchTeamCerts)
+      : null;
   return {
     ownerEmail: readSetting(context, "OWNER_EMAIL"),
     issuer: accessIssuer(teamDomain),

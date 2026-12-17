@@ -52,7 +52,9 @@ async function bearerMatches(database: TokenDatabase, header: string): Promise<b
   return tokenMatches(hash, token);
 }
 
-export async function postEditToken(database: TokenDatabase = editArticleDatabase()): Promise<Response> {
+export async function postEditToken(
+  database: TokenDatabase = editArticleDatabase(),
+): Promise<Response> {
   try {
     return html(await issueOwnerToken(database));
   } catch {

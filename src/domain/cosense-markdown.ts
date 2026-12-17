@@ -88,8 +88,10 @@ function convertSingle(inner: string, raw: string): string {
     }
     if (urls.length === 2) {
       const [first, second] = urls;
-      if (first && second && imageUrl(first) && !imageUrl(second)) return `[![](${first})](${second})`;
-      if (first && second && imageUrl(second) && !imageUrl(first)) return `[![](${second})](${first})`;
+      if (first && second && imageUrl(first) && !imageUrl(second))
+        return `[![](${first})](${second})`;
+      if (first && second && imageUrl(second) && !imageUrl(first))
+        return `[![](${second})](${first})`;
     }
     return raw;
   }
@@ -210,7 +212,11 @@ function pushBlock(out: string[], block: string): void {
 }
 
 export function cosenseTextToMarkdown(source: string, title?: string): string {
-  const lines = source.replaceAll("\r\n", "\n").replaceAll("\r", "\n").split("\n").map(leadingFullwidthAsSpace);
+  const lines = source
+    .replaceAll("\r\n", "\n")
+    .replaceAll("\r", "\n")
+    .split("\n")
+    .map(leadingFullwidthAsSpace);
   const out: string[] = [];
   let index = 0;
   // The page title is already the heading. The text response repeats it on the first line.

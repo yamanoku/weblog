@@ -25,12 +25,15 @@ test("a gyazo url with one indexed extension becomes an image on this host", () 
   assert.equal(source, "[https://gyazo.com/abc]");
   assert.equal(markdownToHtml(source).includes("<img"), false);
 
-  const pair = markdownToHtml(
-    "  - [https://gyazo.com/abc][https://gyazo.com/def]",
-    { abc: ["png"], def: ["jpg"] },
-  );
+  const pair = markdownToHtml("  - [https://gyazo.com/abc][https://gyazo.com/def]", {
+    abc: ["png"],
+    def: ["jpg"],
+  });
   assert.match(pair, /<li><img src="https:\/\/weblog\.yamanoku\.net\/gyazo\/abc\.png"/);
-  assert.match(pair, /<img src="https:\/\/weblog\.yamanoku\.net\/gyazo\/def\.jpg" alt="https:\/\/gyazo\.com\/def">/);
+  assert.match(
+    pair,
+    /<img src="https:\/\/weblog\.yamanoku\.net\/gyazo\/def\.jpg" alt="https:\/\/gyazo\.com\/def">/,
+  );
 
   const named = markdownToHtml("[HTTPS://I.Gyazo.com/abc.PNG](https://i.gyazo.com/abc.PNG)", one);
   assert.match(named, /<img src="https:\/\/weblog\.yamanoku\.net\/gyazo\/abc\.png"/);
@@ -56,7 +59,9 @@ test("a gyazo url beside another url in one bracket is an image link", () => {
     `<p><a href="https://x.com/bunjavascript/status/1909887663500619940"><img src="${gyazoPublicOrigin}/gyazo/abc.png" alt="https://gyazo.com/abc"></a></p>`,
   );
 
-  const video = markdownToHtml("[https://gyazo.com/abc https://example.com/watch]", { abc: ["mp4"] });
+  const video = markdownToHtml("[https://gyazo.com/abc https://example.com/watch]", {
+    abc: ["mp4"],
+  });
   assert.match(video, /^<p><a href="https:\/\/example.com\/watch"><video controls src="/);
 
   const missing = markdownToHtml(source, {});
@@ -95,10 +100,7 @@ test("an unknown or ambiguous gyazo url stays an external link", () => {
 
 test("mp4 is a video and any other indexed extension is a link on this host", () => {
   const video = markdownToHtml("[https://gyazo.com/abc]", { abc: ["mp4"] });
-  assert.equal(
-    video,
-    `<p><video controls src="${gyazoPublicOrigin}/gyazo/abc.mp4"></video></p>`,
-  );
+  assert.equal(video, `<p><video controls src="${gyazoPublicOrigin}/gyazo/abc.mp4"></video></p>`);
   const text = markdownToHtml("[https://gyazo.com/abc.txt]", { abc: ["txt"] });
   assert.match(text, /<a href="https:\/\/weblog\.yamanoku\.net\/gyazo\/abc\.txt">/);
   assert.equal(text.includes("<img"), false);
@@ -117,7 +119,9 @@ test("code and non-gyazo files stay as written", () => {
 
 test("image ids come from gyazo urls and skip fenced code", () => {
   assert.deepEqual(
-    gyazoImageIds("[https://gyazo.com/abc][https://gyazo.com/abc]\n```\nhttps://gyazo.com/hidden\n```"),
+    gyazoImageIds(
+      "[https://gyazo.com/abc][https://gyazo.com/abc]\n```\nhttps://gyazo.com/hidden\n```",
+    ),
     ["abc"],
   );
   assert.equal(parseGyazoUrl("https://example.com/abc"), null);

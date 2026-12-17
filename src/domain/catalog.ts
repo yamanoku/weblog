@@ -597,7 +597,11 @@ function relatedSource(entry: CatalogEntry): RelatedSource {
 }
 
 // Local `vp dev` related pages. Drafts are not targets.
-export function catalogRelatedPages(entry: { id: string; title: string; body: string }): RelatedLink[] {
+export function catalogRelatedPages(entry: {
+  id: string;
+  title: string;
+  body: string;
+}): RelatedLink[] {
   const rows = publicEntries().map(relatedSource);
   const byTitle = new Map<string, RelatedSource[]>();
   for (const row of rows) {
@@ -606,17 +610,23 @@ export function catalogRelatedPages(entry: { id: string; title: string; body: st
     list.push(row);
     byTitle.set(key, list);
   }
-  return relatedPageLinks(entry, (title) => {
-    const found = byTitle.get(normalizeLinkTitle(title)) ?? [];
-    return found.length === 1 ? (found[0] ?? null) : null;
-  }, rows);
+  return relatedPageLinks(
+    entry,
+    (title) => {
+      const found = byTitle.get(normalizeLinkTitle(title)) ?? [];
+      return found.length === 1 ? (found[0] ?? null) : null;
+    },
+    rows,
+  );
 }
 
 // Local `vp dev` has no edges table. Page links in public bodies stand in for stored edges.
 export function catalogEmptyPageLinks(pathKey: string): RelatedLink[] {
   const sources = publicEntries()
     .map(relatedSource)
-    .filter((row) => pageLinkTitles(row.body).some((title) => title.replaceAll(" ", "_") === pathKey));
+    .filter((row) =>
+      pageLinkTitles(row.body).some((title) => title.replaceAll(" ", "_") === pathKey),
+    );
   return emptyPageLinks(sources);
 }
 

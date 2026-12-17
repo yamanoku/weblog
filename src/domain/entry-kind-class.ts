@@ -1,6 +1,6 @@
 // Kind classes sit beside the shared layout class so diary and article can be styled apart.
 
-type EntryKind = "article" | "diary" | "note" | "bookmark" | "page"
+type EntryKind = "article" | "diary" | "note" | "bookmark" | "page";
 
 export function entryKindClass(kind: EntryKind): string {
   if (kind === "diary") return "entry--diary";

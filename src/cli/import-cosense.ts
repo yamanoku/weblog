@@ -40,7 +40,10 @@ async function request(url: string, init: RequestInit = {}): Promise<Response> {
   for (;;) {
     let response: Response;
     try {
-      response = await fetch(url, { ...init, headers: { "user-agent": userAgent, ...init.headers } });
+      response = await fetch(url, {
+        ...init,
+        headers: { "user-agent": userAgent, ...init.headers },
+      });
     } catch {
       await sleep(60_000);
       continue;
@@ -84,7 +87,9 @@ async function readList(): Promise<ListedPage[]> {
   const pages: ListedPage[] = [];
   let following = "";
   for (;;) {
-    const url = following ? `${project}/search/titles?followingId=${encodeURIComponent(following)}` : `${project}/search/titles`;
+    const url = following
+      ? `${project}/search/titles?followingId=${encodeURIComponent(following)}`
+      : `${project}/search/titles`;
     const response = await request(url);
     if (!response.ok) throw new Stop(response.status);
     pages.push(...titlesFromSearchBody(await response.json()));
@@ -119,7 +124,12 @@ async function plan(pages: ListedPage[]): Promise<Map<string, PlanAction>> {
   }
 }
 
-async function postPage(page: ListedPage, created: number, body: string | null, advanceCursor: boolean): Promise<string> {
+async function postPage(
+  page: ListedPage,
+  created: number,
+  body: string | null,
+  advanceCursor: boolean,
+): Promise<string> {
   for (;;) {
     const response = await hostRequest("/entries/import/pages", {
       method: "POST",
@@ -154,7 +164,10 @@ async function main(): Promise<number> {
   if (!token) return 1;
   const walkResponse = await hostRequest("/entries/import");
   if (!walkResponse.ok) return 1;
-  const walk = (await walkResponse.json()) as { finished: boolean; lastCompletedPageId: string | null };
+  const walk = (await walkResponse.json()) as {
+    finished: boolean;
+    lastCompletedPageId: string | null;
+  };
   const created = await readCreated();
   const list = await readList();
   let start = 0;
@@ -188,7 +201,12 @@ async function main(): Promise<number> {
       if (outcome === "empty_body") console.log(`empty_body ${page.id}`);
       else if (outcome === "missing_title") console.log(`missing_title ${page.id}`);
       else if (outcome === "edges_too_large") console.log(`edges_too_large ${page.id}`);
-      else if (outcome === "need_body" || outcome === "outside_target" || outcome === "summary_omitted") continue;
+      else if (
+        outcome === "need_body" ||
+        outcome === "outside_target" ||
+        outcome === "summary_omitted"
+      )
+        continue;
     }
     console.error(`import ${Math.min(index + chunk.length, list.length)}/${list.length}`);
   }

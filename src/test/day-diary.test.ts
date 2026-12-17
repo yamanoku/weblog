@@ -11,7 +11,12 @@ import { dayDiaryBody, tokyoDateOfInstant } from "../domain/day-diary.ts";
 import { commitEntry, listSameDayLinks } from "../store/entries.ts";
 import { submitReplyFromEdit, submitNoteFromEdit } from "../store/edit-note.ts";
 import { submitBookmarkFromEdit } from "../store/edit-bookmark.ts";
-import { deleteArticleFromEdit, submitArticleFromEdit, submitDiaryFromEdit, updateArticleFromEdit } from "../store/edit-article.ts";
+import {
+  deleteArticleFromEdit,
+  submitArticleFromEdit,
+  submitDiaryFromEdit,
+  updateArticleFromEdit,
+} from "../store/edit-article.ts";
 import { listRelatedPages } from "../store/related-pages.ts";
 
 const rootDir = fileURLToPath(new URL("..", import.meta.url));
@@ -93,10 +98,7 @@ test("a public article creates that Tokyo date's diary, and a later entry extend
   assert.equal(updated[0]?.title, "2026-11-26");
   assert.equal(updated[0]?.publishedAt, diary.publishedAt);
   assert.equal(updated[0]?.body, dayDiaryBody(links));
-  assert.deepEqual(
-    links.map((link) => link.text).sort(),
-    ["Alpha", "Beta"],
-  );
+  assert.deepEqual(links.map((link) => link.text).sort(), ["Alpha", "Beta"]);
   const fromAlpha = await listRelatedPages(database, {
     id: article.id,
     title: article.title,

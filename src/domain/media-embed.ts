@@ -74,7 +74,12 @@ function youtubeStart(url: URL): string | null {
   return seconds === null ? null : String(seconds);
 }
 
-function youtubeEmbed(id: string, list: string | null, start: string | null, videoseries: boolean): MediaEmbed {
+function youtubeEmbed(
+  id: string,
+  list: string | null,
+  start: string | null,
+  videoseries: boolean,
+): MediaEmbed {
   const params = new URLSearchParams();
   if (list) params.set("list", list);
   if (start) params.set("start", start);
@@ -110,7 +115,8 @@ function youtubeFrom(url: URL): MediaEmbed | null {
   if ((head === "shorts" || head === "live" || head === "embed") && videoId.test(tail)) {
     return youtubeEmbed(tail, playlist, start, false);
   }
-  if (head === "embed" && tail === "videoseries" && playlist) return youtubeEmbed("", playlist, start, true);
+  if (head === "embed" && tail === "videoseries" && playlist)
+    return youtubeEmbed("", playlist, start, true);
   if (head === "playlist" && playlist) return youtubeEmbed("", playlist, start, true);
   return null;
 }
@@ -142,8 +148,10 @@ function xPostId(parts: string[]): string | null {
   const user = parts[0] ?? "";
   const kind = parts[1] ?? "";
   const id = parts[2] ?? "";
-  if ((kind === "status" || kind === "statuses") && xUser.test(user) && xStatusId.test(id)) return id;
-  if (user === "i" && kind === "web" && id === "status" && xStatusId.test(parts[3] ?? "")) return parts[3] ?? null;
+  if ((kind === "status" || kind === "statuses") && xUser.test(user) && xStatusId.test(id))
+    return id;
+  if (user === "i" && kind === "web" && id === "status" && xStatusId.test(parts[3] ?? ""))
+    return parts[3] ?? null;
   return null;
 }
 

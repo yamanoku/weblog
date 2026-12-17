@@ -34,9 +34,14 @@ function applyShippedMigrations() {
 }
 
 test("a page form refuses an empty title or an empty body", () => {
-  assert.deepEqual(pageUpdateFromEditForm({ title: "  ", body: "kept" }), { error: "missing_title" });
+  assert.deepEqual(pageUpdateFromEditForm({ title: "  ", body: "kept" }), {
+    error: "missing_title",
+  });
   assert.deepEqual(pageUpdateFromEditForm({ title: "Title", body: "" }), { error: "empty_body" });
-  assert.deepEqual(pageUpdateFromEditForm({ title: "Title", body: " " }), { title: "Title", body: " " });
+  assert.deepEqual(pageUpdateFromEditForm({ title: "Title", body: " " }), {
+    title: "Title",
+    body: " ",
+  });
 });
 
 test("saving a page replaces the title and body and leaves the import record", async () => {
@@ -97,9 +102,12 @@ test("saving a page replaces the title and body and leaves the import record", a
   const refused = await updatePageFromEdit(database, "page-1", { title: "New title", body: "" });
   assert.deepEqual(refused, { error: "empty_body" });
   assert.equal((await readStoredEntry(database, "page-1"))?.body, "local edit");
-  assert.deepEqual(await updatePageFromEdit(database, "article-1", { title: "Article", body: "x" }), {
-    error: "not_found",
-  });
+  assert.deepEqual(
+    await updatePageFromEdit(database, "article-1", { title: "Article", body: "x" }),
+    {
+      error: "not_found",
+    },
+  );
   assert.equal(noteImageIsPublic({ kind: "page", visibility: "public" }, "image/png"), true);
   assert.equal(noteImageIsPublic({ kind: "page", visibility: "draft" }, "image/png"), false);
   sqlite.close();

@@ -58,7 +58,8 @@ export async function postImportPlan(request: ImportRequest): Promise<Response> 
   try {
     if (!(await authorized(request))) return text(401, "unauthorized");
     const payload = await request.json().catch(() => null);
-    const pages = payload && typeof payload === "object" && "pages" in payload ? payload.pages : null;
+    const pages =
+      payload && typeof payload === "object" && "pages" in payload ? payload.pages : null;
     if (!Array.isArray(pages)) return text(422, "invalid_source_time");
     if (pages.length > IMPORT_PLAN_LIMIT) return text(422, "plan_too_large");
     const parsed: { cosensePageId: string; sourceUpdatedAt: number }[] = [];
@@ -66,7 +67,8 @@ export async function postImportPlan(request: ImportRequest): Promise<Response> 
       if (!page || typeof page !== "object") return text(422, "invalid_source_time");
       const id = "cosensePageId" in page ? page.cosensePageId : null;
       const time = "sourceUpdatedAt" in page ? integer(page.sourceUpdatedAt) : null;
-      if (typeof id !== "string" || id.length === 0 || time === null) return text(422, "invalid_source_time");
+      if (typeof id !== "string" || id.length === 0 || time === null)
+        return text(422, "invalid_source_time");
       parsed.push({ cosensePageId: id, sourceUpdatedAt: time });
     }
     const planned = await planImportPages(editArticleDatabase(), parsed);
@@ -86,7 +88,12 @@ export async function postImportPage(request: ImportRequest): Promise<Response> 
     const sourceUpdatedAt = "sourceUpdatedAt" in payload ? integer(payload.sourceUpdatedAt) : null;
     const body = "body" in payload ? payload.body : null;
     const advanceCursor = "advanceCursor" in payload ? payload.advanceCursor === true : false;
-    if (typeof id !== "string" || id.length === 0 || typeof title !== "string" || sourceUpdatedAt === null) {
+    if (
+      typeof id !== "string" ||
+      id.length === 0 ||
+      typeof title !== "string" ||
+      sourceUpdatedAt === null
+    ) {
       return text(422, "invalid_source_time");
     }
     if (body !== null && typeof body !== "string") return text(422, "invalid_source_time");
@@ -104,7 +111,10 @@ export async function postImportPage(request: ImportRequest): Promise<Response> 
       sourceCreatedAt,
       advanceCursor,
     });
-    const status = outcome === "empty_body" || outcome === "edges_too_large" || outcome === "missing_title" ? 422 : 200;
+    const status =
+      outcome === "empty_body" || outcome === "edges_too_large" || outcome === "missing_title"
+        ? 422
+        : 200;
     return json({ outcome, cosensePageId: id }, status);
   } catch (error) {
     return storeError(error);

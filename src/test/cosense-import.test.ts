@@ -30,7 +30,9 @@ const token = "owner-cli-token";
 function database(): ImportDatabase {
   const sqlite = new Database(":memory:");
   const directory = join(rootDir, "db/migrations");
-  for (const name of readdirSync(directory).filter((file) => file.endsWith(".sql")).sort()) {
+  for (const name of readdirSync(directory)
+    .filter((file) => file.endsWith(".sql"))
+    .sort()) {
     for (const statement of readFileSync(join(directory, name), "utf8")
       .split("--> statement-breakpoint")
       .map((part) => part.trim())
@@ -39,7 +41,9 @@ function database(): ImportDatabase {
     }
   }
   const hash = createHash("sha256").update(token).digest("hex");
-  sqlite.prepare("insert into owner_token (hash, issued_at) values (?, ?)").run(hash, "2026-12-01T00:00:00.000Z");
+  sqlite
+    .prepare("insert into owner_token (hash, issued_at) values (?, ?)")
+    .run(hash, "2026-12-01T00:00:00.000Z");
   return drizzle(sqlite) as unknown as ImportDatabase;
 }
 
@@ -59,14 +63,18 @@ test("plan skips a matching body and reports a local edit", () => {
 test("a page inside the cutoff is stored once as a public article", async () => {
   const db = database();
   const now = new Date("2026-12-01T00:00:00.000Z");
-  const created = await commitImportPage(db, {
-    cosensePageId: "page-1",
-    title: "Luma",
-    sourceUpdatedAt: 20,
-    sourceCreatedAt: COSENSE_CREATED_CUTOFF,
-    body: "see [Luma](/Luma)",
-    advanceCursor: true,
-  }, now);
+  const created = await commitImportPage(
+    db,
+    {
+      cosensePageId: "page-1",
+      title: "Luma",
+      sourceUpdatedAt: 20,
+      sourceCreatedAt: COSENSE_CREATED_CUTOFF,
+      body: "see [Luma](/Luma)",
+      advanceCursor: true,
+    },
+    now,
+  );
   assert.equal(created, "created");
   const row = (await db.select().from(entries))[0];
   assert.equal(row?.kind, "article");
@@ -81,14 +89,18 @@ test("a page inside the cutoff is stored once as a public article", async () => 
   const walk = await readImportWalk(db);
   assert.equal(walk.lastCompletedPageId, "page-1");
   assert.equal(walk.finished, false);
-  const again = await commitImportPage(db, {
-    cosensePageId: "page-1",
-    title: "Luma",
-    sourceUpdatedAt: 20,
-    sourceCreatedAt: COSENSE_CREATED_CUTOFF,
-    body: "see [Luma](/Luma)",
-    advanceCursor: true,
-  }, now);
+  const again = await commitImportPage(
+    db,
+    {
+      cosensePageId: "page-1",
+      title: "Luma",
+      sourceUpdatedAt: 20,
+      sourceCreatedAt: COSENSE_CREATED_CUTOFF,
+      body: "see [Luma](/Luma)",
+      advanceCursor: true,
+    },
+    now,
+  );
   assert.equal(again, "unchanged");
   assert.equal((await db.select().from(entries)).length, 1);
 });
@@ -97,25 +109,33 @@ test("a real date title is stored as a diary and an impossible date is an articl
   const db = database();
   const now = new Date("2026-12-01T00:00:00.000Z");
   assert.equal(
-    await commitImportPage(db, {
-      cosensePageId: "day",
-      title: "2026-11-26",
-      sourceUpdatedAt: 20,
-      sourceCreatedAt: COSENSE_CREATED_CUTOFF,
-      body: "today",
-      advanceCursor: false,
-    }, now),
+    await commitImportPage(
+      db,
+      {
+        cosensePageId: "day",
+        title: "2026-11-26",
+        sourceUpdatedAt: 20,
+        sourceCreatedAt: COSENSE_CREATED_CUTOFF,
+        body: "today",
+        advanceCursor: false,
+      },
+      now,
+    ),
     "created",
   );
   assert.equal(
-    await commitImportPage(db, {
-      cosensePageId: "impossible",
-      title: "2026-11-31",
-      sourceUpdatedAt: 20,
-      sourceCreatedAt: COSENSE_CREATED_CUTOFF,
-      body: "no such day",
-      advanceCursor: false,
-    }, now),
+    await commitImportPage(
+      db,
+      {
+        cosensePageId: "impossible",
+        title: "2026-11-31",
+        sourceUpdatedAt: 20,
+        sourceCreatedAt: COSENSE_CREATED_CUTOFF,
+        body: "no such day",
+        advanceCursor: false,
+      },
+      now,
+    ),
     "created",
   );
   const rows = await db.select().from(entries);
@@ -127,25 +147,33 @@ test("a monthly nippo index is not stored, and a kept month is", async () => {
   const db = database();
   const now = new Date("2026-12-01T00:00:00.000Z");
   assert.equal(
-    await commitImportPage(db, {
-      cosensePageId: "index",
-      title: "nippo-2026-11",
-      sourceUpdatedAt: 20,
-      sourceCreatedAt: COSENSE_CREATED_CUTOFF,
-      body: "- [2026-11-01](/2026-11-01)",
-      advanceCursor: true,
-    }, now),
+    await commitImportPage(
+      db,
+      {
+        cosensePageId: "index",
+        title: "nippo-2026-11",
+        sourceUpdatedAt: 20,
+        sourceCreatedAt: COSENSE_CREATED_CUTOFF,
+        body: "- [2026-11-01](/2026-11-01)",
+        advanceCursor: true,
+      },
+      now,
+    ),
     "summary_omitted",
   );
   assert.equal(
-    await commitImportPage(db, {
-      cosensePageId: "kept",
-      title: "nippo-2021-04",
-      sourceUpdatedAt: 20,
-      sourceCreatedAt: COSENSE_CREATED_CUTOFF,
-      body: "notes",
-      advanceCursor: false,
-    }, now),
+    await commitImportPage(
+      db,
+      {
+        cosensePageId: "kept",
+        title: "nippo-2021-04",
+        sourceUpdatedAt: 20,
+        sourceCreatedAt: COSENSE_CREATED_CUTOFF,
+        body: "notes",
+        advanceCursor: false,
+      },
+      now,
+    ),
     "created",
   );
   const rows = await db.select().from(entries);
@@ -217,7 +245,10 @@ test("a matching newer source replaces the body and keeps the id", async () => {
 });
 
 test("a raw edge insert prepares a statement D1 batch can bind", () => {
-  const query = { sql: "insert into edges (source_id, written_title, target_id) values (?, ?, ?)", params: ["id", "Luma", "id"] };
+  const query = {
+    sql: "insert into edges (source_id, written_title, target_id) values (?, ?, ?)",
+    params: ["id", "Luma", "id"],
+  };
   const insert = { _prepare: () => "insert" };
   const prepared = prepareBatchStatements(
     {
@@ -233,16 +264,19 @@ test("a raw edge insert prepares a statement D1 batch can bind", () => {
     } as unknown as ImportDatabase,
     [{ getQuery: () => query }, insert],
   );
-  const edge = (prepared[0] as { _prepare: () => { stmt: { bind: (...params: unknown[]) => unknown } } })._prepare();
+  const edge = (
+    prepared[0] as { _prepare: () => { stmt: { bind: (...params: unknown[]) => unknown } } }
+  )._prepare();
   assert.deepEqual(edge.stmt.bind(...query.params), query.params);
   assert.equal(prepared[1], insert);
 });
 
 test("search titles are a JSON array or a pages object", () => {
   const page = { id: "abc", title: "2026-11-06", updated: 1794296385, links: ["Vue"] };
-  assert.deepEqual(titlesFromSearchBody([page, { id: "", title: "x", updated: 1 }, { title: "y" }]), [
-    { id: "abc", title: "2026-11-06", updated: 1794296385 },
-  ]);
+  assert.deepEqual(
+    titlesFromSearchBody([page, { id: "", title: "x", updated: 1 }, { title: "y" }]),
+    [{ id: "abc", title: "2026-11-06", updated: 1794296385 }],
+  );
   assert.deepEqual(titlesFromSearchBody({ pages: [page] }), [
     { id: "abc", title: "2026-11-06", updated: 1794296385 },
   ]);

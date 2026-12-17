@@ -45,11 +45,15 @@ function presentUrl(url: string): string | null {
   return trimmed === "" ? null : trimmed;
 }
 
-export function bookmarkFromEditForm(
-  form: BookmarkCreateForm,
-):
+export function bookmarkFromEditForm(form: BookmarkCreateForm):
   | BookmarkFields
-  | { error: "missing_title" | "missing_bookmark_url" | "invalid_visibility" | "invalid_posted_date" } {
+  | {
+      error:
+        | "missing_title"
+        | "missing_bookmark_url"
+        | "invalid_visibility"
+        | "invalid_posted_date";
+    } {
   if (form.visibility !== "draft" && form.visibility !== "public") {
     return { error: "invalid_visibility" };
   }

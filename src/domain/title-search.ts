@@ -55,7 +55,10 @@ function stamp(row: TitleSearchSource): string {
   return row.updatedAt ?? row.publishedAt ?? "";
 }
 
-export function matchingTitleRows(rows: readonly TitleSearchSource[], term: string): TitleSearchSource[] {
+export function matchingTitleRows(
+  rows: readonly TitleSearchSource[],
+  term: string,
+): TitleSearchSource[] {
   return rows
     .filter(
       (row) =>

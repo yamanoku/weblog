@@ -46,9 +46,13 @@ export async function updatePageFromEdit(
     })
     .where(and(eq(entries.id, id), eq(entries.kind, "page")));
   if (images) {
-    const written = await replaceEntryImages(database, id, entryImagesWithoutShare(images), objects ?? failingObjects, [
-      entryWrite,
-    ]);
+    const written = await replaceEntryImages(
+      database,
+      id,
+      entryImagesWithoutShare(images),
+      objects ?? failingObjects,
+      [entryWrite],
+    );
     if ("error" in written) {
       if (written.error === "image_store" && written.committed) {
         await database

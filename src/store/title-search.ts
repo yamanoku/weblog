@@ -2,10 +2,7 @@ import type { BetterSQLite3Database } from "drizzle-orm/better-sqlite3";
 import { and, count, desc, eq, isNull, sql } from "void/db";
 import { entries } from "../db/schema.ts";
 import { catalogSearchRows } from "../domain/catalog.ts";
-import {
-  titleSearchSlice,
-  type TitleSearchSource,
-} from "../domain/title-search.ts";
+import { titleSearchSlice, type TitleSearchSource } from "../domain/title-search.ts";
 import { editArticleDatabase } from "./edit-article.ts";
 import { readsDevCatalog } from "./read-source.ts";
 

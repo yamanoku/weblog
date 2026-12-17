@@ -15,7 +15,9 @@ const rootDir = fileURLToPath(new URL("..", import.meta.url));
 function open(): { db: TokenDatabase; sqlite: InstanceType<typeof Database> } {
   const sqlite = new Database(":memory:");
   const directory = join(rootDir, "db/migrations");
-  for (const name of readdirSync(directory).filter((file) => file.endsWith(".sql")).sort()) {
+  for (const name of readdirSync(directory)
+    .filter((file) => file.endsWith(".sql"))
+    .sort()) {
     for (const statement of readFileSync(join(directory, name), "utf8")
       .split("--> statement-breakpoint")
       .map((part) => part.trim())

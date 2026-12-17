@@ -43,7 +43,9 @@ type TokenClaims = {
 };
 
 export function editPathNeedsAccess(path: string): boolean {
-  return path === "/edit" || path.startsWith("/edit/") || path === "/new" || path.startsWith("/new/");
+  return (
+    path === "/edit" || path.startsWith("/edit/") || path === "/new" || path.startsWith("/new/")
+  );
 }
 
 // Cloudflare Access sits on this path. /edit and /new are not Access paths.
@@ -211,7 +213,11 @@ export async function decideEditAccess({
   const encodedHeader = parts[0];
   const encodedClaims = parts[1];
   const encodedSignature = parts[2];
-  if (encodedHeader === undefined || encodedClaims === undefined || encodedSignature === undefined) {
+  if (
+    encodedHeader === undefined ||
+    encodedClaims === undefined ||
+    encodedSignature === undefined
+  ) {
     return deny("parts");
   }
 

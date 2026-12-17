@@ -30,7 +30,7 @@ html[lang="ja"] body {
   display: block;
   max-inline-size: 45rem;
   box-sizing: content-box;
-  padding-inline: clamp(calc(.5rem * 2), calc(1vw * 3), calc(.5rem * 4));
+  padding-inline: clamp(calc(0.5rem * 2), calc(1vw * 3), calc(0.5rem * 4));
 }
 
 .site-header {
@@ -370,7 +370,7 @@ iframe.twitter-embed {
   }
 }
 
-.entry--bookmark .entry-body, 
+.entry--bookmark .entry-body,
 .entry--article .entry-body {
   gap: 1.5rem;
 }
@@ -413,10 +413,18 @@ iframe.twitter-embed {
   line-height: 1.5;
 }
 
-.entry-body h1 { font-size: 2rem; }
-.entry-body h2 { font-size: 1.5rem; }
-.entry-body h3 { font-size: 1.25rem; }
-.entry-body :is(h4, h5, h6) { font-size: 1.125rem; }
+.entry-body h1 {
+  font-size: 2rem;
+}
+.entry-body h2 {
+  font-size: 1.5rem;
+}
+.entry-body h3 {
+  font-size: 1.25rem;
+}
+.entry-body :is(h4, h5, h6) {
+  font-size: 1.125rem;
+}
 
 .entry-body :is(p, ul, pre, blockquote) {
   margin: 0;
@@ -440,7 +448,7 @@ iframe.twitter-embed {
   padding-inline: 1rem;
   background-color: var(--color-neutral-solid-gray-50);
   padding-block: 0.5rem;
-  border-radius: .5rem;
+  border-radius: 0.5rem;
 }
 
 .entry-body .table-scroll {

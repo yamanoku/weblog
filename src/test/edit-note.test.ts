@@ -220,7 +220,10 @@ test("the home page omits the note field and the edit screen keeps the list", ()
   assert.match(server, /deleteNoteFromEdit\(/);
   assert.match(server, /deleteNote:/);
   assert.match(server, /ValidationError\(\{\s*noteBody:\s*result\.error\s*\}\)/);
-  assert.match(server, /savedEntryHref\(\{ id: result\.id, visibility: "public", viewPath: null \}\)/);
+  assert.match(
+    server,
+    /savedEntryHref\(\{ id: result\.id, visibility: "public", viewPath: null \}\)/,
+  );
   assert.equal(server.includes("postedNoteUrl"), false);
   assert.equal(server.includes("void/db"), false);
   assert.match(server, /reply:/);
@@ -277,7 +280,10 @@ test("a reply stays on the note thread and off the home list", async () => {
   assert.equal(saved?.threadRootId, root.id);
   const listed = await listDeliverableEntries(database);
   assert.deepEqual(
-    listed.filter((entry) => entry.kind !== "diary").map((entry) => entry.id).sort(),
+    listed
+      .filter((entry) => entry.kind !== "diary")
+      .map((entry) => entry.id)
+      .sort(),
     ["article-1", root.id].sort(),
   );
   assert.equal(listed.filter((entry) => entry.kind === "diary").length, 0);
@@ -332,7 +338,10 @@ test("the note page shows the thread and a reply field for the owner", () => {
   assert.match(page, /name="replyTo"/);
   assert.match(page, /返信する/);
   assert.match(page, /本文が空です/);
-  assert.match(page, /markdownToHtml\(entry\.body, entry\.gyazo \?\? \{\}, entry\.speakerdeck \?\? \{\}, entry\.icons \?\? \{\}, entry\.createdAt, entry\.title\)/);
+  assert.match(
+    page,
+    /markdownToHtml\(entry\.body, entry\.gyazo \?\? \{\}, entry\.speakerdeck \?\? \{\}, entry\.icons \?\? \{\}, entry\.createdAt, entry\.title\)/,
+  );
   const loader = readFileSync(join(rootDir, "pages/e/[id].server.ts"), "utf8");
   assert.match(loader, /listPublicNoteThread\(/);
   assert.match(loader, /verifiedOwner\(/);
@@ -431,7 +440,13 @@ test("a home note keeps one image and an empty body is allowed with it", async (
   (database as unknown as { batch: () => Promise<void> }).batch = async () => {
     throw new Error("batch failed");
   };
-  const rolled = await submitNoteFromEdit(database, "later", accepted.image, orphan.objects, "one pixel");
+  const rolled = await submitNoteFromEdit(
+    database,
+    "later",
+    accepted.image,
+    orphan.objects,
+    "one pixel",
+  );
   assert.deepEqual(rolled, { error: "image_store" });
   assert.equal(orphan.saved.size, 0);
   assert.equal((await database.select().from(entries)).length, before.length);
@@ -440,7 +455,12 @@ test("a home note keeps one image and an empty body is allowed with it", async (
   images.objects.delete = async () => {
     throw new Error("r2");
   };
-  const removed = await deleteNoteFromEdit(database, saved.id, "2026-11-18T00:00:00.000Z", images.objects);
+  const removed = await deleteNoteFromEdit(
+    database,
+    saved.id,
+    "2026-11-18T00:00:00.000Z",
+    images.objects,
+  );
   assert.deepEqual(removed, { ok: true });
   assert.equal(await readStoredEntry(database, saved.id), null);
   assert.equal(images.saved.has(saved.id), true);

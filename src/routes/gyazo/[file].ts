@@ -22,7 +22,8 @@ function textResponse(status: number, body: string, cacheControl: string): Respo
 }
 
 function gyazoBucket(value: unknown): GyazoBucket | null {
-  if (!value || typeof value !== "object" || typeof (value as GyazoBucket).get !== "function") return null;
+  if (!value || typeof value !== "object" || typeof (value as GyazoBucket).get !== "function")
+    return null;
   return value as GyazoBucket;
 }
 

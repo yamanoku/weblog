@@ -72,11 +72,16 @@ function lineAt(text: string, index: number): { line: string; next: number } {
 }
 
 // A Cosense bracket of a Gyazo URL and one other URL. The image links to that other URL.
-function gyazoLinkBracket(rest: string): { gyazo: string; link: string; gyazoFirst: boolean; raw: string } | null {
+function gyazoLinkBracket(
+  rest: string,
+): { gyazo: string; link: string; gyazoFirst: boolean; raw: string } | null {
   const match = /^\[([^\]\n]+)\]/.exec(rest);
   const inner = match?.[1];
   if (!match || inner === undefined || rest[match[0].length] === "(") return null;
-  const tokens = inner.trim().split(/\s+/).filter((token) => token.length > 0);
+  const tokens = inner
+    .trim()
+    .split(/\s+/)
+    .filter((token) => token.length > 0);
   const first = tokens[0];
   const second = tokens[1];
   if (tokens.length !== 2 || !first || !second) return null;

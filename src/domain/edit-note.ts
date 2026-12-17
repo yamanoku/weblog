@@ -64,4 +64,3 @@ export function noteDeleteId(value: unknown): { id: string } | { error: "not_fou
   if (typeof id !== "string" || id === "") return { error: "not_found" };
   return { id };
 }
-

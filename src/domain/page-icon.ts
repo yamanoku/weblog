@@ -66,9 +66,7 @@ import { gyazoPublicOrigin, parseGyazoUrl } from "./gyazo.ts";
 
 export type PageIconImage = { imageId: string; extension: string | null };
 
-export type PageIconHit =
-  | ({ kind: "gyazo" } & PageIconImage)
-  | { kind: "file"; src: string };
+export type PageIconHit = ({ kind: "gyazo" } & PageIconImage) | { kind: "file"; src: string };
 
 export type PageIcon = { href: string; src: string };
 
@@ -131,7 +129,8 @@ const imageFileExtension = /\.(png|jpe?g|gif|webp|svg)$/i;
 // An image file the public HTML can show. A Gyazo URL is resolved separately.
 function imageFileSrc(url: string): string | null {
   const trimmed = url.trim();
-  if (!/^https?:\/\//i.test(trimmed) && !(trimmed.startsWith("/") && !trimmed.startsWith("//"))) return null;
+  if (!/^https?:\/\//i.test(trimmed) && !(trimmed.startsWith("/") && !trimmed.startsWith("//")))
+    return null;
   let path = "";
   try {
     path = trimmed.startsWith("/") ? (trimmed.split(/[?#]/)[0] ?? "") : new URL(trimmed).pathname;

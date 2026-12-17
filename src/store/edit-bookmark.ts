@@ -106,9 +106,13 @@ export async function submitBookmarkFromEdit(
     viewPath: await bookmarkViewPath(database, id, bookmark.title, bookmark.visibility),
   };
   if (images) {
-    const written = await replaceEntryImages(database, id, entryImagesWithoutShare(images), objects ?? failingObjects, [
-      database.insert(entries).values(values),
-    ]);
+    const written = await replaceEntryImages(
+      database,
+      id,
+      entryImagesWithoutShare(images),
+      objects ?? failingObjects,
+      [database.insert(entries).values(values)],
+    );
     if ("error" in written) {
       if (written.error === "image_store" && written.committed) {
         await deleteStoredEntryRows(database, id, "bookmark", now, false, objects);
@@ -164,9 +168,13 @@ export async function updateBookmarkFromEdit(
     })
     .where(and(eq(entries.id, id), eq(entries.kind, "bookmark")));
   if (images) {
-    const written = await replaceEntryImages(database, id, entryImagesWithoutShare(images), objects ?? failingObjects, [
-      entryWrite,
-    ]);
+    const written = await replaceEntryImages(
+      database,
+      id,
+      entryImagesWithoutShare(images),
+      objects ?? failingObjects,
+      [entryWrite],
+    );
     if ("error" in written) {
       if (written.error === "image_store" && written.committed) {
         await database

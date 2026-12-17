@@ -24,17 +24,23 @@ test("an article share card uses the chosen image or the default png", () => {
     },
   );
   const long = "あ".repeat(articleDescriptionLimit + 20);
-  const longShare = articleShare({ id: "plain", title: "見出し", kind: "article", body: long }, null);
+  const longShare = articleShare(
+    { id: "plain", title: "見出し", kind: "article", body: long },
+    null,
+  );
   assert.equal(longShare?.description, "あ".repeat(articleDescriptionLimit));
   assert.equal([...(longShare?.description ?? "")].length, articleDescriptionLimit);
   assert.equal(longShare?.description?.includes("…"), false);
-  assert.deepEqual(articleShare({ id: "plain", title: "見出し", kind: "article", body: "   \n" }, null), {
-    title: "見出し - weblog.yamanoku.net",
-    url: "https://weblog.yamanoku.net/e/plain",
-    image: defaultArticleOgImageUrl,
-    description: "",
-    card: "summary",
-  });
+  assert.deepEqual(
+    articleShare({ id: "plain", title: "見出し", kind: "article", body: "   \n" }, null),
+    {
+      title: "見出し - weblog.yamanoku.net",
+      url: "https://weblog.yamanoku.net/e/plain",
+      image: defaultArticleOgImageUrl,
+      description: "",
+      card: "summary",
+    },
+  );
   assert.equal(articleShare({ id: "day", title: "2026-11-21", kind: "diary" }, imageId), null);
   assert.equal(defaultArticleOgImageUrl, "https://weblog.yamanoku.net/default-og-image.png");
   assert.deepEqual(homeShare("2026年12月 - weblog.yamanoku.net", "/"), {

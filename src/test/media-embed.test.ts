@@ -10,7 +10,9 @@ import { clearSpeakerDeckMemory, resolveSpeakerDeckPlayers } from "../domain/spe
 const rootDir = fileURLToPath(new URL("..", import.meta.url));
 
 test("a youtube or spotify link becomes an embed and the source url stays out of the frame", () => {
-  const watch = markdownToHtml("[https://www.youtube.com/watch?v=H6L21sxYXic&t=96s](https://www.youtube.com/watch?v=H6L21sxYXic&t=96s)");
+  const watch = markdownToHtml(
+    "[https://www.youtube.com/watch?v=H6L21sxYXic&t=96s](https://www.youtube.com/watch?v=H6L21sxYXic&t=96s)",
+  );
   assert.match(watch, /src="https:\/\/www\.youtube-nocookie\.com\/embed\/H6L21sxYXic\?start=96"/);
   assert.match(watch, /title="YouTube"/);
   assert.equal(watch.includes("<a "), false);
@@ -47,12 +49,16 @@ test("a youtube or spotify link becomes an embed and the source url stays out of
   const episode = mediaEmbedHtml("https://open.spotify.com/episode/0RV5CA9yu6GuBAs80nakTJ", null);
   assert.match(episode ?? "", /data-shape="compact"/);
 
-  const code = markdownToHtml("```\nhttps://www.youtube.com/watch?v=H6L21sxYXic\n```\n\n`https://youtu.be/ewaIgoshD8U`");
+  const code = markdownToHtml(
+    "```\nhttps://www.youtube.com/watch?v=H6L21sxYXic\n```\n\n`https://youtu.be/ewaIgoshD8U`",
+  );
   assert.equal(code.includes("<iframe"), false);
   assert.match(code, /https:\/\/www\.youtube\.com\/watch\?v=H6L21sxYXic/);
   assert.match(code, /https:\/\/youtu\.be\/ewaIgoshD8U/);
 
-  const other = markdownToHtml("[channel](https://www.youtube.com/@yamanoku)\n\n[site](https://example.com/)");
+  const other = markdownToHtml(
+    "[channel](https://www.youtube.com/@yamanoku)\n\n[site](https://example.com/)",
+  );
   assert.equal(other.includes("<iframe"), false);
   assert.match(other, /<a href="https:\/\/www\.youtube\.com\/@yamanoku">channel<\/a>/);
   assert.match(other, /<a href="https:\/\/example\.com\/">site<\/a>/);
@@ -94,7 +100,11 @@ test("a speaker deck link becomes the player iframe when the player address is k
   const direct = markdownToHtml(ramenPlayer);
   assert.match(direct, new RegExp(`src="${ramenPlayer}"`));
 
-  const www = markdownToHtml(`http://www.speakerdeck.com/kousukeosanai/20261121-techramen`, {}, players);
+  const www = markdownToHtml(
+    `http://www.speakerdeck.com/kousukeosanai/20261121-techramen`,
+    {},
+    players,
+  );
   assert.match(www, new RegExp(`src="${ramenPlayer}"`));
 
   const unknown = markdownToHtml(`[deck](${ramen})`);
@@ -126,12 +136,18 @@ test("speaker deck oembed keeps only a player src on speakerdeck.com", async () 
   assert.equal(players[ramen], ramenPlayer);
 
   clearSpeakerDeckMemory();
-  const refused = await resolveSpeakerDeckPlayers([ramen], async () => new Response("no", { status: 500 }));
+  const refused = await resolveSpeakerDeckPlayers(
+    [ramen],
+    async () => new Response("no", { status: 500 }),
+  );
   assert.deepEqual(refused, {});
 
-  const profile = await resolveSpeakerDeckPlayers(["https://speakerdeck.com/kousukeosanai"], async () => {
-    throw new Error("profile urls are not asked");
-  });
+  const profile = await resolveSpeakerDeckPlayers(
+    ["https://speakerdeck.com/kousukeosanai"],
+    async () => {
+      throw new Error("profile urls are not asked");
+    },
+  );
   assert.deepEqual(profile, {});
 
   clearSpeakerDeckMemory();
@@ -176,7 +192,10 @@ test("an x or twitter post embeds only for an entry created on or after 2026-11-
   assert.equal(embedded.includes("<p></p>"), false);
   const frames = embedded.match(/<iframe class="twitter-embed"[^>]*>/g) ?? [];
   assert.equal(frames.length > 0, true);
-  assert.equal(frames.some((frame) => frame.includes("rbuckton") || frame.includes("s=20")), false);
+  assert.equal(
+    frames.some((frame) => frame.includes("rbuckton") || frame.includes("s=20")),
+    false,
+  );
   assert.equal(embedded.includes("s=20"), false);
   assert.match(embedded, /<a href="https:\/\/x\.com\/yamanoku">profile<\/a>/);
   assert.match(embedded, /<code>https:\/\/x\.com\/jack\/status\/20<\/code>/);
@@ -205,7 +224,14 @@ test("an x or twitter post embeds only for an entry created on or after 2026-11-
   const first = markdownToHtml(xPost, {}, {}, {}, null, "2026-12-01");
   assert.match(first, /twitter-embed/);
 
-  const november = markdownToHtml(`[投稿](${xPost})\n\n${xPost}`, {}, {}, {}, xEarlier, "2026-11-30");
+  const november = markdownToHtml(
+    `[投稿](${xPost})\n\n${xPost}`,
+    {},
+    {},
+    {},
+    xEarlier,
+    "2026-11-30",
+  );
   assert.equal(november.includes("twitter-embed"), false);
 
   const invalid = markdownToHtml(xPost, {}, {}, {}, xEarlier, "2026-12-32");
@@ -215,7 +241,10 @@ test("an x or twitter post embeds only for an entry created on or after 2026-11-
   assert.equal(previousDecember.includes("twitter-embed"), false);
 
   const official = mediaEmbedHtml(xPost, null, {}, "eager", true);
-  assert.match(official ?? "", /<iframe class="twitter-embed" src="https:\/\/platform\.twitter\.com\/embed\/Tweet\.html\?id=1922364558426911039&amp;/);
+  assert.match(
+    official ?? "",
+    /<iframe class="twitter-embed" src="https:\/\/platform\.twitter\.com\/embed\/Tweet\.html\?id=1922364558426911039&amp;/,
+  );
   assert.match(official ?? "", /title="X"/);
   assert.match(official ?? "", /loading="eager"/);
   assert.equal((official ?? "").includes("widgets.js"), false);

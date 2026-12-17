@@ -46,10 +46,7 @@
       "indexes": {
         "activities_outbox": {
           "name": "activities_outbox",
-          "columns": [
-            "\"published_at\" desc",
-            "\"id\" desc"
-          ],
+          "columns": ["\"published_at\" desc", "\"id\" desc"],
           "isUnique": false
         }
       },
@@ -128,10 +125,7 @@
       "foreignKeys": {},
       "compositePrimaryKeys": {
         "delivery_targets_activity_id_actor_id_pk": {
-          "columns": [
-            "activity_id",
-            "actor_id"
-          ],
+          "columns": ["activity_id", "actor_id"],
           "name": "delivery_targets_activity_id_actor_id_pk"
         }
       },
@@ -166,16 +160,12 @@
       "indexes": {
         "edges_source_id": {
           "name": "edges_source_id",
-          "columns": [
-            "source_id"
-          ],
+          "columns": ["source_id"],
           "isUnique": false
         },
         "edges_written_title": {
           "name": "edges_written_title",
-          "columns": [
-            "written_title"
-          ],
+          "columns": ["written_title"],
           "isUnique": false
         }
       },
@@ -296,44 +286,29 @@
       "indexes": {
         "entries_cosense_page_id_unique": {
           "name": "entries_cosense_page_id_unique",
-          "columns": [
-            "cosense_page_id"
-          ],
+          "columns": ["cosense_page_id"],
           "isUnique": true
         },
         "entries_view_path_unique": {
           "name": "entries_view_path_unique",
-          "columns": [
-            "view_path"
-          ],
+          "columns": ["view_path"],
           "isUnique": true
         },
         "entries_feed": {
           "name": "entries_feed",
-          "columns": [
-            "kind",
-            "updated_at",
-            "id"
-          ],
+          "columns": ["kind", "updated_at", "id"],
           "isUnique": false,
           "where": "visibility = 'public' AND published_at IS NOT NULL"
         },
         "entries_titles": {
           "name": "entries_titles",
-          "columns": [
-            "updated_at",
-            "id"
-          ],
+          "columns": ["updated_at", "id"],
           "isUnique": false,
           "where": "visibility = 'public' AND title <> ''"
         },
         "entries_thread": {
           "name": "entries_thread",
-          "columns": [
-            "thread_root_id",
-            "created_at",
-            "id"
-          ],
+          "columns": ["thread_root_id", "created_at", "id"],
           "isUnique": false
         }
       },
@@ -409,10 +384,7 @@
       "foreignKeys": {},
       "compositePrimaryKeys": {
         "gyazo_objects_image_id_extension_pk": {
-          "columns": [
-            "image_id",
-            "extension"
-          ],
+          "columns": ["image_id", "extension"],
           "name": "gyazo_objects_image_id_extension_pk"
         }
       },
@@ -550,19 +522,14 @@
       "indexes": {
         "past_titles_title": {
           "name": "past_titles_title",
-          "columns": [
-            "title"
-          ],
+          "columns": ["title"],
           "isUnique": false
         }
       },
       "foreignKeys": {},
       "compositePrimaryKeys": {
         "past_titles_entry_id_title_pk": {
-          "columns": [
-            "entry_id",
-            "title"
-          ],
+          "columns": ["entry_id", "title"],
           "name": "past_titles_entry_id_title_pk"
         }
       },
@@ -690,10 +657,7 @@
       "indexes": {
         "note_images_entry": {
           "name": "note_images_entry",
-          "columns": [
-            "entry_id",
-            "position"
-          ],
+          "columns": ["entry_id", "position"],
           "isUnique": false
         }
       },

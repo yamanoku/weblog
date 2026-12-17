@@ -55,7 +55,8 @@ function iconBracket(
   icons: PageIconIndex,
 ): { html: string; length: number } | null {
   const match = /^\[([^\]\n]+)\]/.exec(source.slice(index));
-  if (!match?.[1] || source[index + match[0].length] === "(" || !match[1].endsWith(".icon")) return null;
+  if (!match?.[1] || source[index + match[0].length] === "(" || !match[1].endsWith(".icon"))
+    return null;
   const title = match[1].slice(0, -".icon".length);
   const icon = title.length > 0 ? icons[title] : undefined;
   if (!icon) return null;
@@ -250,7 +251,12 @@ function stripSpaces(line: string, width: number): string {
   return line.slice(index);
 }
 
-function listCode(lines: string[], cursor: { index: number }, level: number, text: string): string | null {
+function listCode(
+  lines: string[],
+  cursor: { index: number },
+  level: number,
+  text: string,
+): string | null {
   const open = openingFence(text);
   if (open !== null) {
     const body: string[] = [];
@@ -336,7 +342,8 @@ function renderList(
       html = renderInline(parsed.text, decks, true, icons, xPosts);
     }
     const next = listItem(lines[cursor.index] ?? "");
-    if (next && next.level > level) html += renderList(lines, cursor, next.level, decks, icons, xPosts);
+    if (next && next.level > level)
+      html += renderList(lines, cursor, next.level, decks, icons, xPosts);
     items.push(`<li>${html}</li>`);
   }
   return `<ul>${items.join("")}</ul>`;
@@ -369,7 +376,10 @@ function renderTable(
   const label = caption ? ` aria-labelledby="${captionId}"` : ` aria-label="表"`;
   const head = `<thead><tr>${header.map((cell) => `<th scope="col">${renderInline(cell, decks, true, icons, xPosts)}</th>`).join("")}</tr></thead>`;
   const body = `<tbody>${rows
-    .map((row) => `<tr>${row.map((cell) => `<td>${renderInline(cell, decks, true, icons, xPosts)}</td>`).join("")}</tr>`)
+    .map(
+      (row) =>
+        `<tr>${row.map((cell) => `<td>${renderInline(cell, decks, true, icons, xPosts)}</td>`).join("")}</tr>`,
+    )
     .join("")}</tbody>`;
   return `<div class="table-scroll" tabindex="0" role="region"${label}><table>${captionHtml}${head}${body}</table></div>`;
 }

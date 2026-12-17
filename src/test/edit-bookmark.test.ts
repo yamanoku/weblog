@@ -7,7 +7,7 @@ import { drizzle } from "drizzle-orm/better-sqlite3";
 import { test } from "vitest";
 import { eq } from "void/db";
 import { deliveryRecords, edges, entries, noteImages, tombstones } from "../db/schema.ts";
-import { acceptNoteImage, encodeNoteImage } from "../domain/note-image.ts";
+import { acceptNoteImage } from "../domain/note-image.ts";
 import type { EntryImageObjects } from "../store/entry-images.ts";
 import type { NoteImageBytes } from "../domain/note-image.ts";
 import { bookmarkDeleteId, bookmarkFromEditForm } from "../domain/edit-bookmark.ts";
@@ -41,7 +41,12 @@ function applyShippedMigrations() {
 
 test("a bookmark form refuses an empty title or a missing URL", () => {
   assert.deepEqual(
-    bookmarkFromEditForm({ title: "  ", body: "c", bookmarkUrl: "https://example.com", visibility: "public" }),
+    bookmarkFromEditForm({
+      title: "  ",
+      body: "c",
+      bookmarkUrl: "https://example.com",
+      visibility: "public",
+    }),
     { error: "missing_title" },
   );
   assert.deepEqual(
@@ -49,7 +54,12 @@ test("a bookmark form refuses an empty title or a missing URL", () => {
     { error: "missing_bookmark_url" },
   );
   assert.deepEqual(
-    bookmarkFromEditForm({ title: "Clip", body: "c", bookmarkUrl: "https://example.com", visibility: "secret" }),
+    bookmarkFromEditForm({
+      title: "Clip",
+      body: "c",
+      bookmarkUrl: "https://example.com",
+      visibility: "secret",
+    }),
     { error: "invalid_visibility" },
   );
   assert.deepEqual(bookmarkDeleteId({}), { error: "not_found" });
@@ -320,7 +330,9 @@ test("deleting a bookmark removes only that bookmark", async () => {
     createdAt: now,
     updatedAt: now,
   });
-  await database.insert(edges).values({ sourceId: "bookmark-new", writtenTitle: "Luma", targetId: null });
+  await database
+    .insert(edges)
+    .values({ sourceId: "bookmark-new", writtenTitle: "Luma", targetId: null });
   await database.insert(deliveryRecords).values({ entryId: "bookmark-new" });
 
   assert.deepEqual(await deleteBookmarkFromEdit(database, "article-1"), { error: "not_found" });
@@ -345,7 +357,10 @@ test("deleting a bookmark removes only that bookmark", async () => {
   assert.equal(record.length, 1);
   const edge = await database.select().from(edges).where(eq(edges.sourceId, "bookmark-new"));
   assert.equal(edge.length, 0);
-  const stone = await database.select().from(tombstones).where(eq(tombstones.entryId, "bookmark-new"));
+  const stone = await database
+    .select()
+    .from(tombstones)
+    .where(eq(tombstones.entryId, "bookmark-new"));
   assert.equal(stone[0]?.deletedAt, "2026-11-08T02:00:00.000Z");
   assert.equal((await listBookmarksForEdit(database)).length, 0);
   sqlite.close();
@@ -437,9 +452,12 @@ test("a bookmark stores an image with an empty alt and delete removes it", async
   const row = await database.select().from(noteImages).where(eq(noteImages.entryId, saved.id));
   assert.equal(row[0]?.altText, "");
   assert.equal(savedMap.has(imageId), true);
-  assert.deepEqual(await deleteBookmarkFromEdit(database, saved.id, "2026-11-18T00:00:00.000Z", objects), {
-    ok: true,
-  });
+  assert.deepEqual(
+    await deleteBookmarkFromEdit(database, saved.id, "2026-11-18T00:00:00.000Z", objects),
+    {
+      ok: true,
+    },
+  );
   assert.equal((await database.select().from(noteImages)).length, 0);
   assert.equal(savedMap.has(imageId), false);
   sqlite.close();

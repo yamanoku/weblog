@@ -118,9 +118,13 @@ export async function submitDiaryFromEdit(
     updatedAt: now,
   };
   if (!images) return commitEntry(database, values);
-  const written = await replaceEntryImages(database, id, entryImagesWithoutShare(images), objects ?? failingObjects, [
-    database.insert(entries).values(values),
-  ]);
+  const written = await replaceEntryImages(
+    database,
+    id,
+    entryImagesWithoutShare(images),
+    objects ?? failingObjects,
+    [database.insert(entries).values(values)],
+  );
   if ("error" in written) {
     if (written.error === "image_store" && written.committed) {
       await deleteStoredEntryRows(database, id, "diary", now, false, objects);
@@ -157,9 +161,7 @@ export async function listArticlesForEdit(
 }
 
 // Lists stored diaries for the owner edit screen. Drafts and public diaries both appear.
-export async function listDiariesForEdit(
-  database: BetterSQLite3Database,
-): Promise<OwnerArticle[]> {
+export async function listDiariesForEdit(database: BetterSQLite3Database): Promise<OwnerArticle[]> {
   const rows = await database
     .select()
     .from(entries)
@@ -243,7 +245,8 @@ export async function updateArticleFromEdit(
 ): Promise<ArticleEditResult> {
   const found = await database.select().from(entries).where(eq(entries.id, id));
   const current = found[0];
-  if (!current || (current.kind !== "article" && current.kind !== "diary")) return { error: "not_found" };
+  if (!current || (current.kind !== "article" && current.kind !== "diary"))
+    return { error: "not_found" };
   const update = articleUpdateFromEditForm(form);
   if ("error" in update) return update;
   const plan = await planDayDiary(database, {
@@ -291,7 +294,9 @@ export async function updateArticleFromEdit(
             viewPath: current.viewPath,
             updatedAt: current.updatedAt,
           })
-          .where(and(eq(entries.id, id), or(eq(entries.kind, "article"), eq(entries.kind, "diary"))));
+          .where(
+            and(eq(entries.id, id), or(eq(entries.kind, "article"), eq(entries.kind, "diary"))),
+          );
       }
       return { error: written.error };
     }
@@ -312,7 +317,11 @@ export async function listPublicArticles(
     .select()
     .from(entries)
     .where(
-      and(eq(entries.kind, "article"), eq(entries.visibility, "public"), isNotNull(entries.publishedAt)),
+      and(
+        eq(entries.kind, "article"),
+        eq(entries.visibility, "public"),
+        isNotNull(entries.publishedAt),
+      ),
     )
     .orderBy(desc(entries.updatedAt), desc(entries.id));
   return rows.flatMap((row) => {

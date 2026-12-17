@@ -80,7 +80,8 @@ async function playerCache(): Promise<Cache | null> {
 function freshMemory(body: { src?: unknown; until?: unknown }, now: number): PlayerMemory | null {
   if (typeof body.until !== "number" || body.until < now) return null;
   if (body.src === null) return { src: null, until: body.until };
-  if (typeof body.src === "string" && playerSrc.test(body.src)) return { src: body.src, until: body.until };
+  if (typeof body.src === "string" && playerSrc.test(body.src))
+    return { src: body.src, until: body.until };
   return null;
 }
 

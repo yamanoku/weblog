@@ -49,15 +49,15 @@ function emptyTitlePage(
   };
 }
 
-const shippedFiles = new Set(["default-og-image.png", "og-image-weblog.png", "manifest.webmanifest"]);
+const shippedFiles = new Set([
+  "default-og-image.png",
+  "og-image-weblog.png",
+  "manifest.webmanifest",
+]);
 
 // The title page matches one path segment before static assets. These reserved
 // names are files in public/, so the asset binding returns them.
-async function shippedFile(
-  env: unknown,
-  url: string,
-  title: string,
-): Promise<Response | null> {
+async function shippedFile(env: unknown, url: string, title: string): Promise<Response | null> {
   if (!shippedFiles.has(title)) return null;
   if (!env || typeof env !== "object" || !("ASSETS" in env)) return null;
   const assets = (env as { ASSETS?: { fetch?: (input: Request) => Promise<Response> } }).ASSETS;

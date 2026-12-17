@@ -67,7 +67,10 @@ export async function applyDayDiary(
   if (nextBody === "") return;
   if (diary.body !== plan.previousBody && diary.body !== nextBody) return;
   if (diary.body === nextBody) return;
-  await database.update(entries).set({ body: nextBody, updatedAt: now }).where(eq(entries.id, diary.id));
+  await database
+    .update(entries)
+    .set({ body: nextBody, updatedAt: now })
+    .where(eq(entries.id, diary.id));
 }
 
 async function diaryViewPath(
@@ -77,7 +80,10 @@ async function diaryViewPath(
 ): Promise<string | null> {
   const path = articlePathTitle(title);
   if (path.length === 0 || isReservedTitle(path)) return null;
-  const taken = await database.select({ id: entries.id }).from(entries).where(eq(entries.viewPath, path));
+  const taken = await database
+    .select({ id: entries.id })
+    .from(entries)
+    .where(eq(entries.viewPath, path));
   if (taken.some((row) => row.id !== id)) return null;
   return path;
 }
