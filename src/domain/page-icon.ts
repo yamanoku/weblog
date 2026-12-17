@@ -1,5 +1,6 @@
 // A Cosense `[Title.icon]` bracket. The stored body stays that bracket.
-// The icon is the first Gyazo image in the one public entry of that title.
+// The icon is the first image in the one public entry of that title.
+// A Gyazo URL uses the archive. Any other displayable image file uses that file.
 // When no public entry has the title, the image comes from archivedPageIcons.
 
 // Titles whose pages are not imported. The object key is the path inside gyazo-archives.
@@ -65,6 +66,10 @@ import { gyazoPublicOrigin, parseGyazoUrl } from "./gyazo.ts";
 
 export type PageIconImage = { imageId: string; extension: string | null };
 
+export type PageIconHit =
+  | ({ kind: "gyazo" } & PageIconImage)
+  | { kind: "file"; src: string };
+
 export type PageIcon = { href: string; src: string };
 
 export type PageIconIndex = Readonly<Record<string, PageIcon>>;
@@ -121,9 +126,35 @@ export function iconTitles(source: string): string[] {
   return titles;
 }
 
-// The first displayed image, when it is a Gyazo URL. A Markdown image that is
-// not Gyazo means the page icon is not a Gyazo image.
-export function firstGyazoIcon(source: string): PageIconImage | null {
+const imageFileExtension = /\.(png|jpe?g|gif|webp|svg)$/i;
+
+// An image file the public HTML can show. A Gyazo URL is resolved separately.
+function imageFileSrc(url: string): string | null {
+  const trimmed = url.trim();
+  if (!/^https?:\/\//i.test(trimmed) && !(trimmed.startsWith("/") && !trimmed.startsWith("//"))) return null;
+  let path = "";
+  try {
+    path = trimmed.startsWith("/") ? (trimmed.split(/[?#]/)[0] ?? "") : new URL(trimmed).pathname;
+  } catch {
+    return null;
+  }
+  if (imageFileExtension.test(path)) return trimmed;
+  if (/^\/note-images\/[^/.]+$/.test(path)) return trimmed;
+  return null;
+}
+
+function iconHit(url: string): PageIconHit | null {
+  const gyazo = parseGyazoUrl(url);
+  if (gyazo) return { kind: "gyazo", imageId: gyazo.imageId, extension: gyazo.extension };
+  const src = imageFileSrc(url);
+  if (src) return { kind: "file", src };
+  return null;
+}
+
+// The first image outside inline code and fenced code.
+// A Gyazo URL stays a Gyazo image. Any other displayable image file is that file.
+// A Markdown image that is neither stops the search.
+export function firstPageIcon(source: string): PageIconHit | null {
   const text = source.replaceAll("\r\n", "\n").replaceAll("\r", "\n");
   let index = 0;
   let fence: number | null = null;
@@ -151,26 +182,26 @@ export function firstGyazoIcon(source: string): PageIconImage | null {
     }
     const rest = text.slice(index);
     const linkedImage = /^\[!\[([^\]]*)\]\(([^)\s]+)\)\]/.exec(rest);
-    if (linkedImage?.[2]) return parseGyazoUrl(linkedImage[2]);
+    if (linkedImage?.[2]) return iconHit(linkedImage[2]);
     const image = /^!\[([^\]]*)\]\(([^)\s]+)\)/.exec(rest);
-    if (image?.[2]) return parseGyazoUrl(image[2]);
+    if (image?.[2]) return iconHit(image[2]);
     const link = /^\[([^\]]*)\]\(([^)\s]+)\)/.exec(rest);
     if (link?.[2]) {
       const parsed = parseGyazoUrl(link[2]);
-      if (parsed) return parsed;
+      if (parsed) return { kind: "gyazo", imageId: parsed.imageId, extension: parsed.extension };
       index += link[0].length;
       continue;
     }
     const bracket = /^\[(\s*https?:\/\/[^\]\s]+\s*)\]/.exec(rest);
     if (bracket?.[1] && rest[bracket[0].length] !== "(") {
-      const parsed = parseGyazoUrl(bracket[1].trim());
-      if (parsed) return parsed;
+      const hit = iconHit(bracket[1].trim());
+      if (hit) return hit;
     }
     const bare = /^https?:\/\/[^\s<>)\]]+/.exec(rest);
     if (bare?.[0]) {
       const trimmed = bare[0].replace(/[.,;:]+$/, "");
-      const parsed = parseGyazoUrl(trimmed);
-      if (parsed) return parsed;
+      const hit = iconHit(trimmed);
+      if (hit) return hit;
       index += bare[0].length;
       continue;
     }

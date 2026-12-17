@@ -7,7 +7,7 @@ import { drizzle } from "drizzle-orm/better-sqlite3";
 import { test } from "vitest";
 import { entries, gyazoObjects } from "../db/schema.ts";
 import { markdownToHtml } from "../domain/markdown-html.ts";
-import { archivedPageIconKey, firstGyazoIcon, iconTitles, pageIconSrc } from "../domain/page-icon.ts";
+import { archivedPageIconKey, firstPageIcon, iconTitles, pageIconSrc } from "../domain/page-icon.ts";
 import { pageIconsForBody } from "../store/page-icons.ts";
 
 const rootDir = fileURLToPath(new URL("..", import.meta.url));
@@ -30,19 +30,25 @@ function applyShippedMigrations() {
   return drizzle(sqlite);
 }
 
-test("icon titles skip code, and the first gyazo image is the page icon", () => {
+test("icon titles skip code, and the first image file is the page icon", () => {
   assert.deepEqual(iconTitles("see [Copilot.icon] and [Copilot.icon]\n`[GitHub.icon]`\n```\n[Hidden.icon]\n```"), [
     "Copilot",
   ]);
-  assert.deepEqual(firstGyazoIcon(`[https://gyazo.com/${copilotId}]`), {
+  assert.deepEqual(firstPageIcon(`[https://gyazo.com/${copilotId}]`), {
+    kind: "gyazo",
     imageId: copilotId,
     extension: null,
   });
-  assert.equal(
-    firstGyazoIcon(`![](https://pbs.twimg.com/media/x.jpg)\n[https://gyazo.com/${copilotId}]`),
-    null,
-  );
-  assert.equal(firstGyazoIcon("```\nhttps://gyazo.com/hidden\n```\nno image"), null);
+  assert.deepEqual(firstPageIcon(`![](https://pbs.twimg.com/media/x.jpg)\n[https://gyazo.com/${copilotId}]`), {
+    kind: "file",
+    src: "https://pbs.twimg.com/media/x.jpg",
+  });
+  assert.deepEqual(firstPageIcon("![pixel](/note-images/abc)"), {
+    kind: "file",
+    src: "/note-images/abc",
+  });
+  assert.equal(firstPageIcon(`![](https://example.com/clip.mp4)\n[https://gyazo.com/${copilotId}]`), null);
+  assert.equal(firstPageIcon("```\nhttps://gyazo.com/hidden\n```\nno image"), null);
   assert.equal(pageIconSrc({ imageId: copilotId, extension: null }, ["png", "mp4"]), copilotSrc);
   assert.equal(pageIconSrc({ imageId: copilotId, extension: null }, ["png", "jpg"]), null);
   assert.equal(pageIconSrc({ imageId: copilotId, extension: "png" }, ["jpg"]), null);
@@ -106,7 +112,10 @@ test("a public page icon uses the first gyazo image and the archive index", asyn
     database,
     "use [Copilot.icon] and [Draft Icon.icon] and [Photo.icon] and [Absent.icon]",
   );
-  assert.deepEqual(icons, { Copilot: { href: "/Copilot", src: copilotSrc } });
+  assert.deepEqual(icons, {
+    Copilot: { href: "/Copilot", src: copilotSrc },
+    Photo: { href: "/Photo", src: "https://pbs.twimg.com/media/x.jpg" },
+  });
   const title = readFileSync(join(rootDir, "pages/[title].server.ts"), "utf8");
   const canonical = readFileSync(join(rootDir, "pages/e/[id].server.ts"), "utf8");
   assert.match(title, /pageIconsForBody/);
@@ -136,7 +145,7 @@ test("a shipped icon is used when no public entry has that title", async () => {
     id: "page-kept",
     kind: "page",
     title: "Copilot",
-    body: "![](https://pbs.twimg.com/media/x.jpg)",
+    body: "no image file",
     visibility: "public",
     createdAt: now,
     updatedAt: now,

@@ -3,7 +3,7 @@ import { and, eq, inArray } from "void/db";
 import { entries } from "../db/schema.ts";
 import {
   archivedPageIcons,
-  firstGyazoIcon,
+  firstPageIcon,
   iconTitles,
   pageIconSrc,
   type PageIcon,
@@ -56,12 +56,17 @@ export async function pageIconsForBody(
     extension: string | null;
     shipped: boolean;
   }[] = [];
+  const files: Record<string, PageIcon> = {};
   for (const title of titles) {
     if (counts.get(title) !== 1) continue;
     const row = rows.get(title);
     if (!row) continue;
-    const image = firstGyazoIcon(row.body);
+    const image = firstPageIcon(row.body);
     if (!image) continue;
+    if (image.kind === "file") {
+      files[title] = { href: iconHref(row), src: image.src };
+      continue;
+    }
     pending.push({
       title,
       href: iconHref(row),
@@ -95,5 +100,5 @@ export async function pageIconsForBody(
     if (!src) continue;
     icons[item.title] = { href: item.href, src };
   }
-  return icons;
+  return { ...files, ...icons };
 }

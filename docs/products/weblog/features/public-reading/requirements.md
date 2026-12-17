@@ -524,7 +524,7 @@ Scenario: When the written URL does not identify one object, the HTML keeps the 
 
 ### Read a page icon
 
-As an unauthenticated reader, I want a `[Title.icon]` bracket in a public article, bookmark, or page to show that page's icon image. The bytes come from the existing Gyazo archive, and the stored body stays the bracket.
+As an unauthenticated reader, I want a `[Title.icon]` bracket in a public article, bookmark, or page to show that page's icon image. A Gyazo still image comes from the existing Gyazo archive. Any other displayable image file uses that file's URL. The host does not copy that file. The stored body stays the bracket.
 
 **Acceptance criteria:**
 
@@ -534,6 +534,12 @@ Scenario: The named public entry's first image is one archived Gyazo still image
 - When: An unauthenticated client requests that entry's HTML.
 - Then: The HTML shows an image whose source is `https://weblog.yamanoku.net/gyazo/{imageId}.{extension}` and whose alt text is `Copilot`. The image is inside a link to that entry's view path when it has one, and otherwise to `/e/{id}`. The stored body still contains `[Copilot.icon]`. The host does not add an edge. The host does not read a draft body.
 
+Scenario: The named public entry's first image is a displayable image file that is not a Gyazo URL
+
+- Given: The public body contains `[Photo.icon]` outside inline code and fenced code. Exactly one public entry has the current title `Photo`. The first image in that entry's stored body is a Markdown image, a bracket that is only one `http` or `https` URL, or a bare `http` or `https` URL. That URL is not a Gyazo URL. It is an `http` or `https` URL, or a path that starts with `/` and does not start with `//`. Its path ends with `png`, `jpg`, `jpeg`, `gif`, `webp`, or `svg`, or its path is `/note-images/` plus one id. An `mp4` is not that file.
+- When: An unauthenticated client requests that entry's HTML.
+- Then: The HTML shows an image whose source is that URL and whose alt text is `Photo`. The image is inside a link to that entry's view path when it has one, and otherwise to `/e/{id}`. The stored body still contains `[Photo.icon]`. The host does not add an edge. The host does not read a draft body. The host does not read the Gyazo index for this icon. The host does not copy the file.
+
 Scenario: No public entry has the title, and the shipped icon list names one archived still image
 
 - Given: The public body contains `[Copilot.icon]` outside inline code and fenced code. No public entry has the current title `Copilot`. The icon list shipped with the Worker names that title, a Gyazo image id, one still-image extension, and the object key in `gyazo-archives`.
@@ -542,7 +548,7 @@ Scenario: No public entry has the title, and the shipped icon list names one arc
 
 Scenario: The icon cannot be chosen
 
-- Given: The public body contains `[Copilot.icon]`. More than one public entry has that current title, or the one public entry's first image is not a Gyazo URL, or no public entry has that title and the shipped icon list has no entry for it, or the index cannot choose one still-image extension.
+- Given: The public body contains `[Copilot.icon]`. More than one public entry has that current title, or the one public entry's first image is neither a Gyazo URL nor a displayable image file, or no public entry has that title and the shipped icon list has no entry for it, or the Gyazo index cannot choose one still-image extension.
 - When: An unauthenticated client requests that entry's HTML.
 - Then: The HTML shows the source text `[Copilot.icon]`. It shows no image for that bracket. The stored body stays the bracket.
 
