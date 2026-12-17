@@ -392,6 +392,14 @@ Returning the entry HTML would present a document that is not the Activity Strea
 
 The owner could open a draft at its view path. A cache that varies on the cookie can also store that response under the public URL. Public routes ignore credentials, and the owner reads drafts at `/entries/{id}` and `/edit/{id}`.
 
+## Entry sharing
+
+The existing article-share component continues to emit article Open Graph and Twitter metadata. A separate client component renders the visible sharing section so metadata behavior stays independent from the reader's action. Public entry page components pass the displayed title and canonical URL; the component is placed after entry content and is not rendered for the home or an empty title page.
+
+On activation, the component calls `navigator.share({ title, url })` when available. It does not pass body text. A rejected share caused by `AbortError` is treated as user cancellation and does not produce an error message. If Web Share is unavailable, it calls `navigator.clipboard.writeText(url)` and reports success or failure in a `role="status"` live region. Clipboard errors are reported rather than attempting deprecated copy mechanisms. All actions remain behind a native button and do not navigate.
+
+No server state, persistence, or external service is added. Canonical URLs come from existing route data: the entry's canonical `/e/{id}` URL for named entries and the existing canonical URL representation for each note in a thread.
+
 ## Open questions
 
 None that block implementation.

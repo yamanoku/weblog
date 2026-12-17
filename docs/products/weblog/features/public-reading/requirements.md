@@ -81,6 +81,30 @@ Scenario: When a line is not only hyphens, the page does not show a horizontal r
 - When: An unauthenticated client opens the article view path and the note's canonical URL.
 - Then: The article response has no `hr`. `see --- this`, the two hyphens, and `***` stay characters. The list item's text is `---`. The pipe table stays a table. The fenced code and the inline code keep the hyphen characters. The note shows the hyphen line as text. The stored bodies stay unchanged.
 
+### Share an entry page
+
+As a reader, I want to share a public entry from its page so that I can send its title and URL to another app or copy its link.
+
+**Acceptance criteria:**
+
+Scenario: When the browser supports Web Share, the reader shares the current entry
+
+- Given: The reader is viewing a public entry page.
+- When: The reader activates the share button and the browser provides `navigator.share`.
+- Then: The browser's native share UI receives the entry title and its canonical URL. A successful share and a user cancellation do not navigate away or change the page.
+
+Scenario: When Web Share is unavailable, the reader copies the canonical URL
+
+- Given: The reader is viewing a public entry page in a browser without `navigator.share`.
+- When: The reader activates the share button.
+- Then: The canonical URL is copied to the clipboard, and the page announces whether copying succeeded or failed.
+
+Scenario: The share section appears only on an entry page
+
+- Given: A public article, diary, note, bookmark, and page exist, as well as the home page and an empty title page.
+- When: The reader opens each page.
+- Then: Each public entry page has one share section after its entry content. The home page and empty title page do not have one.
+
 ### Share an article page
 
 As a reader, I want the public HTML of an article to name one image, so that a preview of that page can show it.

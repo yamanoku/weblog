@@ -72,6 +72,10 @@ export const loader = defineHandler(async (c) => {
       return {
         entry: null,
         thread: [{ id: entry.id, body: entry.body, replyToId: null }],
+        threadShare: {
+          title: publicDocumentTitle(entry),
+          url: `https://weblog.yamanoku.net/e/${id}`,
+        },
         owner: true,
         refused,
         headTitle: publicDocumentTitle(entry),
@@ -101,6 +105,10 @@ export const loader = defineHandler(async (c) => {
     return {
       entry: null,
       thread: await listPublicNoteThread(editArticleDatabase(), id),
+      threadShare: {
+        title: publicDocumentTitle({ title: stored.title, id }),
+        url: `https://weblog.yamanoku.net/e/${id}`,
+      },
       owner,
       refused,
       draft: false,

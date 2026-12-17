@@ -5,10 +5,11 @@
   import ArticleShare from "../../ui/article-share.svelte";
   import Breadcrumb from "../../ui/breadcrumb.svelte";
   import EntryHeading from "../../ui/entry-heading.svelte";
+  import EntryShare from "../../ui/entry-share.svelte";
   import RelatedPages from "../../ui/related-pages.svelte";
   import SameDay from "../../ui/same-day.svelte";
 
-  let { entry = null, thread = null, owner = false, refused = null, draft = false, headTitle = "weblog.yamanoku.net", sameDay = [], related = [], share = null } = $props();
+  let { entry = null, thread = null, threadShare = null, owner = false, refused = null, draft = false, headTitle = "weblog.yamanoku.net", sameDay = [], related = [], share = null } = $props();
 </script>
 
 <svelte:head>
@@ -63,6 +64,9 @@
     </article>
   {/each}
   <RelatedPages links={related} />
+  {#if threadShare}
+    <EntryShare title={threadShare.title} url={threadShare.url} />
+  {/if}
 {:else if entry}
   <Breadcrumb items={[
     { href: "/", label: "トップ" },
@@ -93,6 +97,7 @@
     {/if}
     <SameDay links={sameDay} />
     <RelatedPages links={related} />
+    <EntryShare title={entry.title || "weblog.yamanoku.net"} url={`https://weblog.yamanoku.net/e/${entry.id}`} />
   </article>
 {:else}
   <p>No entry for this URL.</p>

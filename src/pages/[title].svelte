@@ -6,6 +6,7 @@
   import ArticleShare from "../ui/article-share.svelte";
   import Breadcrumb from "../ui/breadcrumb.svelte";
   import EntryHeading from "../ui/entry-heading.svelte";
+  import EntryShare from "../ui/entry-share.svelte";
   import RelatedPages from "../ui/related-pages.svelte";
   import SameDay from "../ui/same-day.svelte";
 
@@ -47,6 +48,7 @@
     {/if}
     <SameDay links={sameDay} />
     <RelatedPages links={related} />
+    <EntryShare title={entry.title || "weblog.yamanoku.net"} url={`https://weblog.yamanoku.net/e/${entry.id}`} />
   </article>
 {:else}
   <article class="entry-article">
