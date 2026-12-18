@@ -40,8 +40,11 @@ export const loader = defineHandler(async (c) => {
     : await listMonthDiaryHrefs(editArticleDatabase(), month);
   const path = monthHref(month, todayMonth);
   return {
-    documentTitle: monthDocumentTitle(month),
-    share: homeShare(monthDocumentTitle(month), path),
+    documentTitle: c.req.query("month") ? monthDocumentTitle(month) : "weblog.yamanoku.net",
+    share: homeShare(
+      c.req.query("month") ? monthDocumentTitle(month) : "weblog.yamanoku.net",
+      path,
+    ),
     label: monthLabel(month),
     previousHref: monthHref(shiftMonth(month, -1), todayMonth),
     nextHref: monthHref(shiftMonth(month, 1), todayMonth),
