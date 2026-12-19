@@ -12,5 +12,5 @@
   { href: "/login", label: "ログイン", current: true },
 ]} />
 
-<p><Link class="dads-link" href="/edit">編集</Link></p>
-<p><Link class="dads-link" href="/new">新規</Link></p>
+<p><Link class="dads-button" data-size="md" data-type="solid-fill" href="/new">新規</Link></p>
+<p><Link class="dads-button" data-size="md" data-type="outline" href="/edit">編集</Link></p>

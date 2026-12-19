@@ -18,7 +18,7 @@
   { href: "/edit", label: "編集", current: true },
 ]} />
 
-<p><Link class="dads-link" href="/new">新規</Link></p>
+<p><Link class="dads-button" data-size="md" data-type="outline" href="/new">新規</Link></p>
 
 <form method="post" action="/edit/tokens" aria-labelledby="cli-token-heading">
   <h2 id="cli-token-heading">CLI トークン</h2>
