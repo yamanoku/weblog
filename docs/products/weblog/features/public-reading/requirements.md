@@ -697,7 +697,7 @@ The link text is the other entry's current title. The href is that entry's view 
 
 `GET /` is HTML. When the `month` query is absent or empty, the month is the month that contains today's date in `Asia/Tokyo`. `month` is a four-digit year, a hyphen, and a two-digit month. The month is 01 through 12. The leading zero is required. Any other `month` is 400 `invalid_month`. The body is `text/plain; charset=utf-8`, and the response is not a calendar. A `page` query is ignored. When both `month` and `page` are present, the response shows the `month`. When `month` is not a calendar month, the response is 400 even if `page` is also present.
 
-The response lists every date from the first through the last day of that month. The year and the month are identifiable. When today falls in that month, the page marks that date as today. Dates outside the month are not links.
+The response lists every date from the first through the last day of that month. The year and the month are identifiable. The month label is centered between the previous-month and next-month links. When today falls in that month, the page marks that date as today. Dates outside the month are not links.
 
 A date is a link when a public diary meets all of the following. Its visibility is public. Its kind is diary. Its title equals that date written as `YYYY-MM-DD`. It has a view path. The link target is that view path. A draft, an article, a note, a bookmark, a page, a diary whose title is not a date, and a diary with no view path are not links. The home page does not show their bodies or titles. It is not a card grid.
 

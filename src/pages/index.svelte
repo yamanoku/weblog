@@ -25,11 +25,9 @@
   </h1>
 </div>
 
-<div class="dads-heading" data-size="24">
-  <h2 id="month-label" class="dads-heading__heading">{label}</h2>
-</div>
 <nav class="month-nav" aria-label="月">
   <a class="dads-link" href={previousHref}>前の月</a>
+  <h2 id="month-label" class="dads-heading__heading" data-size="24">{label}</h2>
   <a class="dads-link" href={nextHref}>次の月</a>
 </nav>
 <div class="month-calendar">
@@ -79,8 +77,19 @@
   }
 
   .month-nav {
-    display: flex;
-    justify-content: space-between;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .month-nav > :last-child {
+    justify-self: end;
+  }
+
+  .month-nav h2 {
+    margin: 0;
+    text-align: center;
   }
 
   table {

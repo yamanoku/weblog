@@ -178,9 +178,7 @@ A title URL is one path segment. The segment is percent-decoded to the compariso
 
 When `month` is absent or empty, the month is the month that contains today in `Asia/Tokyo`. The value is `YYYY-MM`. The year is four digits and the month is 01 through 12, with the leading zero required. Anything else is 400 `invalid_month`. The body is `text/plain; charset=utf-8` and `Cache-Control` is `no-store`. A 400 is not a calendar. `page` is ignored whatever its value is. An invalid `month` is 400 even when `page` is also present. A request whose `month` is the current Tokyo month is 200 and does not redirect. The dates match `GET /`.
 
-The document title has the shape `2026年11月 - weblog.yamanoku.net`. The year and month are the month of that response. The `h1` stays `weblog.yamanoku.net`. Under it, the month heading has the shape `2026年11月`.
-
-Month movement is a `nav` whose accessible name is `月`. The texts are `前の月` and `次の月`. When the target month is the current Tokyo month, the href is `/`. Otherwise it is `/?month=YYYY-MM`.
+The document title has the shape `2026年11月 - weblog.yamanoku.net`. The year and month are the month of that response. The `h1` stays `weblog.yamanoku.net`. Under it, one `nav` whose accessible name is `月` contains the previous-month link, the month heading (`2026年11月` shape), and the next-month link, in that DOM order. The heading is centered between the links, and each link stays at its respective outer side. The texts are `前の月` and `次の月`. When the target month is the current Tokyo month, the href is `/`. Otherwise it is `/?month=YYYY-MM`.
 
 The dates are a table. The week starts on Sunday. The headers are `日`, `月`, `火`, `水`, `木`, `金`, and `土`. A cell outside the month is empty and is not a link. The visible text of a day is the day of the month without a leading zero. A day that is not a link is a `time` whose `datetime` is `YYYY-MM-DD`. A linked day is an `a` to that diary's view path. The link's accessible name has the shape `2026年11月26日`. Today's cell has `aria-current="date"`. That cell's `td` uses `border: 4px solid var(--color-neutral-solid-gray-700)`.
 
