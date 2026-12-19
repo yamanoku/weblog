@@ -69,7 +69,7 @@ html[lang="ja"] body {
 
 .site-brand svg {
   flex-shrink: 0;
-  fill: currentcolor;
+  fill: #36465d;
 }
 
 .site-search {
