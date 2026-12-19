@@ -58,6 +58,10 @@
     />
   </article>
 {:else}
+  <Breadcrumb items={[
+    { href: "/", label: "トップ" },
+    { href: `/${encodeURIComponent(requestedTitle)}`, label: requestedTitle, current: true },
+  ]} />
   <article class="entry-article">
     <div class="entry-heading">
       <div class="dads-heading" data-size="32">

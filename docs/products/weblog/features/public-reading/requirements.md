@@ -514,13 +514,13 @@ Scenario: When a title has no public entry and has a public inbound edge, the ho
 
 - Given: No public entry has the title. A public entry has an inbound edge to that title. A draft with that title may exist.
 - When: An unauthenticated client requests that title path.
-- Then: The response is 200. It includes the title and the current titles of the public sources. It does not include a draft body. It does not create an entry.
+- Then: The response is 200. It includes a breadcrumb from `トップ` to the requested title, with the requested title marked as the current page. It includes the title and the current titles of the public sources. It does not include a draft body. It does not create an entry.
 
 Scenario: When a title has no public entry and no public inbound edge, the host returns an empty page
 
 - Given: No public entry has the title. No public inbound edge points at the title.
 - When: An unauthenticated client requests that title path.
-- Then: The response is 200 HTML and shows the title. It has no source list, includes no draft body, and creates no entry.
+- Then: The response is 200 HTML and includes a breadcrumb from `トップ` to the requested title, with the requested title marked as the current page. It shows the title. It has no source list, includes no draft body, and creates no entry.
 
 Scenario: The owner can start an entry from a missing title
 

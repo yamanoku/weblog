@@ -261,6 +261,10 @@ test("the sample catalog opens a missing title from morning-note", () => {
   assert.deepEqual(catalogEmptyPageLinks("nobody-wrote-this"), []);
   const loader = readFileSync(join(rootDir, "pages/[title].server.ts"), "utf8");
   assert.match(loader, /return emptyTitlePage\(c, title, owner, related\)/);
+  const page = readFileSync(join(rootDir, "pages/[title].svelte"), "utf8");
+  assert.match(page, /label: "トップ"/);
+  assert.match(page, /label: requestedTitle, current: true/);
+  assert.match(page, /encodeURIComponent\(requestedTitle\)/);
   assert.equal(loader.includes("missingTitleResponse"), false);
 });
 
