@@ -23,7 +23,7 @@
 {#if thread}
   <Breadcrumb items={[
     { href: "/", label: "トップ" },
-    { href: `/e/${thread[0]?.id ?? ""}`, label: "permalink", current: true },
+    { href: `/e/${thread[0]?.id ?? ""}`, label: `weblog.yamanoku.net/e/${thread[0]?.id ?? ""}`, current: true },
   ]} />
   {#if owner && refused === "empty_body"}
     <p class="dads-textarea__error-text" role="alert">本文が空です</p>
@@ -70,7 +70,7 @@
 {:else if entry}
   <Breadcrumb items={[
     { href: "/", label: "トップ" },
-    { href: `/e/${entry.id}`, label: entry.title || "permalink", current: true },
+    { href: `/e/${entry.id}`, label: entry.kind === "note" ? `weblog.yamanoku.net/e/${entry.id}` : entry.title || "permalink", current: true },
   ]} />
   {#if draft}
     <p>下書き</p>
