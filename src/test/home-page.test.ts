@@ -213,7 +213,7 @@ test("the home page is a month table and a dated diary lists the same day", () =
   assert.match(title, /<SameDay links=\{sameDay\} \/>/);
   assert.match(canonical, /<SameDay links=\{sameDay\} \/>/);
   const section = readFileSync(join(rootDir, "ui/same-day.svelte"), "utf8");
-  assert.match(section, /当日書いたコンテンツ/);
+  assert.match(section, /この日に生まれたページ/);
 });
 
 test("stored rows use the Tokyo bounds for the calendar and the same-day list", async () => {

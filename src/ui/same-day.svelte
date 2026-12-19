@@ -6,7 +6,7 @@
 
 {#if links.length > 0}
   <section class="same-day">
-    <h2>当日書いたコンテンツ</h2>
+    <h2>この日に生まれたページ</h2>
     <ul>
       {#each links as link (link.id)}
         <li><a class="dads-link" href={link.href}>{link.text}</a></li>
