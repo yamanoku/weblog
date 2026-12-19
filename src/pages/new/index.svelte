@@ -126,7 +126,7 @@
   { href: "/new", label: "新規", current: true },
 ]} />
 
-<p><Link class="dads-button" data-size="md" data-type="outline" href="/edit">編集</Link></p>
+<p><Link class="dads-button" data-size="lg" data-type="outline" href="/edit">編集</Link></p>
 
 <div class="create-tabs" onbeforematch={onBeforeMatch}>
   <div class="create-tabs__list" focusgroup="tablist nomemory" aria-label="Create">

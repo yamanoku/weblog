@@ -12,5 +12,17 @@
   { href: "/login", label: "ログイン", current: true },
 ]} />
 
-<p><Link class="dads-button" data-size="md" data-type="solid-fill" href="/new">新規</Link></p>
-<p><Link class="dads-button" data-size="md" data-type="outline" href="/edit">編集</Link></p>
+<h2 class="dads-heading" data-size="32">ページ作成・編集</h2>
+
+<nav class="login-nav">
+  <Link class="dads-button" data-size="lg" data-type="outline" href="/new">新規</Link>
+  <Link class="dads-button" data-size="lg" data-type="outline" href="/edit">編集</Link>
+</nav>
+
+<style>
+  .login-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+</style>
