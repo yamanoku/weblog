@@ -23,6 +23,7 @@
   .same-day ul {
     margin: 0;
     padding-inline-start: 1.25rem;
+    line-height: 1.7;
   }
 
   .same-day li {
