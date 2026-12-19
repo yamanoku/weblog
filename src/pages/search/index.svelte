@@ -23,13 +23,12 @@
   { href: "/search", label: "検索", current: true },
 ]} />
 
-<div class="dads-heading" data-size="32">
+<div class="dads-heading search-heading" data-size="32">
   <h1 class="dads-heading__heading">検索</h1>
+  {#if term}
+    <p class="query">- {term}</p>
+  {/if}
 </div>
-
-{#if term}
-  <p>{term}</p>
-{/if}
 
 {#if empty}
   <p>一致するタイトルはありません</p>
@@ -53,3 +52,19 @@
     {#if nextHref}<Link class="dads-link" href={nextHref}>次の結果</Link>{/if}
   </nav>
 {/if}
+
+
+<style>
+  .search-heading {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: .5rem;
+  }
+  .query {
+    margin-block: 0;
+    color: var(--color-neutral-solid-gray-600);
+    font-weight: 400;
+    font-size: 1.25rem;
+  }
+</style>

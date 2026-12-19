@@ -347,7 +347,7 @@ iframe.twitter-embed {
   min-inline-size: 0;
   overflow-wrap: anywhere;
   color: var(--color-neutral-solid-gray-900);
-  font-size: 1rem;
+  font-size: 1.125rem;
   line-height: 1.7;
   letter-spacing: 0.02em;
 }
@@ -435,7 +435,20 @@ iframe.twitter-embed {
 }
 
 .entry-body ul {
-  padding-left: 2rem;
+  margin-top: 0;
+  margin-bottom: 0;
+  padding-left: calc(32 / 16 * 1rem);
+  list-style-type: revert;
+}
+
+.entry-body ul > li {
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+.entry-body ul ul {
+  margin-top: 0;
+  margin-bottom: 0;
 }
 
 .entry-body blockquote {

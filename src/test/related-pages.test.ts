@@ -284,7 +284,7 @@ test("the sample catalog links articles to each other and the entry pages render
   assert.match(title, /<RelatedPages links=\{related\} \/>/);
   assert.match(canonical, /<RelatedPages links=\{related\} \/>/);
   assert.match(section, /関連ページ/);
-  assert.match(section, /<ul>/);
+  assert.match(section, /<ul class="dads-list" data-spacing="8">/);
   const home = readFileSync(join(rootDir, "pages/index.svelte"), "utf8");
   assert.equal(home.includes("関連ページ"), false);
 });

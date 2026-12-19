@@ -7,7 +7,7 @@
 {#if links.length > 0}
   <section class="same-day">
     <h2>この日に生まれたページ</h2>
-    <ul>
+    <ul class="dads-list" data-spacing="8">
       {#each links as link (link.id)}
         <li><a class="dads-link" href={link.href}>{link.text}</a></li>
       {/each}
@@ -18,12 +18,6 @@
 <style>
   .same-day h2 {
     margin-block: 1.5rem 0.5rem;
-  }
-
-  .same-day ul {
-    margin: 0;
-    padding-inline-start: 1.25rem;
-    line-height: 1.7;
   }
 
   .same-day li {
