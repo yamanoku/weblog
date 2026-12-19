@@ -34,6 +34,15 @@ test("feed cursors require one paired timestamp and id", () => {
   assert.equal(parseFeedCursor(entry.updatedAt, entry.id, entry.updatedAt, entry.id), undefined);
 });
 
+test("each feed card is one link containing its content, including bookmark URL text", () => {
+  const page = readFileSync(new URL("../pages/feed.svelte", import.meta.url), "utf8");
+  assert.ok(page.includes('<Link class="feed-card__link" href={card.href}>'));
+  assert.doesNotMatch(page, /feed-meta|kindLabels/);
+  assert.ok(page.includes("<h2>{card.title}</h2>"));
+  assert.ok(page.includes("{#if card.bookmarkUrl}<p>{card.bookmarkUrl}</p>"));
+  assert.doesNotMatch(page, /<a class="dads-link" href=\{card\.bookmarkUrl\}>/);
+});
+
 test("the feed breadcrumb links back to the home page", () => {
   const page = readFileSync(new URL("../pages/feed.svelte", import.meta.url), "utf8");
   assert.match(page, /import Breadcrumb from "\.\.\/ui\/breadcrumb\.svelte"/);

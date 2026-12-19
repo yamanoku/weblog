@@ -430,7 +430,7 @@ Scenario: The HTML feed shows at most ten cards ordered by update time
 
 - Given: At least eleven public deliverable entries exist, along with a public page and a reply.
 - When: An unauthenticated reader opens `GET /feed`.
-- Then: The 200 HTML response shows only the first ten deliverable entries as cards, ordered by `updated_at` descending and then id descending. It omits public pages, replies, and drafts. Each card shows a link to the entry, its kind, update time, and an excerpt of at most 100 body characters. When more entries remain, it includes a link to the next page. The first page has no previous-page link.
+- Then: The 200 HTML response shows only the first ten deliverable entries as cards, ordered by `updated_at` descending and then id descending. It omits public pages, replies, and drafts. Each card is a single link to its entry and contains its title and an excerpt of at most 100 body characters. A bookmark card shows its saved external URL as text, not as a second link. Hovering a card changes its border to the active key color. When more entries remain, it includes a link to the next page. The first page has no previous-page link.
 
 Scenario: The HTML feed uses a cursor to show the next ten entries
 

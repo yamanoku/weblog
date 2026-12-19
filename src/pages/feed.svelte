@@ -1,8 +1,6 @@
 <script lang="ts">
   import { Link } from "@void/svelte";
   import Breadcrumb from "../ui/breadcrumb.svelte";
-  const kindLabels: Record<string, string> = { article: "記事", diary: "日記", note: "ミニブログ", bookmark: "ブックマーク" };
-
   let {
     documentTitle = "フィード - weblog.yamanoku.net",
     cards = [],
@@ -26,10 +24,11 @@
     {#each cards as card (card.id)}
       <li>
         <article class="feed-card">
-          <p class="feed-meta"><span>{kindLabels[card.kind] ?? card.kind}</span> · <time datetime={card.updatedAt}>{card.updatedAt}</time></p>
-          <h2><Link class="dads-link" href={card.href}>{card.title}</Link></h2>
-          {#if card.bookmarkUrl}<p><a class="dads-link" href={card.bookmarkUrl}>{card.bookmarkUrl}</a></p>{/if}
-          {#if card.excerpt}<p>{card.excerpt}</p>{/if}
+          <Link class="feed-card__link" href={card.href}>
+            <h2>{card.title}</h2>
+            {#if card.bookmarkUrl}<p>{card.bookmarkUrl}</p>{/if}
+            {#if card.excerpt}<p>{card.excerpt}</p>{/if}
+          </Link>
         </article>
       </li>
     {/each}
@@ -46,8 +45,11 @@
 <style>
   .feed-list { list-style: none; margin: 0; padding: 0; }
   .feed-pagination { display: flex; justify-content: space-between; }
-  .feed-card { border: 1px solid var(--color-neutral-solid-gray-200); border-radius: .5rem; padding: 1rem; margin-block: 1rem; word-break: break-word; }
+  .feed-card { border: 2px solid var(--color-neutral-solid-gray-200); border-radius: .5rem; margin-block: 1rem; word-break: break-word; }
+  .feed-card:has(:global(.feed-card__link:hover)) { border-color: var(--color-key-900); }
+  :global(.feed-card__link) { display: block; padding: 1.5rem; border-radius: inherit; color: inherit; text-decoration: none; }
+  :global(.feed-card__link:hover *) { text-decoration: underline; }
+  :global(.feed-card__link:focus-visible) { outline: .2rem solid var(--color-primitive-blue-600); outline-offset: .2rem; }
   .feed-card h2 { margin-block: .25rem .75rem; font-size: 1.25rem; }
-  .feed-meta { margin: 0; color: var(--color-neutral-solid-gray-600); font-size: .875rem; }
   .feed-card p:last-child { margin-block-end: 0; }
 </style>
