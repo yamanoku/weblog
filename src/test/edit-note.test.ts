@@ -185,11 +185,15 @@ test("the home page omits the note field and the edit screen keeps the list", ()
   const page = readFileSync(join(rootDir, "pages/edit/index.svelte"), "utf8");
   assert.equal(page.includes("Post a note"), false);
   assert.equal(page.includes("noteBody"), false);
-  assert.match(page, /heading="Notes"/);
-  assert.match(page, /deleteAction="\?deleteNote"/);
-  assert.match(page, /deleteName="noteId"/);
-  assert.match(page, /path=\{\(id\) => "\/e\/" \+ id\}/);
-  assert.equal(page.includes('"/edit/" + note.id'), false);
+  assert.match(page, /href: "\/edit\/notes", label: "Notes"/);
+  const category = readFileSync(join(rootDir, "ui/edit-category.svelte"), "utf8");
+  assert.match(category, /deleteAction: "\?deleteNote"/);
+  assert.match(category, /deleteName: "noteId"/);
+  assert.match(category, /category === "notes" \? `\/e\/\$\{id\}`/);
+  assert.match(
+    readFileSync(join(rootDir, "pages/edit/notes.server.ts"), "utf8"),
+    /listNotesForEdit/,
+  );
   const jump = readFileSync(join(rootDir, "ui/edit-jump.svelte"), "utf8");
   assert.match(jump, /<select\b/);
   assert.match(jump, />移動<\/button>/);
@@ -216,7 +220,10 @@ test("the home page omits the note field and the edit screen keeps the list", ()
   assert.match(server, /noteImageFromField\(/);
   assert.match(server, /noteImageAlt\(/);
   assert.match(server, /store_unavailable/);
-  assert.match(server, /listNotesForEdit\(/);
+  assert.match(
+    readFileSync(join(rootDir, "pages/edit/notes.server.ts"), "utf8"),
+    /listNotesForEdit\(/,
+  );
   assert.match(server, /deleteNoteFromEdit\(/);
   assert.match(server, /deleteNote:/);
   assert.match(server, /ValidationError\(\{\s*noteBody:\s*result\.error\s*\}\)/);

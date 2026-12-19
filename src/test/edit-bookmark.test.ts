@@ -379,10 +379,14 @@ test("the edit screen posts a bookmark form and opens bookmark edit", () => {
   assert.match(page, /until-found/);
   const list = readFileSync(join(rootDir, "pages/edit/index.svelte"), "utf8");
   assert.equal(list.includes("useForm"), false);
-  assert.match(list, /heading="Bookmarks"/);
-  assert.match(list, /deleteAction="\?deleteBookmark"/);
-  assert.match(list, /deleteName="bookmarkId"/);
-  assert.match(list, /path=\{\(id\) => "\/edit\/" \+ id\}/);
+  assert.match(list, /href: "\/edit\/bookmarks", label: "Bookmarks"/);
+  const category = readFileSync(join(rootDir, "ui/edit-category.svelte"), "utf8");
+  assert.match(category, /deleteAction: "\?deleteBookmark"/);
+  assert.match(category, /deleteName: "bookmarkId"/);
+  assert.match(
+    readFileSync(join(rootDir, "pages/edit/bookmarks.server.ts"), "utf8"),
+    /listBookmarksForEdit/,
+  );
   const jump = readFileSync(join(rootDir, "ui/edit-jump.svelte"), "utf8");
   assert.match(jump, /<select\b/);
   assert.match(jump, />移動<\/button>/);
@@ -391,7 +395,10 @@ test("the edit screen posts a bookmark form and opens bookmark edit", () => {
   assert.match(server, /submitBookmarkFromEdit\(/);
   assert.match(server, /visibility:\s*postedText\(\s*posted\.visibility\s*\)/);
   assert.match(server, /savedEntryHref\(result\)/);
-  assert.match(server, /listBookmarksForEdit\(/);
+  assert.match(
+    readFileSync(join(rootDir, "pages/edit/bookmarks.server.ts"), "utf8"),
+    /listBookmarksForEdit\(/,
+  );
   assert.match(server, /deleteBookmarkFromEdit\(/);
   assert.match(server, /bookmark:/);
   assert.match(server, /deleteBookmark:/);

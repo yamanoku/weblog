@@ -221,19 +221,16 @@ test("the create form posts the markdown body to the article submit", () => {
   assert.match(page, /visibility:\s*"public"/);
   assert.match(page, /visibility:\s*articleForm\.data\.visibility/);
   assert.match(page, /visibility:\s*bookmarkForm\.data\.visibility/);
-  assert.match(server, /listArticlesForEdit\(/);
+  assert.equal(server.includes("listArticlesForEdit("), false);
   const list = readRoot("pages/edit/index.svelte");
   assert.equal(list.includes("useForm"), false);
-  assert.match(list, /heading="Entries"/);
-  assert.match(list, /deleteAction="\?deleteDiary"/);
-  assert.match(list, /deleteName="diaryId"/);
-  assert.match(list, /deleteAction="\?deleteArticle"/);
-  assert.match(list, /deleteName="articleId"/);
-  assert.match(list, /entry\.visibility/);
-  assert.match(list, /path=\{\(id\) => "\/edit\/" \+ id\}/);
+  for (const category of ["diaries", "entries", "bookmarks", "notes"]) {
+    assert.match(list, new RegExp(`/edit/${category}`));
+    assert.match(readRoot(`pages/edit/${category}.server.ts`), /list.*ForEdit/);
+  }
   assert.match(
-    list,
-    /heading="Diaries"[\s\S]*heading="Entries"[\s\S]*heading="Bookmarks"[\s\S]*heading="Notes"/,
+    readRoot("ui/edit-category.svelte"),
+    /path=\{\(id: string\) => category === "notes" \? `\/e\/\$\{id\}` : `\/edit\/\$\{id\}`\}/,
   );
   const jump = readRoot("ui/edit-jump.svelte");
   assert.match(jump, /<h2\b[^>]*>/);

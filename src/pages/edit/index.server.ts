@@ -8,23 +8,16 @@ import { noteBodyField, noteDeleteId, replyToField } from "../../domain/edit-not
 import { entryImagesFromField } from "../../domain/entry-image.ts";
 import { noteImageAlt, noteImageFromField } from "../../domain/note-image.ts";
 import { noteImageObjects } from "../../store/note-image-object.ts";
-import {
-  deleteBookmarkFromEdit,
-  listBookmarksForEdit,
-  submitBookmarkFromEdit,
-} from "../../store/edit-bookmark.ts";
+import { deleteBookmarkFromEdit, submitBookmarkFromEdit } from "../../store/edit-bookmark.ts";
 import {
   editArticleDatabase,
   deleteArticleFromEdit,
   deleteDiaryFromEdit,
-  listArticlesForEdit,
-  listDiariesForEdit,
   submitArticleFromEdit,
   submitDiaryFromEdit,
 } from "../../store/edit-article.ts";
 import {
   deleteNoteFromEdit,
-  listNotesForEdit,
   submitNoteFromEdit,
   submitReplyFromEdit,
 } from "../../store/edit-note.ts";
@@ -57,14 +50,7 @@ function imageFailure(error: string): never {
   throw new ValidationError({ entryImages: error });
 }
 
-export const loader = defineHandler(async () => {
-  return {
-    diaries: await listDiariesForEdit(editArticleDatabase()),
-    articles: await listArticlesForEdit(editArticleDatabase()),
-    notes: await listNotesForEdit(editArticleDatabase()),
-    bookmarks: await listBookmarksForEdit(editArticleDatabase()),
-  };
-});
+export const loader = defineHandler(async () => ({}));
 
 export const actions = {
   default: defineHandler(async (c) => {
