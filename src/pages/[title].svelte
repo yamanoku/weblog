@@ -2,6 +2,7 @@
   import { Link } from "@void/svelte";
   import { markdownToHtml } from "../domain/markdown-html.ts";
   import { entryClass } from "../domain/entry-kind-class.ts";
+  import { isDatedDiaryTitle } from "../domain/home-calendar.ts";
   import { missingTitleCreateHref, publicArticleHref } from "../domain/public-article.ts";
   import ArticleShare from "../ui/article-share.svelte";
   import Breadcrumb from "../ui/breadcrumb.svelte";
@@ -48,7 +49,11 @@
     {/if}
     <SameDay links={sameDay} />
     <RelatedPages links={related} />
-    <EntryShare title={entry.title || "weblog.yamanoku.net"} url={`https://weblog.yamanoku.net/e/${entry.id}`} />
+    <EntryShare
+      title={entry.title || "weblog.yamanoku.net"}
+      url={`https://weblog.yamanoku.net/e/${entry.id}`}
+      calendarHref={isDatedDiaryTitle(entry) ? `/?month=${entry.title.slice(0, 7)}` : null}
+    />
   </article>
 {:else}
   <article class="entry-article">

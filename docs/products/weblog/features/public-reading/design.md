@@ -394,6 +394,8 @@ The owner could open a draft at its view path. A cache that varies on the cookie
 
 The existing article-share component continues to emit article Open Graph and Twitter metadata. A separate client component renders the visible sharing section so metadata behavior stays independent from the reader's action. Public entry page components pass the displayed title and canonical URL; the component is placed after entry content and is not rendered for the home or an empty title page.
 
+For a diary with a real date title, the start of the same section also contains a `カレンダーを見る` link to `/?month=YYYY-MM`, using the year and month from the title. It is omitted for invalid date titles and entries of other kinds. The link uses the existing month query format and opens the calendar with GET.
+
 On activation, the component calls `navigator.share({ title, url })` when available. It does not pass body text. A rejected share caused by `AbortError` is treated as user cancellation and does not produce an error message. If Web Share is unavailable, it calls `navigator.clipboard.writeText(url)` and reports success or failure in a `role="status"` live region. Clipboard errors are reported rather than attempting deprecated copy mechanisms. All actions remain behind a native button and do not navigate.
 
 No server state, persistence, or external service is added. Canonical URLs come from existing route data: the entry's canonical `/e/{id}` URL for named entries and the existing canonical URL representation for each note in a thread.

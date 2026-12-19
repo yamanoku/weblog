@@ -90,4 +90,10 @@ test("the page component exposes the section, button, and live status", async ()
   assert.match(source, /<section class="entry-share"/);
   assert.match(source, /type="button" onclick=\{shareEntry\}/);
   assert.match(source, /role="status" aria-live="polite"/);
+  assert.match(source, /\{#if calendarHref\}[\s\S]*href=\{calendarHref\}[\s\S]*<h2/);
+  const titlePage = await readFile(join(process.cwd(), "src/pages/[title].svelte"), "utf8");
+  assert.match(
+    titlePage,
+    /calendarHref=\{isDatedDiaryTitle\(entry\) \? `\/\?month=\$\{entry\.title\.slice\(0, 7\)\}` : null\}/,
+  );
 });
