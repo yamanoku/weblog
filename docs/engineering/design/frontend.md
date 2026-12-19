@@ -41,7 +41,7 @@ This app's packages are:
 
 The edit screen imports `@microsoft/focusgroup-polyfill` in the browser only when `focusgroup` is missing. That polyfill is the keyboard behavior for the article and bookmark create tabs. The domain does not import it.
 
-The domain does not import `void`, Svelte, or `@void/svelte`. Page files do not import `void/db`. Visible controls follow the Digital Agency Design System HTML snippets (MIT, [design-system-example-components-html](https://github.com/digital-go-jp/design-system-example-components-html)). The layout imports those stylesheets from `src/styles/dads/`, then `src/styles/site.css` for the page column. The typeface is Noto Sans JP, loaded from Google Fonts, with `sans-serif` when that request fails. The snippets are not an npm dependency.
+The domain does not import `void`, Svelte, or `@void/svelte`. Page files do not import `void/db`. Visible controls follow the Digital Agency Design System HTML snippets (MIT, [design-system-example-components-html](https://github.com/digital-go-jp/design-system-example-components-html)). The layout imports those stylesheets from `src/styles/dads/`, then `src/styles/site.css` for the page column. The layout imports the 400 and 700 weight CSS from the `gen-interface-jp` npm package; Vite bundles its relative WOFF2 subsets with the application. The shared sans-serif font variable uses `Gen Interface JP`, so all page content and controls inherit it. Monospace text remains on the existing monospace stack. If the bundled font cannot load, the browser uses `sans-serif`. The snippets are not an npm dependency.
 
 ## Architecture and sequence diagrams
 

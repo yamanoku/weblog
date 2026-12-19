@@ -41,7 +41,7 @@
 
 編集画面は、ブラウザに `focusgroup` が無いときだけ `@microsoft/focusgroup-polyfill` を読む。記事とブックマークの作成タブのキー操作に使う。ドメインはこれを import しない。
 
-ドメインは `void` を import しない。ドメインは Svelte を import しない。ドメインは `@void/svelte` を import しない。ページのファイルは `void/db` を import しない。見える部品は、デジタル庁デザインシステムの HTML スニペット（MIT、[design-system-example-components-html](https://github.com/digital-go-jp/design-system-example-components-html)）に合わせる。レイアウトは `src/styles/dads/` のスタイルシートを読み、ページの幅は `src/styles/site.css` で足す。書体は Noto Sans JP で、Google Fonts から読む。読めないときは `sans-serif` になる。スニペットは npm の依存にしない。
+ドメインは `void` を import しない。ドメインは Svelte を import しない。ドメインは `@void/svelte` を import しない。ページのファイルは `void/db` を import しない。見える部品は、デジタル庁デザインシステムの HTML スニペット（MIT、[design-system-example-components-html](https://github.com/digital-go-jp/design-system-example-components-html)）に合わせる。レイアウトは `src/styles/dads/` のスタイルシートを読み、ページの幅は `src/styles/site.css` で足す。レイアウトは npm パッケージ `gen-interface-jp` の 400 と 700 の CSS を import し、相対 URL の WOFF2 サブセットを Vite がアプリに同梱する。共通の sans-serif 書体変数を `Gen Interface JP` にするため、全ページの本文と部品がこの書体を継承する。等幅テキストは既存の monospace スタックを維持する。フォントを読み込めない場合は、ブラウザが `sans-serif` を使う。スニペットは npm の依存にしない。
 
 ## アーキテクチャ・シーケンス図
 

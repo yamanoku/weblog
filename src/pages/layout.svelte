@@ -19,6 +19,8 @@
   import "../styles/dads/table.css";
   import "../styles/dads/search-box.css";
   import "../styles/site.css";
+  import "gen-interface-jp/400.css";
+  import "gen-interface-jp/700.css";
   import TitleSearch from "../ui/title-search.svelte";
 
   let { children } = $props();
@@ -74,14 +76,6 @@
 </script>
 
 <svelte:head>
-  <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin="anonymous" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
-  <link
-    href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&family=Noto+Sans+Mono:wght@400;700&display=swap"
-    rel="stylesheet"
-    crossorigin="anonymous"
-    referrerpolicy="no-referrer"
-  />
   <link rel="manifest" href="/manifest.webmanifest" />
 </svelte:head>
 
