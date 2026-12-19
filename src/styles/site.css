@@ -58,11 +58,6 @@ html[lang="ja"] body {
   min-inline-size: 75%;
 }
 
-article {
-  border-bottom: 1px dotted var(--color-neutral-solid-gray-200);
-  padding-block-end: 1.75rem;
-}
-
 .site-brand {
   display: flex;
   align-items: center;
@@ -386,11 +381,10 @@ iframe.twitter-embed {
 }
 
 .entry-share {
-  display: grid;
-  justify-items: start;
+  display: flex;
+  align-items: center;
   gap: 0.75rem;
   padding-block-start: 1.5rem;
-  border-block-start: 1px solid var(--color-neutral-solid-gray-200);
 }
 
 .entry-share h2,
