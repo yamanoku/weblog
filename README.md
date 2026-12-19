@@ -1,5 +1,6 @@
-# weblog.yamanoku.net
+# [weblog.yamanoku.net](https://weblog.yamanoku.net)
 
-[日本語](README.ja.md)
+Specifications start at [docs/README.md](docs/README.md).
 
-Work in progress. Specifications start at [docs/README.md](docs/README.md).
+- [日本語](README.ja.md)
+
