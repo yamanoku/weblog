@@ -388,8 +388,11 @@ iframe.twitter-embed {
   padding-block-start: 1.5rem;
 }
 
-.entry-share > a {
+.entry-share-links {
+  display: flex;
   flex-basis: 100%;
+  flex-wrap: wrap;
+  gap: 0.75rem;
 }
 
 .entry-share h2,

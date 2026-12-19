@@ -6,7 +6,7 @@ import {
   isReservedTitle,
   publicEntryByTitle,
 } from "../domain/catalog.ts";
-import { isDatedDiaryTitle } from "../domain/home-calendar.ts";
+import { adjacentDateTitle, isDatedDiaryTitle } from "../domain/home-calendar.ts";
 import { articleShare } from "../domain/article-share.ts";
 import { publicAbsoluteHref, publicDocumentTitle } from "../domain/public-article.ts";
 import { defineHandler } from "void";
@@ -23,6 +23,19 @@ import {
 } from "../store/entries.ts";
 import { listEmptyPageSources, listRelatedPages } from "../store/related-pages.ts";
 import { readsDevCatalog } from "../store/read-source.ts";
+
+async function adjacentDiaryHref(
+  title: string,
+  delta: -1 | 1,
+  lookup: (
+    date: string,
+  ) => { kind: string; title: string } | null | Promise<{ kind: string; title: string } | null>,
+): Promise<string | null> {
+  const date = adjacentDateTitle(title, delta);
+  if (!date) return null;
+  const entry = await lookup(date);
+  return entry?.kind === "diary" && entry.title === date ? `/${date}` : null;
+}
 
 function editableKind(kind: string | undefined): boolean {
   return kind === "article" || kind === "diary" || kind === "bookmark" || kind === "page";
@@ -92,6 +105,12 @@ export const loader = defineHandler(async (c) => {
       headTitle: publicDocumentTitle(entry),
       requestedTitle: "",
       sameDay: isDatedDiaryTitle(entry) ? catalogSameDayLinks(entry.title) : [],
+      adjacentDiaries: isDatedDiaryTitle(entry)
+        ? {
+            previous: await adjacentDiaryHref(entry.title, -1, publicEntryByTitle),
+            next: await adjacentDiaryHref(entry.title, 1, publicEntryByTitle),
+          }
+        : { previous: null, next: null },
       related: catalogRelatedPages(entry),
       share: articleShare(entry, null),
     };
@@ -128,6 +147,16 @@ export const loader = defineHandler(async (c) => {
     sameDay: isDatedDiaryTitle(entry)
       ? await listSameDayLinks(editArticleDatabase(), entry.title)
       : [],
+    adjacentDiaries: isDatedDiaryTitle(entry)
+      ? {
+          previous: await adjacentDiaryHref(entry.title, -1, (date) =>
+            readPublicEntryByPath(editArticleDatabase(), date),
+          ),
+          next: await adjacentDiaryHref(entry.title, 1, (date) =>
+            readPublicEntryByPath(editArticleDatabase(), date),
+          ),
+        }
+      : { previous: null, next: null },
     related: await listRelatedPages(editArticleDatabase(), entry),
     share: articleShare(
       entry,

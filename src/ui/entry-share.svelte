@@ -1,6 +1,12 @@
 <script lang="ts">
   import { shareEntry as performShare } from "../domain/entry-share.ts";
-  let { title, url, calendarHref = null }: { title: string; url: string; calendarHref?: string | null } = $props();
+  let {
+    title,
+    url,
+    calendarHref = null,
+    previousHref = null,
+    nextHref = null,
+  }: { title: string; url: string; calendarHref?: string | null; previousHref?: string | null; nextHref?: string | null } = $props();
   let message = $state("");
   let busy = $state(false);
 
@@ -21,8 +27,12 @@
 </script>
 
 <section class="entry-share" aria-labelledby="entry-share-heading">
-  {#if calendarHref}
-    <a class="dads-link" href={calendarHref}>カレンダーを見る</a>
+  {#if calendarHref || previousHref || nextHref}
+    <nav class="entry-share-links" aria-label="日付の移動">
+      {#if calendarHref}<a class="dads-link" href={calendarHref}>カレンダーを見る</a>{/if}
+      {#if previousHref}<a class="dads-link" href={previousHref}>前日</a>{/if}
+      {#if nextHref}<a class="dads-link" href={nextHref}>翌日</a>{/if}
+    </nav>
   {/if}
   <h2 id="entry-share-heading">このページを共有</h2>
   <button class="dads-button" data-size="md" data-type="outline" type="button" onclick={shareEntry}>

@@ -79,6 +79,18 @@ export function isDatedDiaryTitle(entry: { kind: string; title: string }): boole
   return entry.kind === "diary" && isRealDateTitle(entry.title);
 }
 
+export function adjacentDateTitle(title: string, delta: -1 | 1): string | null {
+  if (!isRealDateTitle(title)) return null;
+  const date = new Date(0);
+  date.setUTCHours(0, 0, 0, 0);
+  date.setUTCFullYear(
+    Number(title.slice(0, 4)),
+    Number(title.slice(5, 7)) - 1,
+    Number(title.slice(8, 10)) + delta,
+  );
+  return `${String(date.getUTCFullYear()).padStart(4, "0")}-${String(date.getUTCMonth() + 1).padStart(2, "0")}-${String(date.getUTCDate()).padStart(2, "0")}`;
+}
+
 export function monthTitleBounds(month: YearMonth): { start: string; end: string } {
   const next = shiftMonth(month, 1);
   return {

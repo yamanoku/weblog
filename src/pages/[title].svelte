@@ -11,7 +11,7 @@
   import RelatedPages from "../ui/related-pages.svelte";
   import SameDay from "../ui/same-day.svelte";
 
-  let { entry, owner = false, headTitle = "weblog.yamanoku.net", requestedTitle = "", sameDay = [], related = [], share = null } = $props();
+  let { entry, owner = false, headTitle = "weblog.yamanoku.net", requestedTitle = "", sameDay = [], related = [], share = null, adjacentDiaries = { previous: null, next: null } } = $props();
 </script>
 
 <svelte:head>
@@ -53,6 +53,8 @@
       title={entry.title || "weblog.yamanoku.net"}
       url={`https://weblog.yamanoku.net/e/${entry.id}`}
       calendarHref={isDatedDiaryTitle(entry) ? `/?month=${entry.title.slice(0, 7)}` : null}
+      previousHref={adjacentDiaries.previous}
+      nextHref={adjacentDiaries.next}
     />
   </article>
 {:else}

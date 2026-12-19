@@ -117,6 +117,18 @@ Scenario: A non-date title or a non-diary page has no month calendar link
 - When: An unauthenticated client opens its page.
 - Then: The share section has no month calendar link.
 
+Scenario: Show links for adjacent days that have public diaries
+
+- Given: A public diary has the title `2026-12-19`, and public diaries also exist for `2026-12-18` and `2026-12-20`.
+- When: An unauthenticated client opens the `2026-12-19` page.
+- Then: Next to `カレンダーを見る`, `前日` links to `/2026-12-18` and `翌日` links to `/2026-12-20`.
+
+Scenario: Hide an adjacent-day link when that date has no public diary
+
+- Given: A dated public diary has no public diary on its previous day or next day.
+- When: An unauthenticated client opens that diary page.
+- Then: The corresponding `前日` or `翌日` link is absent. A link is still shown on the side where a public diary exists.
+
 ### Share an article page
 
 As a reader, I want the public HTML of an article to name one image, so that a preview of that page can show it.

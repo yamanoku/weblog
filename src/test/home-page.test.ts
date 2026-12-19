@@ -6,6 +6,7 @@ import Database from "better-sqlite3";
 import { drizzle } from "drizzle-orm/better-sqlite3";
 import { test } from "vitest";
 import {
+  adjacentDateTitle,
   isRealDateTitle,
   monthDiaryHrefs,
   monthDocumentTitle,
@@ -50,6 +51,13 @@ function applyShippedMigrations() {
   }
   return sqlite;
 }
+
+test("adjacent date titles handle leap days and year boundaries", () => {
+  assert.equal(adjacentDateTitle("2026-12-31", 1), "2027-01-01");
+  assert.equal(adjacentDateTitle("2027-01-01", -1), "2026-12-31");
+  assert.equal(adjacentDateTitle("2024-03-01", -1), "2024-02-29");
+  assert.equal(adjacentDateTitle("2026-02-31", 1), null);
+});
 
 test("an absent month is the current Tokyo month, and a bad month is rejected", () => {
   assert.deepEqual(parseHomeMonth(undefined, today), { year: 2026, month: 11 });
