@@ -4,7 +4,9 @@ import { join } from "node:path";
 import { URL, fileURLToPath } from "node:url";
 import Database from "better-sqlite3";
 import { drizzle } from "drizzle-orm/better-sqlite3";
+import { render } from "svelte/server";
 import { test } from "vitest";
+import RelatedPages from "../ui/related-pages.svelte";
 import { catalogEmptyPageLinks, catalogRelatedPages } from "../domain/catalog.ts";
 import {
   emptyPageLinks,
@@ -288,7 +290,38 @@ test("the sample catalog links articles to each other and the entry pages render
   assert.match(title, /<RelatedPages links=\{related\} \/>/);
   assert.match(canonical, /<RelatedPages links=\{related\} \/>/);
   assert.match(section, /関連ページ/);
-  assert.match(section, /<ul class="dads-list" data-spacing="8">/);
+  assert.match(section, /<ul id="related-pages-list" class="dads-list" data-spacing="8">/);
+  assert.match(section, /until-found/);
+  assert.match(section, /残り\{restCount\}件を表示/);
+  assert.match(section, /aria-disabled=\{expanded \? "true" : undefined\}/);
+  assert.match(section, /onbeforematch/);
   const home = readFileSync(join(rootDir, "pages/index.svelte"), "utf8");
   assert.equal(home.includes("関連ページ"), false);
+});
+
+function relatedLink(index: number) {
+  return { id: `id-${index}`, href: `/Page-${index}`, text: `Page ${index}` };
+}
+
+test("related pages show at most 10 links until the rest button is present in the html", () => {
+  const ten = render(RelatedPages, {
+    props: { links: Array.from({ length: 10 }, (_, index) => relatedLink(index + 1)) },
+  });
+  assert.equal(ten.body.includes("関連ページ"), true);
+  assert.equal(ten.body.includes("hidden"), false);
+  assert.equal(ten.body.includes("件を表示"), false);
+  assert.equal((ten.body.match(/dads-link/g) ?? []).length, 10);
+
+  const twelve = render(RelatedPages, {
+    props: { links: Array.from({ length: 12 }, (_, index) => relatedLink(index + 1)) },
+  });
+  assert.equal((twelve.body.match(/href="\/Page-/g) ?? []).length, 12);
+  assert.equal((twelve.body.match(/hidden="until-found"/g) ?? []).length, 2);
+  assert.match(twelve.body, /残り2件を表示/);
+  assert.match(twelve.body, /aria-expanded="false"/);
+  assert.match(twelve.body, /aria-controls="related-pages-list"/);
+  assert.equal(twelve.body.includes("aria-disabled"), false);
+  const eleventh = twelve.body.indexOf('href="/Page-11"');
+  const button = twelve.body.indexOf("残り2件を表示");
+  assert.equal(eleventh < button, true);
 });

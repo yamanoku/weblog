@@ -271,7 +271,9 @@ A public note's GET `/e/{id}` lists the thread. The thread root is that note's `
 
 ### Related pages
 
-The view path, the canonical URL, and the owner's canonical URL of a draft render the related-pages list from [Public reading](requirements.md) after the body. A path `/e/` plus one UUID resolves to that public entry, and the label is not a title. A dated diary renders it after the same-day list. The heading is an `h2` whose text is `関連ページ`. The entries are a `ul`. Each item is one `a` with class `dads-link`. The list is absent when it would be empty. `GET /` and the feeds do not render it.
+The view path, the canonical URL, and the owner's canonical URL of a draft render the related-pages list from [Public reading](requirements.md) after the body. A path `/e/` plus one UUID resolves to that public entry, and the label is not a title. A dated diary renders it after the same-day list. The heading is an `h2` whose text is `関連ページ`. The entries are one `ul`. Each item is one `a` with class `dads-link`. The list is absent when it would be empty. `GET /` and the feeds do not render it.
+
+When the count is 11 or more, each `li` from the 11th onward has `hidden="until-found"`. The host does not hide those items with `display: none`, so find-in-page can still match them and a match can remove the attribute. The button follows the `ul`. It is `type="button"`. Its classes are `dads-button` and `related-pages__more`. It uses `data-size="sm"` and `data-type="outline"`. Its text is `残りN件を表示`. `aria-expanded` is `false` before the reveal and `true` after it. `aria-controls` points at the `ul` id `related-pages-list`. After the reveal the button is not `disabled`; it is `aria-disabled="true"`, so focus is not lost. A click and a `beforematch` event remove `hidden` from every item from the 11th onward, not only the matched item. When `onbeforematch` is absent from `HTMLElement.prototype`, the page script removes `hidden` after the first paint and does not render the button. A browser that does not implement `hidden="until-found"` cannot keep the 10-item cap. When the page script does not run, the button remains. In a browser that implements the attribute, find-in-page can still reveal a hidden link.
 
 The host derives the titles from the stored Markdown with the page-link rules in that requirement. It does not write `edges` on this read, and it does not rewrite the stored body. Outbound titles use `WHERE title IN (...)`, chunked at 80 bound parameters. When no public row has that current title, the host reads `past_titles` for that string and keeps the public entry with the latest `recorded_at`. A tie drops the title. Inbound candidates are public rows other than the subject whose body contains `](/{path})`, `](/{path}#`, or `[{title}](/`. `{path}` is the title with spaces written as `_`, and also that path percent-encoded. The statement uses `instr`, in chunks of 20 needles. A candidate stays only when extraction resolves to the subject, so a fenced or external match drops out. This read does not add a query per edge. The inbound statement has no `LIMIT`.
 
@@ -389,6 +391,14 @@ Returning the entry HTML would present a document that is not the Activity Strea
 ### Returning a draft on the public path when a cookie is present
 
 The owner could open a draft at its view path. A cache that varies on the cookie can also store that response under the public URL. Public routes ignore credentials, and the owner reads drafts at `/entries/{id}` and `/edit/{id}`.
+
+### Revealing the rest of the related pages with `details`
+
+`details` opens and closes without a script. It can close again after it opens. The requirement does not close the list again, and the control is a button. `hidden="until-found"` has no close control, and find-in-page can still open the hidden text.
+
+### Hiding the rest of the related pages with `display: none`
+
+That hides the items visually. Find-in-page and assistive technology cannot reach those links. It does not meet the requirement that the links stay in the first HTML.
 
 ## Entry sharing
 
