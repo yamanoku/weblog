@@ -187,8 +187,9 @@ test("the home page omits the note field and the edit screen keeps the list", ()
   assert.equal(page.includes("noteBody"), false);
   assert.match(page, /href: "\/edit\/notes", label: "Notes"/);
   const category = readFileSync(join(rootDir, "ui/edit-category.svelte"), "utf8");
-  assert.match(category, /deleteAction: "\?deleteNote"/);
+  assert.match(category, /deleteAction: "\/edit\?deleteNote"/);
   assert.match(category, /deleteName: "noteId"/);
+  assert.match(category, /showEdit=\{category !== "notes"\}/);
   assert.match(category, /category === "notes" \? `\/e\/\$\{item\.id\}`/);
   assert.match(
     readFileSync(join(rootDir, "pages/edit/notes.server.ts"), "utf8"),
@@ -199,6 +200,7 @@ test("the home page omits the note field and the edit screen keeps the list", ()
   assert.match(list, /\{#if row\.publicHref\}/);
   assert.match(list, />移動<\/Link>/);
   assert.match(list, /action=\{deleteAction\}/);
+  assert.match(list, /\{#if showEdit\}<th>編集<\/th>\{\/if\}/);
   assert.match(list, /name=\{deleteName\}/);
   const created = readFileSync(join(rootDir, "pages/new/index.svelte"), "utf8");
   const composer = readFileSync(join(rootDir, "ui/note-composer.svelte"), "utf8");

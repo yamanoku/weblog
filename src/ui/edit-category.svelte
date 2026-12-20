@@ -15,7 +15,7 @@
     diaries: { heading: "Diaries", empty: "No diaries yet.", deleteAction: "?deleteDiary", deleteName: "diaryId" },
     entries: { heading: "Entries", empty: "No entries yet.", deleteAction: "?deleteArticle", deleteName: "articleId" },
     bookmarks: { heading: "Bookmarks", empty: "No bookmarks yet.", deleteAction: "?deleteBookmark", deleteName: "bookmarkId" },
-    notes: { heading: "Notes", empty: "No notes yet.", deleteAction: "?deleteNote", deleteName: "noteId" },
+    notes: { heading: "Notes", empty: "No notes yet.", deleteAction: "/edit?deleteNote", deleteName: "noteId" },
   } as const;
   const current = $derived(settings[category as keyof typeof settings]);
   const optionLimit = 80;
@@ -60,6 +60,7 @@
   }))}
   deleteAction={current.deleteAction}
   deleteName={current.deleteName}
+  showEdit={category !== "notes"}
   {page}
   {pages}
   {previousHref}

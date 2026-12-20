@@ -8,6 +8,7 @@
     rows,
     deleteAction = "",
     deleteName = "",
+    showEdit = true,
     page = 1,
     pages = 0,
     previousHref = null,
@@ -20,6 +21,7 @@
     rows: { id: string; label: string; editHref: string; publicHref: string | null }[];
     deleteAction?: string;
     deleteName?: string;
+    showEdit?: boolean;
     page?: number;
     pages?: number;
     previousHref?: string | null;
@@ -43,7 +45,7 @@
           <tr>
             <th>ページタイトル・内容</th>
             <th>移動</th>
-            <th>編集</th>
+            {#if showEdit}<th>編集</th>{/if}
             <th>削除</th>
           </tr>
         </thead>
@@ -56,10 +58,12 @@
                   <Link class="dads-button" data-size="md" data-type="solid-fill" href={row.publicHref}>移動</Link>
                 {/if}
               </td>
-              <td>
-                <Link class="dads-button" data-size="md" data-type="outline" href={row.editHref}>編集</Link>
-              </td>
-              <td>
+              {#if showEdit}
+                <td>
+                  <Link class="dads-button" data-size="md" data-type="outline" href={row.editHref}>編集</Link>
+                </td>
+              {/if}
+              <td class="delete-cell">
                 {#if deleteAction && deleteName}
                   <form method="post" action={deleteAction}>
                     <input type="hidden" name={deleteName} value={row.id} />
@@ -158,7 +162,7 @@
       content: var(--label-3) ": ";
     }
 
-    td:nth-child(4)::before {
+    td.delete-cell::before {
       content: var(--label-4) ": ";
     }
 
