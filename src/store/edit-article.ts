@@ -20,6 +20,7 @@ export type OwnerArticle = {
   id: string;
   title: string;
   visibility: string;
+  viewPath: string | null;
   updatedAt: string;
 };
 
@@ -156,6 +157,7 @@ export async function listArticlesForEdit(
     id: row.id,
     title: row.title,
     visibility: row.visibility,
+    viewPath: row.viewPath,
     updatedAt: row.updatedAt,
   }));
 }
@@ -171,6 +173,7 @@ export async function listDiariesForEdit(database: BetterSQLite3Database): Promi
     id: row.id,
     title: row.title,
     visibility: row.visibility,
+    viewPath: row.viewPath,
     updatedAt: row.updatedAt,
   }));
 }

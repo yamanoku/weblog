@@ -66,6 +66,7 @@ export async function listNotesForEdit(database: BetterSQLite3Database): Promise
     id: row.id,
     body: row.body,
     visibility: row.visibility,
+    viewPath: row.viewPath,
     updatedAt: row.updatedAt,
     imageHref: images.get(row.id)?.href ?? null,
     imageAlt: images.get(row.id)?.alt ?? null,

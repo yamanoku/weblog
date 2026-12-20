@@ -38,6 +38,13 @@
   empty={current.empty}
   items={items.map((item: any) => ({ id: item.id, label: label(item) }))}
   path={(id: string) => category === "notes" ? `/e/${id}` : `/edit/${id}`}
+  editPath={(id: string) => category === "notes" ? `/e/${id}` : `/edit/${id}`}
+  publicPath={(id: string) => {
+    const item = items.find((entry: any) => entry.id === id);
+    if (!item || item.visibility !== "public") return null;
+    if (category === "notes" || !item.viewPath) return `/e/${id}`;
+    return `/${encodeURIComponent(item.viewPath)}`;
+  }}
   deleteAction={current.deleteAction}
   deleteName={current.deleteName}
 />

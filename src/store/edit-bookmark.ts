@@ -20,6 +20,7 @@ export type OwnerBookmark = {
   title: string;
   bookmarkUrl: string;
   visibility: string;
+  viewPath: string | null;
   updatedAt: string;
 };
 
@@ -59,6 +60,7 @@ export async function listBookmarksForEdit(
         title: row.title,
         bookmarkUrl: row.bookmarkUrl,
         visibility: row.visibility,
+        viewPath: row.viewPath,
         updatedAt: row.updatedAt,
       },
     ];

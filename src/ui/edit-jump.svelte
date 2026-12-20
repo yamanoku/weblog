@@ -7,6 +7,8 @@
     empty,
     items,
     path,
+    editPath,
+    publicPath,
     deleteAction = "",
     deleteName = "",
   }: {
@@ -15,6 +17,8 @@
     empty: string;
     items: { id: string; label: string }[];
     path: (id: string) => string;
+    editPath: (id: string) => string;
+    publicPath: (id: string) => string | null;
     deleteAction?: string;
     deleteName?: string;
   } = $props();
@@ -25,9 +29,11 @@
   const selected = $derived(
     items.some((item) => item.id === choice) ? choice : (items[0]?.id ?? ""),
   );
+  const selectedItem = $derived(items.find((item) => item.id === selected));
+  const publicHref = $derived(selectedItem ? publicPath(selectedItem.id) : null);
 
   function go(event: SubmitEvent) {
-    const href = path(selected);
+    const href = publicHref;
     if (!href || typeof router.visit !== "function") return;
     event.preventDefault();
     void router.visit(href);
@@ -48,7 +54,7 @@
     <p>{empty}</p>
   {:else}
     <div class="edit-jump">
-      <form class="edit-jump__go" method="get" action={path(selected)} aria-labelledby={headingId} onsubmit={go}>
+      <form class="edit-jump__go" method="get" action={publicHref ?? path(selected)} aria-labelledby={headingId} onsubmit={go}>
         <span class="edit-jump__pick dads-select">
           <span class="dads-select__control">
             <select
@@ -70,12 +76,15 @@
             </svg>
           </span>
         </span>
-        <button class="dads-button" data-size="md" data-type="solid-fill" type="submit">移動</button>
+        <button class="dads-button" data-size="md" data-type="solid-fill" type="submit" disabled={!publicHref}>移動</button>
+      </form>
+      <form method="get" action={editPath(selected)} aria-labelledby={headingId}>
+        <button class="dads-button" data-size="md" data-type="outline" type="submit">編集</button>
       </form>
       {#if deleteAction && deleteName}
         <form method="post" action={deleteAction} aria-labelledby={headingId}>
           <input type="hidden" name={deleteName} value={selected} />
-          <button class="dads-button" data-size="md" data-type="outline" type="submit">Delete</button>
+          <button class="dads-button" data-size="md" data-type="outline" type="submit">削除</button>
         </form>
       {/if}
     </div>
