@@ -387,10 +387,10 @@ test("the edit screen posts a bookmark form and opens bookmark edit", () => {
     readFileSync(join(rootDir, "pages/edit/bookmarks.server.ts"), "utf8"),
     /listBookmarksForEdit/,
   );
-  const jump = readFileSync(join(rootDir, "ui/edit-jump.svelte"), "utf8");
-  assert.match(jump, /<select\b/);
-  assert.match(jump, />移動<\/button>/);
-  assert.match(jump, /name=\{deleteName\}/);
+  const table = readFileSync(join(rootDir, "ui/edit-list.svelte"), "utf8");
+  assert.equal(table.includes("<select"), false);
+  assert.match(table, />移動<\/Link>/);
+  assert.match(table, /name=\{deleteName\}/);
   const server = readFileSync(join(rootDir, "pages/edit/index.server.ts"), "utf8");
   assert.match(server, /submitBookmarkFromEdit\(/);
   assert.match(server, /visibility:\s*postedText\(\s*posted\.visibility\s*\)/);

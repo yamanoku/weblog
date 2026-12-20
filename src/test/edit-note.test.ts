@@ -189,16 +189,17 @@ test("the home page omits the note field and the edit screen keeps the list", ()
   const category = readFileSync(join(rootDir, "ui/edit-category.svelte"), "utf8");
   assert.match(category, /deleteAction: "\?deleteNote"/);
   assert.match(category, /deleteName: "noteId"/);
-  assert.match(category, /category === "notes" \? `\/e\/\$\{id\}`/);
+  assert.match(category, /category === "notes" \? `\/e\/\$\{item\.id\}`/);
   assert.match(
     readFileSync(join(rootDir, "pages/edit/notes.server.ts"), "utf8"),
     /listNotesForEdit/,
   );
-  const jump = readFileSync(join(rootDir, "ui/edit-jump.svelte"), "utf8");
-  assert.match(jump, /<select\b/);
-  assert.match(jump, />移動<\/button>/);
-  assert.match(jump, /action=\{deleteAction\}/);
-  assert.match(jump, /name=\{deleteName\}/);
+  const list = readFileSync(join(rootDir, "ui/edit-list.svelte"), "utf8");
+  assert.equal(list.includes("<select"), false);
+  assert.match(list, /\{#if row\.publicHref\}/);
+  assert.match(list, />移動<\/Link>/);
+  assert.match(list, /action=\{deleteAction\}/);
+  assert.match(list, /name=\{deleteName\}/);
   const created = readFileSync(join(rootDir, "pages/new/index.svelte"), "utf8");
   const composer = readFileSync(join(rootDir, "ui/note-composer.svelte"), "utf8");
   assert.match(created, /id="create-note-tab"/);

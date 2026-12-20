@@ -44,7 +44,11 @@ type TokenClaims = {
 
 export function editPathNeedsAccess(path: string): boolean {
   return (
-    path === "/edit" || path.startsWith("/edit/") || path === "/new" || path.startsWith("/new/")
+    path === "/edit" ||
+    path.startsWith("/edit/") ||
+    path === "/new" ||
+    path.startsWith("/new/") ||
+    path === "/mypage"
   );
 }
 
@@ -76,17 +80,20 @@ function asciiCaseFold(value: string): string {
   let folded = "";
   for (const character of value) {
     const code = character.charCodeAt(0);
-    folded += code >= 65 && code <= 90 ? String.fromCharCode(code + 32) : character;
+    folded +=
+      code >= 65 && code <= 90 ? String.fromCharCode(code + 32) : character;
   }
   return folded;
 }
 
 function decodeBase64Url(segment: string): Uint8Array {
   const padded = segment.replace(/-/g, "+").replace(/_/g, "/");
-  const pad = padded.length % 4 === 0 ? "" : "=".repeat(4 - (padded.length % 4));
+  const pad =
+    padded.length % 4 === 0 ? "" : "=".repeat(4 - (padded.length % 4));
   const binary = atob(padded + pad);
   const bytes = new Uint8Array(binary.length);
-  for (let index = 0; index < binary.length; index += 1) bytes[index] = binary.charCodeAt(index);
+  for (let index = 0; index < binary.length; index += 1)
+    bytes[index] = binary.charCodeAt(index);
   return bytes;
 }
 
@@ -97,10 +104,15 @@ function decodeJson(segment: string): unknown {
 function audienceValues(value: unknown): string[] {
   if (typeof value === "string" && value.length > 0) return [value];
   if (!Array.isArray(value)) return [];
-  return value.filter((item): item is string => typeof item === "string" && item.length > 0);
+  return value.filter(
+    (item): item is string => typeof item === "string" && item.length > 0,
+  );
 }
 
-function audienceMatches(tokenAudience: unknown, configuredAudience: unknown): boolean {
+function audienceMatches(
+  tokenAudience: unknown,
+  configuredAudience: unknown,
+): boolean {
   const wanted = audienceValues(configuredAudience);
   const present = audienceValues(tokenAudience);
   if (wanted.length === 0 || present.length === 0) return false;
@@ -129,7 +141,9 @@ async function importRsaJwk(jwk: RsaAccessJwk): Promise<CryptoKey> {
   );
 }
 
-export async function importAccessPublicKey(material: string): Promise<AccessPublicKey> {
+export async function importAccessPublicKey(
+  material: string,
+): Promise<AccessPublicKey> {
   const trimmed = material.trim();
   if (trimmed.startsWith("{")) {
     const parsed = JSON.parse(trimmed) as { keys?: unknown };
@@ -142,14 +156,17 @@ export async function importAccessPublicKey(material: string): Promise<AccessPub
         key: await importRsaJwk(jwk),
       });
     }
-    if (keys.length === 0) throw new Error("Access public key is missing an RSA JWK");
+    if (keys.length === 0)
+      throw new Error("Access public key is missing an RSA JWK");
     return { keys };
   }
   const body = trimmed
     .replace(/-----BEGIN PUBLIC KEY-----/g, "")
     .replace(/-----END PUBLIC KEY-----/g, "")
     .replace(/\s/g, "");
-  const bytes = Uint8Array.from(atob(body), (character) => character.charCodeAt(0));
+  const bytes = Uint8Array.from(atob(body), (character) =>
+    character.charCodeAt(0),
+  );
   const key = await crypto.subtle.importKey(
     "spki",
     bytes,
@@ -166,20 +183,26 @@ export function accessTokenKid(header: string): string | null {
   if (encodedHeader === undefined || encodedHeader.length === 0) return null;
   try {
     const parsed = decodeJson(encodedHeader) as TokenHeader;
-    return typeof parsed.kid === "string" && parsed.kid.length > 0 ? parsed.kid : null;
+    return typeof parsed.kid === "string" && parsed.kid.length > 0
+      ? parsed.kid
+      : null;
   } catch {
     return null;
   }
 }
 
-function keyForKid(publicKey: AccessPublicKey | null, kid: unknown): CryptoKey | null {
+function keyForKid(
+  publicKey: AccessPublicKey | null,
+  kid: unknown,
+): CryptoKey | null {
   const keys = publicKey?.keys;
   if (!Array.isArray(keys) || keys.length === 0) return null;
   if (typeof kid === "string" && kid.length > 0) {
     return keys.find((item) => item.kid === kid)?.key ?? null;
   }
   const only = keys[0];
-  if (keys.length === 1 && only !== undefined && only.kid === "") return only.key;
+  if (keys.length === 1 && only !== undefined && only.kid === "")
+    return only.key;
   return null;
 }
 
@@ -203,10 +226,12 @@ export async function decideEditAccess({
   now?: number;
 }): Promise<AccessDecision> {
   if (typeof header !== "string" || header.length === 0) return deny("header");
-  if (typeof ownerEmail !== "string" || ownerEmail.length === 0) return deny("owner");
+  if (typeof ownerEmail !== "string" || ownerEmail.length === 0)
+    return deny("owner");
   if (typeof issuer !== "string" || issuer.length === 0) return deny("issuer");
   if (audienceValues(audience).length === 0) return deny("audience");
-  if (!Array.isArray(publicKey?.keys) || publicKey.keys.length === 0) return deny("key");
+  if (!Array.isArray(publicKey?.keys) || publicKey.keys.length === 0)
+    return deny("key");
 
   const parts = header.split(".");
   if (parts.length !== 3) return deny("parts");
@@ -256,9 +281,12 @@ export async function decideEditAccess({
   if (!audienceMatches(claims.aud, audience)) return deny("aud");
 
   const nowMs = typeof now === "number" ? now : Date.now();
-  if (typeof claims.exp !== "number" || claims.exp * 1000 <= nowMs) return deny("exp");
-  if (typeof claims.email !== "string" || claims.email.length === 0) return deny("email");
-  if (asciiCaseFold(claims.email) !== asciiCaseFold(ownerEmail)) return deny("email");
+  if (typeof claims.exp !== "number" || claims.exp * 1000 <= nowMs)
+    return deny("exp");
+  if (typeof claims.email !== "string" || claims.email.length === 0)
+    return deny("email");
+  if (asciiCaseFold(claims.email) !== asciiCaseFold(ownerEmail))
+    return deny("email");
   return { ok: true };
 }
 
@@ -269,11 +297,16 @@ export type EditAccessRequest = {
 
 // Local `vp dev` has no Access in front of the process. GET is for looking.
 // Preview and deploy leave localPreview false. Other methods stay refused.
-export function localEditPreview(request: EditAccessRequest | undefined): boolean {
+export function localEditPreview(
+  request: EditAccessRequest | undefined,
+): boolean {
   return request?.localPreview === true && request.method === "GET";
 }
 
-async function ownerDecision(header: string, settings: AccessSettings): Promise<AccessDecision> {
+async function ownerDecision(
+  header: string,
+  settings: AccessSettings,
+): Promise<AccessDecision> {
   return decideEditAccess({
     header,
     ownerEmail: settings.ownerEmail,
@@ -293,11 +326,15 @@ export async function editAccessDecision(
   if (loginPathNeedsAccess(path)) {
     if (localEditPreview(request)) return { ok: true };
     const decision = await ownerDecision(header, settings);
-    return decision.ok ? { ok: true } : { ok: false, status: 401, reason: decision.reason };
+    return decision.ok
+      ? { ok: true }
+      : { ok: false, status: 401, reason: decision.reason };
   }
   if (!editPathNeedsAccess(path)) return { ok: true, skipped: true };
   if (localEditPreview(request)) return { ok: true };
   const decision = await ownerDecision(header, settings);
   // Hide the editing screens. A 401 would show that the path exists.
-  return decision.ok ? { ok: true } : { ok: false, status: 404, reason: decision.reason };
+  return decision.ok
+    ? { ok: true }
+    : { ok: false, status: 404, reason: decision.reason };
 }

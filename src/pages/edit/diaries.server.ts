@@ -1,6 +1,8 @@
 import { defineHandler } from "void";
+import { editListView } from "../../domain/edit-list-page.ts";
 import { editArticleDatabase, listDiariesForEdit } from "../../store/edit-article.ts";
-export const loader = defineHandler(async () => ({
+
+export const loader = defineHandler(async (c) => ({
   category: "diaries",
-  items: await listDiariesForEdit(editArticleDatabase()),
+  ...editListView("/edit/diaries", await listDiariesForEdit(editArticleDatabase()), c.req.query("page")),
 }));

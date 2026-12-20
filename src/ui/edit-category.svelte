@@ -1,8 +1,16 @@
 <script lang="ts">
   import Breadcrumb from "./breadcrumb.svelte";
-  import EditJump from "./edit-jump.svelte";
+  import EditList from "./edit-list.svelte";
 
-  let { category, items = [] } = $props();
+  let {
+    category,
+    items = [],
+    page = 1,
+    pages = 0,
+    previousHref = null,
+    nextHref = null,
+    firstHref = null,
+  } = $props();
   const settings = {
     diaries: { heading: "Diaries", empty: "No diaries yet.", deleteAction: "?deleteDiary", deleteName: "diaryId" },
     entries: { heading: "Entries", empty: "No entries yet.", deleteAction: "?deleteArticle", deleteName: "articleId" },
@@ -24,6 +32,14 @@
     if (category === "bookmarks") return `${clip(name)} ${clip(item.bookmarkUrl)} (${item.visibility})`;
     return `${clip(name)} (${item.visibility})`;
   }
+  function editHref(item: any) {
+    return category === "notes" ? `/e/${item.id}` : `/edit/${item.id}`;
+  }
+  function publicHref(item: any) {
+    if (item.visibility !== "public") return null;
+    if (category === "notes" || !item.viewPath) return `/e/${item.id}`;
+    return `/${encodeURIComponent(item.viewPath)}`;
+  }
 </script>
 
 <svelte:head><title>{current.heading} - weblog.yamanoku.net</title></svelte:head>
@@ -32,19 +48,21 @@
   { href: "/edit", label: "編集" },
   { href: `/edit/${category}`, label: current.heading, current: true },
 ]} />
-<EditJump
+<EditList
   id={`edit-${category}`}
   heading={current.heading}
   empty={current.empty}
-  items={items.map((item: any) => ({ id: item.id, label: label(item) }))}
-  path={(id: string) => category === "notes" ? `/e/${id}` : `/edit/${id}`}
-  editPath={(id: string) => category === "notes" ? `/e/${id}` : `/edit/${id}`}
-  publicPath={(id: string) => {
-    const item = items.find((entry: any) => entry.id === id);
-    if (!item || item.visibility !== "public") return null;
-    if (category === "notes" || !item.viewPath) return `/e/${id}`;
-    return `/${encodeURIComponent(item.viewPath)}`;
-  }}
+  rows={items.map((item: any) => ({
+    id: item.id,
+    label: label(item),
+    editHref: editHref(item),
+    publicHref: publicHref(item),
+  }))}
   deleteAction={current.deleteAction}
   deleteName={current.deleteName}
+  {page}
+  {pages}
+  {previousHref}
+  {nextHref}
+  {firstHref}
 />

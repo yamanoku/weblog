@@ -230,13 +230,18 @@ test("the create form posts the markdown body to the article submit", () => {
   }
   assert.match(
     readRoot("ui/edit-category.svelte"),
-    /path=\{\(id: string\) => category === "notes" \? `\/e\/\$\{id\}` : `\/edit\/\$\{id\}`\}/,
+    /category === "notes" \? `\/e\/\$\{item\.id\}` : `\/edit\/\$\{item\.id\}`/,
   );
-  const jump = readRoot("ui/edit-jump.svelte");
-  assert.match(jump, /<h2\b[^>]*>/);
-  assert.match(jump, /<select\b/);
-  assert.match(jump, />移動<\/button>/);
-  assert.match(jump, /method="get"/);
+  const table = readRoot("ui/edit-list.svelte");
+  assert.match(table, /<h2\b[^>]*>/);
+  assert.match(table, /<table>/);
+  assert.match(table, /ページタイトル・内容/);
+  assert.equal(table.includes("<select"), false);
+  assert.match(table, /\{#if row\.publicHref\}/);
+  assert.match(table, />移動<\/Link>/);
+  assert.match(table, />編集<\/Link>/);
+  assert.match(table, />削除<\/button>/);
+  assert.match(table, /aria-label="ページ"/);
   assert.match(readRoot("pages/edit/index.server.ts"), /submitDiaryFromEdit\(/);
   assert.match(readRoot("pages/edit/index.server.ts"), /deleteDiaryFromEdit\(/);
   assert.match(readRoot("pages/edit/index.server.ts"), /deleteArticleFromEdit\(/);
