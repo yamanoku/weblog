@@ -907,6 +907,30 @@ Scenario: 有効な CLI トークンで作成した場合、ブラウザと同�
 - When: CLI がそのトークンで、必須項目の揃った作成を送る。
 - Then: ブラウザの所有者セッションで同じ項目を送ったときと同じエントリができる。
 
+Scenario: CLI が JSON で作成または更新した場合、項目一式を確定する
+
+- Given: 有効な CLI トークンがある。要求の Content-Type は `application/json` である。
+- When: CLI が POST `/entries` または PUT `/entries/{id}` に `kind`、`title`、`visibility` と任意の `body`、`bookmarkUrl` を JSON で送る。
+- Then: 作成は新しい不変 ID を発行する。更新は同じ ID と `createdAt` を保ち、送信した種類へ変更できる。更新は部分更新ではなく項目一式の置換である。`body` の省略は空文字として扱う。bookmark には `bookmarkUrl` が必須であり、bookmark 以外の種類では保存値を空にする。note のタイトルは空にする。送信されない画像、Cosense ID、返信関係は設定しない。種類変更後は変更先の種類の検証・公開規則を適用する。
+
+Scenario: CLI が note を draft として作成または更新した場合、下書きとして保存する
+
+- Given: 有効な CLI トークンがある。
+- When: CLI が `kind` note、`visibility` draft の JSON を作成または更新として送る。
+- Then: note は draft として所有者向け取得・一覧に含まれる。public に変更するときは、article と同じく空の本文を拒否する。
+
+Scenario: CLI が所有者向け一覧を絞り込んで続きから取得する
+
+- Given: 有効な CLI トークンがある。エントリが複数あり、一覧が 50 件を超える。
+- When: CLI が GET `/entries` に任意の `kind`、`visibility`、`cursor` を指定する。
+- Then: 指定されたフィルターは AND 条件で適用される。結果は `updatedAt` の新しい順、同時刻では ID の降順で 50 件ずつ返る。続きがあるときだけ返した `nextCursor` が付き、次の要求はその値を `cursor` に渡す。draft を含む各種類の項目は有効なトークンの所有者だけが取得できる。
+
+Scenario: CLI がエントリを削除した場合、削除結果を曖昧にしない
+
+- Given: 有効な CLI トークンがある。
+- When: CLI が DELETE `/entries/{id}` を送る。
+- Then: 削除成功は 204 である。存在しない ID と tombstone の ID はどちらも 404 `{"error":"not_found"}` である。配送済みの記録がある場合は tombstone を残す。
+
 ## KPI
 
 ### 数値目標は置かない

@@ -350,7 +350,7 @@ test("the note page shows the thread and a reply field for the owner", () => {
   assert.match(page, /本文が空です/);
   assert.match(
     page,
-    /markdownToHtml\(entry\.body, entry\.gyazo \?\? \{\}, entry\.speakerdeck \?\? \{\}, entry\.icons \?\? \{\}, entry\.createdAt, entry\.title\)/,
+    /markdownToHtml\(entry\.body, entry\.gyazo \?\? \{\}, entry\.speakerdeck \?\? \{\}, entry\.icons \?\? \{\}, entry\.createdAt, entry\.title, entry\.scrapbox \?\? \{\}\)/,
   );
   const loader = readFileSync(join(rootDir, "pages/e/[id].server.ts"), "utf8");
   assert.match(loader, /listPublicNoteThread\(/);

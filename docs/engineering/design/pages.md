@@ -47,26 +47,26 @@ The host in every absolute URL is `https://weblog.yamanoku.net`. The request Hos
 
 These files live under `src/pages/`. The first response is HTML. After that, a move to another page in this table runs in the browser and does not replace the whole document. A direct request still returns the status the linked requirements name.
 
-| Path | Role |
-| --- | --- |
-| `GET /` | A month calendar. Another month sets `month`. The note field is absent. `page` is ignored. |
-| `GET /{title}` | Public entry HTML, or the empty page when the requirements say so. |
-| `GET /e/{id}` | HTML for the canonical URL when the request is not the Activity Streams case below. A verified owner also receives a draft here. An unverified draft matches a missing entry. |
-| `GET /login` | The Cloudflare Access login page. A verified response links to `/edit` and `/new` and includes no draft body. |
-| `GET /search` | Title search results. `q` is the fragment and `page` is the page. The behavior is [Title search](../../products/weblog/features/search/requirements.md). |
-| `GET /edit` | Lists of stored diaries, articles, bookmarks, and notes. A form posts to `POST /edit/tokens` and does not show a token value. No create form and no note field. |
-| `GET /new` | Article, bookmark, and note create forms, one tab at a time. No lists. |
-| `GET /edit/{id}` | Edit form for that article, bookmark, or page. A note ID is 404. |
-| `POST /edit` | Create an article at the submitted visibility. The create form starts on Public and can select Draft. The form may send many images. Success redirects to that entry's page. |
-| `POST /edit?note` | Create a public note from the note create form on GET `/new`. The form sends the body and at most one image. Success redirects to GET `/e/{id}`. |
-| `POST /edit?bookmark` | Create a bookmark at the submitted visibility. The create form starts on Public and can select Draft. The form may send many images. Success redirects to that entry's page. |
-| `POST /edit/{id}` | Update that article, bookmark, or page, including its images. A page keeps its kind and visibility. Success redirects to that entry's page. |
-| `GET /edit/images/{id}` | Image bytes for the verified owner, including a draft. |
-| `POST /edit?deleteDiary` | Delete one diary from the edit screen. |
-| `POST /edit?deleteArticle` | Delete one article from the edit screen. |
-| `POST /edit?deleteNote` | Delete one note from the edit screen. |
-| `POST /edit?deleteBookmark` | Delete one bookmark from the edit screen. |
-| `POST /edit/tokens` | Issue or reissue the CLI token from the browser. |
+| Path                        | Role                                                                                                                                                                          |
+| --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /`                     | A month calendar. Another month sets `month`. The note field is absent. `page` is ignored.                                                                                    |
+| `GET /{title}`              | Public entry HTML, or the empty page when the requirements say so.                                                                                                            |
+| `GET /e/{id}`               | HTML for the canonical URL when the request is not the Activity Streams case below. A verified owner also receives a draft here. An unverified draft matches a missing entry. |
+| `GET /login`                | The Cloudflare Access login page. A verified response links to `/edit` and `/new` and includes no draft body.                                                                 |
+| `GET /search`               | Title search results. `q` is the fragment and `page` is the page. The behavior is [Title search](../../products/weblog/features/search/requirements.md).                      |
+| `GET /edit`                 | Lists of stored diaries, articles, bookmarks, and notes. A form posts to `POST /edit/tokens` and does not show a token value. No create form and no note field.               |
+| `GET /new`                  | Article, bookmark, and note create forms, one tab at a time. No lists.                                                                                                        |
+| `GET /edit/{id}`            | Edit form for that article, bookmark, or page. A note ID is 404.                                                                                                              |
+| `POST /edit`                | Create an article at the submitted visibility. The create form starts on Public and can select Draft. The form may send many images. Success redirects to that entry's page.  |
+| `POST /edit?note`           | Create a public note from the note create form on GET `/new`. The form sends the body and at most one image. Success redirects to GET `/e/{id}`.                              |
+| `POST /edit?bookmark`       | Create a bookmark at the submitted visibility. The create form starts on Public and can select Draft. The form may send many images. Success redirects to that entry's page.  |
+| `POST /edit/{id}`           | Update that article, bookmark, or page, including its images. A page keeps its kind and visibility. Success redirects to that entry's page.                                   |
+| `GET /edit/images/{id}`     | Image bytes for the verified owner, including a draft.                                                                                                                        |
+| `POST /edit?deleteDiary`    | Delete one diary from the edit screen.                                                                                                                                        |
+| `POST /edit?deleteArticle`  | Delete one article from the edit screen.                                                                                                                                      |
+| `POST /edit?deleteNote`     | Delete one note from the edit screen.                                                                                                                                         |
+| `POST /edit?deleteBookmark` | Delete one bookmark from the edit screen.                                                                                                                                     |
+| `POST /edit/tokens`         | Issue or reissue the CLI token from the browser.                                                                                                                              |
 
 An old public title path redirects as owner writing and public reading require. The target is the current view path, or the canonical URL when the entry has no view path. A draft is not that target.
 
@@ -74,33 +74,35 @@ An old public title path redirects as owner writing and public reading require. 
 
 These handlers live under `routes/`. They are outside the browser move between Svelte pages.
 
-| Path | Role |
-| --- | --- |
-| `GET /search/suggest` | JSON title suggestions for `q`. An empty `q` returns no items and does not read titles. The behavior is [Title search](../../products/weblog/features/search/requirements.md). |
-| `GET /feed.xml` | Atom for every deliverable entry. |
-| `GET /feed.json` | JSON Feed for the same entries. |
-| `GET /feed/articles.xml` | Atom for articles. |
-| `GET /feed/notes.xml` | Atom for notes. |
-| `GET /feed/bookmarks.xml` | Atom for bookmarks. |
-| `GET /gyazo/{imageId}.{extension}` | Image bytes. `GET /gyazo` with no image id is not this route. |
-| `GET /files/{fileId}.{extension}` | Copied Scrapbox file bytes. `GET /files` with no file id is not this route. |
-| `GET /note-images/{id}` | One stored image for a public note, article, or bookmark. The id is the image id. For a note, that id is the note id. |
-| `GET /e/{id}` | The Activity Streams object when Accept asks for Activity Streams and accepts neither HTML nor `*/*`. |
-| `GET /.well-known/webfinger` | Resolve this account. |
-| `GET /users/yamanoku` | The actor document. |
-| `GET /users/yamanoku/outbox` | Delivered activities. |
-| `GET /users/yamanoku/followers` | Current followers. |
-| `GET /users/yamanoku/s/{uuid}` | One activity document. This path has no HTML page. |
-| `POST /users/yamanoku/inbox` | Inbox. |
-| `POST /inbox` | The same inbox. GET on either inbox is 405. |
-| `POST /entries` | CLI create. |
-| `GET /entries/import` | Import walk cursor. |
-| `POST /entries/import/plan` | Import plan for at most 80 pages. |
-| `POST /entries/import/pages` | Import one page. |
-| `POST /entries/import/finish` | Mark the import walk finished. |
-| `GET /entries` | The owner's list. |
-| `GET /entries/{id}` | The owner's get-one. |
-| `POST /tokens` | Reissue a token with a Bearer token. |
+| Path                               | Role                                                                                                                                                                           |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `GET /search/suggest`              | JSON title suggestions for `q`. An empty `q` returns no items and does not read titles. The behavior is [Title search](../../products/weblog/features/search/requirements.md). |
+| `GET /feed.xml`                    | Atom for every deliverable entry.                                                                                                                                              |
+| `GET /feed.json`                   | JSON Feed for the same entries.                                                                                                                                                |
+| `GET /feed/articles.xml`           | Atom for articles.                                                                                                                                                             |
+| `GET /feed/notes.xml`              | Atom for notes.                                                                                                                                                                |
+| `GET /feed/bookmarks.xml`          | Atom for bookmarks.                                                                                                                                                            |
+| `GET /gyazo/{imageId}.{extension}` | Image bytes. `GET /gyazo` with no image id is not this route.                                                                                                                  |
+| `GET /files/{fileId}.{extension}`  | Copied Scrapbox file bytes. `GET /files` with no file id is not this route.                                                                                                    |
+| `GET /note-images/{id}`            | One stored image for a public note, article, or bookmark. The id is the image id. For a note, that id is the note id.                                                          |
+| `GET /e/{id}`                      | The Activity Streams object when Accept asks for Activity Streams and accepts neither HTML nor `*/*`.                                                                          |
+| `GET /.well-known/webfinger`       | Resolve this account.                                                                                                                                                          |
+| `GET /users/yamanoku`              | The actor document.                                                                                                                                                            |
+| `GET /users/yamanoku/outbox`       | Delivered activities.                                                                                                                                                          |
+| `GET /users/yamanoku/followers`    | Current followers.                                                                                                                                                             |
+| `GET /users/yamanoku/s/{uuid}`     | One activity document. This path has no HTML page.                                                                                                                             |
+| `POST /users/yamanoku/inbox`       | Inbox.                                                                                                                                                                         |
+| `POST /inbox`                      | The same inbox. GET on either inbox is 405.                                                                                                                                    |
+| `POST /entries`                    | CLI create.                                                                                                                                                                    |
+| `PUT /entries/{id}`                | CLI full-field replacement.                                                                                                                                                    |
+| `DELETE /entries/{id}`             | CLI delete.                                                                                                                                                                    |
+| `GET /entries/import`              | Import walk cursor.                                                                                                                                                            |
+| `POST /entries/import/plan`        | Import plan for at most 80 pages.                                                                                                                                              |
+| `POST /entries/import/pages`       | Import one page.                                                                                                                                                               |
+| `POST /entries/import/finish`      | Mark the import walk finished.                                                                                                                                                 |
+| `GET /entries`                     | The owner's list.                                                                                                                                                              |
+| `GET /entries/{id}`                | The owner's get-one.                                                                                                                                                           |
+| `POST /tokens`                     | Reissue a token with a Bearer token.                                                                                                                                           |
 
 Feed cursors stay on the feed path. There is no per-kind JSON Feed. A public diary is in the feeds. A page entry stays out of the feeds until it is stored as diary.
 

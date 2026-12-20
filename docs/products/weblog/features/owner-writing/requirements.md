@@ -899,6 +899,30 @@ Scenario: When the CLI creates an entry with a valid token, the result matches t
 - When: The CLI submits a create with that token and the required fields.
 - Then: The host creates the same entry it would create if the browser owner session submitted the same fields.
 
+Scenario: When the CLI creates or updates with JSON, the host commits the complete set of fields
+
+- Given: A valid CLI token exists. The request Content-Type is `application/json`.
+- When: The CLI sends `kind`, `title`, `visibility`, and optional `body` and `bookmarkUrl` as JSON to POST `/entries` or PUT `/entries/{id}`.
+- Then: A create issues a new immutable ID. An update keeps the same ID and `createdAt` and may change to the submitted kind. An update replaces the complete set of fields rather than applying a partial patch. An omitted `body` is the empty string. A bookmark requires `bookmarkUrl`; other kinds store an empty URL. A note has an empty title. Images, Cosense ID, and reply relations that were not submitted are not set. After a kind change, validation and visibility rules of the destination kind apply.
+
+Scenario: When the CLI creates or updates a note as draft, the host stores a draft
+
+- Given: A valid CLI token exists.
+- When: The CLI sends JSON with kind note and visibility draft in a create or update.
+- Then: The note is a draft in owner-only gets and lists. When it changes to public, an empty body is refused as it is for an article.
+
+Scenario: When the CLI filters the owner list and continues from a cursor, the host returns the next page
+
+- Given: A valid CLI token exists. There are multiple entries and the list exceeds 50 items.
+- When: The CLI sends optional `kind`, `visibility`, and `cursor` parameters to GET `/entries`.
+- Then: Supplied filters are combined with AND. Results are ordered by newest `updatedAt`, then descending ID, and returned in pages of 50. `nextCursor` appears only when more results exist, and the next request passes its value as `cursor`. All kinds and drafts are available only to the owner with a valid token.
+
+Scenario: When the CLI deletes an entry, the result is unambiguous
+
+- Given: A valid CLI token exists.
+- When: The CLI sends DELETE `/entries/{id}`.
+- Then: Successful deletion is 204. A missing ID and a tombstone ID both return 404 `{"error":"not_found"}`. A tombstone remains when a delivery record exists.
+
 ## KPIs
 
 ### No numeric target

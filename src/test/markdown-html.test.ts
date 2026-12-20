@@ -95,7 +95,7 @@ test("public article pages render markdown and the edit form keeps the source", 
     const page = readFileSync(join(rootDir, path), "utf8");
     assert.match(
       page,
-      /markdownToHtml\(entry\.body, entry\.gyazo \?\? \{\}, entry\.speakerdeck \?\? \{\}, entry\.icons \?\? \{\}, entry\.createdAt, entry\.title\)/,
+      /markdownToHtml\(entry\.body, entry\.gyazo \?\? \{\}, entry\.speakerdeck \?\? \{\}, entry\.icons \?\? \{\}, entry\.createdAt, entry\.title, entry\.scrapbox \?\? \{\}\)/,
     );
     assert.match(page, /\{@html/);
     assert.match(

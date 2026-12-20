@@ -213,18 +213,18 @@ article または bookmark の公開保存が成功したあと、同じ処理�
 
 ### CLI と `/entries`
 
-CLI は環境変数 `WEBLOG_TOKEN` を Bearer として送る。トークンをリポジトリやファイルへ書かない。基底 URL は `WEBLOG_URL` で、省略時は `https://weblog.yamanoku.net` である。CLI は本文をファイルから読み、作成と更新の body として送る。
+CLI は環境変数 `WEBLOG_TOKEN` を Bearer として送る。トークンをリポジトリやファイルへ書かない。基底 URL は `WEBLOG_URL` で、省略時は `https://weblog.yamanoku.net` である。CLI は JSON を送り、本文をファイルから読み、作成と更新の `body` として送る。JSON の `kind`、`title`、`visibility` は必須であり、`body` の省略は空文字である。bookmark では `bookmarkUrl` が必須である。更新は部分更新ではなく、変更先の種類を含む項目一式の置換である。種類変更は許可し、同じ ID と `createdAt` を保つ。変更後の種類の検証・公開規則を適用する。note のタイトルは空にし、bookmark 以外の外部 URL は空にする。画像、Cosense ID、返信関係はこの API から設定しない。CLI API は note の draft も許可する。
 
 - POST `/entries` は作成する。
 - PUT `/entries/{id}` は項目を置き換える。
 - DELETE `/entries/{id}` は削除する。
 - GET `/entries/{id}` は所有者向けの一件取得である。
-- GET `/entries` は所有者向けの一覧である。
+- GET `/entries` は所有者向けの一覧である。任意の `kind`、`visibility`、`cursor` クエリを受ける。`kind` と `visibility` は AND で絞り込む。`cursor` は返却した `nextCursor` をそのまま渡し、updatedAt と id の位置から次を読む。
 - POST `/tokens` は、有効な Bearer があるとき再発行する。トークンが無い CLI は、ここを呼べない。最初の発行は POST `/edit/tokens` だけである。成功時の本文は、`token` を一つ持つ JSON である。Bearer が無い、または無効なときは 401 であり、JSON の `error` は `unauthorized` である。
 
 GET `/edit` は、見出し `CLI トークン` を名前にするフォームを含む。送信ボタンは `CLI トークンを発行` である。フォームは POST `/edit/tokens` へ送り、トークンの値は出さない。POST `/edit/tokens` は、新しいトークンを一度だけ含む HTML を返す。POST `/tokens` と POST `/edit/tokens` は、どちらも `Cache-Control: no-store` を送る。どちらの経路も、保存に失敗したときは 503 `store_unavailable` であり、トークンを含めない。
 
-成功した作成、更新、取得は JSON を返す。プロパティは id、canonicalUrl、viewPath、kind である。title、body、visibility、bookmarkUrl も返す。publishedAt、createdAt、updatedAt、edges も返す。edges の要素は title と targetId である。targetId は NULL を許す。cosensePageId は所有者向け JSON に含めてよい。公開 HTML には出さない。一覧は同じ項目を 50 件ずつ返す。順序は updatedAt の新しい順である。同じ時刻なら id の降順である。続きがあるときだけ `nextCursor` を付ける。カーソルは updatedAt と id である。この件数は、人間向けフィードの件数ではない。
+成功した作成、更新、取得は JSON を返す。プロパティは id、canonicalUrl、viewPath、kind である。title、body、visibility、bookmarkUrl も返す。publishedAt、createdAt、updatedAt、edges も返す。edges の要素は title と targetId である。targetId は NULL を許す。cosensePageId は所有者向け JSON に含めてよい。公開 HTML には出さない。一覧は同じ項目を 50 件ずつ返す。順序は updatedAt の新しい順である。同じ時刻なら id の降順である。続きがあるときだけ `nextCursor` を付ける。カーソルは updatedAt と id である。この件数は、人間向けフィードの件数ではない。DELETE の成功は 204 とし、存在しない ID と tombstone の ID は同じ 404 `not_found` にする。
 
 拒否の JSON は `error` を一つ持つ。
 

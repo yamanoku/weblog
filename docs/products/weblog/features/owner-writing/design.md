@@ -213,18 +213,18 @@ When one public diary has that title and its body still equals the link list fro
 
 ### CLI and `/entries`
 
-The CLI sends the `WEBLOG_TOKEN` environment variable as a Bearer token. It does not write the token into the repository or a file. The base URL is `WEBLOG_URL`, and the default is `https://weblog.yamanoku.net`. The CLI reads the body from a file and sends that text as the body field of create and update.
+The CLI sends the `WEBLOG_TOKEN` environment variable as a Bearer token. It does not write the token into the repository or a file. The base URL is `WEBLOG_URL`, and the default is `https://weblog.yamanoku.net`. The CLI sends JSON and reads the body from a file for create and update. JSON requires `kind`, `title`, and `visibility`; an omitted `body` is the empty string. A bookmark requires `bookmarkUrl`. An update replaces the complete set of fields rather than applying a partial patch. Kind changes are allowed, keep the same ID and `createdAt`, and apply the destination kind's validation and visibility rules. A note's title is empty, and non-bookmarks store an empty external URL. This API does not set images, Cosense IDs, or reply relations. The CLI API allows draft notes.
 
 - POST `/entries` creates an entry.
 - PUT `/entries/{id}` replaces the fields.
 - DELETE `/entries/{id}` deletes the entry.
 - GET `/entries/{id}` is the owner's get-one.
-- GET `/entries` is the owner's list.
+- GET `/entries` is the owner's list. It accepts optional `kind`, `visibility`, and `cursor` query parameters. `kind` and `visibility` filters combine with AND. A `cursor` is the returned `nextCursor`, which resumes after its updatedAt and id position.
 - POST `/tokens` reissues a token when a valid Bearer token is present. A CLI with no token cannot call it. The first issue is only POST `/edit/tokens`. The success body is JSON with one `token` field. A missing or invalid Bearer is 401 JSON with one `error` field, `unauthorized`.
 
 GET `/edit` includes a form whose accessible name is the heading `CLI トークン` and whose submit button is `CLI トークンを発行`. The form posts to POST `/edit/tokens` and does not show a token value. POST `/edit/tokens` returns an HTML document that includes the new token once. POST `/tokens` and POST `/edit/tokens` both send `Cache-Control: no-store`. A store failure on either route is 503 `store_unavailable` and does not include a token.
 
-A successful create, update, or get returns JSON with id, canonicalUrl, viewPath, kind, title, body, visibility, bookmarkUrl, publishedAt, createdAt, updatedAt, and edges. Each edge has title and targetId. targetId may be null. cosensePageId may appear in the owner's JSON. It does not appear in public HTML. The list returns the same fields, 50 at a time, ordered by updatedAt descending and then id descending. It includes `nextCursor` only when more rows exist. The cursor is updatedAt and id. This page size is not the human-readable feed page size.
+A successful create, update, or get returns JSON with id, canonicalUrl, viewPath, kind, title, body, visibility, bookmarkUrl, publishedAt, createdAt, updatedAt, and edges. Each edge has title and targetId. targetId may be null. cosensePageId may appear in the owner's JSON. It does not appear in public HTML. The list returns the same fields, 50 at a time, ordered by updatedAt descending and then id descending. It includes `nextCursor` only when more rows exist. The cursor is updatedAt and id. This page size is not the human-readable feed page size. DELETE succeeds with 204. A missing ID and a tombstone ID both return the same 404 `not_found`.
 
 Refusal JSON has one `error` field.
 

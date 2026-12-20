@@ -47,26 +47,26 @@ Worker は、タイトルの経路より前に固定の経路を一致させる�
 
 これらのファイルは `src/pages/` に置く。最初の応答は HTML である。そのあと、この表の別のページへの移動はブラウザで行う。文書全体は置き換えない。直接の要求は、リンクした要件が定めるステータスを返す。
 
-| 経路 | 役割 |
-| --- | --- |
-| `GET /` | 月のカレンダー。note 欄は出さない。`page` は無視。 |
-| `GET /{タイトル}` | 公開エントリ。要件が空ページとするときは、空ページである。 |
-| `GET /e/{id}` | 正規 URL の HTML。下の Activity Streams の場合を除く。確認できた所有者は、draft もここで受け取る。確認できていない draft は、無いエントリと同じである。 |
-| `GET /login` | Cloudflare Access のログイン画面。確認できた応答は `/edit` と `/new` へ進むリンクを出し、draft の本文は含まない。 |
-| `GET /search` | タイトル検索の一覧。`q` は一部、`page` はページである。振る舞いは [タイトル検索](../../products/weblog/features/search/requirements.ja.md) にある。 |
-| `GET /edit` | 保存済みの diary、article、bookmark、note の一覧。`POST /edit/tokens` へ送るフォームがあり、トークンの値は出さない。作成フォームと note 欄は無い。 |
-| `GET /new` | 記事、bookmark、note の作成フォーム。タブは一つずつ出す。一覧は無い。 |
-| `GET /edit/{id}` | その article、bookmark、または page の編集フォーム。note の ID は 404。 |
-| `POST /edit` | 送った公開状態で article を作成する。作成フォームの初期値は Public で、Draft も選べる。フォームは画像を何枚でも送れる。成功すると、そのエントリのページへ移る。 |
-| `POST /edit?note` | GET `/new` の note の作成フォームから公開の note を作成する。フォームは本文と、画像を多くて 1 枚送る。成功すると GET `/e/{id}` へ移る。 |
-| `POST /edit?bookmark` | 送った公開状態で bookmark を作成する。作成フォームの初期値は Public で、Draft も選べる。フォームは画像を何枚でも送れる。成功すると、そのエントリのページへ移る。 |
-| `POST /edit/{id}` | その article、bookmark、または page を、画像も含めて更新する。page は種類と公開状態を維持する。成功すると、そのエントリのページへ移る。 |
-| `GET /edit/images/{id}` | 確認できた所有者向けの画像のバイト列。下書きも含む。 |
-| `POST /edit?deleteDiary` | 編集画面から diary を一つ削除する。 |
-| `POST /edit?deleteArticle` | 編集画面から article を一つ削除する。 |
-| `POST /edit?deleteNote` | 編集画面から note を一つ削除する。 |
-| `POST /edit?deleteBookmark` | 編集画面から bookmark を一つ削除する。 |
-| `POST /edit/tokens` | ブラウザからの CLI トークンの発行と再発行。 |
+| 経路                        | 役割                                                                                                                                                             |
+| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /`                     | 月のカレンダー。note 欄は出さない。`page` は無視。                                                                                                               |
+| `GET /{タイトル}`           | 公開エントリ。要件が空ページとするときは、空ページである。                                                                                                       |
+| `GET /e/{id}`               | 正規 URL の HTML。下の Activity Streams の場合を除く。確認できた所有者は、draft もここで受け取る。確認できていない draft は、無いエントリと同じである。          |
+| `GET /login`                | Cloudflare Access のログイン画面。確認できた応答は `/edit` と `/new` へ進むリンクを出し、draft の本文は含まない。                                                |
+| `GET /search`               | タイトル検索の一覧。`q` は一部、`page` はページである。振る舞いは [タイトル検索](../../products/weblog/features/search/requirements.ja.md) にある。              |
+| `GET /edit`                 | 保存済みの diary、article、bookmark、note の一覧。`POST /edit/tokens` へ送るフォームがあり、トークンの値は出さない。作成フォームと note 欄は無い。               |
+| `GET /new`                  | 記事、bookmark、note の作成フォーム。タブは一つずつ出す。一覧は無い。                                                                                            |
+| `GET /edit/{id}`            | その article、bookmark、または page の編集フォーム。note の ID は 404。                                                                                          |
+| `POST /edit`                | 送った公開状態で article を作成する。作成フォームの初期値は Public で、Draft も選べる。フォームは画像を何枚でも送れる。成功すると、そのエントリのページへ移る。  |
+| `POST /edit?note`           | GET `/new` の note の作成フォームから公開の note を作成する。フォームは本文と、画像を多くて 1 枚送る。成功すると GET `/e/{id}` へ移る。                          |
+| `POST /edit?bookmark`       | 送った公開状態で bookmark を作成する。作成フォームの初期値は Public で、Draft も選べる。フォームは画像を何枚でも送れる。成功すると、そのエントリのページへ移る。 |
+| `POST /edit/{id}`           | その article、bookmark、または page を、画像も含めて更新する。page は種類と公開状態を維持する。成功すると、そのエントリのページへ移る。                          |
+| `GET /edit/images/{id}`     | 確認できた所有者向けの画像のバイト列。下書きも含む。                                                                                                             |
+| `POST /edit?deleteDiary`    | 編集画面から diary を一つ削除する。                                                                                                                              |
+| `POST /edit?deleteArticle`  | 編集画面から article を一つ削除する。                                                                                                                            |
+| `POST /edit?deleteNote`     | 編集画面から note を一つ削除する。                                                                                                                               |
+| `POST /edit?deleteBookmark` | 編集画面から bookmark を一つ削除する。                                                                                                                           |
+| `POST /edit/tokens`         | ブラウザからの CLI トークンの発行と再発行。                                                                                                                      |
 
 公開の旧タイトルのパスは、所有者の書き込みと公開閲覧が定める移転に従う。移転先は、今の閲覧用パスである。閲覧用パスが無いときは、正規 URL である。draft は、その移転先にしない。
 
@@ -74,33 +74,35 @@ Worker は、タイトルの経路より前に固定の経路を一致させる�
 
 これらのハンドラは `routes/` に置く。Svelte のページ間のブラウザ移動の外である。
 
-| 経路 | 役割 |
-| --- | --- |
-| `GET /search/suggest` | `q` のタイトル候補の JSON。空の `q` は項目を返さず、タイトルを読まない。振る舞いは [タイトル検索](../../products/weblog/features/search/requirements.ja.md) にある。 |
-| `GET /feed.xml` | 配送対象すべての Atom。 |
-| `GET /feed.json` | 同じ対象の JSON Feed。 |
-| `GET /feed/articles.xml` | 記事の Atom。 |
-| `GET /feed/notes.xml` | ノートの Atom。 |
-| `GET /feed/bookmarks.xml` | ブックマークの Atom。 |
-| `GET /gyazo/{imageId}.{拡張子}` | 画像のバイト列。画像 ID の無い `GET /gyazo` は、この経路ではない。 |
-| `GET /files/{fileId}.{拡張子}` | 複製した Scrapbox ファイルのバイト列。ファイル ID の無い `GET /files` は、この経路ではない。 |
-| `GET /note-images/{id}` | 公開の note、article、bookmark に保存した画像。id は画像の ID である。note では、その id は note の ID である。 |
-| `GET /e/{id}` | Accept が Activity Streams を求め、HTML も `*/*` も受け付けないときの活動オブジェクト。 |
-| `GET /.well-known/webfinger` | このアカウントの解決。 |
-| `GET /users/yamanoku` | アクター文書。 |
-| `GET /users/yamanoku/outbox` | 配送した活動。 |
-| `GET /users/yamanoku/followers` | 今のフォロワー。 |
-| `GET /users/yamanoku/s/{uuid}` | 活動文書一つ。この経路に HTML のページは無い。 |
-| `POST /users/yamanoku/inbox` | inbox。 |
-| `POST /inbox` | 同じ inbox。どちらの inbox も、GET は 405 である。 |
-| `POST /entries` | CLI の作成。 |
-| `GET /entries/import` | 取り込みの走査カーソル。 |
-| `POST /entries/import/plan` | 多くて 80 ページの取り込み計画。 |
-| `POST /entries/import/pages` | ページ一つの取り込み。 |
-| `POST /entries/import/finish` | 取り込みの走査を完了にする。 |
-| `GET /entries` | 所有者の一覧。 |
-| `GET /entries/{id}` | 所有者の一件。 |
-| `POST /tokens` | Bearer によるトークンの再発行。 |
+| 経路                            | 役割                                                                                                                                                                 |
+| ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /search/suggest`           | `q` のタイトル候補の JSON。空の `q` は項目を返さず、タイトルを読まない。振る舞いは [タイトル検索](../../products/weblog/features/search/requirements.ja.md) にある。 |
+| `GET /feed.xml`                 | 配送対象すべての Atom。                                                                                                                                              |
+| `GET /feed.json`                | 同じ対象の JSON Feed。                                                                                                                                               |
+| `GET /feed/articles.xml`        | 記事の Atom。                                                                                                                                                        |
+| `GET /feed/notes.xml`           | ノートの Atom。                                                                                                                                                      |
+| `GET /feed/bookmarks.xml`       | ブックマークの Atom。                                                                                                                                                |
+| `GET /gyazo/{imageId}.{拡張子}` | 画像のバイト列。画像 ID の無い `GET /gyazo` は、この経路ではない。                                                                                                   |
+| `GET /files/{fileId}.{拡張子}`  | 複製した Scrapbox ファイルのバイト列。ファイル ID の無い `GET /files` は、この経路ではない。                                                                         |
+| `GET /note-images/{id}`         | 公開の note、article、bookmark に保存した画像。id は画像の ID である。note では、その id は note の ID である。                                                      |
+| `GET /e/{id}`                   | Accept が Activity Streams を求め、HTML も `*/*` も受け付けないときの活動オブジェクト。                                                                              |
+| `GET /.well-known/webfinger`    | このアカウントの解決。                                                                                                                                               |
+| `GET /users/yamanoku`           | アクター文書。                                                                                                                                                       |
+| `GET /users/yamanoku/outbox`    | 配送した活動。                                                                                                                                                       |
+| `GET /users/yamanoku/followers` | 今のフォロワー。                                                                                                                                                     |
+| `GET /users/yamanoku/s/{uuid}`  | 活動文書一つ。この経路に HTML のページは無い。                                                                                                                       |
+| `POST /users/yamanoku/inbox`    | inbox。                                                                                                                                                              |
+| `POST /inbox`                   | 同じ inbox。どちらの inbox も、GET は 405 である。                                                                                                                   |
+| `POST /entries`                 | CLI の作成。                                                                                                                                                         |
+| `PUT /entries/{id}`             | CLI の項目置換。                                                                                                                                                     |
+| `DELETE /entries/{id}`          | CLI の削除。                                                                                                                                                         |
+| `GET /entries/import`           | 取り込みの走査カーソル。                                                                                                                                             |
+| `POST /entries/import/plan`     | 多くて 80 ページの取り込み計画。                                                                                                                                     |
+| `POST /entries/import/pages`    | ページ一つの取り込み。                                                                                                                                               |
+| `POST /entries/import/finish`   | 取り込みの走査を完了にする。                                                                                                                                         |
+| `GET /entries`                  | 所有者の一覧。                                                                                                                                                       |
+| `GET /entries/{id}`             | 所有者の一件。                                                                                                                                                       |
+| `POST /tokens`                  | Bearer によるトークンの再発行。                                                                                                                                      |
 
 フィードの続きは、フィードの経路に残す。種類別の JSON Feed は無い。公開の diary はフィードに入る。page は diary として保存するまでフィードに入らない。
 
