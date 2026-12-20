@@ -45,11 +45,4 @@
 <style>
   .feed-list { list-style: none; margin: 0; padding: 0; }
   .feed-pagination { display: flex; justify-content: space-between; }
-  .feed-card { border: 2px solid var(--color-neutral-solid-gray-200); border-radius: .5rem; margin-block: 1rem; word-break: break-word; }
-  .feed-card:has(:global(.feed-card__link:hover)) { border-color: var(--color-key-900); }
-  :global(.feed-card__link) { display: block; padding: 1.5rem; border-radius: inherit; color: inherit; text-decoration: none; }
-  :global(.feed-card__link:hover *) { text-decoration: underline; }
-  :global(.feed-card__link:focus-visible) { outline: .2rem solid var(--color-primitive-blue-600); outline-offset: .2rem; }
-  .feed-card h2 { margin-block: .25rem .75rem; font-size: 1.25rem; }
-  .feed-card p:last-child { margin-block-end: 0; }
 </style>

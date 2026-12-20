@@ -32,7 +32,7 @@
     <article class="entry-article" id="note-{note.id}">
       <p class="entry-body" style="white-space: pre-wrap">{note.body}</p>
       {#if note.imageHref}
-        <img src={note.imageHref} alt={note.imageAlt ?? ""} />
+        <img class="entry-image" src={note.imageHref} alt={note.imageAlt ?? ""} />
       {/if}
       <p><Link class="dads-link" href={`/e/${note.id}`}>permalink</Link></p>
       {#if owner}
@@ -90,9 +90,11 @@
         {@html markdownToHtml(entry.body, entry.gyazo ?? {}, entry.speakerdeck ?? {}, entry.icons ?? {}, entry.createdAt, entry.title)}
       </div>
       {#if entry.kind === "bookmark"}
-        {#each entry.images ?? [] as image (image.href)}
-          <img src={image.href} alt={image.alt} />
-        {/each}
+        <div class="entry-images">
+          {#each entry.images ?? [] as image (image.href)}
+            <img src={image.href} alt={image.alt} />
+          {/each}
+        </div>
       {/if}
     {/if}
     <SameDay links={sameDay} />
@@ -102,3 +104,20 @@
 {:else}
   <p>No entry for this URL.</p>
 {/if}
+
+<style>
+  .entry-image {
+    display: block;
+  }
+
+  .entry-images {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+
+  .entry-images img {
+    display: block;
+  }
+</style>

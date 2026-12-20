@@ -100,7 +100,7 @@ test("public article pages render markdown and the edit form keeps the source", 
     assert.match(page, /\{@html/);
     assert.match(
       page,
-      /\{#if entry\.kind === "bookmark"\}\s*\{#each entry\.images \?\? \[\] as image \(image\.href\)\}/,
+      /\{#if entry\.kind === "bookmark"\}\s*<div class="entry-images">\s*\{#each entry\.images \?\? \[\] as image \(image\.href\)\}/,
     );
   }
   const edit = readFileSync(join(rootDir, "pages/edit/[id].svelte"), "utf8");

@@ -63,7 +63,7 @@
   }
   .query {
     margin-block: 0;
-    color: var(--color-neutral-solid-gray-600);
+    color: var(--color-neutral-solid-gray-600, #666666);
     font-weight: 400;
     font-size: 1.25rem;
   }

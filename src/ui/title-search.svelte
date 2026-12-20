@@ -153,15 +153,13 @@
   {#if items.length > 0}
     <ul id="title-search-list" class="dads-list site-suggest" role="listbox" data-spacing="4">
       {#each items as item, index (item.href)}
-        <li>
-          <Link
-            id="title-search-option-{index}"
-            class="dads-link"
-            role="option"
-            href={item.href}
-            aria-selected={index === active}
-          >{item.title}</Link>
-        </li>
+        <Link
+          id="title-search-option-{index}"
+          class="dads-link"
+          role="option"
+          href={item.href}
+          aria-selected={index === active}
+        >{item.title}</Link>
       {/each}
     </ul>
   {/if}

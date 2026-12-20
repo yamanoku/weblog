@@ -423,25 +423,25 @@
     border: 0;
     padding: 0.75rem 1rem;
     background: transparent;
-    color: var(--color-neutral-solid-gray-800);
+    color: var(--color-neutral-solid-gray-800, #333333);
     font: inherit;
     cursor: pointer;
     scroll-snap-align: start;
   }
 
   .create-tabs__tab[aria-selected="true"] {
-    color: var(--color-primitive-blue-600);
+    color: var(--color-primitive-blue-600, #3460fb);
   }
 
   .create-tabs__tab[aria-selected="true"]::after {
     content: "";
     position: absolute;
     inset: auto 0 0;
-    border-block-end: 3px solid var(--color-primitive-blue-600);
+    border-block-end: 3px solid var(--color-primitive-blue-600, #3460fb);
   }
 
   .create-tabs__tab:focus-visible {
-    outline: 2px solid var(--color-primitive-blue-600);
+    outline: 2px solid var(--color-primitive-blue-600, #3460fb);
     outline-offset: 2px;
   }
 

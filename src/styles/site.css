@@ -644,3 +644,40 @@ a[href^="https://" i]:has(:is(img, video)) :is(img, video) {
   outline: calc(2 / 16 * 1rem) solid currentColor;
   outline-offset: calc(2 / 16 * 1rem);
 }
+
+.feed-card {
+  border: 2px solid var(--color-neutral-solid-gray-200);
+  border-radius: 0.5rem;
+  margin-block: 1rem;
+  word-break: break-word;
+}
+
+.feed-card:has(.feed-card__link:hover) {
+  border-color: var(--color-key-900);
+}
+
+.feed-card__link {
+  display: block;
+  padding: 1.5rem;
+  border-radius: inherit;
+  color: inherit;
+  text-decoration: none;
+}
+
+.feed-card__link:hover * {
+  text-decoration: underline;
+}
+
+.feed-card__link:focus-visible {
+  outline: 0.2rem solid var(--color-primitive-blue-600);
+  outline-offset: 0.2rem;
+}
+
+.feed-card h2 {
+  margin-block: 0.25rem 0.75rem;
+  font-size: 1.25rem;
+}
+
+.feed-card p:last-child {
+  margin-block-end: 0;
+}

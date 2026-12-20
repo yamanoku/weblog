@@ -99,7 +99,7 @@
 
     time {
       font-weight: normal;
-      color: var(--color-neutral-solid-gray-100);
+      color: var(--color-neutral-solid-gray-600, #666666);
     }
 
     td:has([aria-current="date"]) {

@@ -42,9 +42,11 @@
         {@html markdownToHtml(entry.body, entry.gyazo ?? {}, entry.speakerdeck ?? {}, entry.icons ?? {}, entry.createdAt, entry.title)}
       </div>
       {#if entry.kind === "bookmark"}
-        {#each entry.images ?? [] as image (image.href)}
-          <img src={image.href} alt={image.alt} />
-        {/each}
+        <div class="entry-images">
+          {#each entry.images ?? [] as image (image.href)}
+            <img src={image.href} alt={image.alt} />
+          {/each}
+        </div>
       {/if}
     {/if}
     <SameDay links={sameDay} />
@@ -78,3 +80,16 @@
     {/if}
   </article>
 {/if}
+
+<style>
+  .entry-images {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+
+  .entry-images img {
+    display: block;
+  }
+</style>
