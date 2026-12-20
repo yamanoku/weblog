@@ -393,6 +393,10 @@ iframe.twitter-embed {
   flex-basis: 100%;
   flex-wrap: wrap;
   gap: 0.75rem;
+  background-color: var(--color-neutral-solid-gray-50);
+  border-radius: .5rem;
+  padding-block: 1rem;
+  padding-inline: 1.5rem;
 }
 
 .entry-share h2,
