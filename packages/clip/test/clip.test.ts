@@ -37,6 +37,11 @@ function opened(result: ClipOpen): string {
   return result.href;
 }
 
+function refused(result: ClipOpen): string {
+  if ("href" in result) throw new Error("expected refusal");
+  return result.refusal;
+}
+
 test("the package opens the bookmark form from the toolbar", () => {
   const manifest = JSON.parse(readFileSync(new URL("../manifest.json", import.meta.url), "utf8"));
   assert.equal(manifest.background.service_worker, "extension.js");
@@ -111,8 +116,6 @@ test("a url outside http and https opens nothing", () => {
     { url: "chrome://extensions" },
     { title: "Example", url: "ftp://example.com/a" },
   ]) {
-    const result = clip.bookmarkFormHref(page);
-    assert.equal("href" in result, false);
-    assert.equal(result.refusal, "missing_bookmark_url");
+    assert.equal(refused(clip.bookmarkFormHref(page)), "missing_bookmark_url");
   }
 });

@@ -27,7 +27,15 @@ test("an indexed scrapbox file url becomes an image on this host", () => {
   );
   assert.equal(source, "[https://scrapbox.io/files/abc.png]");
 
-  const doubled = markdownToHtml("[[https://scrapbox.io/files/abc.png]]", {}, {}, {}, null, null, one);
+  const doubled = markdownToHtml(
+    "[[https://scrapbox.io/files/abc.png]]",
+    {},
+    {},
+    {},
+    null,
+    null,
+    one,
+  );
   assert.match(doubled, /<img src="https:\/\/weblog\.yamanoku\.net\/files\/abc\.png"/);
   assert.equal(doubled.includes("[["), false);
 
@@ -50,7 +58,15 @@ test("an unindexed scrapbox file url stays the written string", () => {
   assert.match(html, /\[https:\/\/scrapbox\.io\/files\/abc\.png\]/);
   assert.equal(html.includes(scrapboxFileOrigin), false);
 
-  const fenced = markdownToHtml("```\n[https://scrapbox.io/files/abc.png]\n```", {}, {}, {}, null, null, one);
+  const fenced = markdownToHtml(
+    "```\n[https://scrapbox.io/files/abc.png]\n```",
+    {},
+    {},
+    {},
+    null,
+    null,
+    one,
+  );
   assert.equal(fenced.includes("<img"), false);
   assert.match(fenced, /scrapbox\.io\/files\/abc\.png/);
 });
@@ -87,9 +103,12 @@ test("the file list keeps yamanoku files and drops the rest", () => {
   assert.equal(parseScrapboxFileUrl("https://scrapbox.io/yamanoku/abc.png"), null);
   assert.deepEqual(parseScrapboxFilePath("abc.PNG"), { fileId: "abc", extension: "png" });
   assert.equal(parseScrapboxFilePath("../abc.png"), null);
-  assert.deepEqual(scrapboxFileIds("```\nhttps://scrapbox.io/files/hidden.png\n```\nhttps://scrapbox.io/files/abc.png"), [
-    "abc",
-  ]);
+  assert.deepEqual(
+    scrapboxFileIds(
+      "```\nhttps://scrapbox.io/files/hidden.png\n```\nhttps://scrapbox.io/files/abc.png",
+    ),
+    ["abc"],
+  );
   assert.equal(firstPageIcon("[https://scrapbox.io/files/abc.png]")?.kind, "scrapbox");
 });
 

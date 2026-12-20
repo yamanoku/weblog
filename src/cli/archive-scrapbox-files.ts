@@ -30,7 +30,10 @@ type FileInfo = {
   id?: string;
 };
 
-function run(command: string, args: string[]): Promise<{ code: number; stdout: string; stderr: string }> {
+function run(
+  command: string,
+  args: string[],
+): Promise<{ code: number; stdout: string; stderr: string }> {
   return new Promise((resolve) => {
     const child = spawn(command, args, { stdio: ["ignore", "pipe", "pipe"] });
     let stdout = "";
@@ -90,7 +93,9 @@ async function mapPool<T>(items: readonly T[], size: number, task: (item: T) => 
   await Promise.all(Array.from({ length: size }, () => worker()));
 }
 
-async function fileInfo(url: string): Promise<{ held: boolean; reason: string; info: FileInfo | null }> {
+async function fileInfo(
+  url: string,
+): Promise<{ held: boolean; reason: string; info: FileInfo | null }> {
   const result = await cosense(["readFileInfo", url]);
   if (result.code !== 0) {
     return { held: false, reason: "unavailable", info: null };

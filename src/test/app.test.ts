@@ -22,12 +22,7 @@ function readRoot(path: string) {
 }
 
 const required = ["svelte", "@void/svelte", "void"];
-const rejected = [
-  "@void/react",
-  "@void/vue",
-  "@void/solid",
-  "@sveltejs/adapter-cloudflare",
-];
+const rejected = ["@void/react", "@void/vue", "@void/solid", "@sveltejs/adapter-cloudflare"];
 
 type PackageManifest = {
   scripts: Record<string, string>;
@@ -38,9 +33,7 @@ type PackageManifest = {
 };
 
 function readJson(path: string): PackageManifest {
-  return JSON.parse(
-    readFileSync(new URL(path, root), "utf8"),
-  ) as PackageManifest;
+  return JSON.parse(readFileSync(new URL(path, root), "utf8")) as PackageManifest;
 }
 
 function declaredNames(manifest: PackageManifest) {
@@ -55,12 +48,7 @@ function declaredNames(manifest: PackageManifest) {
 
 function walk(dir: string, files: string[] = []) {
   for (const name of readdirSync(dir)) {
-    if (
-      name === "node_modules" ||
-      name === ".git" ||
-      name === ".void" ||
-      name === "dist"
-    ) {
+    if (name === "node_modules" || name === ".git" || name === ".void" || name === "dist") {
       continue;
     }
     const path = join(dir, name);
@@ -73,14 +61,9 @@ function walk(dir: string, files: string[] = []) {
   return files;
 }
 
-const appSourceRoots = [
-  "pages",
-  "middleware",
-  "access",
-  "domain",
-  "store",
-  "db",
-].map((name) => new URL(`${name}/`, source));
+const appSourceRoots = ["pages", "middleware", "access", "domain", "store", "db"].map(
+  (name) => new URL(`${name}/`, source),
+);
 
 test("the app manifest declares the Svelte Void packages", () => {
   const manifest = readJson("package.json");
@@ -127,19 +110,13 @@ test("app source does not export ssr = false", () => {
       files.push(...walk(dir.pathname));
     } catch (error: unknown) {
       const code =
-        typeof error === "object" && error !== null && "code" in error
-          ? error.code
-          : undefined;
+        typeof error === "object" && error !== null && "code" in error ? error.code : undefined;
       if (code !== "ENOENT") throw error;
     }
   }
   for (const file of files) {
     const source = readFileSync(file, "utf8");
-    assert.equal(
-      /export\s+(?:const|let|var)\s+ssr\s*=\s*false\b/.test(source),
-      false,
-      file,
-    );
+    assert.equal(/export\s+(?:const|let|var)\s+ssr\s*=\s*false\b/.test(source), false, file);
   }
 });
 
@@ -157,9 +134,7 @@ test("pages render the shipped mock and leave reserved keys off the title entry"
     false,
   );
   assert.equal(
-    publicEntries().some(
-      (entry) => entry.title === "index-only" && entry.kind === "page",
-    ),
+    publicEntries().some((entry) => entry.title === "index-only" && entry.kind === "page"),
     true,
   );
   const titles = publicEntries().map((entry) => entry.title);
@@ -168,9 +143,7 @@ test("pages render the shipped mock and leave reserved keys off the title entry"
   const articles = publicArticles();
   assert.equal(articles.length >= 12, true);
   assert.equal(
-    articles.every(
-      (entry) => entry.kind === "article" && entry.visibility === "public",
-    ),
+    articles.every((entry) => entry.kind === "article" && entry.visibility === "public"),
     true,
   );
   assert.equal(
@@ -181,32 +154,22 @@ test("pages render the shipped mock and leave reserved keys off the title entry"
     for (const other of articles) {
       if (other.id === article.id) continue;
       const path = `/${other.title.replaceAll(" ", "_")}`;
-      assert.equal(
-        article.body.includes(`[${other.title}](${path})`),
-        true,
-        article.title,
-      );
+      assert.equal(article.body.includes(`[${other.title}](${path})`), true, article.title);
       assert.equal(publicEntryByTitle(path.slice(1))?.id, other.id);
     }
   }
   const notes = publicEntries().filter((entry) => entry.kind === "note");
-  const bookmarks = publicEntries().filter(
-    (entry) => entry.kind === "bookmark",
-  );
+  const bookmarks = publicEntries().filter((entry) => entry.kind === "bookmark");
   assert.equal(notes.length >= 12, true);
   assert.equal(bookmarks.length >= 12, true);
   assert.equal(
     bookmarks.every((entry) => entry.bookmarkUrl?.startsWith("https://")),
     true,
   );
-  const updated = deliverable.map(
-    (entry) => entry.updatedAt ?? entry.publishedAt ?? "",
-  );
+  const updated = deliverable.map((entry) => entry.updatedAt ?? entry.publishedAt ?? "");
   assert.deepEqual(
     updated,
-    [...updated].sort((left, right) =>
-      left < right ? 1 : left > right ? -1 : 0,
-    ),
+    [...updated].sort((left, right) => (left < right ? 1 : left > right ? -1 : 0)),
   );
   const sample = deliverable[0];
   if (!sample) throw new Error("deliverable catalog is empty");
@@ -266,16 +229,8 @@ test("page files do not import void/db", () => {
   assert.equal(pages.length > 0, true);
   for (const file of pages) {
     const source = readFileSync(file, "utf8");
-    assert.equal(
-      /(?:from\s+|import\s+)["']void\/db["']/.test(source),
-      false,
-      file,
-    );
-    assert.equal(
-      /import\s*\(\s*["']void\/db["']\s*\)/.test(source),
-      false,
-      file,
-    );
+    assert.equal(/(?:from\s+|import\s+)["']void\/db["']/.test(source), false, file);
+    assert.equal(/import\s*\(\s*["']void\/db["']\s*\)/.test(source), false, file);
     assert.equal(/require\(\s*["']void\/db["']\s*\)/.test(source), false, file);
   }
 });

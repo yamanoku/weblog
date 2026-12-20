@@ -1,6 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "vitest";
-import { editListHref, editListPage, editListPageSize, editListView } from "../domain/edit-list-page.ts";
+import {
+  editListHref,
+  editListPage,
+  editListPageSize,
+  editListView,
+} from "../domain/edit-list-page.ts";
 
 test("an edit list page is ten rows and keeps the first page free of a query", () => {
   assert.equal(editListPageSize, 10);

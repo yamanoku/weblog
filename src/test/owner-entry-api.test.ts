@@ -25,7 +25,7 @@ function open() {
 }
 
 test("owner API creates an entry and atomically replaces its extracted edges on update", async () => {
-  const { db, sqlite } = open();
+  const { db, sqlite: _sqlite } = open();
   const target = await writeOwnerEntry(db, null, {
     kind: "article",
     title: "Target",

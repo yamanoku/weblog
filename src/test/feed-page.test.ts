@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { URL } from "node:url";
 import { test } from "vitest";
 import { feedCursorHref, parseFeedCursor } from "../domain/feed-page.ts";
 import type { PublicEntryRow } from "../store/entries.ts";

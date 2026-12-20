@@ -169,7 +169,11 @@ function replaceScrapboxFileUrls(
       }
     }
     const bracket = /^\[(\s*https?:\/\/[^\]\s]+\s*)\]/.exec(rest);
-    if (bracket?.[1] && rest[bracket[0].length] !== "(" && parseScrapboxFileUrl(bracket[1].trim())) {
+    if (
+      bracket?.[1] &&
+      rest[bracket[0].length] !== "(" &&
+      parseScrapboxFileUrl(bracket[1].trim())
+    ) {
       const url = bracket[1].trim();
       visit(url);
       const next = replacement(url, index);

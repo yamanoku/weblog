@@ -4,5 +4,9 @@ import { editArticleDatabase, listDiariesForEdit } from "../../store/edit-articl
 
 export const loader = defineHandler(async (c) => ({
   category: "diaries",
-  ...editListView("/edit/diaries", await listDiariesForEdit(editArticleDatabase()), c.req.query("page")),
+  ...editListView(
+    "/edit/diaries",
+    await listDiariesForEdit(editArticleDatabase()),
+    c.req.query("page"),
+  ),
 }));

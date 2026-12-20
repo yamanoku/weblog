@@ -235,7 +235,10 @@ export function pageIconSrc(image: PageIconImage, extensions: readonly string[])
   return `${gyazoPublicOrigin}/gyazo/${encodeURIComponent(image.imageId)}.${chosen}`;
 }
 
-export function scrapboxIconSrc(image: PageIconImage, extensions: readonly string[]): string | null {
+export function scrapboxIconSrc(
+  image: PageIconImage,
+  extensions: readonly string[],
+): string | null {
   const stills = extensions.filter((extension) => stillExtensions.has(extension));
   const chosen = image.extension
     ? stills.includes(image.extension)

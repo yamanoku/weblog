@@ -28,7 +28,8 @@ export function editListView<T>(
 } {
   const page = editListPage(rawPage);
   const pages = items.length === 0 ? 0 : Math.ceil(items.length / editListPageSize);
-  const rows = page <= pages ? items.slice((page - 1) * editListPageSize, page * editListPageSize) : [];
+  const rows =
+    page <= pages ? items.slice((page - 1) * editListPageSize, page * editListPageSize) : [];
   return {
     items: rows,
     page,

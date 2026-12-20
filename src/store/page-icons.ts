@@ -115,7 +115,9 @@ export async function pageIconsForBody(
       { imageId: item.imageId, extension: item.extension },
       scrapboxFound[item.imageId] ?? [],
     );
-    const src = archived ?? (item.extension && /^(png|jpe?g|gif|webp)$/i.test(item.extension) ? item.src : null);
+    const src =
+      archived ??
+      (item.extension && /^(png|jpe?g|gif|webp)$/i.test(item.extension) ? item.src : null);
     if (!src) continue;
     files[item.title] = { href: item.href, src };
   }

@@ -1,6 +1,6 @@
 import type { BetterSQLite3Database } from "drizzle-orm/better-sqlite3";
 import { eq } from "void/db";
-import { deliveryRecords, entries, edges, ownerToken } from "../db/schema.ts";
+import { deliveryRecords, edges, ownerToken } from "../db/schema.ts";
 import {
   deleteArticleFromEdit,
   deleteDiaryFromEdit,

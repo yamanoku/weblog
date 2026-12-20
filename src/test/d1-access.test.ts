@@ -42,13 +42,7 @@ function readProject(path: string) {
 
 function walk(dir: string, files: string[] = []) {
   for (const name of readdirSync(dir)) {
-    if (
-      name === "node_modules" ||
-      name === ".git" ||
-      name === ".void" ||
-      name === "dist"
-    )
-      continue;
+    if (name === "node_modules" || name === ".git" || name === ".void" || name === "dist") continue;
     const path = join(dir, name);
     if (statSync(path).isDirectory()) walk(path, files);
     else files.push(path);
@@ -75,9 +69,7 @@ function applyShippedMigrations() {
 
 function tableSql(sqlite: SqliteDatabase, name: string) {
   const row = sqlite
-    .prepare<[string], { sql: string }>(
-      "SELECT sql FROM sqlite_master WHERE name = ?",
-    )
+    .prepare<[string], { sql: string }>("SELECT sql FROM sqlite_master WHERE name = ?")
     .get(name);
   assert.equal(typeof row?.sql, "string", name);
   if (!row) throw new Error(name);
@@ -87,9 +79,7 @@ function tableSql(sqlite: SqliteDatabase, name: string) {
 type TableColumn = { name: string; pk: number };
 
 function columns(sqlite: SqliteDatabase, name: string): TableColumn[] {
-  return sqlite
-    .prepare<[], TableColumn>(`PRAGMA table_info(${JSON.stringify(name)})`)
-    .all();
+  return sqlite.prepare<[], TableColumn>(`PRAGMA table_info(${JSON.stringify(name)})`).all();
 }
 
 function primaryKey(sqlite: SqliteDatabase, name: string) {
@@ -118,10 +108,7 @@ function base64Url(bytes: Uint8Array | ArrayBuffer) {
   const view = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
   let binary = "";
   for (const byte of view) binary += String.fromCharCode(byte);
-  return btoa(binary)
-    .replaceAll("+", "-")
-    .replaceAll("/", "_")
-    .replaceAll("=", "");
+  return btoa(binary).replaceAll("+", "-").replaceAll("/", "_").replaceAll("=", "");
 }
 
 async function signJwt(
@@ -132,12 +119,8 @@ async function signJwt(
     typ: "JWT",
   },
 ) {
-  const encodedHeader = base64Url(
-    new TextEncoder().encode(JSON.stringify(header)),
-  );
-  const encodedPayload = base64Url(
-    new TextEncoder().encode(JSON.stringify(payload)),
-  );
+  const encodedHeader = base64Url(new TextEncoder().encode(JSON.stringify(header)));
+  const encodedPayload = base64Url(new TextEncoder().encode(JSON.stringify(payload)));
   const signature = await crypto.subtle.sign(
     { name: "RSASSA-PKCS1-v1_5" },
     privateKey,
@@ -146,9 +129,7 @@ async function signJwt(
   return `${encodedHeader}.${encodedPayload}.${base64Url(signature)}`;
 }
 
-function settings(
-  publicKey: Awaited<ReturnType<typeof importAccessPublicKey>> | null,
-) {
+function settings(publicKey: Awaited<ReturnType<typeof importAccessPublicKey>> | null) {
   return { ownerEmail, issuer, audience, publicKey, now };
 }
 
@@ -207,17 +188,12 @@ test("the shipped migration creates the database.md tables, keys, and indexes", 
     /visibility = 'public' AND published_at IS NOT NULL/,
   );
   assert.match(tableSql(sqlite, "entries_feed"), /updated_at/);
-  assert.match(
-    tableSql(sqlite, "entries_titles"),
-    /visibility = 'public' AND title <> ''/,
-  );
+  assert.match(tableSql(sqlite, "entries_titles"), /visibility = 'public' AND title <> ''/);
   assert.match(tableSql(sqlite, "entries_thread"), /thread_root_id/);
   assert.match(tableSql(sqlite, "entries_visibility_title"), /visibility/);
   assert.match(tableSql(sqlite, "entries_visibility_title"), /title/);
   assert.equal(
-    sqlite
-      .prepare("SELECT name FROM sqlite_master WHERE name = 'entries_title'")
-      .get(),
+    sqlite.prepare("SELECT name FROM sqlite_master WHERE name = 'entries_title'").get(),
     undefined,
   );
   assert.match(tableSql(sqlite, "entries_created_at"), /created_at/);
@@ -246,35 +222,18 @@ test("the shipped migration creates the database.md tables, keys, and indexes", 
     ["entry_id", "deleted_at"],
   );
   assert.deepEqual(primaryKey(sqlite, "tombstones"), []);
-  assert.deepEqual(primaryKey(sqlite, "gyazo_objects"), [
-    "image_id",
-    "extension",
-  ]);
-  assert.deepEqual(primaryKey(sqlite, "scrapbox_objects"), [
-    "file_id",
-    "extension",
-  ]);
+  assert.deepEqual(primaryKey(sqlite, "gyazo_objects"), ["image_id", "extension"]);
+  assert.deepEqual(primaryKey(sqlite, "scrapbox_objects"), ["file_id", "extension"]);
   assert.deepEqual(primaryKey(sqlite, "note_images"), ["id"]);
   assert.deepEqual(
     columns(sqlite, "note_images").map((column) => column.name),
-    [
-      "id",
-      "entry_id",
-      "position",
-      "media_type",
-      "byte_length",
-      "alt_text",
-      "og_image",
-    ],
+    ["id", "entry_id", "position", "media_type", "byte_length", "alt_text", "og_image"],
   );
   assert.match(tableSql(sqlite, "note_images_entry"), /entry_id/);
   assert.match(tableSql(sqlite, "activities_outbox"), /published_at" desc/i);
   assert.match(tableSql(sqlite, "activities_outbox"), /"id" desc/i);
   assert.deepEqual(primaryKey(sqlite, "delivery_jobs"), ["activity_id"]);
-  assert.deepEqual(primaryKey(sqlite, "delivery_targets"), [
-    "activity_id",
-    "actor_id",
-  ]);
+  assert.deepEqual(primaryKey(sqlite, "delivery_targets"), ["activity_id", "actor_id"]);
   assert.deepEqual(primaryKey(sqlite, "followers"), ["actor_id"]);
   assert.deepEqual(primaryKey(sqlite, "queue_op_tally"), ["utc_date"]);
   assert.deepEqual(primaryKey(sqlite, "kv_write_tally"), ["utc_date"]);
@@ -328,36 +287,18 @@ test("edit access accepts only a verified owner JWT on /edit, /edit/*, and /new"
     ...settings(publicKey),
   });
   assert.equal(accepted.ok, true);
+  assert.equal((await editAccessDecision("/edit", token, settings(publicKey))).ok, true);
+  assert.equal((await editAccessDecision("/new", token, settings(publicKey))).ok, true);
+  assert.equal((await editAccessDecision("/login", token, settings(publicKey))).ok, true);
   assert.equal(
-    (await editAccessDecision("/edit", token, settings(publicKey))).ok,
-    true,
-  );
-  assert.equal(
-    (await editAccessDecision("/new", token, settings(publicKey))).ok,
-    true,
-  );
-  assert.equal(
-    (await editAccessDecision("/login", token, settings(publicKey))).ok,
-    true,
-  );
-  assert.equal(
-    (
-      await editAccessDecision(
-        "/edit/entry-morning-note",
-        token,
-        settings(publicKey),
-      )
-    ).ok,
+    (await editAccessDecision("/edit/entry-morning-note", token, settings(publicKey))).ok,
     true,
   );
 
   const [encodedHeader, encodedPayload, encodedSignature] = token.split(".");
   const flipped = encodedSignature[0] === "A" ? "B" : "A";
   const broken = `${encodedHeader}.${encodedPayload}.${flipped}${encodedSignature.slice(1)}`;
-  assert.equal(
-    (await decideEditAccess({ header: broken, ...settings(publicKey) })).status,
-    401,
-  );
+  assert.equal((await decideEditAccess({ header: broken, ...settings(publicKey) })).status, 401);
   assert.equal(
     (
       await decideEditAccess({
@@ -391,22 +332,10 @@ test("edit access accepts only a verified owner JWT on /edit, /edit/*, and /new"
     ).status,
     401,
   );
-  assert.equal(
-    (await editAccessDecision("/edit", "", settings(publicKey))).status,
-    404,
-  );
-  assert.equal(
-    (await editAccessDecision("/new", "", settings(publicKey))).status,
-    404,
-  );
-  assert.equal(
-    (await editAccessDecision("/mypage", "", settings(publicKey))).status,
-    404,
-  );
-  assert.equal(
-    (await editAccessDecision("/login", "", settings(publicKey))).status,
-    401,
-  );
+  assert.equal((await editAccessDecision("/edit", "", settings(publicKey))).status, 404);
+  assert.equal((await editAccessDecision("/new", "", settings(publicKey))).status, 404);
+  assert.equal((await editAccessDecision("/mypage", "", settings(publicKey))).status, 404);
+  assert.equal((await editAccessDecision("/login", "", settings(publicKey))).status, 401);
   assert.equal(localEditPreview({ method: "GET", localPreview: true }), true);
   assert.equal(
     (
@@ -499,13 +428,7 @@ test("edit access accepts only a verified owner JWT on /edit, /edit/*, and /new"
     404,
   );
   assert.equal(
-    (
-      await editAccessDecision(
-        "/edit/entry-morning-note",
-        "",
-        settings(publicKey),
-      )
-    ).status,
+    (await editAccessDecision("/edit/entry-morning-note", "", settings(publicKey))).status,
     404,
   );
 
@@ -525,10 +448,7 @@ test("edit access accepts only a verified owner JWT on /edit, /edit/*, and /new"
 });
 
 test("access assertion prefers the header and otherwise reads the cookie", () => {
-  assert.equal(
-    accessAssertion("header-token", "CF_Authorization=cookie-token"),
-    "header-token",
-  );
+  assert.equal(accessAssertion("header-token", "CF_Authorization=cookie-token"), "header-token");
   assert.equal(
     accessAssertion("", "other=1; CF_Authorization=cookie-token; theme=light"),
     "cookie-token",
@@ -540,14 +460,8 @@ test("edit access verifies with the certificate whose kid matches", async () => 
   const previous = await keyPair();
   const current = await keyPair();
   type LabeledJwk = { kid?: string; alg?: string };
-  const previousJwk = (await crypto.subtle.exportKey(
-    "jwk",
-    previous.publicKey,
-  )) as LabeledJwk;
-  const currentJwk = (await crypto.subtle.exportKey(
-    "jwk",
-    current.publicKey,
-  )) as LabeledJwk;
+  const previousJwk = (await crypto.subtle.exportKey("jwk", previous.publicKey)) as LabeledJwk;
+  const currentJwk = (await crypto.subtle.exportKey("jwk", current.publicKey)) as LabeledJwk;
   previousJwk.kid = "previous";
   previousJwk.alg = "RS256";
   currentJwk.kid = "current";
@@ -566,19 +480,14 @@ test("edit access verifies with the certificate whose kid matches", async () => 
     typ: "JWT",
     kid: "current",
   });
-  assert.equal(
-    (await decideEditAccess({ header: currentToken, ...settings(publicKey) }))
-      .ok,
-    true,
-  );
+  assert.equal((await decideEditAccess({ header: currentToken, ...settings(publicKey) })).ok, true);
   const previousToken = await signJwt(previous.privateKey, claims, {
     alg: "RS256",
     typ: "JWT",
     kid: "previous",
   });
   assert.equal(
-    (await decideEditAccess({ header: previousToken, ...settings(publicKey) }))
-      .ok,
+    (await decideEditAccess({ header: previousToken, ...settings(publicKey) })).ok,
     true,
   );
   const labeledWithTheOtherKey = await signJwt(current.privateKey, claims, {
@@ -601,15 +510,11 @@ test("edit access verifies with the certificate whose kid matches", async () => 
     kid: "missing",
   });
   assert.equal(
-    (await decideEditAccess({ header: unknownKid, ...settings(publicKey) }))
-      .status,
+    (await decideEditAccess({ header: unknownKid, ...settings(publicKey) })).status,
     401,
   );
   const noKid = await signJwt(current.privateKey, claims);
-  assert.equal(
-    (await decideEditAccess({ header: noKid, ...settings(publicKey) })).status,
-    401,
-  );
+  assert.equal((await decideEditAccess({ header: noKid, ...settings(publicKey) })).status, 401);
 });
 
 test("domain and pages stay free of the store and the Access check", () => {
@@ -622,8 +527,7 @@ test("domain and pages stay free of the store and the Access check", () => {
   ];
   for (const file of walk(join(rootDir, "domain"))) {
     const source = readFileSync(file, "utf8");
-    for (const pattern of forbidden)
-      assert.equal(pattern.test(source), false, file);
+    for (const pattern of forbidden) assert.equal(pattern.test(source), false, file);
   }
   for (const file of walk(join(rootDir, "pages"))) {
     const source = readFileSync(file, "utf8");
@@ -654,10 +558,7 @@ test("domain and pages stay free of the store and the Access check", () => {
   assert.match(readRoot("middleware/01.access.ts"), /readsDevCatalog\(\)/);
   assert.match(readRoot("middleware/01.access.ts"), /Cf-Access-Jwt-Assertion/);
   assert.match(readRoot("middleware/01.access.ts"), /certificatesForToken/);
-  assert.equal(
-    readRoot("middleware/01.access.ts").includes("ACCESS_PUBLIC_KEY"),
-    false,
-  );
+  assert.equal(readRoot("middleware/01.access.ts").includes("ACCESS_PUBLIC_KEY"), false);
   assert.match(readRoot("access/team-certs.ts"), /cdn-cgi\/access\/certs/);
 });
 
@@ -688,61 +589,38 @@ test("login verification uses the current team certificate for the JWT kid", asy
   });
   assert.equal(accessTokenKid(token), "current");
   let fetches = 0;
-  const keys = await certificatesForToken(
-    "team.example",
-    token,
-    now,
-    async (url) => {
-      fetches += 1;
-      assert.equal(url, teamCertificateUrl("team.example"));
-      const body =
-        fetches === 1
-          ? JSON.stringify({ keys: [previousJwk] })
-          : JSON.stringify({ keys: [previousJwk, currentJwk] });
-      return { ok: true, text: async () => body };
-    },
-  );
+  const keys = await certificatesForToken("team.example", token, now, async (url) => {
+    fetches += 1;
+    assert.equal(url, teamCertificateUrl("team.example"));
+    const body =
+      fetches === 1
+        ? JSON.stringify({ keys: [previousJwk] })
+        : JSON.stringify({ keys: [previousJwk, currentJwk] });
+    return { ok: true, text: async () => body };
+  });
   assert.equal(fetches, 2);
   const decision = await decideEditAccess({ header: token, ...settings(keys) });
   assert.equal(decision.ok, true);
-  assert.equal(
-    (await editAccessDecision("/login", token, settings(keys))).ok,
-    true,
-  );
+  assert.equal((await editAccessDecision("/login", token, settings(keys))).ok, true);
 
-  const again = await certificatesForToken(
-    "team.example",
-    token,
-    now + 1000,
-    async () => {
-      throw new Error("cached");
-    },
-  );
+  const again = await certificatesForToken("team.example", token, now + 1000, async () => {
+    throw new Error("cached");
+  });
   assert.equal(
     again?.keys.some((item) => item.kid === "current"),
     true,
   );
   clearTeamCertificateCache();
-  const missing = await certificatesForToken(
-    "team.example",
-    token,
-    now,
-    async () => ({
-      ok: false,
-      text: async () => "",
-    }),
-  );
+  const missing = await certificatesForToken("team.example", token, now, async () => ({
+    ok: false,
+    text: async () => "",
+  }));
   assert.equal(missing, null);
   let failedFetches = 0;
-  const failedAgain = await certificatesForToken(
-    "team.example",
-    token,
-    now + 1000,
-    async () => {
-      failedFetches += 1;
-      return { ok: false, text: async () => "" };
-    },
-  );
+  const failedAgain = await certificatesForToken("team.example", token, now + 1000, async () => {
+    failedFetches += 1;
+    return { ok: false, text: async () => "" };
+  });
   assert.equal(failedAgain, null);
   assert.equal(failedFetches, 0);
   clearTeamCertificateCache();

@@ -5,5 +5,9 @@ import { listNotesForEdit } from "../../store/edit-note.ts";
 
 export const loader = defineHandler(async (c) => ({
   category: "notes",
-  ...editListView("/edit/notes", await listNotesForEdit(editArticleDatabase()), c.req.query("page")),
+  ...editListView(
+    "/edit/notes",
+    await listNotesForEdit(editArticleDatabase()),
+    c.req.query("page"),
+  ),
 }));
