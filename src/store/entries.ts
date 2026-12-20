@@ -38,6 +38,7 @@ export type StoredEntry = {
   bookmarkUrl: string | null;
   publishedAt: string | null;
   createdAt: string;
+  updatedAt: string;
   inReplyToId: string | null;
   threadRootId: string | null;
   viewPath: string | null;
@@ -66,6 +67,7 @@ export async function readStoredEntry(
     bookmarkUrl: saved.bookmarkUrl ?? null,
     publishedAt: saved.publishedAt,
     createdAt: saved.createdAt,
+    updatedAt: saved.updatedAt,
     inReplyToId: saved.inReplyToId ?? null,
     threadRootId: saved.threadRootId ?? null,
     viewPath: saved.viewPath ?? null,

@@ -64,6 +64,7 @@ test("entries API creates, gets, replaces kind, filters, and deletes", async () 
   const item = (await created.json()) as any;
   assert.equal(item.kind, "article");
   assert.equal(item.visibility, "draft");
+  assert.equal(typeof item.updatedAt, "string");
   assert.equal(created.headers.get("cache-control"), "no-store");
   const got = await getOwnerEntry(
     request(db, token, `https://weblog.yamanoku.net/entries/${item.id}`),
@@ -71,7 +72,9 @@ test("entries API creates, gets, replaces kind, filters, and deletes", async () 
     db,
   );
   assert.equal(got.status, 200);
-  assert.equal(((await got.json()) as any).body, "text");
+  const readItem = (await got.json()) as any;
+  assert.equal(readItem.body, "text");
+  assert.equal(readItem.updatedAt, item.updatedAt);
   const replaced = await replaceOwnerEntry(
     request(db, token, `https://weblog.yamanoku.net/entries/${item.id}`, {
       kind: "bookmark",
@@ -87,6 +90,7 @@ test("entries API creates, gets, replaces kind, filters, and deletes", async () 
   const changed = (await replaced.json()) as any;
   assert.equal(changed.id, item.id);
   assert.equal(changed.kind, "bookmark");
+  assert.equal(typeof changed.updatedAt, "string");
   const list = await listOwnerEntries(
     request(db, token, "https://weblog.yamanoku.net/entries?kind=bookmark&visibility=public"),
     db,
