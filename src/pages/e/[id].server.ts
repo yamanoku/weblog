@@ -9,6 +9,7 @@ import { editArticleDatabase } from "../../store/edit-article.ts";
 import { articleOgImageId, entryImageViews } from "../../store/entry-images.ts";
 import { resolveSpeakerDeckPlayers } from "../../domain/speakerdeck.ts";
 import { gyazoIndexForBody } from "../../store/gyazo-objects.ts";
+import { scrapboxIndexForBody } from "../../store/scrapbox-objects.ts";
 import { pageIconsForBody } from "../../store/page-icons.ts";
 import { listPublicNoteThread } from "../../store/edit-note.ts";
 import {
@@ -41,6 +42,8 @@ async function renderedEntry(stored: StoredEntry) {
       : [];
   const gyazo =
     stored.kind === "note" ? {} : await gyazoIndexForBody(editArticleDatabase(), stored.body);
+  const scrapbox =
+    stored.kind === "note" ? {} : await scrapboxIndexForBody(editArticleDatabase(), stored.body);
   const icons =
     stored.kind === "note" ? {} : await pageIconsForBody(editArticleDatabase(), stored.body);
   const speakerdeck =
@@ -56,6 +59,7 @@ async function renderedEntry(stored: StoredEntry) {
     createdAt: stored.createdAt,
     images,
     gyazo,
+    scrapbox,
     icons,
     speakerdeck,
   };

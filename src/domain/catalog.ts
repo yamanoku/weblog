@@ -40,6 +40,7 @@ export const reservedTitles = [
   "feed.json",
   "users",
   "gyazo",
+  "files",
   "note-images",
   "new",
   "login",
@@ -382,7 +383,7 @@ URL は本文とは別の列です。本文に URL を書き写して代わり�
     kind: "article",
     body: `閲覧パスは、タイトルの空白を \`_\` にしたものです。空のタイトルと、予約語にぶつかるタイトルには閲覧パスを付けません。公開の住所は \`/e/{id}\` だけです。
 
-予約している比較キーは \`e\`、\`edit\`、\`entries\`、\`tokens\`、\`feed\`、\`feed.xml\`、\`feed.json\`、\`users\`、\`gyazo\`、\`note-images\`、\`new\`、\`login\`、\`search\`、\`.well-known\`、\`manifest.webmanifest\`、\`default-og-image.png\`、\`og-image-weblog.png\` です。
+予約している比較キーは \`e\`、\`edit\`、\`entries\`、\`tokens\`、\`feed\`、\`feed.xml\`、\`feed.json\`、\`users\`、\`gyazo\`、\`files\`、\`note-images\`、\`new\`、\`login\`、\`search\`、\`.well-known\`、\`manifest.webmanifest\`、\`default-og-image.png\`、\`og-image-weblog.png\` です。
 
 古いパスは、今の閲覧パスへ 301 します。閲覧パスが無いときは正規 URL です。`,
     visibility: "public",

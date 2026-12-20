@@ -15,6 +15,7 @@ import { editArticleDatabase } from "../store/edit-article.ts";
 import { articleOgImageId, entryImageViews } from "../store/entry-images.ts";
 import { resolveSpeakerDeckPlayers } from "../domain/speakerdeck.ts";
 import { gyazoIndexForBody } from "../store/gyazo-objects.ts";
+import { scrapboxIndexForBody } from "../store/scrapbox-objects.ts";
 import { pageIconsForBody } from "../store/page-icons.ts";
 import {
   listSameDayLinks,
@@ -134,6 +135,8 @@ export const loader = defineHandler(async (c) => {
       ? ((await entryImageViews(editArticleDatabase(), [entry.id])).get(entry.id) ?? [])
       : [];
   const gyazo = await gyazoIndexForBody(editArticleDatabase(), entry.body);
+  const scrapbox =
+    entry.kind === "note" ? {} : await scrapboxIndexForBody(editArticleDatabase(), entry.body);
   const icons =
     entry.kind === "note" ? {} : await pageIconsForBody(editArticleDatabase(), entry.body);
   const speakerdeck =
@@ -141,7 +144,7 @@ export const loader = defineHandler(async (c) => {
       ? {}
       : await resolveSpeakerDeckPlayers([entry.body, entry.bookmarkUrl ?? ""]);
   return {
-    entry: { ...entry, images, gyazo, speakerdeck, icons },
+    entry: { ...entry, images, gyazo, scrapbox, speakerdeck, icons },
     owner,
     headTitle: publicDocumentTitle(entry),
     sameDay: isDatedDiaryTitle(entry)

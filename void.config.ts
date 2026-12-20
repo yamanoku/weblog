@@ -8,7 +8,8 @@ export default defineConfig({
     compatibility_date: "2026-02-24",
   },
   // One Workers Free app. The entry store is this D1 binding.
-  // STORAGE is note images. GYAZO_BUCKET is the existing Gyazo archive, read only.
+  // STORAGE is note images. GYAZO_BUCKET is the existing Gyazo archive.
+  // A public request only reads it. The owner command writes scrapbox-files/.
   // KV, Queues, cron, Durable Objects, and a second database stay out.
   cloudflare: {
     name: "weblog",

@@ -29,7 +29,7 @@ The deliverable is one map for the paths the requirements already name. [Install
 
 A path whose response is not an HTML page stays under `src/routes/`. Feeds, image bytes, Activity Streams, and the owner JSON API are those paths. A loader calls the domain and returns props. An action calls the same write operation as the CLI. The domain does not import Svelte or `void/db`. Page files do not import `void/db`.
 
-The Worker matches a fixed path before a title path. A title is one path segment. Owner writing reserves these comparison keys, so a title does not take their URL: `e`, `edit`, `entries`, `tokens`, `feed`, `feed.xml`, `feed.json`, `users`, `gyazo`, `note-images`, `new`, `login`, `search`, `.well-known`, `manifest.webmanifest`, `default-og-image.png`, and `og-image-weblog.png`. `GET /pages` is not a Svelte page. It is the title path for the comparison key `pages`.
+The Worker matches a fixed path before a title path. A title is one path segment. Owner writing reserves these comparison keys, so a title does not take their URL: `e`, `edit`, `entries`, `tokens`, `feed`, `feed.xml`, `feed.json`, `users`, `gyazo`, `files`, `note-images`, `new`, `login`, `search`, `.well-known`, `manifest.webmanifest`, `default-og-image.png`, and `og-image-weblog.png`. `GET /pages` is not a Svelte page. It is the title path for the comparison key `pages`.
 
 ## Architecture and sequence diagrams
 
@@ -83,6 +83,7 @@ These handlers live under `routes/`. They are outside the browser move between S
 | `GET /feed/notes.xml` | Atom for notes. |
 | `GET /feed/bookmarks.xml` | Atom for bookmarks. |
 | `GET /gyazo/{imageId}.{extension}` | Image bytes. `GET /gyazo` with no image id is not this route. |
+| `GET /files/{fileId}.{extension}` | Copied Scrapbox file bytes. `GET /files` with no file id is not this route. |
 | `GET /note-images/{id}` | One stored image for a public note, article, or bookmark. The id is the image id. For a note, that id is the note id. |
 | `GET /e/{id}` | The Activity Streams object when Accept asks for Activity Streams and accepts neither HTML nor `*/*`. |
 | `GET /.well-known/webfinger` | Resolve this account. |

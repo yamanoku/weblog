@@ -570,6 +570,36 @@ Scenario: When the written URL does not identify one object, the HTML keeps the 
 - When: An unauthenticated client requests the entry HTML.
 - Then: The HTML keeps that original URL. It does not choose one of the objects.
 
+### Read a copied Scrapbox file
+
+As an unauthenticated reader, I want a copied `scrapbox.io/files` URL to appear like a Gyazo URL so that the page still shows the file after the Cosense URL expires.
+
+**Acceptance criteria:**
+
+Scenario: When the index can select one extension, public HTML refers to this host
+
+- Given: A public body contains a `scrapbox.io/files` URL outside inline code and fenced code. The index can select one extension for that file id. The entry is not a note.
+- When: An unauthenticated client requests the entry HTML.
+- Then: An image extension or `mp4` is an image or video whose source is `https://weblog.yamanoku.net/files/{fileId}.{extension}`. Any other selected extension is a link to that URL. The stored body still contains the original URL.
+
+Scenario: When the index cannot select one extension, the HTML keeps the original URL
+
+- Given: A public body contains a `scrapbox.io/files` URL. The index has no row that selects one extension.
+- When: An unauthenticated client requests the entry HTML.
+- Then: The HTML keeps that URL string. It does not show an image for that URL. The host does not list the bucket.
+
+Scenario: When the index has the file id and extension, the host returns the bytes
+
+- Given: The index has one object key for that file id and extension. The bucket already stores the object.
+- When: An unauthenticated client requests `GET /files/{fileId}.{extension}`.
+- Then: The response is the object's bytes. The host does not list the bucket. The content type is not taken from a stored HTML or SVG label.
+
+Scenario: When the index has no such object, the response is 404
+
+- Given: The index has no object key for that file id and extension.
+- When: An unauthenticated client requests that file URL.
+- Then: The response is 404. It includes no bytes. The host does not list the bucket.
+
 ### Read a page icon
 
 As an unauthenticated reader, I want a `[Title.icon]` bracket in a public article, bookmark, or page to show that page's icon image. A Gyazo still image comes from the existing Gyazo archive. Any other displayable image file uses that file's URL. The host does not copy that file. The stored body stays the bracket.
@@ -643,7 +673,7 @@ A deleted id follows owner writing. A delivered deleted id is 410 and the HTML i
 
 The view path is `/{title}` after the title rules in owner writing. Spaces become `_` before percent-encoding. An empty-title note has no view path and is public only at its canonical URL. It is not a title-resolution target.
 
-Titles that share a path after spaces become `_` get no view path. Both stay public only at their canonical URLs. A title whose comparison key is `gyazo` gets no view path.
+Titles that share a path after spaces become `_` get no view path. Both stay public only at their canonical URLs. A title whose comparison key is `gyazo` or `files` gets no view path.
 
 An old path of a public entry redirects with 301 to the current view path. When the entry has no view path, the redirect target is the canonical URL. An unauthenticated client is not redirected to a draft. That request is handled as a missing title.
 
@@ -689,7 +719,7 @@ The first tag is `meta name="twitter:card"` with content `summary_large_image`. 
 
 A stored bracket `[/project]` or `[/project/page title]` is a link to `https://scrapbox.io/project` or `https://scrapbox.io/project/` plus the percent-encoded page title. The link text is the page title, or the project name when the bracket has no page. The project name is the first path segment. This link is not an edge on this host. A bracket `[Title.icon]` outside inline code and fenced code is that page's icon, as the page-icon story says. Formulas and lines that start with `$` or `%` that remain in the body stay source text. The order of HTML for those is decided when that rendering's requirements are written.
 
-A `i.gyazo.com` or `gyazo.com` URL uses the image rule below. A bracket that holds only that URL and one other `http` or `https` URL shows the image or video inside a link to the other URL. When the Gyazo URL does not identify one image or video, that bracket shows both URLs as links and shows no image. A `scrapbox.io/files` URL stays the original URL string. This feature does not copy that file.
+A `i.gyazo.com` or `gyazo.com` URL uses the image rule below. A bracket that holds only that URL and one other `http` or `https` URL shows the image or video inside a link to the other URL. When the Gyazo URL does not identify one image or video, that bracket shows both URLs as links and shows no image. A `scrapbox.io/files` URL uses that same image rule when the scrapbox file index can select one extension. An image extension or `mp4` is an image or video on this host. Any other selected extension is a link to this host. When the index cannot select one extension, the HTML keeps the original URL string and does not turn it into a link. `[[URL]]` that contains only that file URL is the same rule. This feature does not copy the file. Copying a held file is [Scrapbox files](../scrapbox-files/requirements.md).
 
 ##### Note thread
 

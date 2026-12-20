@@ -29,7 +29,7 @@
 
 HTML のページでない経路は `src/routes/` に置く。フィード、画像のバイト列、Activity Streams、所有者向けの JSON API がそれである。ローダはドメインを呼び、props を返す。action は、CLI と同じ書き込み処理を呼ぶ。ドメインは Svelte を import しない。ドメインは `void/db` を import しない。ページのファイルは `void/db` を import しない。
 
-Worker は、タイトルの経路より前に固定の経路を一致させる。タイトルはパス要素一つである。所有者の書き込みは、次の比較キーを予約する。タイトルは、その URL を取らない。前半のキーは `e`、`edit`、`entries`、`tokens`、`feed`、`feed.xml`、`feed.json` である。残りのキーは `users`、`gyazo`、`note-images`、`new`、`login`、`search`、`.well-known`、`manifest.webmanifest`、`default-og-image.png`、`og-image-weblog.png` である。`GET /pages` は Svelte のページではない。比較キー `pages` のタイトルパスである。
+Worker は、タイトルの経路より前に固定の経路を一致させる。タイトルはパス要素一つである。所有者の書き込みは、次の比較キーを予約する。タイトルは、その URL を取らない。前半のキーは `e`、`edit`、`entries`、`tokens`、`feed`、`feed.xml`、`feed.json` である。残りのキーは `users`、`gyazo`、`files`、`note-images`、`new`、`login`、`search`、`.well-known`、`manifest.webmanifest`、`default-og-image.png`、`og-image-weblog.png` である。`GET /pages` は Svelte のページではない。比較キー `pages` のタイトルパスである。
 
 ## アーキテクチャ・シーケンス図
 
@@ -83,6 +83,7 @@ Worker は、タイトルの経路より前に固定の経路を一致させる�
 | `GET /feed/notes.xml` | ノートの Atom。 |
 | `GET /feed/bookmarks.xml` | ブックマークの Atom。 |
 | `GET /gyazo/{imageId}.{拡張子}` | 画像のバイト列。画像 ID の無い `GET /gyazo` は、この経路ではない。 |
+| `GET /files/{fileId}.{拡張子}` | 複製した Scrapbox ファイルのバイト列。ファイル ID の無い `GET /files` は、この経路ではない。 |
 | `GET /note-images/{id}` | 公開の note、article、bookmark に保存した画像。id は画像の ID である。note では、その id は note の ID である。 |
 | `GET /e/{id}` | Accept が Activity Streams を求め、HTML も `*/*` も受け付けないときの活動オブジェクト。 |
 | `GET /.well-known/webfinger` | このアカウントの解決。 |

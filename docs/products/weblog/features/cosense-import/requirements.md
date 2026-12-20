@@ -23,7 +23,7 @@ The parent product is [weblog.yamanoku.net](../../product.md). Writes use the va
 - Choosing article, note, or bookmark for an imported page. The owner changes kind afterwards through owner writing
 - Sending activities, and the ActivityPub actor, Follow, and signatures
 - Human-readable feeds, empty-page HTML, and the bytes of a Gyazo image. Those belong to [Public reading](../public-reading/requirements.md)
-- Copying image or file binaries, and uploading into the bucket `gyazo-archives`
+- Copying image or file binaries during import, and uploading into the bucket `gyazo-archives`. A later copy of a held `scrapbox.io/files` object is [Scrapbox files](../scrapbox-files/requirements.md), not this import
 - Importing articles from `archives.yamanoku.net`
 - Two-way sync back to Cosense
 - A Cosense page created after the 2026-12-01 migration set

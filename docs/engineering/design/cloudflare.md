@@ -35,7 +35,7 @@ Workers KV binding `KEY_CACHE` holds short-lived remote public keys only. It is 
 
 Queues binding `DELIVERY_QUEUE` carries delivery jobs.
 
-The existing R2 bucket `gyazo-archives` is read and is not copied. Storage past 10 GB a month stays outside the zero-yen target. The bucket stays in use.
+The existing R2 bucket `gyazo-archives` is read and is not copied to another bucket. The owner command for held Scrapbox files writes objects under the prefix `scrapbox-files/`. A public request does not write that bucket. Storage past 10 GB a month stays outside the zero-yen target. The bucket stays in use.
 
 Entry images use the R2 binding `STORAGE`. That binding is not the bucket `gyazo-archives`. Each stored image is one object at the key `notes/{id}`. For a note, that id is the entry id, so an existing object stays at `notes/{entryId}`. An article or a bookmark may store many objects. Storage beyond the free allowance stays outside the zero-yen target. This app does not contract a new paid plan for that binding.
 

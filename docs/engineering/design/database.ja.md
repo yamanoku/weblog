@@ -77,6 +77,10 @@ D1 は一つである。この設計は、二つ目のデータベースを足�
 
 列は `image_id`、`extension`、`object_key` である。`extension` は小文字である。ドットは含まない。`object_key` は、書き出しディレクトリの名を含む。主キーは `image_id` と `extension` である。公開の要求は、このテーブルを書かない。エントリの書き込み batch にも入らない。
 
+### `scrapbox_objects`
+
+列は `file_id`、`extension`、`object_key` である。`extension` は小文字である。ドットは含まない。`object_key` は、バケット `gyazo-archives` の `scrapbox-files/{fileId}.{extension}` である。主キーは `file_id` と `extension` である。公開の要求は、このテーブルを書かない。エントリの書き込み batch にも入らない。`entries` への外部キーは無い。
+
 読み取り用の索引は、次のとおりである。一意な `view_path` は置き換えない。辺と過去タイトルの索引も置き換えない。
 
 - `entries_feed` は `(kind, updated_at, id)` である。条件は `visibility = 'public'` かつ `published_at` が NULL でないことである。

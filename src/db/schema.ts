@@ -110,6 +110,16 @@ export const gyazoObjects = sqliteTable(
   (table) => [primaryKey({ columns: [table.imageId, table.extension] })],
 );
 
+export const scrapboxObjects = sqliteTable(
+  "scrapbox_objects",
+  {
+    fileId: text("file_id").notNull(),
+    extension: text("extension").notNull(),
+    objectKey: text("object_key").notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.fileId, table.extension] })],
+);
+
 export const activities = sqliteTable(
   "activities",
   {

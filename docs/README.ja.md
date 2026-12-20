@@ -11,6 +11,7 @@
 - [タイトル検索](products/weblog/features/search/requirements.ja.md) と、その [設計](products/weblog/features/search/design.ja.md)
 - [インストール](products/weblog/features/install/requirements.ja.md) と、その [設計](products/weblog/features/install/design.ja.md)
 - [Cosense からの取り込み](products/weblog/features/cosense-import/requirements.ja.md) と、その [設計](products/weblog/features/cosense-import/design.ja.md)
+- [Scrapbox のファイル](products/weblog/features/scrapbox-files/requirements.ja.md) と、その [設計](products/weblog/features/scrapbox-files/design.ja.md)
 - [ActivityPub](products/weblog/features/activitypub/requirements.ja.md) と、その [設計](products/weblog/features/activitypub/design.ja.md)
 - [移設](products/weblog/features/relocation/requirements.ja.md) と、その [設計](products/weblog/features/relocation/design.ja.md)
 - [クリップ](products/weblog/features/clip/requirements.ja.md) と、その [設計](products/weblog/features/clip/design.ja.md)

@@ -77,6 +77,10 @@ Columns are `id`, `entry_id`, `position`, `media_type`, `byte_length`, `alt_text
 
 Columns are `image_id`, `extension`, and `object_key`. `extension` is lowercase and has no dot. `object_key` includes the export directory name. The primary key is `image_id` plus `extension`. A public request does not write this table. An entry write batch does not include it.
 
+### `scrapbox_objects`
+
+Columns are `file_id`, `extension`, and `object_key`. `extension` is lowercase and has no dot. `object_key` is `scrapbox-files/{fileId}.{extension}` in the bucket `gyazo-archives`. The primary key is `file_id` plus `extension`. A public request does not write this table. An entry write batch does not include it. There is no foreign key to `entries`.
+
 Read indexes, and they do not replace the unique `view_path` or the edge and past-title indexes:
 
 - `entries_feed` on `(kind, updated_at, id)` where `visibility = 'public'` and `published_at` is not null

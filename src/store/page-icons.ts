@@ -10,6 +10,8 @@ import {
 } from "../domain/page-icon.ts";
 import { articlePathTitle } from "../domain/public-article.ts";
 import { gyazoExtensions } from "./gyazo-objects.ts";
+import { scrapboxExtensions } from "./scrapbox-objects.ts";
+import { scrapboxIconSrc } from "../domain/page-icon.ts";
 
 const titleChunk = 80;
 
@@ -56,6 +58,13 @@ export async function pageIconsForBody(
     extension: string | null;
     shipped: boolean;
   }[] = [];
+  const scrapboxPending: {
+    title: string;
+    href: string;
+    imageId: string;
+    extension: string | null;
+    src: string;
+  }[] = [];
   const files: Record<string, PageIcon> = {};
   for (const title of titles) {
     if (counts.get(title) !== 1) continue;
@@ -65,6 +74,16 @@ export async function pageIconsForBody(
     if (!image) continue;
     if (image.kind === "file") {
       files[title] = { href: iconHref(row), src: image.src };
+      continue;
+    }
+    if (image.kind === "scrapbox") {
+      scrapboxPending.push({
+        title,
+        href: iconHref(row),
+        imageId: image.imageId,
+        extension: image.extension,
+        src: image.src,
+      });
       continue;
     }
     pending.push({
@@ -86,6 +105,19 @@ export async function pageIconsForBody(
       extension: icon.extension,
       shipped: true,
     });
+  }
+  const scrapboxFound = await scrapboxExtensions(
+    database,
+    scrapboxPending.map((item) => item.imageId),
+  );
+  for (const item of scrapboxPending) {
+    const archived = scrapboxIconSrc(
+      { imageId: item.imageId, extension: item.extension },
+      scrapboxFound[item.imageId] ?? [],
+    );
+    const src = archived ?? (item.extension && /^(png|jpe?g|gif|webp)$/i.test(item.extension) ? item.src : null);
+    if (!src) continue;
+    files[item.title] = { href: item.href, src };
   }
   const extensions = await gyazoExtensions(
     database,

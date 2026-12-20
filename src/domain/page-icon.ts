@@ -63,10 +63,14 @@ export function archivedPageIconKey(imageId: string, extension: string): string 
 }
 
 import { gyazoPublicOrigin, parseGyazoUrl } from "./gyazo.ts";
+import { parseScrapboxFileUrl, scrapboxFileOrigin } from "./scrapbox-file.ts";
 
 export type PageIconImage = { imageId: string; extension: string | null };
 
-export type PageIconHit = ({ kind: "gyazo" } & PageIconImage) | { kind: "file"; src: string };
+export type PageIconHit =
+  | ({ kind: "gyazo" } & PageIconImage)
+  | ({ kind: "scrapbox"; src: string } & PageIconImage)
+  | { kind: "file"; src: string };
 
 export type PageIcon = { href: string; src: string };
 
@@ -145,6 +149,14 @@ function imageFileSrc(url: string): string | null {
 function iconHit(url: string): PageIconHit | null {
   const gyazo = parseGyazoUrl(url);
   if (gyazo) return { kind: "gyazo", imageId: gyazo.imageId, extension: gyazo.extension };
+  const scrapbox = parseScrapboxFileUrl(url);
+  if (scrapbox)
+    return {
+      kind: "scrapbox",
+      imageId: scrapbox.fileId,
+      extension: scrapbox.extension,
+      src: url.trim(),
+    };
   const src = imageFileSrc(url);
   if (src) return { kind: "file", src };
   return null;
@@ -221,4 +233,17 @@ export function pageIconSrc(image: PageIconImage, extensions: readonly string[])
       : null;
   if (!chosen) return null;
   return `${gyazoPublicOrigin}/gyazo/${encodeURIComponent(image.imageId)}.${chosen}`;
+}
+
+export function scrapboxIconSrc(image: PageIconImage, extensions: readonly string[]): string | null {
+  const stills = extensions.filter((extension) => stillExtensions.has(extension));
+  const chosen = image.extension
+    ? stills.includes(image.extension)
+      ? image.extension
+      : null
+    : stills.length === 1
+      ? (stills[0] ?? null)
+      : null;
+  if (!chosen) return null;
+  return `${scrapboxFileOrigin}/files/${encodeURIComponent(image.imageId)}.${chosen}`;
 }

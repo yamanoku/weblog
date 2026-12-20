@@ -1,5 +1,6 @@
 import { cosenseProjectLink } from "./cosense-project-link.ts";
 import { gyazoMarkdown, type GyazoIndex } from "./gyazo.ts";
+import { scrapboxFileMarkdown, type ScrapboxFileIndex } from "./scrapbox-file.ts";
 import { mediaEmbedHtml, xPostsForEntry, type SpeakerDeckPlayers } from "./media-embed.ts";
 import type { PageIconIndex } from "./page-icon.ts";
 
@@ -415,9 +416,11 @@ export function markdownToHtml(
   icons: PageIconIndex = {},
   createdAt: string | null = null,
   title: string | null = null,
+  scrapbox?: ScrapboxFileIndex,
 ): string {
   const xPosts = xPostsForEntry(createdAt, title);
-  const lines = (gyazo ? gyazoMarkdown(source, gyazo) : source)
+  const withFiles = scrapbox ? scrapboxFileMarkdown(source, scrapbox) : source;
+  const lines = (gyazo ? gyazoMarkdown(withFiles, gyazo) : withFiles)
     .replaceAll("\r\n", "\n")
     .replaceAll("\r", "\n")
     .split("\n");

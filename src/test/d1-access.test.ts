@@ -177,6 +177,7 @@ test("the shipped migration creates the database.md tables, keys, and indexes", 
     "past_titles",
     "path_redirects",
     "queue_op_tally",
+    "scrapbox_objects",
     "tombstones",
   ]);
 
@@ -247,6 +248,10 @@ test("the shipped migration creates the database.md tables, keys, and indexes", 
   assert.deepEqual(primaryKey(sqlite, "tombstones"), []);
   assert.deepEqual(primaryKey(sqlite, "gyazo_objects"), [
     "image_id",
+    "extension",
+  ]);
+  assert.deepEqual(primaryKey(sqlite, "scrapbox_objects"), [
+    "file_id",
     "extension",
   ]);
   assert.deepEqual(primaryKey(sqlite, "note_images"), ["id"]);

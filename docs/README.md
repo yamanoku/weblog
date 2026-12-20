@@ -11,6 +11,7 @@ Feature specifications go under `docs/products/weblog/features/`. Open questions
 - [Title search](products/weblog/features/search/requirements.md) and its [design](products/weblog/features/search/design.md)
 - [Install](products/weblog/features/install/requirements.md) and its [design](products/weblog/features/install/design.md)
 - [Cosense import](products/weblog/features/cosense-import/requirements.md) and its [design](products/weblog/features/cosense-import/design.md)
+- [Scrapbox files](products/weblog/features/scrapbox-files/requirements.md) and its [design](products/weblog/features/scrapbox-files/design.md)
 - [ActivityPub](products/weblog/features/activitypub/requirements.md) and its [design](products/weblog/features/activitypub/design.md)
 - [Relocation](products/weblog/features/relocation/requirements.md) and its [design](products/weblog/features/relocation/design.md)
 - [Clip](products/weblog/features/clip/requirements.md) and its [design](products/weblog/features/clip/design.md)

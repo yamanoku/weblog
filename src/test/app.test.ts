@@ -227,6 +227,7 @@ test("pages render the shipped mock and leave reserved keys off the title entry"
     "feed.json",
     "users",
     "gyazo",
+    "files",
     "note-images",
     "new",
     "login",
