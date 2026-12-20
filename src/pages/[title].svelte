@@ -53,9 +53,15 @@
     <RelatedPages links={related} />
     {#if isDatedDiaryTitle(entry) || adjacentDiaries.previous || adjacentDiaries.next}
       <nav class="entry-share-links" aria-label="日付の移動">
-        {#if isDatedDiaryTitle(entry)}<a class="dads-link" href={`/?month=${entry.title.slice(0, 7)}`}>カレンダーを見る</a>{/if}
-        {#if adjacentDiaries.previous}<a class="dads-link" href={adjacentDiaries.previous}>前日</a>{/if}
-        {#if adjacentDiaries.next}<a class="dads-link" href={adjacentDiaries.next}>翌日</a>{/if}
+        {#if isDatedDiaryTitle(entry)}
+          <a class="dads-button" data-size="sm" data-type="solid-fill" href={`/?month=${entry.title.slice(0, 7)}`}>カレンダーを見る</a>
+        {/if}
+        {#if adjacentDiaries.previous}
+          <a class="dads-button" data-size="sm" data-type="outline" href={adjacentDiaries.previous}>前日</a>
+        {/if}
+        {#if adjacentDiaries.next}
+          <a class="dads-button" data-size="sm" data-type="outline" href={adjacentDiaries.next}>翌日</a>
+        {/if}
       </nav>
     {/if}
     <EntryShare

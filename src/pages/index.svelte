@@ -26,9 +26,9 @@
 </div>
 
 <nav class="month-nav" aria-label="月">
-  <a class="dads-link" href={previousHref}>前の月</a>
+  <a class="dads-button" data-size="sm" data-type="outline" href={previousHref}>前の月</a>
   <h2 id="month-label" class="dads-heading__heading" data-size="24">{label}</h2>
-  <a class="dads-link" href={nextHref}>次の月</a>
+  <a class="dads-button" data-size="sm" data-type="outline" href={nextHref}>次の月</a>
 </nav>
 <div class="month-calendar">
 <div class="dads-table">
