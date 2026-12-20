@@ -90,17 +90,16 @@ test("the page component exposes the section, button, and live status", async ()
   assert.match(source, /<section class="entry-share"/);
   assert.match(source, /type="button" onclick=\{shareEntry\}/);
   assert.match(source, /role="status" aria-live="polite"/);
-  assert.match(
-    source,
-    /entry-share-links[\s\S]*href=\{calendarHref\}[\s\S]*href=\{previousHref\}[\s\S]*href=\{nextHref\}[\s\S]*<h2/,
-  );
+  assert.doesNotMatch(source, /entry-share-links|calendarHref|previousHref|nextHref/);
   const titlePage = await readFile(join(process.cwd(), "src/pages/[title].svelte"), "utf8");
   assert.match(
     titlePage,
-    /calendarHref=\{isDatedDiaryTitle\(entry\) \? `\/\?month=\$\{entry\.title\.slice\(0, 7\)\}` : null\}/,
+    /isDatedDiaryTitle\(entry\)[\s\S]*href=\{`\/\?month=\$\{entry\.title\.slice\(0, 7\)\}`\}/,
   );
-  assert.match(titlePage, /previousHref=\{adjacentDiaries\.previous\}/);
-  assert.match(titlePage, /nextHref=\{adjacentDiaries\.next\}/);
+  assert.match(
+    titlePage,
+    /entry-share-links[\s\S]*href=\{adjacentDiaries\.previous\}[\s\S]*href=\{adjacentDiaries\.next\}[\s\S]*<EntryShare/,
+  );
   const loader = await readFile(join(process.cwd(), "src/pages/[title].server.ts"), "utf8");
   assert.match(loader, /adjacentDiaryHref\(entry\.title, -1/);
   assert.match(loader, /adjacentDiaryHref\(entry\.title, 1/);

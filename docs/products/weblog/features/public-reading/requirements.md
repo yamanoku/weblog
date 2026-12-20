@@ -109,13 +109,13 @@ Scenario: A dated diary shows its month calendar link above the sharing controls
 
 - Given: A public diary has the real date title `2026-12-19`.
 - When: An unauthenticated client opens its view path or canonical URL.
-- Then: The share section contains one link to `/?month=2026-12` above the share heading and button. It opens the home calendar and does not change the diary.
+- Then: A date-navigation nav immediately before EntryShare contains one link to `/?month=2026-12`. It appears before the share heading and button, opens the home calendar, and does not change the diary.
 
 Scenario: A non-date title or a non-diary page has no month calendar link
 
 - Given: A public entry has a title that is not a real date, or the entry is not a diary.
 - When: An unauthenticated client opens its page.
-- Then: The share section has no month calendar link.
+- Then: The date-navigation nav has no month calendar link.
 
 Scenario: Show links for adjacent days that have public diaries
 

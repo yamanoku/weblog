@@ -49,12 +49,16 @@
     {/if}
     <SameDay links={sameDay} />
     <RelatedPages links={related} />
+    {#if isDatedDiaryTitle(entry) || adjacentDiaries.previous || adjacentDiaries.next}
+      <nav class="entry-share-links" aria-label="日付の移動">
+        {#if isDatedDiaryTitle(entry)}<a class="dads-link" href={`/?month=${entry.title.slice(0, 7)}`}>カレンダーを見る</a>{/if}
+        {#if adjacentDiaries.previous}<a class="dads-link" href={adjacentDiaries.previous}>前日</a>{/if}
+        {#if adjacentDiaries.next}<a class="dads-link" href={adjacentDiaries.next}>翌日</a>{/if}
+      </nav>
+    {/if}
     <EntryShare
       title={entry.title || "weblog.yamanoku.net"}
       url={`https://weblog.yamanoku.net/e/${entry.id}`}
-      calendarHref={isDatedDiaryTitle(entry) ? `/?month=${entry.title.slice(0, 7)}` : null}
-      previousHref={adjacentDiaries.previous}
-      nextHref={adjacentDiaries.next}
     />
   </article>
 {:else}
