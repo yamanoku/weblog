@@ -16,6 +16,7 @@
   "dependencies": {
     "@microsoft/focusgroup-polyfill": "1.6.0",
     "@void/svelte": "^1.13.1",
+    "budoux": "0.11.0",
     "gen-interface-jp": "0.8.1",
     "svelte": "^5.60.2",
     "void": "^1.13.1"

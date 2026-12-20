@@ -2,6 +2,7 @@
 
 html {
   color-scheme: light;
+  text-underline-offset: 0.3em;
   background-color: var(--color-neutral-white);
   color: var(--color-neutral-solid-gray-900);
   font-family: var(--font-family-sans);
@@ -22,8 +23,12 @@ html:not([lang="ja"]) body {
   hyphens: auto;
 }
 
+:lang(ja) {
+  line-break: strict;
+}
+
 html[lang="ja"] body {
-  line-break: loose;
+  line-break: strict;
 }
 
 :where(header, main, footer) {
@@ -228,6 +233,18 @@ html[lang="ja"] body {
   overflow-wrap: anywhere;
 }
 
+.dads-button,
+.site-login {
+  text-box: trim-both cap alphabetic;
+}
+
+@supports (text-box: trim-both cap alphabetic) {
+  .dads-button,
+  .site-login {
+    padding-block: calc(0.5rem + 0.1em);
+  }
+}
+
 ol.dads-breadcrumb__list {
   list-style: none;
 }
@@ -309,6 +326,23 @@ ol.dads-breadcrumb__list {
   overflow-wrap: anywhere;
 }
 
+.entry-heading .dads-heading__heading {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+  font-feature-settings: "palt";
+}
+
+.entry-heading .dads-heading__heading:lang(ja),
+.entry-heading .dads-heading__heading :lang(ja),
+.entry-body :is(h1, h2, h3, h4, h5, h6) {
+  font-feature-settings: "palt";
+}
+
+.entry-body :is(h1, h2, h3, h4, h5, h6) {
+  word-break: auto-phrase;
+}
+
 .media-embed {
   display: inline-block;
   inline-size: 100%;
@@ -344,6 +378,8 @@ iframe.twitter-embed {
 
 .entry-body {
   display: grid;
+  text-autospace: normal;
+  text-spacing-trim: normal;
   min-inline-size: 0;
   overflow-wrap: anywhere;
   color: var(--color-neutral-solid-gray-900);
@@ -436,6 +472,34 @@ iframe.twitter-embed {
   margin: 0;
 }
 
+.entry-body p {
+  text-wrap: pretty;
+}
+
+.entry-body :is(p, li):has(> :first-child) {
+  text-indent: 0;
+}
+
+.entry-body :is(p, li)[data-annotation] {
+  text-indent: 1em hanging each-line;
+}
+
+.entry-body em:lang(ja) {
+  font-style: normal;
+  font-weight: 500;
+}
+
+@supports (hanging-punctuation: first) {
+  .entry-body :lang(ja) p {
+    text-wrap: wrap;
+  }
+}
+
+.entry-body :lang(ja) :is(p, ul) {
+  hanging-punctuation: allow-end;
+}
+
+
 .entry-body hr {
   margin: 0;
   border: 0;
@@ -494,6 +558,8 @@ iframe.twitter-embed {
 }
 
 .entry-body pre {
+  text-autospace: no-autospace;
+  text-spacing-trim: space-all;
   overflow-x: auto;
   overscroll-behavior: contain;
   padding: 1rem;
@@ -502,12 +568,16 @@ iframe.twitter-embed {
 }
 
 .entry-body code {
+  text-autospace: no-autospace;
+  text-spacing-trim: space-all;
   font-family: var(--font-family-mono), ui-monospace, monospace;
   background: var(--color-neutral-solid-gray-50);
   padding: 2px 8px;
 }
 
 .entry-body pre code {
+  text-autospace: no-autospace;
+  text-spacing-trim: space-all;
   overflow-wrap: normal;
   padding: 0;
 }
