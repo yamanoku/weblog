@@ -273,7 +273,7 @@ A public note's GET `/e/{id}` lists the thread. The thread root is that note's `
 
 The view path, the canonical URL, and the owner's canonical URL of a draft render the related-pages list from [Public reading](requirements.md) after the body. A path `/e/` plus one UUID resolves to that public entry, and the label is not a title. A dated diary renders it after the same-day list. The heading is an `h2` whose text is `関連ページ`. The entries are one `ul`. Each item is one `a` with class `dads-link`. The list is absent when it would be empty. `GET /` and the feeds do not render it.
 
-When the count is 11 or more, each `li` from the 11th onward has `hidden="until-found"`. The host does not hide those items with `display: none`, so find-in-page can still match them and a match can remove the attribute. The button follows the `ul`. It is `type="button"`. Its classes are `dads-button` and `related-pages__more`. It uses `data-size="sm"` and `data-type="outline"`. Its text is `残りN件を表示`. `aria-expanded` is `false` before the reveal and `true` after it. `aria-controls` points at the `ul` id `related-pages-list`. After the reveal the button is not `disabled`; it is `aria-disabled="true"`, so focus is not lost. A click and a `beforematch` event remove `hidden` from every item from the 11th onward, not only the matched item. When `onbeforematch` is absent from `HTMLElement.prototype`, the page script removes `hidden` after the first paint and does not render the button. A browser that does not implement `hidden="until-found"` cannot keep the 10-item cap. When the page script does not run, the button remains. In a browser that implements the attribute, find-in-page can still reveal a hidden link.
+When the count is 11 or more, the first document contains only the first 10 `li` elements. Items from the 11th onward are not elements until the reader activates the button, so their list padding cannot leave a blank run. The button follows the `ul`. It is `type="button"`. Its classes are `dads-button` and `related-pages__more`. It uses `data-size="sm"` and `data-type="outline"`. Its text is `残りN件を表示`. `aria-expanded` is `false` before the reveal and `true` after it. `aria-controls` points at the `ul` id `related-pages-list`. After the reveal the button is not `disabled`; it is `aria-disabled="true"`, so focus is not lost. A click adds every remaining `li` in the existing order. It does not insert a hidden element and then reveal it. The page does not use `hidden="until-found"` and does not listen for `beforematch`. Find-in-page cannot match a link that is not an element. When the page script does not run, the button remains and the items from the 11th onward stay absent.
 
 The host derives the titles from the stored Markdown with the page-link rules in that requirement. It does not write `edges` on this read, and it does not rewrite the stored body. Outbound titles use `WHERE title IN (...)`, chunked at 80 bound parameters. When no public row has that current title, the host reads `past_titles` for that string and keeps the public entry with the latest `recorded_at`. A tie drops the title. Inbound candidates are public rows other than the subject whose body contains `](/{path})`, `](/{path}#`, or `[{title}](/`. `{path}` is the title with spaces written as `_`, and also that path percent-encoded. The statement uses `instr`, in chunks of 20 needles. A candidate stays only when extraction resolves to the subject, so a fenced or external match drops out. This read does not add a query per edge. The inbound statement has no `LIMIT`.
 
@@ -392,13 +392,17 @@ Returning the entry HTML would present a document that is not the Activity Strea
 
 The owner could open a draft at its view path. A cache that varies on the cookie can also store that response under the public URL. Public routes ignore credentials, and the owner reads drafts at `/entries/{id}` and `/edit/{id}`.
 
+### Revealing the rest of the related pages with `hidden="until-found"`
+
+The attribute keeps each extra `li` in the document so find-in-page can open it. Those `li` elements still carry the list padding, and that padding stacks into a blank region. The requirement omits those elements until the button runs.
+
 ### Revealing the rest of the related pages with `details`
 
-`details` opens and closes without a script. It can close again after it opens. The requirement does not close the list again, and the control is a button. `hidden="until-found"` has no close control, and find-in-page can still open the hidden text.
+`details` opens and closes without a script. It can close again after it opens. The closed content is still an element in the document. The requirement omits those elements until the button runs, and the control is a button that does not close the list again.
 
 ### Hiding the rest of the related pages with `display: none`
 
-That hides the items visually. Find-in-page and assistive technology cannot reach those links. It does not meet the requirement that the links stay in the first HTML.
+That hides the items visually. The elements remain in the document. The requirement omits them until the button runs.
 
 ## Entry sharing
 

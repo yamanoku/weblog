@@ -1,40 +1,30 @@
 <script lang="ts">
-  import { onMount } from "svelte";
   import type { RelatedLink } from "../domain/related-pages.ts";
 
   const visibleLimit = 10;
 
   let { links = [] }: { links?: RelatedLink[] } = $props();
   let expanded = $state(false);
-  let canHide = $state(true);
 
   const restCount = $derived(Math.max(0, links.length - visibleLimit));
-  const hideRest = $derived(canHide && !expanded && restCount > 0);
+  const shown = $derived(expanded ? links : links.slice(0, visibleLimit));
 
   function reveal() {
-    if (expanded || !canHide) return;
     expanded = true;
   }
-
-  onMount(() => {
-    if (!("onbeforematch" in HTMLElement.prototype)) {
-      canHide = false;
-      expanded = true;
-    }
-  });
 </script>
 
 {#if links.length > 0}
-  <section class="related-pages" onbeforematch={reveal}>
+  <section class="related-pages">
     <h2>関連ページ</h2>
     <ul id="related-pages-list" class="dads-list" data-spacing="8">
-      {#each links as link, index (link.id)}
-        <li hidden={hideRest && index >= visibleLimit ? "until-found" : undefined}>
+      {#each shown as link (link.id)}
+        <li>
           <a class="dads-link" href={link.href}>{link.text}</a>
         </li>
       {/each}
     </ul>
-    {#if restCount > 0 && canHide}
+    {#if restCount > 0}
       <button
         class="dads-button related-pages__more"
         data-size="sm"

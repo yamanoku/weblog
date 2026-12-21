@@ -291,10 +291,11 @@ test("the sample catalog links articles to each other and the entry pages render
   assert.match(canonical, /<RelatedPages links=\{related\} \/>/);
   assert.match(section, /関連ページ/);
   assert.match(section, /<ul id="related-pages-list" class="dads-list" data-spacing="8">/);
-  assert.match(section, /until-found/);
+  assert.match(section, /links\.slice\(0, visibleLimit\)/);
+  assert.equal(section.includes("until-found"), false);
+  assert.equal(section.includes("onbeforematch"), false);
   assert.match(section, /残り\{restCount\}件を表示/);
   assert.match(section, /aria-disabled=\{expanded \? "true" : undefined\}/);
-  assert.match(section, /onbeforematch/);
   const home = readFileSync(join(rootDir, "pages/index.svelte"), "utf8");
   assert.equal(home.includes("関連ページ"), false);
 });
@@ -315,13 +316,12 @@ test("related pages show at most 10 links until the rest button is present in th
   const twelve = render(RelatedPages, {
     props: { links: Array.from({ length: 12 }, (_, index) => relatedLink(index + 1)) },
   });
-  assert.equal((twelve.body.match(/href="\/Page-/g) ?? []).length, 12);
-  assert.equal((twelve.body.match(/hidden="until-found"/g) ?? []).length, 2);
+  assert.equal((twelve.body.match(/href="\/Page-/g) ?? []).length, 10);
+  assert.equal(twelve.body.includes('href="/Page-11"'), false);
+  assert.equal(twelve.body.includes('href="/Page-12"'), false);
+  assert.equal(twelve.body.includes("hidden"), false);
   assert.match(twelve.body, /残り2件を表示/);
   assert.match(twelve.body, /aria-expanded="false"/);
   assert.match(twelve.body, /aria-controls="related-pages-list"/);
   assert.equal(twelve.body.includes("aria-disabled"), false);
-  const eleventh = twelve.body.indexOf('href="/Page-11"');
-  const button = twelve.body.indexOf("残り2件を表示");
-  assert.equal(eleventh < button, true);
 });

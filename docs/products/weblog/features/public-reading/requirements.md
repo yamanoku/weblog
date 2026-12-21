@@ -514,13 +514,7 @@ Scenario: When there are 11 or more related pages, the first 10 are visible and 
 
 - Given: Public page Host has 12 related pages, ordered 1 through 12.
 - When: An unauthenticated client requests Host's view path, and the reader activates the button that reveals the rest once.
-- Then: The first HTML is 200. All 12 links are in that HTML, in that order. The first 10 are visible. The 11th and 12th are not visible. The button text is `残り2件を表示`. After the activation, all 12 links are visible. Activating that button again does not hide the 11th or the 12th. The button remains. The order does not change.
-
-Scenario: When find-in-page matches a hidden related page, every link from the 11th onward is visible
-
-- Given: Public page Host has 12 related pages. Links from the 11th onward are not visible.
-- When: The reader's find-in-page matches the text of a related page that is not visible.
-- Then: Every link from the 11th onward is visible. The reveal button does not hide them again.
+- Then: The first HTML is 200. Under the heading `関連ページ`, the first 10 links are elements, in that order. The 11th and the 12th are not elements in that HTML. The button text is `残り2件を表示`. After the activation, all 12 links are elements, in that order, and all of them are visible. Activating that button again does not remove the 11th or the 12th. The button remains. The order does not change. Find-in-page does not reveal a link that is not an element. When the page script does not run, the first HTML stays as it was: the 11th and the 12th are absent, and the button remains.
 
 ### Walk titles
 
@@ -751,7 +745,7 @@ When no public entry has the title and the request is verified as the owner, the
 
 ##### Related pages
 
-The view path and the canonical URL of a public entry list the other public entries joined to it by one page link. The owner's canonical URL of a draft lists the same public entries and does not list a draft. The heading is `関連ページ`. It follows the body, and on a dated diary it follows the same-day links. When no entry qualifies, the heading is absent. The home page and the feeds do not include it. When the count is 10 or fewer, every link is visible and there is no button to reveal more. When the count is 11 or more, the first HTML includes every link in the existing order. The first 10 are visible. Links from the 11th onward are not visible until the reader activates the reveal button once. The button text is `残りN件を表示`, where N is the number of links that are not visible. After that activation, every link is visible, and the same button does not hide them again. The button remains. When find-in-page matches the text of a link that is not visible, every link from the 11th onward becomes visible, and the button does not hide them again.
+The view path and the canonical URL of a public entry list the other public entries joined to it by one page link. The owner's canonical URL of a draft lists the same public entries and does not list a draft. The heading is `関連ページ`. It follows the body, and on a dated diary it follows the same-day links. When no entry qualifies, the heading is absent. The home page and the feeds do not include it. When the count is 10 or fewer, every link is visible and there is no button to reveal more. When the count is 11 or more, the first HTML includes only the first 10 links, in the existing order, as elements. Links from the 11th onward are not elements until the reader activates the reveal button once. The button text is `残りN件を表示`, where N is the number of links that are not yet elements. After that activation, every link is an element and is visible, and the same button does not remove them. The button remains. Find-in-page does not reveal a link that is not an element. When the page script does not run, links from the 11th onward stay absent and the button remains.
 
 A page link is a `[label](/path)` in the stored body. The path starts with `/` and does not start with `//`. The title is the label, normalized the same way as an entry title. A `#` and a 24-hex line id at the end of the label are not part of the title. An `http` or `https` link is not a page link. A link inside a fenced code block, inside inline code, or inside a pipe table is not a page link. A title with no public entry is omitted. The entry itself is omitted. When two public entries have that current title, there is no single target. When no public entry has that current title, the public past title with the latest `recorded_at` is the target. A tie has no target. A path that is `/e/` plus one UUID names that public entry. The label is not a title for that path. A draft id, a missing id, and any other `/e/` path are omitted. The id match ignores case and uses the stored lowercase id.
 
