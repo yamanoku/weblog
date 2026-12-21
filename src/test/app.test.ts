@@ -78,13 +78,14 @@ test("the app manifest declares the Svelte Void packages", () => {
   const layout = readRoot("pages/layout.svelte");
   assert.equal(layout.includes("yama-normalize"), false);
   assert.match(layout, /import ["']\.\.\/styles\/site\.css["']/);
-  assert.match(layout, /ownerVerified \? "\/mypage" : "\/login"/);
-  assert.match(layout, /ownerVerified \? "マイページ" : "ログイン"/);
-  assert.match(layout, /\{#if ownerVerified\}/);
+  assert.match(layout, /face === "public" \? `\$\{writeOrigin\}\/login` : ownerVerified \? "\/mypage" : "\/login"/);
+  assert.match(layout, /face !== "public" && ownerVerified \? "マイページ" : "ログイン"/);
+  assert.match(layout, /\{#if face !== "public" && ownerVerified\}/);
+  assert.match(layout, /if \(face !== "public"\)/);
   assert.match(layout, /fetch\("\/login\/status"/);
   assert.match(
     layout,
-    /class="dads-u-visually-hidden">\{ownerVerified \? "マイページ" : "ログイン"\}<\/span>/,
+    /class="dads-u-visually-hidden">\{face !== "public" && ownerVerified \? "マイページ" : "ログイン"\}<\/span>/,
   );
   assert.match(layout, /class="site-header"/);
   assert.match(layout, /class="site-tools"/);

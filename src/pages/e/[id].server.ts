@@ -3,7 +3,8 @@ import { defineHandler } from "void";
 import { catalogRelatedPages, catalogSameDayLinks, entryById } from "../../domain/catalog.ts";
 import { isDatedDiaryTitle } from "../../domain/home-calendar.ts";
 import { articleShare } from "../../domain/article-share.ts";
-import { publicDocumentTitle } from "../../domain/public-article.ts";
+import { editHrefFor, requestHostRole } from "../../domain/hosts.ts";
+import { publicAbsoluteHref, publicDocumentTitle } from "../../domain/public-article.ts";
 import { verifiedOwner } from "../../middleware/01.access.ts";
 import { editArticleDatabase } from "../../store/edit-article.ts";
 import { articleOgImageId, entryImageViews } from "../../store/entry-images.ts";
@@ -67,8 +68,12 @@ async function renderedEntry(stored: StoredEntry) {
 
 export const loader = defineHandler(async (c) => {
   const id = c.req.param("id") ?? "";
-  const owner = readsDevCatalog() || (await verifiedOwner(c));
+  const hostRole = requestHostRole(c.req.header("x-forwarded-host") ?? c.req.header("host"));
+  const owner = hostRole === "public" ? false : readsDevCatalog() || (await verifiedOwner(c));
   const refused = owner && c.req.query("refused") === "empty_body" ? "empty_body" : null;
+  if (hostRole === "write" && !owner) {
+    throw new HTTPException(404, { message: "Not found" });
+  }
   if (readsDevCatalog()) {
     const entry = entryById(id);
     if (entry?.kind === "note" && entry.visibility === "public") {
@@ -81,6 +86,8 @@ export const loader = defineHandler(async (c) => {
           url: `https://weblog.yamanoku.net/e/${id}`,
         },
         owner: true,
+        showReply: hostRole !== "public",
+        editHref: null,
         refused,
         headTitle: publicDocumentTitle(entry),
         sameDay: [],
@@ -95,6 +102,8 @@ export const loader = defineHandler(async (c) => {
       entry,
       thread: null,
       owner: showEdit,
+      showReply: false,
+      editHref: editHrefFor(entry?.id ?? "", entry?.kind, hostRole, owner),
       refused: null,
       draft: entry?.visibility === "draft",
       headTitle: publicDocumentTitle(entry),
@@ -104,6 +113,14 @@ export const loader = defineHandler(async (c) => {
     };
   }
   const stored = await readStoredEntry(editArticleDatabase(), id);
+  if (
+    hostRole === "write" &&
+    stored &&
+    stored.visibility === "public" &&
+    stored.kind !== "note"
+  ) {
+    return c.redirect(publicAbsoluteHref(stored), 302);
+  }
   if (stored?.visibility === "public" && stored.kind === "note") {
     if (owner) privateOwner(c);
     return {
@@ -114,6 +131,8 @@ export const loader = defineHandler(async (c) => {
         url: `https://weblog.yamanoku.net/e/${id}`,
       },
       owner,
+      showReply: hostRole !== "public" && owner,
+      editHref: null,
       refused,
       draft: false,
       headTitle: publicDocumentTitle({ title: stored.title, id }),
@@ -130,6 +149,8 @@ export const loader = defineHandler(async (c) => {
       entry: await renderedEntry(stored),
       thread: null,
       owner: showEdit,
+      showReply: false,
+      editHref: editHrefFor(stored.id, stored.kind, hostRole, owner),
       refused: null,
       draft: stored.visibility === "draft",
       headTitle: publicDocumentTitle({ title: stored.title, id }),

@@ -56,7 +56,7 @@ sequenceDiagram
 - `href` は、両端を除いたタブの URL が `http://` または `https://` で始まるときの、作成 URL の絶対形である。
 - それ以外の `refusal` は `missing_bookmark_url` である。その結果に `href` は無い。
 
-作成 URL は `https://weblog.yamanoku.net/new` にクエリを足したものである。クエリ名は `title`、次に `url` である。`title` は正規化したタブのタイトルであり、空文字列を含む。`url` は両端を除いたタブの URL である。関数は呼び出しごとに新しいオブジェクトを返す。`Date` も `Math.random` も読まない。
+作成 URL は `https://weblog.yamanoku.app/new` にクエリを足したものである。クエリ名は `title`、次に `url` である。`title` は正規化したタブのタイトルであり、空文字列を含む。`url` は両端を除いたタブの URL である。関数は呼び出しごとに新しいオブジェクトを返す。`Date` も `Math.random` も読まない。
 
 GET `/new` は `url` の両端を除く。空でない値はブックマークのタブを選び、ブックマークのタイトルとブックマークの URL を埋める。そのとき記事のタイトルのプロパティは空のままである。`url` が無い、または空白だけのときは、`title` による記事の事前入力を今のとおり残す。
 
@@ -70,7 +70,7 @@ GET `/new` は `url` の両端を除く。空でない値はブックマーク�
 
 ## 外部サービスとの連携方式
 
-なし。スクリプトは X、YouTube、ブラウザのストアへ要求を出さない。移動は、URL が `https://weblog.yamanoku.net` にあるタブだけである。
+なし。スクリプトは X、YouTube、ブラウザのストアへ要求を出さない。移動は、URL が `https://weblog.yamanoku.app` にあるタブだけである。
 
 ## データの取り扱い設計
 
@@ -82,7 +82,7 @@ GET `/new` は `url` の両端を除く。空でない値はブックマーク�
 
 ## セキュリティ上の留意事項
 
-`tabs.create` が受け取るのは、`bookmarkFormHref` の `href` だけである。その関数は常にオリジン `https://weblog.yamanoku.net` を使う。タブの URL は、そのオリジンを置き換えられない。`activeTab` は、読み取りを所有者が起動したタブに限る。マニフェストはライブ取得を求めない。
+`tabs.create` が受け取るのは、`bookmarkFormHref` の `href` だけである。その関数は常にオリジン `https://weblog.yamanoku.app` を使う。タブの URL は、そのオリジンを置き換えられない。`activeTab` は、読み取りを所有者が起動したタブに限る。マニフェストはライブ取得を求めない。
 
 ## デプロイに関する特記事項
 

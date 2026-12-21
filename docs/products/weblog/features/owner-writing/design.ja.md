@@ -213,7 +213,7 @@ article または bookmark の公開保存が成功したあと、同じ処理�
 
 ### CLI と `/entries`
 
-CLI は環境変数 `WEBLOG_TOKEN` を Bearer として送る。トークンをリポジトリやファイルへ書かない。基底 URL は `WEBLOG_URL` で、省略時は `https://weblog.yamanoku.net` である。CLI は JSON を送り、本文をファイルから読み、作成と更新の `body` として送る。JSON の `kind`、`title`、`visibility` は必須であり、`body` の省略は空文字である。bookmark では `bookmarkUrl` が必須である。更新は部分更新ではなく、変更先の種類を含む項目一式の置換である。種類変更は許可し、同じ ID と `createdAt` を保つ。変更後の種類の検証・公開規則を適用する。note のタイトルは空にし、bookmark 以外の外部 URL は空にする。画像、Cosense ID、返信関係はこの API から設定しない。CLI API は note の draft も許可する。
+CLI は環境変数 `WEBLOG_TOKEN` を Bearer として送る。トークンをリポジトリやファイルへ書かない。基底 URL は `WEBLOG_URL` で、省略時は `https://weblog.yamanoku.app` である。CLI は JSON を送り、本文をファイルから読み、作成と更新の `body` として送る。JSON の `kind`、`title`、`visibility` は必須であり、`body` の省略は空文字である。bookmark では `bookmarkUrl` が必須である。更新は部分更新ではなく、変更先の種類を含む項目一式の置換である。種類変更は許可し、同じ ID と `createdAt` を保つ。変更後の種類の検証・公開規則を適用する。note のタイトルは空にし、bookmark 以外の外部 URL は空にする。画像、Cosense ID、返信関係はこの API から設定しない。CLI API は note の draft も許可する。
 
 - POST `/entries` は作成する。
 - PUT `/entries/{id}` は項目を置き換える。

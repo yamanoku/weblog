@@ -25,7 +25,7 @@ The product rules for Workers Free, the custom domain, and the DNS provider. The
 
 The app uses the services below. It adds no other Cloudflare product. It does not move itself onto a paid plan.
 
-One Cloudflare Worker on Workers Free serves `weblog.yamanoku.net`. Publish with `void deploy --platform cloudflare`. There is no second Worker.
+One Cloudflare Worker on Workers Free serves `weblog.yamanoku.net` and `weblog.yamanoku.app`. Publish with `void deploy --platform cloudflare`. There is no second Worker. The zone stays on the Free plan. The apex `yamanoku.app` is not attached.
 
 One Cron Trigger, `0 * * * *`, runs on that Worker for ActivityPub delivery. Cosense import registers no Cron Trigger. Relocation registers no Cron Trigger.
 
@@ -39,7 +39,7 @@ The existing R2 bucket `gyazo-archives` is read and is not copied to another buc
 
 Entry images use the R2 binding `STORAGE`. That binding is not the bucket `gyazo-archives`. Each stored image is one object at the key `notes/{id}`. For a note, that id is the entry id, so an existing object stays at `notes/{entryId}`. An article or a bookmark may store many objects. Storage beyond the free allowance stays outside the zero-yen target. This app does not contract a new paid plan for that binding.
 
-Cloudflare Access on the Zero Trust Free plan covers `/login`. Paid Access add-ons stay off. The cookie path attribute stays off, so the session cookie is sent to `/edit` and `/new`.
+Cloudflare Access on the Zero Trust Free plan covers `/login` on `weblog.yamanoku.app`. Paid Access add-ons stay off. The cookie path attribute stays off, so the session cookie is sent to `/edit` and `/new` on that host and is not sent to the public host.
 
 A custom domain attaches to a zone on the Free plan. The DNS provider can still be replaced. The hostname's HTTPS still resolves to this app.
 

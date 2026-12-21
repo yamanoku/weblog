@@ -37,7 +37,7 @@ test("a toolbar click opens the bookmark form and does not write an entry", () =
   clip.click({ title: "Example article", url: "https://example.com/articles/noticed" });
   assert.equal(clip.opened.length, 1);
   const target = new URL(clip.opened[0] ?? "");
-  assert.equal(target.origin, "https://weblog.yamanoku.net");
+  assert.equal(target.origin, "https://weblog.yamanoku.app");
   assert.equal(target.pathname, "/new");
   assert.equal(target.searchParams.get("title"), "Example article");
   assert.equal(target.searchParams.get("url"), "https://example.com/articles/noticed");

@@ -10,6 +10,7 @@
     previousHref = null,
     nextHref = null,
     firstHref = null,
+    publicBase = "",
   } = $props();
   const settings = {
     diaries: { heading: "Diaries", empty: "No diaries yet.", deleteAction: "?deleteDiary", deleteName: "diaryId" },
@@ -37,8 +38,11 @@
   }
   function publicHref(item: any) {
     if (item.visibility !== "public") return null;
-    if (category === "notes" || !item.viewPath) return `/e/${item.id}`;
-    return `/${encodeURIComponent(item.viewPath)}`;
+    const path =
+      category === "notes" || !item.viewPath
+        ? `/e/${item.id}`
+        : `/${encodeURIComponent(item.viewPath)}`;
+    return `${publicBase}${path}`;
   }
 </script>
 

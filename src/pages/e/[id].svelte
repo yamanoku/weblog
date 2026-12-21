@@ -9,7 +9,7 @@
   import RelatedPages from "../../ui/related-pages.svelte";
   import SameDay from "../../ui/same-day.svelte";
 
-  let { entry = null, thread = null, threadShare = null, owner = false, refused = null, draft = false, headTitle = "weblog.yamanoku.net", sameDay = [], related = [], share = null } = $props();
+  let { entry = null, thread = null, threadShare = null, owner = false, showReply = false, editHref = null, refused = null, draft = false, headTitle = "weblog.yamanoku.net", sameDay = [], related = [], share = null } = $props();
 </script>
 
 <svelte:head>
@@ -35,7 +35,7 @@
         <img class="entry-image" src={note.imageHref} alt={note.imageAlt ?? ""} />
       {/if}
       <p><Link class="dads-link" href={`/e/${note.id}`}>permalink</Link></p>
-      {#if owner}
+      {#if showReply}
       <details class="dads-disclosure">
         <summary class="dads-disclosure__summary">
           <svg class="dads-disclosure__icon" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
@@ -81,7 +81,7 @@
       bookmarkUrl={entry.kind === "bookmark" ? entry.bookmarkUrl : null}
       speakerdeck={entry.speakerdeck ?? {}}
       createdAt={entry.createdAt}
-      editHref={owner && (entry.kind === "article" || entry.kind === "diary" || entry.kind === "bookmark" || entry.kind === "page") ? `/edit/${entry.id}` : null}
+      {editHref}
     />
     {#if entry.kind === "note"}
       <p class="entry-body" style="white-space: pre-wrap">{entry.body}</p>

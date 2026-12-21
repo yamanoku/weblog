@@ -3,6 +3,7 @@ import { defineHandler } from "void";
 import { ValidationError } from "void/handler";
 import { articleDeleteId, diaryDeleteId } from "../../domain/edit-article.ts";
 import { bookmarkDeleteId } from "../../domain/edit-bookmark.ts";
+import { requestHostRole, saveLocation } from "../../domain/hosts.ts";
 import { savedEntryHref } from "../../domain/public-article.ts";
 import { noteBodyField, noteDeleteId, replyToField } from "../../domain/edit-note.ts";
 import { entryImagesFromField } from "../../domain/entry-image.ts";
@@ -21,6 +22,14 @@ import {
   submitNoteFromEdit,
   submitReplyFromEdit,
 } from "../../store/edit-note.ts";
+
+function saveTarget(
+  c: { req: { header: (name: string) => string | undefined } },
+  entry: { id: string; visibility: string; viewPath?: string | null },
+): string {
+  const role = requestHostRole(c.req.header("x-forwarded-host") ?? c.req.header("host"));
+  return saveLocation(entry, role, savedEntryHref);
+}
 
 function postedText(value: unknown): string {
   return typeof value === "string" ? value : "";
@@ -77,7 +86,7 @@ export const actions = {
       }
       imageFailure(result.error);
     }
-    return c.redirect(savedEntryHref(result));
+    return c.redirect(saveTarget(c, result));
   }),
   diary: defineHandler(async (c) => {
     const { posted, json } = await postedRecord(c);
@@ -99,7 +108,7 @@ export const actions = {
       }
       imageFailure(result.error);
     }
-    return c.redirect(savedEntryHref(result));
+    return c.redirect(saveTarget(c, result));
   }),
   note: defineHandler(async (c) => {
     const type = (c.req.header("content-type") ?? "").toLowerCase();
@@ -132,7 +141,7 @@ export const actions = {
       }
       throw new ValidationError({ noteBody: result.error });
     }
-    return c.redirect(savedEntryHref({ id: result.id, visibility: "public", viewPath: null }));
+    return c.redirect(saveTarget(c, { id: result.id, visibility: "public", viewPath: null }));
   }),
   reply: defineHandler(async (c) => {
     const type = (c.req.header("content-type") ?? "").toLowerCase();
@@ -148,7 +157,7 @@ export const actions = {
       if (result.error === "empty_body") return c.redirect(`/e/${result.id}?refused=empty_body`);
       throw new HTTPException(404, { message: "not_found" });
     }
-    return c.redirect(`/e/${result.id}`);
+    return c.redirect(saveTarget(c, { id: result.id, visibility: "public", viewPath: null }));
   }),
   deleteDiary: defineHandler(async (c) => {
     const posted = await c.req.parseBody();
@@ -216,7 +225,7 @@ export const actions = {
       }
       throw new HTTPException(422, { message: result.error });
     }
-    return c.redirect(savedEntryHref(result));
+    return c.redirect(saveTarget(c, result));
   }),
   deleteBookmark: defineHandler(async (c) => {
     const posted = await c.req.parseBody();

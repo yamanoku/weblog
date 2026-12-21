@@ -41,7 +41,7 @@ None. This design adds no table and no column.
 
 ## APIs and interfaces
 
-The host in every absolute URL is `https://weblog.yamanoku.net`. The request Host header does not change it.
+Canonical URLs stay on `https://weblog.yamanoku.net`. The request Host header does not change them. Edit links and write screens use `https://weblog.yamanoku.app`, as [Write host](../../products/weblog/features/write-host/requirements.md) states.
 
 ### Svelte pages
 

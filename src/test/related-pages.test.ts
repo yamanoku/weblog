@@ -262,7 +262,7 @@ test("the sample catalog opens a missing title from morning-note", () => {
   assert.equal(links[0]?.href, "/morning-note");
   assert.deepEqual(catalogEmptyPageLinks("nobody-wrote-this"), []);
   const loader = readFileSync(join(rootDir, "pages/[title].server.ts"), "utf8");
-  assert.match(loader, /return emptyTitlePage\(c, title, owner, related\)/);
+  assert.match(loader, /return emptyTitlePage\(c, title, owner, hostRole, related\)/);
   const page = readFileSync(join(rootDir, "pages/[title].svelte"), "utf8");
   assert.match(page, /label: "トップ"/);
   assert.match(page, /label: requestedTitle, current: true/);

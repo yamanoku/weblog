@@ -493,7 +493,7 @@ test("a missing title links the owner to a new article with that title", () => {
   const page = readRoot("pages/[title].svelte");
   assert.match(
     page,
-    /requestedTitle[\s\S]*\{#if owner\}[\s\S]*missingTitleCreateHref\(requestedTitle\)\}>作成<\/Link>/,
+    /requestedTitle[\s\S]*\{#if owner && hostRole !== \"public\"\}[\s\S]*missingTitleCreateHref\(requestedTitle\)\}>作成<\/Link>/,
   );
   const loader = readRoot("pages/[title].server.ts");
   assert.match(loader, /requestedTitle: title/);
@@ -529,14 +529,8 @@ test("a missing title links the owner to a new article with that title", () => {
 test("a public article or bookmark shows an edit link for the owner", () => {
   for (const path of ["pages/[title].svelte", "pages/e/[id].svelte"]) {
     const page = readRoot(path);
-    assert.match(
-      page,
-      /owner && \(entry\.kind === "article" \|\| entry\.kind === "diary" \|\| entry\.kind === "bookmark" \|\| entry\.kind === "page"\)/,
-    );
-    assert.match(
-      page,
-      /editHref=\{owner && \(entry\.kind === "article" \|\| entry\.kind === "diary" \|\| entry\.kind === "bookmark" \|\| entry\.kind === "page"\) \? `\/edit\/\$\{entry\.id\}` : null\}/,
-    );
+    assert.match(page, /editHref/);
+    assert.equal(page.includes("`/edit/${entry.id}`"), false);
   }
   const heading = readRoot("ui/entry-heading.svelte");
   assert.match(
@@ -584,7 +578,7 @@ test("the article edit form posts visibility", () => {
   assert.match(server, /visibility:\s*postedText\(\s*posted\.visibility\s*\)/);
   assert.match(server, /updateArticleFromEdit\(/);
   assert.match(server, /updatePageFromEdit\(/);
-  assert.match(server, /savedEntryHref\(result\.entry\)/);
+  assert.match(server, /saveLocation\(/);
   assert.match(page, /entry\.kind !== "page"/);
   assert.match(page, /Save page/);
 

@@ -1,0 +1,7 @@
+{
+  "name": "@weblog/app",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "description": "Write face for weblog.yamanoku.app. The Worker discovers these pages and routes through symlinks in src/."
+}

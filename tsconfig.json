@@ -13,7 +13,8 @@
     "verbatimModuleSyntax": true,
     "isolatedModules": true,
     "noUncheckedIndexedAccess": false,
-    "forceConsistentCasingInFileNames": true
+    "forceConsistentCasingInFileNames": true,
+    "preserveSymlinks": true
   },
   "include": ["src/**/*.ts", "vite.config.ts", "void.config.ts", "packages/clip/**/*.ts"],
   "exclude": ["dist", "node_modules", "src/db/migrations", "packages/clip/extension.js"]

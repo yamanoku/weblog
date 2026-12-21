@@ -74,7 +74,7 @@ The domain stays free of `void/db`, Hono, Fedify, and the Cloudflare SDK. The st
 
 ## Deployment notes
 
-None. Publishing stays one `void` app on the owner's Cloudflare account. The hostname stays `weblog.yamanoku.net`.
+None. Publishing stays one `void` app on the owner's Cloudflare account. The public hostname stays `weblog.yamanoku.net`. The write hostname `weblog.yamanoku.app` is the same app.
 
 ## Alternatives considered
 

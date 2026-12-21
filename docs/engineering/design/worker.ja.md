@@ -4,7 +4,7 @@
 
 ## このドキュメントについて
 
-この設計は、一つの Worker が [weblog.yamanoku.net](../../products/weblog/product.ja.md) をどう載せるかを決める。同じ Worker が、[所有者の書き込み](../../products/weblog/features/owner-writing/requirements.ja.md)、[公開閲覧](../../products/weblog/features/public-reading/requirements.ja.md)、[ActivityPub](../../products/weblog/features/activitypub/requirements.ja.md)、[Cosense からの取り込み](../../products/weblog/features/cosense-import/requirements.ja.md) を担う。
+この設計は、一つの Worker が [weblog.yamanoku.net](../../products/weblog/product.ja.md) をどう載せるかを決める。同じ Worker が、[書き込みホスト](../../products/weblog/features/write-host/requirements.ja.md) も担う。[所有者の書き込み](../../products/weblog/features/owner-writing/requirements.ja.md)、[公開閲覧](../../products/weblog/features/public-reading/requirements.ja.md)、[ActivityPub](../../products/weblog/features/activitypub/requirements.ja.md)、[Cosense からの取り込み](../../products/weblog/features/cosense-import/requirements.ja.md) も、この Worker が担う。
 
 所有者は、そのアプリケーションに [Void](https://void.cloud/) を選んだ。画面のフレームワークは Svelte である。React、Vue、Solid は選んでいない。SvelteKit は、この Worker を持たない。
 
@@ -73,7 +73,7 @@ Void は、所有者の Cloudflare アカウントへアプリをデプロイす
 
 ## デプロイに関する特記事項
 
-リポジトリのルートから `void deploy --platform cloudflare` で公開する。このコマンドは、アプリケーションのソースを `src/` から読む。Void のプラットフォームはインストールしない。Sandboxes は有効にしない。二つ目の Worker は足さない。ホスト名は `weblog.yamanoku.net` のままである。
+リポジトリのルートから `void deploy --platform cloudflare` で公開する。このコマンドは、アプリケーションのソースを `src/` から読む。`packages/website` と `packages/app` へのシンボリックリンクを含む。Void のプラットフォームはインストールしない。Sandboxes は有効にしない。二つ目の Worker は足さない。公開のホスト名は `weblog.yamanoku.net` のままである。書き込みのホスト名は、同じ Worker の `weblog.yamanoku.app` である。
 
 `main` への push は、GitHub Actions で同じコマンドを実行する。ワークフローは `.github/workflows/void-deploy.yml` である。ジョブは、そのコミットを取り出し、Node 24 で `npm ci` を実行し、`npx void deploy --platform cloudflare` を実行する。Node 24 は、`void` のエンジン範囲 `^24.22.0 || >=26.12.0` を満たす。後から来た `main` への push は、実行中のジョブを取り消す。出典は [デプロイ](https://void.cloud/guide/deployment) である。作業端末からの公開も、同じコマンドのままである。
 

@@ -63,7 +63,7 @@ for (const name of ["article", "tweet", "youtube"]) {
     const fixture = readFixture(name);
     const href = opened(clip.bookmarkFormHref(fixture));
     const target = new URL(href);
-    assert.equal(target.origin, "https://weblog.yamanoku.net");
+    assert.equal(target.origin, "https://weblog.yamanoku.app");
     assert.equal(target.pathname, "/new");
     assert.equal(target.searchParams.get("title"), fixture.title);
     assert.equal(target.searchParams.get("url"), fixture.url);

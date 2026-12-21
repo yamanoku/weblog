@@ -73,7 +73,7 @@
 
 ## デプロイに関する特記事項
 
-無し。公開は、パッケージ `void` に対する `void deploy --platform cloudflare` のままである。ホスト名は `weblog.yamanoku.net` のままである。
+無し。公開は、パッケージ `void` に対する `void deploy --platform cloudflare` のままである。公開のホスト名は `weblog.yamanoku.net` のままである。書き込みの面はパッケージ `@weblog/app`、公開の面は `@weblog/website` である。どちらも Worker 一つが出す。
 
 ## 検討した代替手段
 

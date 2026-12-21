@@ -44,7 +44,7 @@ Free プランの D1 は、Worker の一呼び出しにつきクエリ 50 回ま
 
 ### 走査
 
-所有者が実行するコマンドは、取り込みのサブコマンド一つである。`WEBLOG_TOKEN` と `WEBLOG_URL` は、所有者の CLI と同じ方法で読む。基底 URL の既定値は `https://weblog.yamanoku.net` である。
+所有者が実行するコマンドは、取り込みのサブコマンド一つである。`WEBLOG_TOKEN` と `WEBLOG_URL` は、所有者の CLI と同じ方法で読む。基底 URL の既定値は `https://weblog.yamanoku.app` である。
 
 コマンドは最初に `GET /entries/import` を呼ぶ。401 のときは何も保存しない。Cosense も呼ばない。カーソルも変えない。この呼び出しが成功してから、ほかの処理を始める。
 

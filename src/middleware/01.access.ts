@@ -9,7 +9,14 @@ import {
 } from "../access/edit-gate.ts";
 import { certificatesForToken } from "../access/team-certs.ts";
 import { crossSiteWrite, requestOrigin } from "../access/write-origin.ts";
+import { hostDispatch, hostRole, previewPath, type HostRole } from "../domain/hosts.ts";
 import { readsDevCatalog } from "../store/read-source.ts";
+
+declare module "void" {
+  interface CloudContextVariables {
+    shared: { face: HostRole };
+  }
+}
 
 type EnvStore = { getStore?: () => unknown };
 
@@ -76,12 +83,31 @@ export async function verifiedOwner(context: AccessContext): Promise<boolean> {
   return decision.ok;
 }
 
+function requestHost(context: AccessContext, url: URL): string {
+  return context.req.header("x-forwarded-host") ?? context.req.header("host") ?? url.host;
+}
+
 export default defineMiddleware(async (context, next) => {
   const url = new URL(context.req.url);
+  const host = requestHost(context, url);
+  const face = hostRole(host);
+  context.set("shared", { face });
   const origin = requestOrigin(
     context.req.header("x-forwarded-proto") ?? url.protocol.replace(":", ""),
-    context.req.header("x-forwarded-host") ?? context.req.header("host") ?? url.host,
+    host,
   );
+  const dispatched = hostDispatch({
+    host,
+    method: context.req.method,
+    path: context.req.path,
+    search: url.search,
+  });
+  if (dispatched.kind === "redirect") {
+    return context.redirect(dispatched.location, 302);
+  }
+  if (dispatched.kind === "reject") {
+    return context.text("Not found", 404, { "cache-control": "no-store" });
+  }
   if (
     crossSiteWrite({
       method: context.req.method,
@@ -93,6 +119,17 @@ export default defineMiddleware(async (context, next) => {
     return context.text("cross_site", 403, { "cache-control": "no-store" });
   }
   const assertion = presentedAssertion(context);
+  if (face === "write" && previewPath(context.req.path)) {
+    const decision = await editAccessDecision(
+      "/edit",
+      assertion,
+      await accessSettings(context, assertion),
+      { method: context.req.method, localPreview: false },
+    );
+    if (!decision.ok) {
+      return context.text("Not found", 404, { "cache-control": "no-store" });
+    }
+  }
   const gated = loginPathNeedsAccess(context.req.path) || editPathNeedsAccess(context.req.path);
   const decision = await editAccessDecision(
     context.req.path,

@@ -56,7 +56,7 @@ No new table and no new column. The source name is not stored. An ER diagram wou
 - `href` is the absolute create URL when the trimmed tab URL starts with `http://` or `https://`.
 - `refusal` is `missing_bookmark_url` otherwise. That result has no `href`.
 
-The create URL is `https://weblog.yamanoku.net/new` plus a query. The query names are `title` then `url`. `title` is the normalized tab title, including the empty string. `url` is the trimmed tab URL. The function returns a new object on every call. It does not read `Date` or `Math.random`.
+The create URL is `https://weblog.yamanoku.app/new` plus a query. The query names are `title` then `url`. `title` is the normalized tab title, including the empty string. `url` is the trimmed tab URL. The function returns a new object on every call. It does not read `Date` or `Math.random`.
 
 GET `/new` trims `url`. A non-empty value selects the bookmark tab and fills the bookmark title and the bookmark URL. The article title prop stays empty in that case. An absent or blank `url` leaves the article preset on `title` as it is today.
 
@@ -70,7 +70,7 @@ The host surface for the persisted create remains POST `/edit?bookmark`. This pa
 
 ## External service integration
 
-None. The script issues no request to X, YouTube, or a browser store. The only navigation is a tab whose URL is on `https://weblog.yamanoku.net`.
+None. The script issues no request to X, YouTube, or a browser store. The only navigation is a tab whose URL is on `https://weblog.yamanoku.app`.
 
 ## Data handling
 
@@ -82,7 +82,7 @@ The package does not read a CLI token, a cookie, or an Access JWT. GET `/new` ke
 
 ## Security considerations
 
-`tabs.create` receives only the `href` from `bookmarkFormHref`. That function always uses the origin `https://weblog.yamanoku.net`. The tab URL cannot replace that origin. `activeTab` limits the read to the tab the owner invoked. The manifest does not ask for a live fetch.
+`tabs.create` receives only the `href` from `bookmarkFormHref`. That function always uses the origin `https://weblog.yamanoku.app`. The tab URL cannot replace that origin. `activeTab` limits the read to the tab the owner invoked. The manifest does not ask for a live fetch.
 
 ## Deployment notes
 

@@ -4,7 +4,7 @@
 
 ## About this document
 
-This design decides how one Worker hosts [weblog.yamanoku.net](../../products/weblog/product.md). The same Worker serves [owner writing](../../products/weblog/features/owner-writing/requirements.md), [public reading](../../products/weblog/features/public-reading/requirements.md), [ActivityPub](../../products/weblog/features/activitypub/requirements.md), and [Cosense import](../../products/weblog/features/cosense-import/requirements.md).
+This design decides how one Worker hosts [weblog.yamanoku.net](../../products/weblog/product.md). The same Worker also serves the write host in [Write host](../../products/weblog/features/write-host/requirements.md). It serves [owner writing](../../products/weblog/features/owner-writing/requirements.md), [public reading](../../products/weblog/features/public-reading/requirements.md), [ActivityPub](../../products/weblog/features/activitypub/requirements.md), and [Cosense import](../../products/weblog/features/cosense-import/requirements.md).
 
 The owner chose [Void](https://void.cloud/) as that application. The owner chose Svelte as the UI framework. React, Vue, and Solid stay unchosen. SvelteKit does not own this Worker.
 
@@ -73,7 +73,7 @@ The domain stays free of `void`, `void/db`, Hono, Svelte, `@void/svelte`, Fedify
 
 ## Deployment notes
 
-Publish with `void deploy --platform cloudflare` from the repository root. The command reads application source from `src/`. Do not install a Void platform. Do not enable Sandboxes. Do not add a second Worker. The hostname stays `weblog.yamanoku.net`.
+Publish with `void deploy --platform cloudflare` from the repository root. The command reads application source from `src/`, including the symlinks into `packages/website` and `packages/app`. Do not install a Void platform. Do not enable Sandboxes. Do not add a second Worker. The public hostname stays `weblog.yamanoku.net`. The write hostname is `weblog.yamanoku.app` on the same Worker.
 
 A push to `main` runs that command in GitHub Actions. The workflow is `.github/workflows/void-deploy.yml`. The job checks out that commit, installs with `npm ci` on Node 24, and runs `npx void deploy --platform cloudflare`. Node 24 meets the `void` engine range `^24.22.0 || >=26.12.0`. A later push to `main` cancels the job that is still running. [Deployment](https://void.cloud/guide/deployment) is the source for generating this Cloudflare workflow. The same command remains the publish path from a workstation.
 

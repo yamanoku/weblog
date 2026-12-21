@@ -1,11 +1,11 @@
 // Walks https://scrapbox.io/yamanoku/ and posts one page at a time.
-// WEBLOG_TOKEN is the owner CLI token. WEBLOG_URL defaults to the public host.
+// WEBLOG_TOKEN is the owner CLI token. WEBLOG_URL defaults to the write host.
 
 import { cosenseTextToMarkdown } from "../domain/cosense-markdown.ts";
 import { COSENSE_CREATED_CUTOFF, titlesFromSearchBody } from "../domain/cosense-import.ts";
 
 const project = "https://scrapbox.io/api/pages/yamanoku";
-const host = process.env.WEBLOG_URL ?? "https://weblog.yamanoku.net";
+const host = process.env.WEBLOG_URL ?? "https://weblog.yamanoku.app";
 const token = process.env.WEBLOG_TOKEN ?? "";
 const userAgent = "Mozilla/5.0";
 

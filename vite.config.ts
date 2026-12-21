@@ -4,7 +4,7 @@ import { voidPlugin } from "void";
 
 const outsideTheApp = [
   "docs/**",
-  "packages/**",
+  "packages/clip/**",
   "bin/**",
   "AGENTS.md",
   "README.md",
@@ -13,6 +13,11 @@ const outsideTheApp = [
 ];
 
 export default defineConfig({
+  // The Void app stays at the repository root. packages/website and packages/app are faces, not a second app.
+  defaultPackage: ".",
+  resolve: {
+    preserveSymlinks: true,
+  },
   plugins: [voidPlugin(), voidSvelte()],
   test: {
     include: ["src/test/**/*.test.ts"],

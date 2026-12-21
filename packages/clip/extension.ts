@@ -25,7 +25,7 @@ type WeblogClip = {
   bookmarkFormHref: (page: ClipPage | null | undefined) => ClipOpen;
 };
 
-const HOST = "https://weblog.yamanoku.net";
+const HOST = "https://weblog.yamanoku.app";
 
 function normalizeTitle(value: unknown): string {
   if (typeof value !== "string") return "";

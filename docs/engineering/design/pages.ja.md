@@ -41,7 +41,7 @@ Worker は、タイトルの経路より前に固定の経路を一致させる�
 
 ## API・インターフェース
 
-絶対 URL のホストは `https://weblog.yamanoku.net` である。要求の Host ヘッダでは、これを変えない。
+正規 URL は `https://weblog.yamanoku.net` のままである。要求の Host ヘッダでは、これを変えない。edit リンクと書き込み画面は `https://weblog.yamanoku.app` を使う。[書き込みホスト](../../products/weblog/features/write-host/requirements.ja.md) がそれを述べる。
 
 ### Svelte のページ
 

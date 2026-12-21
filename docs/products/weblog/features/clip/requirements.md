@@ -36,7 +36,7 @@ Scenario: When the active tab is an http or https page, the package opens the bo
 
 - Given: The active tab has a non-empty title and an `http` or `https` URL. The owner is looking at that tab. The package does not fetch the page body.
 - When: The owner invokes the package.
-- Then: A tab opens at `https://weblog.yamanoku.net/new` with the query names `title` and `url`. `title` is the tab title after trimming both ends and collapsing each run of whitespace to one space. `url` is the tab URL after trimming both ends. The create screen selects the bookmark fields. Those fields show that title and that URL. The comment is empty. Visibility is Public. The posted day is empty. The article title field is empty. The package stores no entry.
+- Then: A tab opens at `https://weblog.yamanoku.app/new` with the query names `title` and `url`. `title` is the tab title after trimming both ends and collapsing each run of whitespace to one space. `url` is the tab URL after trimming both ends. The create screen selects the bookmark fields. Those fields show that title and that URL. The comment is empty. Visibility is Public. The posted day is empty. The article title field is empty. The package stores no entry.
 
 Scenario: When the same page is clipped twice, the opened URL matches
 
@@ -159,7 +159,7 @@ None. The package calls neither X nor YouTube nor a browser store. Opening GET `
 
 ## Security considerations
 
-The navigation target is always `https://weblog.yamanoku.net/new`. The tab URL is a query value, not the navigation target. The package requests no host permission for a live fetch. It reads the active tab when the owner invokes it. It does not read a cookie or an Access JWT. It does not send a cross-site POST.
+The navigation target is always `https://weblog.yamanoku.app/new`. The tab URL is a query value, not the navigation target. The package requests no host permission for a live fetch. It reads the active tab when the owner invokes it. It does not read a cookie or an Access JWT. It does not send a cross-site POST.
 
 ## Open questions
 

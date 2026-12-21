@@ -2,6 +2,9 @@
   "name": "weblog",
   "private": true,
   "type": "module",
+  "workspaces": [
+    "packages/*"
+  ],
   "scripts": {
     "dev": "vp dev",
     "build": "vp build",

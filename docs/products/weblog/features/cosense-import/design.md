@@ -44,7 +44,7 @@ The domain and the adapters stay separate. The domain decides the outcome, valid
 
 ### Walk
 
-The owner runs one import subcommand. It reads `WEBLOG_TOKEN` and `WEBLOG_URL` the same way the owner CLI does. The default base URL is `https://weblog.yamanoku.net`.
+The owner runs one import subcommand. It reads `WEBLOG_TOKEN` and `WEBLOG_URL` the same way the owner CLI does. The default base URL is `https://weblog.yamanoku.app`.
 
 The command first calls `GET /entries/import`. A 401 stores nothing, does not call Cosense, and does not change the cursor. Any other run starts only after that call succeeds.
 

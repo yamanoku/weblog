@@ -74,7 +74,7 @@ Void の経路ハンドラは、パッケージ `void` の内側にある Hono �
 
 ## デプロイに関する特記事項
 
-無し。公開は、所有者の Cloudflare アカウント上の `void` アプリ一つである。ホスト名は `weblog.yamanoku.net` のままである。
+無し。公開は、所有者の Cloudflare アカウント上の `void` アプリ一つである。公開のホスト名は `weblog.yamanoku.net` のままである。書き込みのホスト名 `weblog.yamanoku.app` は、同じアプリである。
 
 ## 検討した代替手段
 

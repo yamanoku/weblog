@@ -66,11 +66,11 @@ Scenario: When the reader opens the canonical URL, the same public entry is retu
 - When: An unauthenticated client requests that URL and does not ask for Activity Streams.
 - Then: The response is 200 HTML for that entry. The canonical URL stays the one issued at creation.
 
-Scenario: A verified owner sees an edit link on a public article, bookmark, or page
+Scenario: A public article, bookmark, or page includes an edit link without reading the session
 
-- Given: The request is verified as the owner. One public article, one public bookmark, and one public page each have a view path. One public note exists.
-- When: The owner opens each article, bookmark, and page view path and canonical URL, and also opens the note's canonical URL. An unverified caller opens the article view path.
-- Then: Each article, bookmark, and page response for the owner is 200 and, inside the heading beside the title, includes a link whose text is `edit` and whose target is that entry's GET `/edit/{id}`. The note response does not include that link. The unverified article response is 200 and does not include the link. The stored body is unchanged.
+- Given: One public article, one public bookmark, and one public page each have a view path. One public note exists. The request may or may not carry an admin cookie.
+- When: A caller opens each article, bookmark, and page view path and canonical URL on the public host, and also opens the note's canonical URL.
+- Then: Each article, bookmark, and page response is 200 and, inside the heading beside the title, includes a link whose text is `edit` and whose target is `https://weblog.yamanoku.app/edit/{id}`. The note response does not include that link. The article HTML does not change when an admin cookie is added. The stored body is unchanged. The public host does not read the admin session.
 
 Scenario: When a body line is only hyphens, the page shows a horizontal rule
 
@@ -591,11 +591,11 @@ Scenario: When a title has no public entry and no public inbound edge, the host 
 - When: An unauthenticated client requests that title path.
 - Then: The response is 200 HTML and includes a breadcrumb from `トップ` to the requested title, with the requested title marked as the current page. It shows the title. It has no source list, includes no draft body, and creates no entry.
 
-Scenario: The owner can start an entry from a missing title
+Scenario: The public host does not offer a create link on a missing title
 
-- Given: No public entry has the title `ぼくのなつやすみ`. The request is verified as the owner.
-- When: The owner opens that title path. An unverified caller opens the same path.
-- Then: The owner's response includes a link whose visible text is `作成`. The link opens GET `/new?title=` plus that title percent-encoded. The unverified response omits the link. Neither response stores an entry.
+- Given: No public entry has the title `ぼくのなつやすみ`.
+- When: A caller opens that title path on the public host, with or without an admin cookie.
+- Then: The response omits the `作成` link. It stores no entry. The local dev server still includes that link for the owner, as [Write host](../write-host/requirements.md) states.
 
 ### Read a Gyazo image
 
@@ -768,7 +768,7 @@ A public bookmark's view path and canonical URL include `meta name="robots"` wit
 
 On a bookmark's view path and canonical page, an external URL that is not a media embed is shown beside the title. An `http` or `https` value that is a YouTube or Spotify media URL from the rule above, or a Speaker Deck URL whose player is known, or an X post URL from the rule above when the bookmark's Tokyo creation date is `2026-11-27` or later, or when the bookmark title is a calendar date on or after `2026-12-01`, is that embed, not an anchor. The article contains that embed after the heading, and the heading does not contain the iframe. Any other `http` or `https` value is an external link whose text is the URL, beside the title. Any other non-empty value is text, and it is not a link. The host does not insert that URL into the stored body.
 
-When the request is verified as the owner, the view path and the canonical page of a public article, a public bookmark, or a public page include, inside the heading beside the title, a link whose visible text is `edit` and whose target is GET `/edit/{id}` for that entry. An unverified request omits that link. A public note omits it. The stored body does not change. Owner writing defines the edit screen that link opens.
+The view path and the canonical page of a public article, a public diary, a public bookmark, or a public page include, inside the heading beside the title, a link whose visible text is `edit` and whose target is `https://weblog.yamanoku.app/edit/{id}`. The public host does not omit that link based on a session, and it does not read the admin session. A public note omits it. The stored body does not change. [Write host](../write-host/requirements.md) places that screen. Owner writing defines the edit screen that link opens.
 
 ##### Share tags on an article
 
@@ -798,7 +798,7 @@ The canonical page of a public note lists every public note in its thread. The o
 
 When no public entry has the requested title, the response is 200 regardless of whether a public inbound edge points to it. The page shows the title and, when public inbound edges exist, the current titles of those public sources. Each source links to its view path, or to its canonical URL when it has no view path. With no public sources, the page has no source list. The page does not include a draft body and does not say that a draft exists.
 
-When no public entry has the title and the request is verified as the owner, the title path includes a link whose visible text is `作成`. The target is GET `/new?title=` plus the path title percent-encoded. An unverified request omits the link. The host stores no entry. Owner writing defines the create form that link opens.
+The public host omits the `作成` link on a missing title. It does not read the admin session, and it stores no entry. The local dev server still includes that link for the owner. [Write host](../write-host/requirements.md) states that split. Owner writing defines the create form.
 
 ##### Related pages
 

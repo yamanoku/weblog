@@ -25,7 +25,7 @@ Workers Free、カスタムドメイン、DNS の提供元についてのプロ�
 
 このアプリが使うサービスは、次のとおりである。ほかの Cloudflare 製品は足さない。アプリ自身は、有料プランへ移らない。
 
-Cloudflare Worker は一つである。プランは Workers Free である。ホスト名は `weblog.yamanoku.net` である。公開は `void deploy --platform cloudflare` である。二つ目の Worker は置かない。
+Cloudflare Worker は一つである。プランは Workers Free である。ホスト名は `weblog.yamanoku.net` と `weblog.yamanoku.app` である。公開は `void deploy --platform cloudflare` である。二つ目の Worker は置かない。ゾーンは Free プランのままである。apex の `yamanoku.app` は付けない。
 
 Cron Trigger は一つである。式は `0 * * * *` である。この Worker 上で、ActivityPub の配送に使う。Cosense からの取り込みは、Cron Trigger を登録しない。移設も登録しない。
 
@@ -39,7 +39,7 @@ Queues のバインディング `DELIVERY_QUEUE` は、配送ジョブを運ぶ�
 
 エントリの画像は、R2 のバインディング `STORAGE` を使う。このバインディングはバケット `gyazo-archives` ではない。保存した画像は、キー `notes/{id}` のオブジェクト一つである。note では、その id がエントリ ID なので、既存のオブジェクトは `notes/{entryId}` のままである。article と bookmark は、オブジェクトをいくつでも保存できる。無料枠を超える保管は、ゼロ円の対象外である。このアプリは、そのバインディングのために新しい有料プランを契約しない。
 
-Cloudflare Access は、Zero Trust の Free プランである。対象は `/login` である。有料の追加機能は切ったままである。Cookie パス属性は切ったままにする。セッションの Cookie は `/edit` と `/new` へ送られる。
+Cloudflare Access は、Zero Trust の Free プランである。対象は `weblog.yamanoku.app` の `/login` である。有料の追加機能は切ったままである。Cookie パス属性は切ったままにする。セッションの Cookie は、そのホストの `/edit` と `/new` へ送られ、公開ホストへは送られない。
 
 カスタムドメインは、Free プランのゾーンへ付ける。DNS の提供元は差し替えられる。ホスト名の HTTPS は、このアプリへ解決したままである。
 

@@ -232,7 +232,7 @@ test("the home page omits the note field and the edit screen keeps the list", ()
   assert.match(server, /ValidationError\(\{\s*noteBody:\s*result\.error\s*\}\)/);
   assert.match(
     server,
-    /savedEntryHref\(\{ id: result\.id, visibility: "public", viewPath: null \}\)/,
+    /saveTarget\(c, \{ id: result\.id, visibility: "public", viewPath: null \}\)/,
   );
   assert.equal(server.includes("postedNoteUrl"), false);
   assert.equal(server.includes("void/db"), false);

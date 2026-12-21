@@ -1,5 +1,5 @@
 "use strict";
-const HOST = "https://weblog.yamanoku.net";
+const HOST = "https://weblog.yamanoku.app";
 function normalizeTitle(value) {
     if (typeof value !== "string")
         return "";

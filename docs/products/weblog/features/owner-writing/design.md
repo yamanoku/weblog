@@ -213,7 +213,7 @@ When one public diary has that title and its body still equals the link list fro
 
 ### CLI and `/entries`
 
-The CLI sends the `WEBLOG_TOKEN` environment variable as a Bearer token. It does not write the token into the repository or a file. The base URL is `WEBLOG_URL`, and the default is `https://weblog.yamanoku.net`. The CLI sends JSON and reads the body from a file for create and update. JSON requires `kind`, `title`, and `visibility`; an omitted `body` is the empty string. A bookmark requires `bookmarkUrl`. An update replaces the complete set of fields rather than applying a partial patch. Kind changes are allowed, keep the same ID and `createdAt`, and apply the destination kind's validation and visibility rules. A note's title is empty, and non-bookmarks store an empty external URL. This API does not set images, Cosense IDs, or reply relations. The CLI API allows draft notes.
+The CLI sends the `WEBLOG_TOKEN` environment variable as a Bearer token. It does not write the token into the repository or a file. The base URL is `WEBLOG_URL`, and the default is `https://weblog.yamanoku.app`. The CLI sends JSON and reads the body from a file for create and update. JSON requires `kind`, `title`, and `visibility`; an omitted `body` is the empty string. A bookmark requires `bookmarkUrl`. An update replaces the complete set of fields rather than applying a partial patch. Kind changes are allowed, keep the same ID and `createdAt`, and apply the destination kind's validation and visibility rules. A note's title is empty, and non-bookmarks store an empty external URL. This API does not set images, Cosense IDs, or reply relations. The CLI API allows draft notes.
 
 - POST `/entries` creates an entry.
 - PUT `/entries/{id}` replaces the fields.

@@ -73,7 +73,7 @@ Page files may import `@void/svelte`. The domain stays free of that import.
 
 ## Deployment notes
 
-None. Publishing stays `void deploy --platform cloudflare` for the `void` package. The hostname stays `weblog.yamanoku.net`.
+None. Publishing stays `void deploy --platform cloudflare` for the `void` package. The public hostname stays `weblog.yamanoku.net`. The write face is the package `@weblog/app`, and the public face is `@weblog/website`. Both are served by the one Worker.
 
 ## Alternatives considered
 

@@ -394,7 +394,7 @@ test("the edit screen posts a bookmark form and opens bookmark edit", () => {
   const server = readFileSync(join(rootDir, "pages/edit/index.server.ts"), "utf8");
   assert.match(server, /submitBookmarkFromEdit\(/);
   assert.match(server, /visibility:\s*postedText\(\s*posted\.visibility\s*\)/);
-  assert.match(server, /savedEntryHref\(result\)/);
+  assert.match(server, /saveTarget\(c, result\)/);
   assert.match(
     readFileSync(join(rootDir, "pages/edit/bookmarks.server.ts"), "utf8"),
     /listBookmarksForEdit\(/,
@@ -417,7 +417,7 @@ test("the edit screen posts a bookmark form and opens bookmark edit", () => {
   assert.equal(edit.includes("{@html"), false);
   const editServer = readFileSync(join(rootDir, "pages/edit/[id].server.ts"), "utf8");
   assert.match(editServer, /updateBookmarkFromEdit\(/);
-  assert.match(editServer, /savedEntryHref\(result\.entry\)/);
+  assert.match(editServer, /saveLocation\(/);
   assert.match(editServer, /updateArticleFromEdit\(/);
   assert.equal(editServer.includes("void/db"), false);
 });

@@ -21,6 +21,10 @@ export default defineConfig({
         pattern: "weblog.yamanoku.net",
         custom_domain: true,
       },
+      {
+        pattern: "weblog.yamanoku.app",
+        custom_domain: true,
+      },
     ],
     d1_databases: [
       {

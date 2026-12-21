@@ -26,7 +26,7 @@ if (first.href !== second.href || !first.href) {
   throw new Error("form URL changed between launches");
 }
 const target = new URL(first.href);
-if (target.origin !== "https://weblog.yamanoku.net" || target.pathname !== "/new") {
+if (target.origin !== "https://weblog.yamanoku.app" || target.pathname !== "/new") {
   throw new Error(`form URL missing ${first.href}`);
 }
 if (target.searchParams.get("title") !== fixture.title || target.searchParams.get("url") !== fixture.url) {

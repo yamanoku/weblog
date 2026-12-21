@@ -2,6 +2,7 @@ import { HTTPException } from "hono/http-exception";
 import { defineHandler } from "void";
 import { ValidationError } from "void/handler";
 import { entryImagesFromField } from "../../domain/entry-image.ts";
+import { requestHostRole, saveLocation } from "../../domain/hosts.ts";
 import { savedEntryHref } from "../../domain/public-article.ts";
 import { editArticleDatabase, updateArticleFromEdit } from "../../store/edit-article.ts";
 import { updatePageFromEdit } from "../../store/edit-page.ts";
@@ -110,5 +111,11 @@ export const action = defineHandler(async (c) => {
     const status = result.error === "not_found" ? 404 : 422;
     throw new HTTPException(status, { message: result.error });
   }
-  return c.redirect(savedEntryHref(result.entry));
+  return c.redirect(
+    saveLocation(
+      result.entry,
+      requestHostRole(c.req.header("x-forwarded-host") ?? c.req.header("host")),
+      savedEntryHref,
+    ),
+  );
 });
