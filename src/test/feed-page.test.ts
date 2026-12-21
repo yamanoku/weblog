@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { URL } from "node:url";
 import { test } from "vitest";
-import { feedCursorHref, parseFeedCursor } from "../domain/feed-page.ts";
+import { feedCursorHref, parseFeedCursor, parseFeedKind } from "../domain/feed-page.ts";
 import type { PublicEntryRow } from "../store/entries.ts";
 
 const entry: PublicEntryRow = {
@@ -52,6 +52,24 @@ test("the feed breadcrumb links back to the home page", () => {
   assert.match(page, /<Link[^>]*href="\/"[^>]*>カレンダービューに切り替える<\/Link>/);
 });
 
+test("a feed kind is one allowed value, and any other value is rejected", () => {
+  assert.deepEqual(parseFeedKind([]), { status: "all" });
+  assert.deepEqual(parseFeedKind(["diary"]), { status: "kind", kind: "diary" });
+  assert.deepEqual(parseFeedKind(["page"]), { status: "kind", kind: "page" });
+  assert.deepEqual(parseFeedKind(["Diary"]), { status: "rejected" });
+  assert.deepEqual(parseFeedKind([""]), { status: "rejected" });
+  assert.deepEqual(parseFeedKind(["diary", "note"]), { status: "rejected" });
+});
+
+test("the HTML feed offers one link per kind and marks only the current one", () => {
+  const page = readFileSync(new URL("../pages/feed.svelte", import.meta.url), "utf8");
+  assert.match(page, /<nav class="feed-kinds" aria-label="種類">/);
+  assert.match(page, /label: "日報", href: "\/feed\?kind=diary"/);
+  assert.match(page, /aria-current=\{!kindRejected && selectedKind === control\.kind \? "page" : undefined\}/);
+  assert.match(page, /\.feed-kinds \[aria-current="page"\] \{ font-weight: 700; \}/);
+  assert.doesNotMatch(page, /role="menu"|role="menuitem"/);
+});
+
 test("cursor links use the requested direction and visible row", () => {
   assert.equal(
     feedCursorHref("/feed", entry, "before"),
@@ -62,4 +80,8 @@ test("cursor links use the requested direction and visible row", () => {
     "/feed?after=2026-11-02T00%3A00%3A00.000Z&after_id=aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
   );
   assert.equal(feedCursorHref("/feed", undefined, "before"), null);
+  assert.equal(
+    feedCursorHref("/feed", entry, "before", "diary"),
+    "/feed?kind=diary&before=2026-11-02T00%3A00%3A00.000Z&before_id=aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+  );
 });

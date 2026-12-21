@@ -158,13 +158,19 @@ function publicEntryRow(row: {
 export async function listPublicFeedPage(
   database: BetterSQLite3Database,
   cursor: { direction: "before" | "after"; value: string; id: string } | null,
+  kind?: "article" | "diary" | "note" | "bookmark" | "page",
 ): Promise<{ rows: PublicEntryRow[]; hasMore: boolean }> {
+  const listed = kind === "page"
+    ? and(eq(entries.visibility, "public"), eq(entries.kind, "page"))
+    : kind
+      ? and(deliverableWhere, eq(entries.kind, kind))
+      : deliverableWhere;
   const result = await database
     .select()
     .from(entries)
     .where(
       and(
-        deliverableWhere,
+        listed,
         cursor
           ? cursor.direction === "before"
             ? sql`(${entries.updatedAt} < ${cursor.value} OR (${entries.updatedAt} = ${cursor.value} AND ${entries.id} < ${cursor.id}))`

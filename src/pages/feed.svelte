@@ -6,7 +6,18 @@
     cards = [],
     previousHref = null,
     nextHref = null,
+    selectedKind = null,
+    kindRejected = false,
   } = $props();
+
+  const kindControls = [
+    { kind: null, label: "すべて", href: "/feed" },
+    { kind: "diary", label: "日報", href: "/feed?kind=diary" },
+    { kind: "article", label: "記事", href: "/feed?kind=article" },
+    { kind: "bookmark", label: "ブックマーク", href: "/feed?kind=bookmark" },
+    { kind: "note", label: "ノート", href: "/feed?kind=note" },
+    { kind: "page", label: "ページ", href: "/feed?kind=page" },
+  ];
 </script>
 
 <svelte:head><title>{documentTitle}</title></svelte:head>
@@ -17,6 +28,19 @@
 ]} />
 
 <div class="dads-heading" data-size="32"><h1 class="dads-heading__heading">フィード</h1></div>
+<nav class="feed-kinds" aria-label="種類">
+  <ul>
+    {#each kindControls as control (control.href)}
+      <li>
+        <Link
+          class="dads-link"
+          href={control.href}
+          aria-current={!kindRejected && selectedKind === control.kind ? "page" : undefined}
+        >{control.label}</Link>
+      </li>
+    {/each}
+  </ul>
+</nav>
 {#if cards.length === 0}
   <p>公開エントリはありません。</p>
 {:else}
@@ -43,6 +67,8 @@
 <p><Link class="dads-link" href="/">カレンダービューに切り替える</Link></p>
 
 <style>
+  .feed-kinds ul { display: flex; flex-wrap: wrap; gap: 0.75rem; list-style: none; margin: 0; padding: 0; }
+  .feed-kinds [aria-current="page"] { font-weight: 700; }
   .feed-list { list-style: none; margin: 0; padding: 0; }
   .feed-pagination { display: flex; justify-content: space-between; }
 </style>

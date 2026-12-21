@@ -1,6 +1,12 @@
 import type { PublicEntryRow } from "../store/entries.ts";
 
 export const feedPageSize = 10;
+export const feedKinds = ["diary", "article", "bookmark", "note", "page"] as const;
+export type FeedKind = (typeof feedKinds)[number];
+export type FeedKindSelection =
+  | { status: "all" }
+  | { status: "kind"; kind: FeedKind }
+  | { status: "rejected" };
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 
 export type FeedCursor = { direction: "before" | "after"; value: string; id: string };
@@ -23,16 +29,25 @@ export function parseFeedCursor(
   return { direction, value, id };
 }
 
+export function parseFeedKind(values: string[]): FeedKindSelection {
+  if (values.length === 0) return { status: "all" };
+  const [kind] = values;
+  if (values.length === 1 && kind !== undefined && (feedKinds as readonly string[]).includes(kind))
+    return { status: "kind", kind: kind as FeedKind };
+  return { status: "rejected" };
+}
+
 export function feedCursorHref(
   path: string,
   last: PublicEntryRow | undefined,
   direction: "before" | "after",
+  kind?: FeedKind,
 ): string | null {
   if (!last) return null;
-  const query = new URLSearchParams({
-    [direction]: last.updatedAt,
-    [`${direction}_id`]: last.id,
-  });
+  const query = new URLSearchParams();
+  if (kind) query.set("kind", kind);
+  query.set(direction, last.updatedAt);
+  query.set(`${direction}_id`, last.id);
   return `${path}?${query.toString()}`;
 }
 

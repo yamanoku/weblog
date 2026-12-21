@@ -1,7 +1,14 @@
 import { HTTPException } from "hono/http-exception";
-import { deliverableEntries } from "../domain/catalog.ts";
+import { deliverableEntries, publicEntries } from "../domain/catalog.ts";
 import { cardBodyExcerpt } from "../domain/card-excerpt.ts";
-import { feedCards, feedCursorHref, feedPageSize, parseFeedCursor } from "../domain/feed-page.ts";
+import {
+  feedCards,
+  feedCursorHref,
+  feedPageSize,
+  parseFeedCursor,
+  parseFeedKind,
+  type FeedKind,
+} from "../domain/feed-page.ts";
 import { defineHandler } from "void";
 import { editArticleDatabase } from "../store/edit-article.ts";
 import { listPublicFeedPage, type PublicEntryRow } from "../store/entries.ts";
@@ -23,10 +30,23 @@ export const loader = defineHandler(async (c) => {
       }),
     });
   }
+  const selection = parseFeedKind(new URL(c.req.url).searchParams.getAll("kind"));
+  const selectedKind: FeedKind | null = selection.status === "kind" ? selection.kind : null;
+  if (selection.status === "rejected") {
+    return {
+      documentTitle: "フィード - weblog.yamanoku.net",
+      cards: [],
+      nextHref: null,
+      previousHref: null,
+      selectedKind,
+      kindRejected: true,
+    };
+  }
   let rows: PublicEntryRow[];
   let hasMore: boolean;
   if (readsDevCatalog()) {
-    const all = deliverableEntries()
+    const source = selectedKind === "page" ? publicEntries() : deliverableEntries();
+    const all = source
       .map((entry) => ({
         id: entry.id,
         title: entry.title,
@@ -37,7 +57,12 @@ export const loader = defineHandler(async (c) => {
         createdAt: entry.createdAt ?? entry.publishedAt ?? "",
         updatedAt: entry.updatedAt ?? entry.publishedAt ?? "",
       }))
-      .filter((entry) => ["article", "diary", "note", "bookmark"].includes(entry.kind));
+      .filter((entry) =>
+        selectedKind === "page"
+          ? entry.kind === "page"
+          : ["article", "diary", "note", "bookmark"].includes(entry.kind) &&
+            (selectedKind === null || entry.kind === selectedKind),
+      );
     const remaining = cursor
       ? all.filter((entry) =>
           cursor.direction === "before"
@@ -52,7 +77,7 @@ export const loader = defineHandler(async (c) => {
     rows = cursor?.direction === "after" ? selected.reverse() : selected;
     hasMore = ordered.length > feedPageSize;
   } else {
-    ({ rows, hasMore } = await listPublicFeedPage(editArticleDatabase(), cursor));
+    ({ rows, hasMore } = await listPublicFeedPage(editArticleDatabase(), cursor, selectedKind ?? undefined));
   }
   const cards = feedCards(rows).map((card) => ({
     ...card,
@@ -64,13 +89,15 @@ export const loader = defineHandler(async (c) => {
     cards,
     nextHref:
       cursor?.direction === "after"
-        ? feedCursorHref(base, rows.at(-1), "before")
-        : feedCursorHref(base, hasMore ? rows.at(-1) : undefined, "before"),
+        ? feedCursorHref(base, rows.at(-1), "before", selectedKind ?? undefined)
+        : feedCursorHref(base, hasMore ? rows.at(-1) : undefined, "before", selectedKind ?? undefined),
     previousHref:
       cursor?.direction === "after"
-        ? feedCursorHref(base, hasMore ? rows[0] : undefined, "after")
+        ? feedCursorHref(base, hasMore ? rows[0] : undefined, "after", selectedKind ?? undefined)
         : cursor && rows.length > 0
-          ? feedCursorHref(base, rows[0], "after")
+          ? feedCursorHref(base, rows[0], "after", selectedKind ?? undefined)
           : null,
+    selectedKind,
+    kindRejected: false,
   };
 });
