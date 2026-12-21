@@ -25,7 +25,7 @@ function applyShippedMigrations() {
   return sqlite;
 }
 
-test("a kind page of the public feed stays inside that kind, including a page with no published time", async () => {
+test("a kind page of the public feed stays inside that kind and omits pages", async () => {
   const sqlite = applyShippedMigrations();
   const database = drizzle(sqlite);
   await commitEntry(database, {
@@ -62,11 +62,6 @@ test("a kind page of the public feed stays inside that kind, including a page wi
   assert.deepEqual(
     all.rows.map((row) => row.kind),
     ["article"],
-  );
-  const pages = await listPublicFeedPage(database, null, "page");
-  assert.deepEqual(
-    pages.rows.map((row) => row.id),
-    ["00000000-0000-4000-8000-000000000002"],
   );
   const articles = await listPublicFeedPage(database, null, "article");
   assert.deepEqual(

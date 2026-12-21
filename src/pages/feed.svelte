@@ -16,7 +16,6 @@
     { kind: "article", label: "記事", href: "/feed?kind=article" },
     { kind: "bookmark", label: "ブックマーク", href: "/feed?kind=bookmark" },
     { kind: "note", label: "ノート", href: "/feed?kind=note" },
-    { kind: "page", label: "ページ", href: "/feed?kind=page" },
   ];
 </script>
 

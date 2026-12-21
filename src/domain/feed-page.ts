@@ -1,7 +1,7 @@
 import type { PublicEntryRow } from "../store/entries.ts";
 
 export const feedPageSize = 10;
-export const feedKinds = ["diary", "article", "bookmark", "note", "page"] as const;
+export const feedKinds = ["diary", "article", "bookmark", "note"] as const;
 export type FeedKind = (typeof feedKinds)[number];
 export type FeedKindSelection =
   | { status: "all" }

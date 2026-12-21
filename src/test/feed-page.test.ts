@@ -55,7 +55,7 @@ test("the feed breadcrumb links back to the home page", () => {
 test("a feed kind is one allowed value, and any other value is rejected", () => {
   assert.deepEqual(parseFeedKind([]), { status: "all" });
   assert.deepEqual(parseFeedKind(["diary"]), { status: "kind", kind: "diary" });
-  assert.deepEqual(parseFeedKind(["page"]), { status: "kind", kind: "page" });
+  assert.deepEqual(parseFeedKind(["page"]), { status: "rejected" });
   assert.deepEqual(parseFeedKind(["Diary"]), { status: "rejected" });
   assert.deepEqual(parseFeedKind([""]), { status: "rejected" });
   assert.deepEqual(parseFeedKind(["diary", "note"]), { status: "rejected" });

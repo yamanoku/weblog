@@ -1,5 +1,5 @@
 import { HTTPException } from "hono/http-exception";
-import { deliverableEntries, publicEntries } from "../domain/catalog.ts";
+import { deliverableEntries } from "../domain/catalog.ts";
 import { cardBodyExcerpt } from "../domain/card-excerpt.ts";
 import {
   feedCards,
@@ -45,8 +45,7 @@ export const loader = defineHandler(async (c) => {
   let rows: PublicEntryRow[];
   let hasMore: boolean;
   if (readsDevCatalog()) {
-    const source = selectedKind === "page" ? publicEntries() : deliverableEntries();
-    const all = source
+    const all = deliverableEntries()
       .map((entry) => ({
         id: entry.id,
         title: entry.title,
@@ -57,11 +56,10 @@ export const loader = defineHandler(async (c) => {
         createdAt: entry.createdAt ?? entry.publishedAt ?? "",
         updatedAt: entry.updatedAt ?? entry.publishedAt ?? "",
       }))
-      .filter((entry) =>
-        selectedKind === "page"
-          ? entry.kind === "page"
-          : ["article", "diary", "note", "bookmark"].includes(entry.kind) &&
-            (selectedKind === null || entry.kind === selectedKind),
+      .filter(
+        (entry) =>
+          ["article", "diary", "note", "bookmark"].includes(entry.kind) &&
+          (selectedKind === null || entry.kind === selectedKind),
       );
     const remaining = cursor
       ? all.filter((entry) =>

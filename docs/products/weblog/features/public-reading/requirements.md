@@ -32,6 +32,7 @@ The parent product is [weblog.yamanoku.net](../../product.md). Write rules are i
 - The owner's write API and the owner's list of 50 entries
 - Applying the HTML feed's kind selection to Atom or JSON Feed
 - A new Atom path for diaries or pages
+- Listing kind page on the HTML feed
 
 ## User stories
 
@@ -480,7 +481,7 @@ Scenario: When the HTML feed has no kind query, it offers one control per kind a
 
 - Given: Public deliverable entries exist, and a public page exists.
 - When: An unauthenticated reader opens `GET /feed` with no `kind` query.
-- Then: The response is 200 HTML. The list still omits the public page. The controls are `すべて`, `日報`, `記事`, `ブックマーク`, `ノート`, and `ページ`, in that order. `すべて` is current, and its target is `/feed` with no `kind` query. Each other control's target is `/feed` with one `kind` value: `diary`, `article`, `bookmark`, `note`, or `page`. None of those targets includes a cursor.
+- Then: The response is 200 HTML. The list still omits the public page. The controls are `すべて`, `日報`, `記事`, `ブックマーク`, and `ノート`, in that order. `すべて` is current, and its target is `/feed` with no `kind` query. Each other control's target is `/feed` with one `kind` value: `diary`, `article`, `bookmark`, or `note`. None of those targets includes a cursor. There is no control for page.
 
 Scenario: When the reader selects one deliverable kind, the HTML feed lists only that kind
 
@@ -488,15 +489,9 @@ Scenario: When the reader selects one deliverable kind, the HTML feed lists only
 - When: An unauthenticated reader opens `GET /feed?kind=diary`, `GET /feed?kind=article`, `GET /feed?kind=note`, or `GET /feed?kind=bookmark`.
 - Then: Each response is 200 HTML. It lists only that kind, at most ten cards, ordered by `updated_at` descending and then id descending. A reply is absent from the note list. A public page is absent from these four lists. Each card follows the unfiltered HTML feed's card rules. The selected control is current. The other controls are present and are not current. A pagination link, when present, keeps that `kind` value. The first page has no previous-page link.
 
-Scenario: When the reader selects page, the HTML feed lists only public pages
-
-- Given: A public page exists, including one with no `publishedAt`. A draft page exists. Public deliverable entries of the other kinds exist.
-- When: An unauthenticated reader opens `GET /feed?kind=page`.
-- Then: The response is 200 HTML. It lists only public pages, including the page with no `publishedAt`, at most ten cards, in the same order as the other HTML feed lists. The draft page is absent. Deliverable entries of other kinds are absent. The `ページ` control is current. A pagination link, when present, keeps `kind=page`.
-
 Scenario: When the reader selects すべて, the HTML feed returns to the unfiltered list
 
-- Given: The reader is on `GET /feed?kind=page`.
+- Given: The reader is on `GET /feed?kind=diary`.
 - When: The reader selects `すべて`.
 - Then: The browser opens `GET /feed` with no `kind` query. The list matches the unfiltered HTML feed, so a public page is absent. `すべて` is current.
 
@@ -521,7 +516,7 @@ Scenario: When the selected kind has no entries, the HTML feed shows an empty li
 Scenario: When kind is not one allowed value, the HTML feed shows the same empty list
 
 - Given: Public deliverable entries exist.
-- When: An unauthenticated reader requests `GET /feed` with a `kind` value that is not exactly one of `diary`, `article`, `bookmark`, `note`, and `page`. This includes an empty value, a different spelling, and more than one `kind` value.
+- When: An unauthenticated reader requests `GET /feed` with a `kind` value that is not exactly one of `diary`, `article`, `bookmark`, and `note`. This includes `page`, an empty value, a different spelling, and more than one `kind` value.
 - Then: The response is 200 HTML. It shows no cards and no previous- or next-page link. It shows `公開エントリはありません。` The kind controls remain, and none of them is current. The response is not 400.
 
 Scenario: An invalid HTML feed cursor is still refused when a kind is present
@@ -874,7 +869,7 @@ This list is not in the feeds. It is not on the home calendar.
 
 `GET /feed/articles.xml`, `GET /feed/notes.xml`, and `GET /feed/bookmarks.xml` are Atom feeds for that kind only. There is no per-kind JSON Feed.
 
-A feed includes only deliverable entries, ordered by `updatedAt` descending. When `updatedAt` is equal, the immutable id descending breaks the tie. A public diary is included in the feeds. A page that is still kind page is excluded from Atom, JSON Feed, and the HTML feed when `kind` is absent. The HTML feed includes that page only when `kind` is `page`. A note that replies to another note is not deliverable, so it is absent from these feeds. Each item includes the body and uses the canonical URL as its item id. For a bookmark whose external URL starts with `http://` or `https://`, the link to the entry is that URL. For every other entry, the link is the view path when one exists, and otherwise the canonical URL.
+A feed includes only deliverable entries, ordered by `updatedAt` descending. When `updatedAt` is equal, the immutable id descending breaks the tie. A public diary is included in the feeds. A page that is still kind page is excluded from Atom, JSON Feed, and the HTML feed. A note that replies to another note is not deliverable, so it is absent from these feeds. Each item includes the body and uses the canonical URL as its item id. For a bookmark whose external URL starts with `http://` or `https://`, the link to the entry is that URL. For every other entry, the link is the view path when one exists, and otherwise the canonical URL.
 
 The owner's API list of 50 entries is a different list. It does not share this page size.
 
@@ -886,13 +881,13 @@ The HTML feed places pagination links `前へ` and `次へ` below the entries, f
 
 ##### HTML kind selection
 
-`GET /feed` accepts one `kind` query. The allowed values are `diary`, `article`, `bookmark`, `note`, and `page`. When `kind` is absent, the list is the unfiltered HTML feed. When `kind` is one allowed value, the list contains only public entries of that kind. For `diary`, `article`, `bookmark`, and `note`, an entry must also be deliverable, so a reply and a draft are absent. For `page`, the entry is public and is not a draft. A public page is included even when `publishedAt` is absent. A draft page is absent.
+`GET /feed` accepts one `kind` query. The allowed values are `diary`, `article`, `bookmark`, and `note`. When `kind` is absent, the list is the unfiltered HTML feed. When `kind` is one allowed value, the list contains only public deliverable entries of that kind. A reply and a draft are absent. A page is absent.
 
-Order, page size, and card contents match the unfiltered HTML feed. A page card has no bookmark URL. A pagination link keeps the selected `kind`. The first page of a kind has no previous-page link. A control that selects a kind, or `すべて`, opens the first page of that list and does not keep a cursor from another list.
+Order, page size, and card contents match the unfiltered HTML feed. A pagination link keeps the selected `kind`. The first page of a kind has no previous-page link. A control that selects a kind, or `すべて`, opens the first page of that list and does not keep a cursor from another list.
 
-The page shows these controls, in this order: `すべて`, `日報`, `記事`, `ブックマーク`, `ノート`, `ページ`. `すべて` opens `/feed` with no `kind` query. Each other control opens `/feed?kind=` with `diary`, `article`, `bookmark`, `note`, or `page`. The control that matches the current list is current. The others are not. The controls are present when the list is empty. They are absent when the response is 400 `invalid_cursor`.
+The page shows these controls, in this order: `すべて`, `日報`, `記事`, `ブックマーク`, `ノート`. `すべて` opens `/feed` with no `kind` query. Each other control opens `/feed?kind=` with `diary`, `article`, `bookmark`, or `note`. The control that matches the current list is current. The others are not. The controls are present when the list is empty. They are absent when the response is 400 `invalid_cursor`. There is no control for page.
 
-When `kind` is present and is not exactly one of those five values, the response is 200 HTML with no cards and no previous- or next-page link. It shows `公開エントリはありません。` The controls remain, and none of them is current. The response is not 400. An empty value, a different spelling, and more than one `kind` value are this case.
+When `kind` is present and is not exactly one of those four values, the response is 200 HTML with no cards and no previous- or next-page link. It shows `公開エントリはありません。` The controls remain, and none of them is current. The response is not 400. `page`, an empty value, a different spelling, and more than one `kind` value are this case.
 
 An invalid cursor is still 400 `invalid_cursor` and does not display an HTML list, whether or not `kind` is present.
 
