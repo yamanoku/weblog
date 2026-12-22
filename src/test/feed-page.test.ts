@@ -65,8 +65,11 @@ test("the HTML feed offers one link per kind and marks only the current one", ()
   const page = readFileSync(new URL("../pages/feed.svelte", import.meta.url), "utf8");
   assert.match(page, /<nav class="feed-kinds" aria-label="種類">/);
   assert.match(page, /label: "日報", href: "\/feed\?kind=diary"/);
-  assert.match(page, /aria-current=\{!kindRejected && selectedKind === control\.kind \? "page" : undefined\}/);
-  assert.match(page, /\.feed-kinds \[aria-current="page"\] \{ font-weight: 700; \}/);
+  assert.match(
+    page,
+    /aria-current=\{!kindRejected && selectedKind === control\.kind \? "page" : undefined\}/,
+  );
+  assert.match(page, /\.feed-kinds \[aria-current="page"\] \{\s*font-weight: 700;\s*\}/);
   assert.doesNotMatch(page, /role="menu"|role="menuitem"/);
 });
 

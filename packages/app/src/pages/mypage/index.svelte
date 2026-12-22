@@ -7,10 +7,12 @@
   <title>マイページ - weblog.yamanoku.net</title>
 </svelte:head>
 
-<Breadcrumb items={[
-  { href: "/", label: "トップ" },
-  { href: "/mypage", label: "マイページ", current: true },
-]} />
+<Breadcrumb
+  items={[
+    { href: "/", label: "トップ" },
+    { href: "/mypage", label: "マイページ", current: true },
+  ]}
+/>
 
 <h2 class="dads-heading" data-size="32">ページ作成・編集</h2>
 
@@ -21,7 +23,9 @@
 
 <form class="cli-token" method="post" action="/edit/tokens" aria-labelledby="cli-token-heading">
   <h2 id="cli-token-heading" class="dads-heading" data-size="32">CLI トークン</h2>
-  <button class="dads-button" data-size="md" data-type="solid-fill" type="submit">CLI トークンを発行</button>
+  <button class="dads-button" data-size="md" data-type="solid-fill" type="submit">
+    CLI トークンを発行
+  </button>
 </form>
 
 <style>

@@ -9,7 +9,20 @@
   import RelatedPages from "../../ui/related-pages.svelte";
   import SameDay from "../../ui/same-day.svelte";
 
-  let { entry = null, thread = null, threadShare = null, owner = false, showReply = false, editHref = null, refused = null, draft = false, headTitle = "weblog.yamanoku.net", sameDay = [], related = [], share = null } = $props();
+  let {
+    entry = null,
+    thread = null,
+    threadShare = null,
+    owner = false,
+    showReply = false,
+    editHref = null,
+    refused = null,
+    draft = false,
+    headTitle = "weblog.yamanoku.net",
+    sameDay = [],
+    related = [],
+    share = null,
+  } = $props();
 </script>
 
 <svelte:head>
@@ -21,10 +34,16 @@
 <ArticleShare {share} />
 
 {#if thread}
-  <Breadcrumb items={[
-    { href: "/", label: "トップ" },
-    { href: `/e/${thread[0]?.id ?? ""}`, label: `weblog.yamanoku.net/e/${thread[0]?.id ?? ""}`, current: true },
-  ]} />
+  <Breadcrumb
+    items={[
+      { href: "/", label: "トップ" },
+      {
+        href: `/e/${thread[0]?.id ?? ""}`,
+        label: `weblog.yamanoku.net/e/${thread[0]?.id ?? ""}`,
+        current: true,
+      },
+    ]}
+  />
   {#if owner && refused === "empty_body"}
     <p class="dads-textarea__error-text" role="alert">本文が空です</p>
   {/if}
@@ -36,30 +55,53 @@
       {/if}
       <p><Link class="dads-link" href={`/e/${note.id}`}>permalink</Link></p>
       {#if showReply}
-      <details class="dads-disclosure">
-        <summary class="dads-disclosure__summary">
-          <svg class="dads-disclosure__icon" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
-            <circle cx="12" cy="12" r="11" fill="currentcolor"/>
-            <circle class="dads-disclosure__icon-circle" cx="12" cy="12" r="8" fill="currentcolor"/>
-            <path class="dads-disclosure__icon-triangle" d="M17 10H7L12 15L17 10Z" fill="Canvas"/>
-          </svg>
-          返信する
-        </summary>
-        <div class="dads-disclosure__content">
-          <form class="form-stack" method="post" action="/edit?reply">
-            <input type="hidden" name="replyTo" value={note.id} />
-            <div class="dads-form-control-label" data-size="md">
-              <label class="dads-form-control-label__label" for="reply-{note.id}">返信</label>
-              <div class="dads-form-control-label__field">
-                <span class="dads-textarea">
-                  <textarea id="reply-{note.id}" class="dads-textarea__textarea" name="noteBody" rows="4"></textarea>
-                </span>
+        <details class="dads-disclosure">
+          <summary class="dads-disclosure__summary">
+            <svg
+              class="dads-disclosure__icon"
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="11" fill="currentcolor" />
+              <circle
+                class="dads-disclosure__icon-circle"
+                cx="12"
+                cy="12"
+                r="8"
+                fill="currentcolor"
+              />
+              <path
+                class="dads-disclosure__icon-triangle"
+                d="M17 10H7L12 15L17 10Z"
+                fill="Canvas"
+              />
+            </svg>
+            返信する
+          </summary>
+          <div class="dads-disclosure__content">
+            <form class="form-stack" method="post" action="/edit?reply">
+              <input type="hidden" name="replyTo" value={note.id} />
+              <div class="dads-form-control-label" data-size="md">
+                <label class="dads-form-control-label__label" for="reply-{note.id}">返信</label>
+                <div class="dads-form-control-label__field">
+                  <span class="dads-textarea">
+                    <textarea
+                      id="reply-{note.id}"
+                      class="dads-textarea__textarea"
+                      name="noteBody"
+                      rows="4"
+                    ></textarea>
+                  </span>
+                </div>
               </div>
-            </div>
-            <button class="dads-button" data-size="md" data-type="solid-fill" type="submit">返信</button>
-          </form>
-        </div>
-      </details>
+              <button class="dads-button" data-size="md" data-type="solid-fill" type="submit">
+                返信
+              </button>
+            </form>
+          </div>
+        </details>
       {/if}
     </article>
   {/each}
@@ -68,10 +110,17 @@
     <EntryShare title={threadShare.title} url={threadShare.url} />
   {/if}
 {:else if entry}
-  <Breadcrumb items={[
-    { href: "/", label: "トップ" },
-    { href: `/e/${entry.id}`, label: entry.kind === "note" ? `weblog.yamanoku.net/e/${entry.id}` : entry.title || "permalink", current: true },
-  ]} />
+  <Breadcrumb
+    items={[
+      { href: "/", label: "トップ" },
+      {
+        href: `/e/${entry.id}`,
+        label:
+          entry.kind === "note" ? `weblog.yamanoku.net/e/${entry.id}` : entry.title || "permalink",
+        current: true,
+      },
+    ]}
+  />
   {#if draft}
     <p>下書き</p>
   {/if}
@@ -87,7 +136,15 @@
       <p class="entry-body" style="white-space: pre-wrap">{entry.body}</p>
     {:else}
       <div class="entry-body">
-        {@html markdownToHtml(entry.body, entry.gyazo ?? {}, entry.speakerdeck ?? {}, entry.icons ?? {}, entry.createdAt, entry.title, entry.scrapbox ?? {})}
+        {@html markdownToHtml(
+          entry.body,
+          entry.gyazo ?? {},
+          entry.speakerdeck ?? {},
+          entry.icons ?? {},
+          entry.createdAt,
+          entry.title,
+          entry.scrapbox ?? {},
+        )}
       </div>
       {#if entry.kind === "bookmark"}
         <div class="entry-images">
@@ -99,7 +156,10 @@
     {/if}
     <SameDay links={sameDay} />
     <RelatedPages links={related} />
-    <EntryShare title={entry.title || "weblog.yamanoku.net"} url={`https://weblog.yamanoku.net/e/${entry.id}`} />
+    <EntryShare
+      title={entry.title || "weblog.yamanoku.net"}
+      url={`https://weblog.yamanoku.net/e/${entry.id}`}
+    />
   </article>
 {:else}
   <p>No entry for this URL.</p>

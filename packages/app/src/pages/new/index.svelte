@@ -5,10 +5,20 @@
   import NoteComposer from "../../ui/note-composer.svelte";
   import Breadcrumb from "../../ui/breadcrumb.svelte";
 
-  let { presetTitle = "", diaryTitle = "", presetBookmarkTitle = "", presetBookmarkUrl = "" } = $props();
+  let {
+    presetTitle = "",
+    diaryTitle = "",
+    presetBookmarkTitle = "",
+    presetBookmarkUrl = "",
+  } = $props();
 
   const diaryForm = useForm("/edit?diary", { title: diaryTitle, body: "", visibility: "public" });
-  const articleForm = useForm("/edit", { title: presetTitle, body: "", visibility: "public", posted: "" });
+  const articleForm = useForm("/edit", {
+    title: presetTitle,
+    body: "",
+    visibility: "public",
+    posted: "",
+  });
   const bookmarkForm = useForm("/edit?bookmark", {
     title: presetBookmarkTitle,
     body: "",
@@ -17,7 +27,11 @@
     posted: "",
   });
   let createTab = $state<"diary" | "entry" | "bookmark" | "note">(
-    presetBookmarkUrl.trim().length > 0 ? "bookmark" : presetTitle.trim().length > 0 ? "entry" : "diary",
+    presetBookmarkUrl.trim().length > 0
+      ? "bookmark"
+      : presetTitle.trim().length > 0
+        ? "entry"
+        : "diary",
   );
   let diaryBody = $state<HTMLTextAreaElement | null>(null);
   let articleBody = $state<HTMLTextAreaElement | null>(null);
@@ -121,10 +135,12 @@
   <title>新規 - weblog.yamanoku.net</title>
 </svelte:head>
 
-<Breadcrumb items={[
-  { href: "/", label: "トップ" },
-  { href: "/new", label: "新規", current: true },
-]} />
+<Breadcrumb
+  items={[
+    { href: "/", label: "トップ" },
+    { href: "/new", label: "新規", current: true },
+  ]}
+/>
 
 <p><Link class="dads-button" data-size="lg" data-type="outline" href="/edit">編集</Link></p>
 
@@ -140,7 +156,9 @@
       focusgroupstart={createTab === "diary" ? "" : undefined}
       onfocus={(event) => selectCreate("diary", event)}
       onclick={(event) => selectCreate("diary", event)}
-    >Diary</button>
+    >
+      Diary
+    </button>
     <button
       class="create-tabs__tab"
       type="button"
@@ -151,7 +169,9 @@
       focusgroupstart={createTab === "entry" ? "" : undefined}
       onfocus={(event) => selectCreate("entry", event)}
       onclick={(event) => selectCreate("entry", event)}
-    >Entry</button>
+    >
+      Entry
+    </button>
     <button
       class="create-tabs__tab"
       type="button"
@@ -162,7 +182,9 @@
       focusgroupstart={createTab === "bookmark" ? "" : undefined}
       onfocus={(event) => selectCreate("bookmark", event)}
       onclick={(event) => selectCreate("bookmark", event)}
-    >Bookmark</button>
+    >
+      Bookmark
+    </button>
     <button
       class="create-tabs__tab"
       type="button"
@@ -173,17 +195,36 @@
       focusgroupstart={createTab === "note" ? "" : undefined}
       onfocus={(event) => selectCreate("note", event)}
       onclick={(event) => selectCreate("note", event)}
-    >Note</button>
+    >
+      Note
+    </button>
   </div>
   <div class="create-tabs__panels">
-    <div role="tabpanel" id="create-diary-panel" aria-labelledby="create-diary-tab" hidden={createTab === "diary" ? undefined : "until-found"}>
+    <div
+      role="tabpanel"
+      id="create-diary-panel"
+      aria-labelledby="create-diary-tab"
+      hidden={createTab === "diary" ? undefined : "until-found"}
+    >
       <div class="create-tabs__panel">
-        <Form class="form-stack entry--diary" form={diaryForm} aria-labelledby="create-diary" onpaste={(event) => diaryImages.onPaste(event)}>
+        <Form
+          class="form-stack entry--diary"
+          form={diaryForm}
+          aria-labelledby="create-diary"
+          onpaste={(event) => diaryImages.onPaste(event)}
+        >
           <div class="dads-form-control-label" data-size="md">
             <label class="dads-form-control-label__label" for="diary-title">Title</label>
             <div class="dads-form-control-label__field">
               <span class="dads-input-text">
-                <input id="diary-title" class="dads-input-text__input" name="title" type="text" data-size="md" bind:value={diaryForm.data.title} />
+                <input
+                  id="diary-title"
+                  class="dads-input-text__input"
+                  name="title"
+                  type="text"
+                  data-size="md"
+                  bind:value={diaryForm.data.title}
+                />
               </span>
             </div>
           </div>
@@ -191,7 +232,14 @@
             <label class="dads-form-control-label__label" for="diary-body">Markdown</label>
             <div class="dads-form-control-label__field">
               <span class="dads-textarea">
-                <textarea id="diary-body" class="dads-textarea__textarea" name="body" rows="16" bind:value={diaryForm.data.body} bind:this={diaryBody}></textarea>
+                <textarea
+                  id="diary-body"
+                  class="dads-textarea__textarea"
+                  name="body"
+                  rows="16"
+                  bind:value={diaryForm.data.body}
+                  bind:this={diaryBody}
+                ></textarea>
               </span>
             </div>
           </div>
@@ -208,29 +256,66 @@
             <div class="dads-form-control-label__field">
               <span class="dads-select">
                 <span class="dads-select__control">
-                  <select id="diary-visibility" class="dads-select__select" name="visibility" data-size="md" bind:value={diaryForm.data.visibility}>
+                  <select
+                    id="diary-visibility"
+                    class="dads-select__select"
+                    name="visibility"
+                    data-size="md"
+                    bind:value={diaryForm.data.visibility}
+                  >
                     <option value="public">Public</option>
                     <option value="draft">Draft</option>
                   </select>
-                  <svg class="dads-select__chevron" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M12 17L3 8L4 7L12 15L20 7L21 8L12 17Z" fill="currentcolor"/>
+                  <svg
+                    class="dads-select__chevron"
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    aria-hidden="true"
+                  >
+                    <path d="M12 17L3 8L4 7L12 15L20 7L21 8L12 17Z" fill="currentcolor" />
                   </svg>
                 </span>
               </span>
             </div>
           </div>
-          <button class="dads-button" data-size="md" data-type="solid-fill" type="submit" disabled={diaryForm.pending}>Save diary</button>
+          <button
+            class="dads-button"
+            data-size="md"
+            data-type="solid-fill"
+            type="submit"
+            disabled={diaryForm.pending}
+          >
+            Save diary
+          </button>
         </Form>
       </div>
     </div>
-    <div role="tabpanel" id="create-entry-panel" aria-labelledby="create-entry-tab" hidden={createTab === "entry" ? undefined : "until-found"}>
+    <div
+      role="tabpanel"
+      id="create-entry-panel"
+      aria-labelledby="create-entry-tab"
+      hidden={createTab === "entry" ? undefined : "until-found"}
+    >
       <div class="create-tabs__panel">
-        <Form class="form-stack entry--article" form={articleForm} aria-labelledby="create-entry" onpaste={(event) => articleImages.onPaste(event)}>
+        <Form
+          class="form-stack entry--article"
+          form={articleForm}
+          aria-labelledby="create-entry"
+          onpaste={(event) => articleImages.onPaste(event)}
+        >
           <div class="dads-form-control-label" data-size="md">
             <label class="dads-form-control-label__label" for="article-title">Title</label>
             <div class="dads-form-control-label__field">
               <span class="dads-input-text">
-                <input id="article-title" class="dads-input-text__input" name="title" type="text" data-size="md" bind:value={articleForm.data.title} />
+                <input
+                  id="article-title"
+                  class="dads-input-text__input"
+                  name="title"
+                  type="text"
+                  data-size="md"
+                  bind:value={articleForm.data.title}
+                />
               </span>
             </div>
           </div>
@@ -238,7 +323,14 @@
             <label class="dads-form-control-label__label" for="article-body">Markdown</label>
             <div class="dads-form-control-label__field">
               <span class="dads-textarea">
-                <textarea id="article-body" class="dads-textarea__textarea" name="body" rows="16" bind:value={articleForm.data.body} bind:this={articleBody}></textarea>
+                <textarea
+                  id="article-body"
+                  class="dads-textarea__textarea"
+                  name="body"
+                  rows="16"
+                  bind:value={articleForm.data.body}
+                  bind:this={articleBody}
+                ></textarea>
               </span>
             </div>
           </div>
@@ -253,7 +345,9 @@
           />
           <div class="dads-form-control-label" data-size="md">
             <label class="dads-form-control-label__label" for="article-posted">Posted</label>
-            <p id="article-posted-hint" class="dads-form-control-label__support-text">空欄のときは保存した時刻</p>
+            <p id="article-posted-hint" class="dads-form-control-label__support-text">
+              空欄のときは保存した時刻
+            </p>
             <div class="dads-form-control-label__field">
               <span class="dads-input-text">
                 <input
@@ -264,42 +358,87 @@
                   data-size="md"
                   bind:value={articleForm.data.posted}
                   aria-invalid={articleForm.errors.posted ? "true" : undefined}
-                  aria-describedby={articleForm.errors.posted ? "article-posted-hint article-posted-error" : "article-posted-hint"}
+                  aria-describedby={
+                    articleForm.errors.posted
+                      ? "article-posted-hint article-posted-error"
+                      : "article-posted-hint"
+                  }
                 />
                 {#if articleForm.errors.posted}
-                  <span id="article-posted-error" class="dads-input-text__error-text" role="alert">日付を確認してください</span>
+                  <span id="article-posted-error" class="dads-input-text__error-text" role="alert">
+                    日付を確認してください
+                  </span>
                 {/if}
               </span>
             </div>
           </div>
           <div class="dads-form-control-label" data-size="md">
-            <label class="dads-form-control-label__label" for="article-visibility">Visibility</label>
+            <label class="dads-form-control-label__label" for="article-visibility">
+              Visibility
+            </label>
             <div class="dads-form-control-label__field">
               <span class="dads-select">
                 <span class="dads-select__control">
-                  <select id="article-visibility" class="dads-select__select" name="visibility" data-size="md" bind:value={articleForm.data.visibility}>
+                  <select
+                    id="article-visibility"
+                    class="dads-select__select"
+                    name="visibility"
+                    data-size="md"
+                    bind:value={articleForm.data.visibility}
+                  >
                     <option value="public">Public</option>
                     <option value="draft">Draft</option>
                   </select>
-                  <svg class="dads-select__chevron" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M12 17L3 8L4 7L12 15L20 7L21 8L12 17Z" fill="currentcolor"/>
+                  <svg
+                    class="dads-select__chevron"
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    aria-hidden="true"
+                  >
+                    <path d="M12 17L3 8L4 7L12 15L20 7L21 8L12 17Z" fill="currentcolor" />
                   </svg>
                 </span>
               </span>
             </div>
           </div>
-          <button class="dads-button" data-size="md" data-type="solid-fill" type="submit" disabled={articleForm.pending}>Save article</button>
+          <button
+            class="dads-button"
+            data-size="md"
+            data-type="solid-fill"
+            type="submit"
+            disabled={articleForm.pending}
+          >
+            Save article
+          </button>
         </Form>
       </div>
     </div>
-    <div role="tabpanel" id="create-bookmark-panel" aria-labelledby="create-bookmark-tab" hidden={createTab === "bookmark" ? undefined : "until-found"}>
+    <div
+      role="tabpanel"
+      id="create-bookmark-panel"
+      aria-labelledby="create-bookmark-tab"
+      hidden={createTab === "bookmark" ? undefined : "until-found"}
+    >
       <div class="create-tabs__panel">
-        <Form class="form-stack" form={bookmarkForm} aria-labelledby="create-bookmark" onpaste={(event) => bookmarkImages.onPaste(event)}>
+        <Form
+          class="form-stack"
+          form={bookmarkForm}
+          aria-labelledby="create-bookmark"
+          onpaste={(event) => bookmarkImages.onPaste(event)}
+        >
           <div class="dads-form-control-label" data-size="md">
             <label class="dads-form-control-label__label" for="bookmark-title">Title</label>
             <div class="dads-form-control-label__field">
               <span class="dads-input-text">
-                <input id="bookmark-title" class="dads-input-text__input" name="title" type="text" data-size="md" bind:value={bookmarkForm.data.title} />
+                <input
+                  id="bookmark-title"
+                  class="dads-input-text__input"
+                  name="title"
+                  type="text"
+                  data-size="md"
+                  bind:value={bookmarkForm.data.title}
+                />
               </span>
             </div>
           </div>
@@ -326,7 +465,14 @@
             <label class="dads-form-control-label__label" for="bookmark-body">Comment</label>
             <div class="dads-form-control-label__field">
               <span class="dads-textarea">
-                <textarea id="bookmark-body" class="dads-textarea__textarea" name="body" rows="6" bind:value={bookmarkForm.data.body} bind:this={bookmarkBody}></textarea>
+                <textarea
+                  id="bookmark-body"
+                  class="dads-textarea__textarea"
+                  name="body"
+                  rows="6"
+                  bind:value={bookmarkForm.data.body}
+                  bind:this={bookmarkBody}
+                ></textarea>
               </span>
             </div>
           </div>
@@ -340,7 +486,9 @@
           />
           <div class="dads-form-control-label" data-size="md">
             <label class="dads-form-control-label__label" for="bookmark-posted">Posted</label>
-            <p id="bookmark-posted-hint" class="dads-form-control-label__support-text">空欄のときは保存した時刻</p>
+            <p id="bookmark-posted-hint" class="dads-form-control-label__support-text">
+              空欄のときは保存した時刻
+            </p>
             <div class="dads-form-control-label__field">
               <span class="dads-input-text">
                 <input
@@ -351,35 +499,68 @@
                   data-size="md"
                   bind:value={bookmarkForm.data.posted}
                   aria-invalid={bookmarkForm.errors.posted ? "true" : undefined}
-                  aria-describedby={bookmarkForm.errors.posted ? "bookmark-posted-hint bookmark-posted-error" : "bookmark-posted-hint"}
+                  aria-describedby={
+                    bookmarkForm.errors.posted
+                      ? "bookmark-posted-hint bookmark-posted-error"
+                      : "bookmark-posted-hint"
+                  }
                 />
                 {#if bookmarkForm.errors.posted}
-                  <span id="bookmark-posted-error" class="dads-input-text__error-text" role="alert">日付を確認してください</span>
+                  <span id="bookmark-posted-error" class="dads-input-text__error-text" role="alert">
+                    日付を確認してください
+                  </span>
                 {/if}
               </span>
             </div>
           </div>
           <div class="dads-form-control-label" data-size="md">
-            <label class="dads-form-control-label__label" for="bookmark-visibility">Visibility</label>
+            <label class="dads-form-control-label__label" for="bookmark-visibility">
+              Visibility
+            </label>
             <div class="dads-form-control-label__field">
               <span class="dads-select">
                 <span class="dads-select__control">
-                  <select id="bookmark-visibility" class="dads-select__select" name="visibility" data-size="md" bind:value={bookmarkForm.data.visibility}>
+                  <select
+                    id="bookmark-visibility"
+                    class="dads-select__select"
+                    name="visibility"
+                    data-size="md"
+                    bind:value={bookmarkForm.data.visibility}
+                  >
                     <option value="public">Public</option>
                     <option value="draft">Draft</option>
                   </select>
-                  <svg class="dads-select__chevron" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M12 17L3 8L4 7L12 15L20 7L21 8L12 17Z" fill="currentcolor"/>
+                  <svg
+                    class="dads-select__chevron"
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    aria-hidden="true"
+                  >
+                    <path d="M12 17L3 8L4 7L12 15L20 7L21 8L12 17Z" fill="currentcolor" />
                   </svg>
                 </span>
               </span>
             </div>
           </div>
-          <button class="dads-button" data-size="md" data-type="solid-fill" type="submit" disabled={bookmarkForm.pending}>Save bookmark</button>
+          <button
+            class="dads-button"
+            data-size="md"
+            data-type="solid-fill"
+            type="submit"
+            disabled={bookmarkForm.pending}
+          >
+            Save bookmark
+          </button>
         </Form>
       </div>
     </div>
-    <div role="tabpanel" id="create-note-panel" aria-labelledby="create-note-tab" hidden={createTab === "note" ? undefined : "until-found"}>
+    <div
+      role="tabpanel"
+      id="create-note-panel"
+      aria-labelledby="create-note-tab"
+      hidden={createTab === "note" ? undefined : "until-found"}
+    >
       <div class="create-tabs__panel">
         <NoteComposer />
       </div>

@@ -7,10 +7,12 @@
   <title>ログイン - weblog.yamanoku.net</title>
 </svelte:head>
 
-<Breadcrumb items={[
-  { href: "/", label: "トップ" },
-  { href: "/login", label: "ログイン", current: true },
-]} />
+<Breadcrumb
+  items={[
+    { href: "/", label: "トップ" },
+    { href: "/login", label: "ログイン", current: true },
+  ]}
+/>
 
 <h2 class="dads-heading" data-size="32">ページ作成・編集</h2>
 

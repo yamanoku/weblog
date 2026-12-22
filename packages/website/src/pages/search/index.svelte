@@ -18,10 +18,12 @@
   <title>{documentTitle}</title>
 </svelte:head>
 
-<Breadcrumb items={[
-  { href: "/", label: "トップ" },
-  { href: "/search", label: "検索", current: true },
-]} />
+<Breadcrumb
+  items={[
+    { href: "/", label: "トップ" },
+    { href: "/search", label: "検索", current: true },
+  ]}
+/>
 
 <div class="dads-heading search-heading" data-size="32">
   <h1 class="dads-heading__heading">検索</h1>
@@ -53,13 +55,12 @@
   </nav>
 {/if}
 
-
 <style>
   .search-heading {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: .5rem;
+    gap: 0.5rem;
   }
   .query {
     margin-block: 0;

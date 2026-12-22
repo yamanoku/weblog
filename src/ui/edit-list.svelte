@@ -55,19 +55,30 @@
               <th scope="row">{row.label}</th>
               <td class:is-empty={!row.publicHref}>
                 {#if row.publicHref}
-                  <Link class="dads-button" data-size="md" data-type="solid-fill" href={row.publicHref}>移動</Link>
+                  <Link
+                    class="dads-button"
+                    data-size="md"
+                    data-type="solid-fill"
+                    href={row.publicHref}
+                  >
+                    移動
+                  </Link>
                 {/if}
               </td>
               {#if showEdit}
                 <td>
-                  <Link class="dads-button" data-size="md" data-type="outline" href={row.editHref}>編集</Link>
+                  <Link class="dads-button" data-size="md" data-type="outline" href={row.editHref}>
+                    編集
+                  </Link>
                 </td>
               {/if}
               <td class="delete-cell">
                 {#if deleteAction && deleteName}
                   <form method="post" action={deleteAction}>
                     <input type="hidden" name={deleteName} value={row.id} />
-                    <button class="dads-button" data-size="md" data-type="outline" type="submit">削除</button>
+                    <button class="dads-button" data-size="md" data-type="outline" type="submit">
+                      削除
+                    </button>
                   </form>
                 {/if}
               </td>

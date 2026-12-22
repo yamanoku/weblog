@@ -13,10 +13,30 @@
     publicBase = "",
   } = $props();
   const settings = {
-    diaries: { heading: "Diaries", empty: "No diaries yet.", deleteAction: "?deleteDiary", deleteName: "diaryId" },
-    entries: { heading: "Entries", empty: "No entries yet.", deleteAction: "?deleteArticle", deleteName: "articleId" },
-    bookmarks: { heading: "Bookmarks", empty: "No bookmarks yet.", deleteAction: "?deleteBookmark", deleteName: "bookmarkId" },
-    notes: { heading: "Notes", empty: "No notes yet.", deleteAction: "/edit?deleteNote", deleteName: "noteId" },
+    diaries: {
+      heading: "Diaries",
+      empty: "No diaries yet.",
+      deleteAction: "?deleteDiary",
+      deleteName: "diaryId",
+    },
+    entries: {
+      heading: "Entries",
+      empty: "No entries yet.",
+      deleteAction: "?deleteArticle",
+      deleteName: "articleId",
+    },
+    bookmarks: {
+      heading: "Bookmarks",
+      empty: "No bookmarks yet.",
+      deleteAction: "?deleteBookmark",
+      deleteName: "bookmarkId",
+    },
+    notes: {
+      heading: "Notes",
+      empty: "No notes yet.",
+      deleteAction: "/edit?deleteNote",
+      deleteName: "noteId",
+    },
   } as const;
   const current = $derived(settings[category as keyof typeof settings]);
   const optionLimit = 80;
@@ -30,7 +50,8 @@
       return `${clip(body)} (${item.visibility})`;
     }
     const name = item.title.trim() || item.id;
-    if (category === "bookmarks") return `${clip(name)} ${clip(item.bookmarkUrl)} (${item.visibility})`;
+    if (category === "bookmarks")
+      return `${clip(name)} ${clip(item.bookmarkUrl)} (${item.visibility})`;
     return `${clip(name)} (${item.visibility})`;
   }
   function editHref(item: any) {
@@ -46,12 +67,16 @@
   }
 </script>
 
-<svelte:head><title>{current.heading} - weblog.yamanoku.net</title></svelte:head>
-<Breadcrumb items={[
-  { href: "/", label: "トップ" },
-  { href: "/edit", label: "編集" },
-  { href: `/edit/${category}`, label: current.heading, current: true },
-]} />
+<svelte:head>
+  <title>{current.heading} - weblog.yamanoku.net</title>
+</svelte:head>
+<Breadcrumb
+  items={[
+    { href: "/", label: "トップ" },
+    { href: "/edit", label: "編集" },
+    { href: `/edit/${category}`, label: current.heading, current: true },
+  ]}
+/>
 <EditList
   id={`edit-${category}`}
   heading={current.heading}

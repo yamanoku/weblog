@@ -389,7 +389,7 @@ test("the edit screen posts a bookmark form and opens bookmark edit", () => {
   );
   const table = readFileSync(join(rootDir, "ui/edit-list.svelte"), "utf8");
   assert.equal(table.includes("<select"), false);
-  assert.match(table, />移動<\/Link>/);
+  assert.match(table, />\s*移動\s*<\/Link>/);
   assert.match(table, /name=\{deleteName\}/);
   const server = readFileSync(join(rootDir, "pages/edit/index.server.ts"), "utf8");
   assert.match(server, /submitBookmarkFromEdit\(/);

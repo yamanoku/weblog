@@ -94,8 +94,7 @@ export const loader = defineHandler(async (c) => {
   }
   // The public host does not read the admin session. Local `vp dev` has no Access login.
   const hostRole = requestHostRole(c.req.header("x-forwarded-host") ?? c.req.header("host"));
-  const owner =
-    hostRole === "public" ? false : readsDevCatalog() || (await verifiedOwner(c));
+  const owner = hostRole === "public" ? false : readsDevCatalog() || (await verifiedOwner(c));
   if (readsDevCatalog()) {
     const entry = publicEntryByTitle(title);
     if (!entry) {

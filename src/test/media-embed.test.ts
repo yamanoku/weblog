@@ -76,7 +76,7 @@ test("a youtube or spotify link becomes an embed and the source url stays out of
     assert.match(source, /createdAt=\{entry\.createdAt\}/);
     assert.match(
       source,
-      /markdownToHtml\(entry\.body, entry\.gyazo \?\? \{\}, entry\.speakerdeck \?\? \{\}, entry\.icons \?\? \{\}, entry\.createdAt, entry\.title, entry\.scrapbox \?\? \{\}\)/,
+      /markdownToHtml\(\s*entry\.body,\s*entry\.gyazo \?\? \{\},\s*entry\.speakerdeck \?\? \{\},\s*entry\.icons \?\? \{\},\s*entry\.createdAt,\s*entry\.title,\s*entry\.scrapbox \?\? \{\},?\s*\)/,
     );
   }
 });

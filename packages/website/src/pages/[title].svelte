@@ -11,7 +11,18 @@
   import RelatedPages from "../ui/related-pages.svelte";
   import SameDay from "../ui/same-day.svelte";
 
-  let { entry, owner = false, hostRole = "local", editHref = null, headTitle = "weblog.yamanoku.net", requestedTitle = "", sameDay = [], related = [], share = null, adjacentDiaries = { previous: null, next: null } } = $props();
+  let {
+    entry,
+    owner = false,
+    hostRole = "local",
+    editHref = null,
+    headTitle = "weblog.yamanoku.net",
+    requestedTitle = "",
+    sameDay = [],
+    related = [],
+    share = null,
+    adjacentDiaries = { previous: null, next: null },
+  } = $props();
 </script>
 
 <svelte:head>
@@ -23,23 +34,33 @@
 <ArticleShare {share} />
 
 {#if entry}
-  <Breadcrumb items={[
-    { href: "/", label: "トップ" },
-    { href: publicArticleHref(entry), label: entry.title, current: true },
-  ]} />
+  <Breadcrumb
+    items={[
+      { href: "/", label: "トップ" },
+      { href: publicArticleHref(entry), label: entry.title, current: true },
+    ]}
+  />
   <article class={entryClass("entry-article", entry.kind)}>
     <EntryHeading
       title={entry.title}
       bookmarkUrl={entry.kind === "bookmark" ? entry.bookmarkUrl : null}
       speakerdeck={entry.speakerdeck ?? {}}
       createdAt={entry.createdAt}
-      editHref={editHref}
+      {editHref}
     />
     {#if entry.kind === "note"}
       <p class="entry-body" style="white-space: pre-wrap">{entry.body}</p>
     {:else}
       <div class="entry-body">
-        {@html markdownToHtml(entry.body, entry.gyazo ?? {}, entry.speakerdeck ?? {}, entry.icons ?? {}, entry.createdAt, entry.title, entry.scrapbox ?? {})}
+        {@html markdownToHtml(
+          entry.body,
+          entry.gyazo ?? {},
+          entry.speakerdeck ?? {},
+          entry.icons ?? {},
+          entry.createdAt,
+          entry.title,
+          entry.scrapbox ?? {},
+        )}
       </div>
       {#if entry.kind === "bookmark"}
         <div class="entry-images">
@@ -54,13 +75,24 @@
     {#if isDatedDiaryTitle(entry) || adjacentDiaries.previous || adjacentDiaries.next}
       <nav class="entry-share-links" aria-label="日付の移動">
         {#if isDatedDiaryTitle(entry)}
-          <a class="dads-button" data-size="sm" data-type="solid-fill" href={`/?month=${entry.title.slice(0, 7)}`}>カレンダーを見る</a>
+          <a
+            class="dads-button"
+            data-size="sm"
+            data-type="solid-fill"
+            href={`/?month=${entry.title.slice(0, 7)}`}
+          >
+            カレンダーを見る
+          </a>
         {/if}
         {#if adjacentDiaries.previous}
-          <a class="dads-button" data-size="sm" data-type="outline" href={adjacentDiaries.previous}>前日</a>
+          <a class="dads-button" data-size="sm" data-type="outline" href={adjacentDiaries.previous}>
+            前日
+          </a>
         {/if}
         {#if adjacentDiaries.next}
-          <a class="dads-button" data-size="sm" data-type="outline" href={adjacentDiaries.next}>翌日</a>
+          <a class="dads-button" data-size="sm" data-type="outline" href={adjacentDiaries.next}>
+            翌日
+          </a>
         {/if}
       </nav>
     {/if}
@@ -70,10 +102,12 @@
     />
   </article>
 {:else}
-  <Breadcrumb items={[
-    { href: "/", label: "トップ" },
-    { href: `/${encodeURIComponent(requestedTitle)}`, label: requestedTitle, current: true },
-  ]} />
+  <Breadcrumb
+    items={[
+      { href: "/", label: "トップ" },
+      { href: `/${encodeURIComponent(requestedTitle)}`, label: requestedTitle, current: true },
+    ]}
+  />
   <article class="entry-article">
     <div class="entry-heading">
       <div class="dads-heading" data-size="32">

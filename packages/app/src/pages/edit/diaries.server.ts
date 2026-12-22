@@ -5,7 +5,10 @@ import { editArticleDatabase, listDiariesForEdit } from "../../store/edit-articl
 
 export const loader = defineHandler(async (c) => ({
   category: "diaries",
-  publicBase: publicLink("", requestHostRole(c.req.header("x-forwarded-host") ?? c.req.header("host"))),
+  publicBase: publicLink(
+    "",
+    requestHostRole(c.req.header("x-forwarded-host") ?? c.req.header("host")),
+  ),
   ...editListView(
     "/edit/diaries",
     await listDiariesForEdit(editArticleDatabase()),

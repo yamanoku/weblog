@@ -105,7 +105,8 @@
 
   function removeImage(id: string) {
     const item = items.find((candidate) => candidate.id === id);
-    if (item && !item.stored && item.previewUrl.startsWith("blob:")) URL.revokeObjectURL(item.previewUrl);
+    if (item && !item.stored && item.previewUrl.startsWith("blob:"))
+      URL.revokeObjectURL(item.previewUrl);
     items = items.filter((candidate) => candidate.id !== id);
     altInputs.delete(id);
   }
@@ -160,59 +161,91 @@
 </script>
 
 {#if items.length > 0}
-<div class="image-previews">
-{#each items as item (item.id)}
-  <div class="preview">
-    <img src={item.previewUrl} alt={item.alt.trim()} />
-    <div class="dads-form-control-label" data-size="md">
-      <label class="dads-form-control-label__label" for="{inputId}-alt-{item.id}">代替テキスト</label>
-      <p id="{inputId}-hint-{item.id}" class="dads-form-control-label__support-text">空欄のままでも保存できます</p>
-      <div class="dads-form-control-label__field">
-        <span class="dads-input-text">
-          <input
-            id="{inputId}-alt-{item.id}"
-            class="dads-input-text__input"
-            type="text"
+  <div class="image-previews">
+    {#each items as item (item.id)}
+      <div class="preview">
+        <img src={item.previewUrl} alt={item.alt.trim()} />
+        <div class="dads-form-control-label" data-size="md">
+          <label class="dads-form-control-label__label" for="{inputId}-alt-{item.id}">
+            代替テキスト
+          </label>
+          <p id="{inputId}-hint-{item.id}" class="dads-form-control-label__support-text">
+            空欄のままでも保存できます
+          </p>
+          <div class="dads-form-control-label__field">
+            <span class="dads-input-text">
+              <input
+                id="{inputId}-alt-{item.id}"
+                class="dads-input-text__input"
+                type="text"
+                data-size="md"
+                maxlength="1500"
+                bind:value={item.alt}
+                use:bindAlt={item.id}
+                aria-invalid={
+                  overLimit(item.alt) || serverCode === "image_alt_length" ? "true" : undefined
+                }
+                aria-describedby={
+                  overLimit(item.alt)
+                    ? `${inputId}-hint-${item.id} ${inputId}-alt-error-${item.id}`
+                    : `${inputId}-hint-${item.id}`
+                }
+              />
+              {#if overLimit(item.alt)}
+                <span
+                  id="{inputId}-alt-error-{item.id}"
+                  class="dads-input-text__error-text"
+                  role="alert"
+                >
+                  代替テキストは 1500 字までです
+                </span>
+              {/if}
+            </span>
+          </div>
+        </div>
+        <div class="button-row">
+          <button
+            class="dads-button"
             data-size="md"
-            maxlength="1500"
-            bind:value={item.alt}
-            use:bindAlt={item.id}
-            aria-invalid={overLimit(item.alt) || serverCode === "image_alt_length" ? "true" : undefined}
-            aria-describedby={overLimit(item.alt)
-              ? `${inputId}-hint-${item.id} ${inputId}-alt-error-${item.id}`
-              : `${inputId}-hint-${item.id}`}
-          />
-          {#if overLimit(item.alt)}
-            <span id="{inputId}-alt-error-{item.id}" class="dads-input-text__error-text" role="alert">代替テキストは 1500 字までです</span>
-          {/if}
-        </span>
+            data-type="outline"
+            type="button"
+            onclick={() => insertImage(item)}
+          >
+            本文に入れる
+          </button>
+          <button
+            class="dads-button"
+            data-size="md"
+            data-type="outline"
+            type="button"
+            onclick={() => removeImage(item.id)}
+          >
+            外す
+          </button>
+        </div>
+        {#if shareImage}
+          <div class="og-image">
+            <input
+              id="{inputId}-og-{item.id}"
+              type="checkbox"
+              checked={item.og}
+              onchange={(event) => {
+                const input = event.currentTarget;
+                if (!(input instanceof HTMLInputElement)) return;
+                setShare(item.id, input.checked);
+              }}
+            />
+            <label for="{inputId}-og-{item.id}">OG画像にする</label>
+          </div>
+        {/if}
       </div>
-    </div>
-    <div class="button-row">
-      <button class="dads-button" data-size="md" data-type="outline" type="button" onclick={() => insertImage(item)}>本文に入れる</button>
-      <button class="dads-button" data-size="md" data-type="outline" type="button" onclick={() => removeImage(item.id)}>外す</button>
-    </div>
-    {#if shareImage}
-      <div class="og-image">
-        <input
-          id="{inputId}-og-{item.id}"
-          type="checkbox"
-          checked={item.og}
-          onchange={(event) => {
-            const input = event.currentTarget;
-            if (!(input instanceof HTMLInputElement)) return;
-            setShare(item.id, input.checked);
-          }}
-        />
-        <label for="{inputId}-og-{item.id}">OG画像にする</label>
-      </div>
-    {/if}
+    {/each}
   </div>
-{/each}
-</div>
 {/if}
 {#if attachError || (serverCode && serverCode !== "image_alt_length")}
-  <p id="{inputId}-error" class="dads-input-text__error-text" role="alert">{fieldError(attachError || serverCode)}</p>
+  <p id="{inputId}-error" class="dads-input-text__error-text" role="alert">
+    {fieldError(attachError || serverCode)}
+  </p>
 {/if}
 <input
   id={inputId}
@@ -227,4 +260,3 @@
   onchange={onFile}
 />
 <label class="dads-button" data-size="md" data-type="outline" for={inputId}>画像を添付</label>
-

@@ -12,7 +12,9 @@
           class="dads-link dads-breadcrumb__link"
           href={item.href}
           aria-current={item.current ? "page" : undefined}
-        >{item.label}</Link>
+        >
+          {item.label}
+        </Link>
         {#if index < items.length - 1}
           <span class="dads-breadcrumb__separator" aria-hidden="true">
             <svg class="dads-breadcrumb__separator-icon" width="12" height="12" viewBox="0 0 12 12">

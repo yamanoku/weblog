@@ -238,9 +238,9 @@ test("the create form posts the markdown body to the article submit", () => {
   assert.match(table, /ページタイトル・内容/);
   assert.equal(table.includes("<select"), false);
   assert.match(table, /\{#if row\.publicHref\}/);
-  assert.match(table, />移動<\/Link>/);
-  assert.match(table, />編集<\/Link>/);
-  assert.match(table, />削除<\/button>/);
+  assert.match(table, />\s*移動\s*<\/Link>/);
+  assert.match(table, />\s*編集\s*<\/Link>/);
+  assert.match(table, />\s*削除\s*<\/button>/);
   assert.match(table, /aria-label="ページ"/);
   assert.match(readRoot("pages/edit/index.server.ts"), /submitDiaryFromEdit\(/);
   assert.match(readRoot("pages/edit/index.server.ts"), /deleteDiaryFromEdit\(/);
@@ -503,7 +503,7 @@ test("a missing title links the owner to a new article with that title", () => {
   const created = readRoot("pages/new/index.svelte");
   assert.match(
     created,
-    /let \{ presetTitle = "", diaryTitle = "", presetBookmarkTitle = "", presetBookmarkUrl = "" \} = \$props\(\)/,
+    /let\s*\{\s*presetTitle = "",\s*diaryTitle = "",\s*presetBookmarkTitle = "",\s*presetBookmarkUrl = "",?\s*\}\s*=\s*\$props\(\)/,
   );
   assert.match(
     created,
@@ -511,11 +511,11 @@ test("a missing title links the owner to a new article with that title", () => {
   );
   assert.match(
     created,
-    /useForm\("\/edit", \{ title: presetTitle, body: "", visibility: "public", posted: "" \}\)/,
+    /useForm\(\s*"\/edit",\s*\{\s*title: presetTitle,\s*body: "",\s*visibility: "public",\s*posted: "",?\s*\}\s*\)/,
   );
   assert.match(
     created,
-    /presetBookmarkUrl\.trim\(\)\.length > 0 \? "bookmark" : presetTitle\.trim\(\)\.length > 0 \? "entry" : "diary"/,
+    /presetBookmarkUrl\.trim\(\)\.length > 0\s*\?\s*"bookmark"\s*:\s*presetTitle\.trim\(\)\.length > 0\s*\?\s*"entry"\s*:\s*"diary"/,
   );
   const createdLoader = readRoot("pages/new/index.server.ts");
   assert.match(createdLoader, /query\("title"\)/);
@@ -554,7 +554,7 @@ test("a bookmark page shows the stored URL beside the title", () => {
   assert.match(heading, /const titleSegments = \$derived\(parser\.parse\(title\)\)/);
   assert.match(
     heading,
-    /<h1 class="dads-heading__heading">\{#each titleSegments as segment, index \(index\)\}\{segment\}/,
+    /<h1 class="dads-heading__heading">\s*\{#each titleSegments as segment, index \(index\)\}\s*\{segment\}/,
   );
   assert.match(heading, /class="entry-heading"/);
   assert.match(heading, /rel="external"/);

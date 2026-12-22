@@ -75,7 +75,11 @@ export const loader = defineHandler(async (c) => {
     rows = cursor?.direction === "after" ? selected.reverse() : selected;
     hasMore = ordered.length > feedPageSize;
   } else {
-    ({ rows, hasMore } = await listPublicFeedPage(editArticleDatabase(), cursor, selectedKind ?? undefined));
+    ({ rows, hasMore } = await listPublicFeedPage(
+      editArticleDatabase(),
+      cursor,
+      selectedKind ?? undefined,
+    ));
   }
   const cards = feedCards(rows).map((card) => ({
     ...card,
@@ -88,7 +92,12 @@ export const loader = defineHandler(async (c) => {
     nextHref:
       cursor?.direction === "after"
         ? feedCursorHref(base, rows.at(-1), "before", selectedKind ?? undefined)
-        : feedCursorHref(base, hasMore ? rows.at(-1) : undefined, "before", selectedKind ?? undefined),
+        : feedCursorHref(
+            base,
+            hasMore ? rows.at(-1) : undefined,
+            "before",
+            selectedKind ?? undefined,
+          ),
     previousHref:
       cursor?.direction === "after"
         ? feedCursorHref(base, hasMore ? rows[0] : undefined, "after", selectedKind ?? undefined)

@@ -113,12 +113,7 @@ export const loader = defineHandler(async (c) => {
     };
   }
   const stored = await readStoredEntry(editArticleDatabase(), id);
-  if (
-    hostRole === "write" &&
-    stored &&
-    stored.visibility === "public" &&
-    stored.kind !== "note"
-  ) {
+  if (hostRole === "write" && stored && stored.visibility === "public" && stored.kind !== "note") {
     return c.redirect(publicAbsoluteHref(stored), 302);
   }
   if (stored?.visibility === "public" && stored.kind === "note") {

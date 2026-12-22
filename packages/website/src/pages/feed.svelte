@@ -19,12 +19,16 @@
   ];
 </script>
 
-<svelte:head><title>{documentTitle}</title></svelte:head>
+<svelte:head>
+  <title>{documentTitle}</title>
+</svelte:head>
 
-<Breadcrumb items={[
-  { href: "/", label: "トップ" },
-  { href: "/feed", label: "フィード", current: true },
-]} />
+<Breadcrumb
+  items={[
+    { href: "/", label: "トップ" },
+    { href: "/feed", label: "フィード", current: true },
+  ]}
+/>
 
 <div class="dads-heading" data-size="32"><h1 class="dads-heading__heading">フィード</h1></div>
 <nav class="feed-kinds" aria-label="種類">
@@ -35,7 +39,9 @@
           class="dads-link"
           href={control.href}
           aria-current={!kindRejected && selectedKind === control.kind ? "page" : undefined}
-        >{control.label}</Link>
+        >
+          {control.label}
+        </Link>
       </li>
     {/each}
   </ul>
@@ -66,8 +72,24 @@
 <p><Link class="dads-link" href="/">カレンダービューに切り替える</Link></p>
 
 <style>
-  .feed-kinds ul { display: flex; flex-wrap: wrap; gap: 0.75rem; list-style: none; margin: 0; padding: 0; }
-  .feed-kinds [aria-current="page"] { font-weight: 700; }
-  .feed-list { list-style: none; margin: 0; padding: 0; }
-  .feed-pagination { display: flex; justify-content: space-between; }
+  .feed-kinds ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .feed-kinds [aria-current="page"] {
+    font-weight: 700;
+  }
+  .feed-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .feed-pagination {
+    display: flex;
+    justify-content: space-between;
+  }
 </style>

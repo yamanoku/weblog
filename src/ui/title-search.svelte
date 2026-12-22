@@ -159,7 +159,9 @@
           role="option"
           href={item.href}
           aria-selected={index === active}
-        >{item.title}</Link>
+        >
+          {item.title}
+        </Link>
       {/each}
     </ul>
   {/if}

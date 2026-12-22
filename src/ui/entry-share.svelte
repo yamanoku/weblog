@@ -1,9 +1,6 @@
 <script lang="ts">
   import { shareEntry as performShare } from "../domain/entry-share.ts";
-  let {
-    title,
-    url,
-  }: { title: string; url: string } = $props();
+  let { title, url }: { title: string; url: string } = $props();
   let message = $state("");
   let busy = $state(false);
 
@@ -15,7 +12,10 @@
       const result = await performShare(navigator, title, url);
       if (result === "copied") message = "リンクをコピーしました";
       if (result === "failed") {
-        message = typeof navigator.share === "function" ? "共有できませんでした" : "リンクをコピーできませんでした";
+        message =
+          typeof navigator.share === "function"
+            ? "共有できませんでした"
+            : "リンクをコピーできませんでした";
       }
     } finally {
       busy = false;

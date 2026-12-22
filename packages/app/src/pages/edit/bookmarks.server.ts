@@ -6,7 +6,10 @@ import { listBookmarksForEdit } from "../../store/edit-bookmark.ts";
 
 export const loader = defineHandler(async (c) => ({
   category: "bookmarks",
-  publicBase: publicLink("", requestHostRole(c.req.header("x-forwarded-host") ?? c.req.header("host"))),
+  publicBase: publicLink(
+    "",
+    requestHostRole(c.req.header("x-forwarded-host") ?? c.req.header("host")),
+  ),
   ...editListView(
     "/edit/bookmarks",
     await listBookmarksForEdit(editArticleDatabase()),

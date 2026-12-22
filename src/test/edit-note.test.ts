@@ -198,7 +198,7 @@ test("the home page omits the note field and the edit screen keeps the list", ()
   const list = readFileSync(join(rootDir, "ui/edit-list.svelte"), "utf8");
   assert.equal(list.includes("<select"), false);
   assert.match(list, /\{#if row\.publicHref\}/);
-  assert.match(list, />移動<\/Link>/);
+  assert.match(list, />\s*移動\s*<\/Link>/);
   assert.match(list, /action=\{deleteAction\}/);
   assert.match(list, /\{#if showEdit\}<th>編集<\/th>\{\/if\}/);
   assert.match(list, /name=\{deleteName\}/);
@@ -350,7 +350,7 @@ test("the note page shows the thread and a reply field for the owner", () => {
   assert.match(page, /本文が空です/);
   assert.match(
     page,
-    /markdownToHtml\(entry\.body, entry\.gyazo \?\? \{\}, entry\.speakerdeck \?\? \{\}, entry\.icons \?\? \{\}, entry\.createdAt, entry\.title, entry\.scrapbox \?\? \{\}\)/,
+    /markdownToHtml\(\s*entry\.body,\s*entry\.gyazo \?\? \{\},\s*entry\.speakerdeck \?\? \{\},\s*entry\.icons \?\? \{\},\s*entry\.createdAt,\s*entry\.title,\s*entry\.scrapbox \?\? \{\},?\s*\)/,
   );
   const loader = readFileSync(join(rootDir, "pages/e/[id].server.ts"), "utf8");
   assert.match(loader, /listPublicNoteThread\(/);

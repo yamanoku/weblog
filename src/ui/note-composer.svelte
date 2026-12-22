@@ -124,7 +124,9 @@
 <Form form={noteForm} onpaste={onPaste} aria-labelledby="create-note-label">
   <div class="form-stack">
     <div class="dads-form-control-label" data-size="md">
-      <label id="create-note-label" class="dads-form-control-label__label" for="create-note-body">いまどうしてる？</label>
+      <label id="create-note-label" class="dads-form-control-label__label" for="create-note-body">
+        いまどうしてる？
+      </label>
       <div class="dads-form-control-label__field">
         <span class="dads-textarea">
           <textarea
@@ -137,7 +139,9 @@
             aria-describedby={noteForm.errors.noteBody ? "create-note-field-error" : undefined}
           ></textarea>
           {#if noteForm.errors.noteBody}
-            <span id="create-note-field-error" class="dads-textarea__error-text" role="alert">{noteFieldError(noteForm.errors.noteBody)}</span>
+            <span id="create-note-field-error" class="dads-textarea__error-text" role="alert">
+              {noteFieldError(noteForm.errors.noteBody)}
+            </span>
           {/if}
         </span>
       </div>
@@ -150,7 +154,9 @@
             代替テキスト
             <span class="dads-form-control-label__requirement" data-required="true">※必須</span>
           </label>
-          <p id="create-note-image-alt-hint" class="dads-form-control-label__support-text">画像があるときは必須です</p>
+          <p id="create-note-image-alt-hint" class="dads-form-control-label__support-text">
+            画像があるときは必須です
+          </p>
           <div class="dads-form-control-label__field">
             <span class="dads-input-text">
               <input
@@ -164,24 +170,40 @@
                 bind:value={imageAlt}
                 bind:this={altInput}
                 aria-invalid={altError || noteForm.errors.noteImageAlt ? "true" : undefined}
-                aria-describedby={altError || noteForm.errors.noteImageAlt
-                  ? "create-note-image-alt-hint create-note-image-alt-error"
-                  : "create-note-image-alt-hint"}
+                aria-describedby={
+                  altError || noteForm.errors.noteImageAlt
+                    ? "create-note-image-alt-hint create-note-image-alt-error"
+                    : "create-note-image-alt-hint"
+                }
                 oninput={onAltInput}
               />
               {#if altError || noteForm.errors.noteImageAlt}
-                <span id="create-note-image-alt-error" class="dads-input-text__error-text" role="alert">
+                <span
+                  id="create-note-image-alt-error"
+                  class="dads-input-text__error-text"
+                  role="alert"
+                >
                   {noteFieldError(altError || noteForm.errors.noteImageAlt)}
                 </span>
               {/if}
             </span>
           </div>
         </div>
-        <button class="dads-button" data-size="md" data-type="outline" type="button" onclick={removeImage}>外す</button>
+        <button
+          class="dads-button"
+          data-size="md"
+          data-type="outline"
+          type="button"
+          onclick={removeImage}
+        >
+          外す
+        </button>
       </div>
     {/if}
     {#if attachError}
-      <p id="create-note-attach-error" class="dads-input-text__error-text" role="alert">{noteFieldError(attachError)}</p>
+      <p id="create-note-attach-error" class="dads-input-text__error-text" role="alert">
+        {noteFieldError(attachError)}
+      </p>
     {/if}
     <div class="button-row">
       <input
@@ -195,8 +217,18 @@
         bind:this={fileInput}
         onchange={onFile}
       />
-      <label class="dads-button" data-size="md" data-type="outline" for="create-note-image">画像を添付</label>
-      <button class="dads-button" data-size="md" data-type="solid-fill" type="submit" disabled={noteForm.pending}>投稿</button>
+      <label class="dads-button" data-size="md" data-type="outline" for="create-note-image">
+        画像を添付
+      </label>
+      <button
+        class="dads-button"
+        data-size="md"
+        data-type="solid-fill"
+        type="submit"
+        disabled={noteForm.pending}
+      >
+        投稿
+      </button>
     </div>
   </div>
 </Form>

@@ -1,7 +1,11 @@
 <script lang="ts">
   import { Link } from "@void/svelte";
   import { loadDefaultJapaneseParser } from "budoux";
-  import { mediaEmbedHtml, xPostsForEntry, type SpeakerDeckPlayers } from "../domain/media-embed.ts";
+  import {
+    mediaEmbedHtml,
+    xPostsForEntry,
+    type SpeakerDeckPlayers,
+  } from "../domain/media-embed.ts";
   import { externalBookmarkHref } from "../domain/public-article.ts";
 
   let {
@@ -26,14 +30,18 @@
 
 <div class="entry-heading">
   <div class="dads-heading" data-size="32">
-    <h1 class="dads-heading__heading">{#each titleSegments as segment, index (index)}{segment}{#if index < titleSegments.length - 1}<wbr />{/if}{/each}</h1>
+    <h1 class="dads-heading__heading">
+      {#each titleSegments as segment, index (index)}
+        {segment}{#if index < titleSegments.length - 1}<wbr />{/if}
+      {/each}
+    </h1>
     {#if editHref}
       <p class="entry-heading__edit"><Link class="dads-link" href={editHref}>edit</Link></p>
     {/if}
   </div>
   {#if href && !embed}
     <p class="entry-heading__bookmark-url">
-      <a class="dads-link entry-heading__link" href={href} rel="external">{href}</a>
+      <a class="dads-link entry-heading__link" {href} rel="external">{href}</a>
     </p>
   {/if}
 </div>

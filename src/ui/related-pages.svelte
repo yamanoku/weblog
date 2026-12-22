@@ -34,7 +34,9 @@
         aria-disabled={expanded ? "true" : undefined}
         aria-controls="related-pages-list"
         onclick={reveal}
-      >残り{restCount}件を表示</button>
+      >
+        残り{restCount}件を表示
+      </button>
     {/if}
   </section>
 {/if}

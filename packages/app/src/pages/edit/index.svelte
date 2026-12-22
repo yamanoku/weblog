@@ -13,10 +13,12 @@
   <title>編集 - weblog.yamanoku.net</title>
 </svelte:head>
 
-<Breadcrumb items={[
-  { href: "/", label: "トップ" },
-  { href: "/edit", label: "編集", current: true },
-]} />
+<Breadcrumb
+  items={[
+    { href: "/", label: "トップ" },
+    { href: "/edit", label: "編集", current: true },
+  ]}
+/>
 
 <p><Link class="dads-button" data-size="lg" data-type="outline" href="/new">新規</Link></p>
 

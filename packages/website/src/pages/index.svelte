@@ -31,39 +31,50 @@
   <a class="dads-button" data-size="sm" data-type="outline" href={nextHref}>次の月</a>
 </nav>
 <div class="month-calendar">
-<div class="dads-table">
-  <table class="dads-table__table" data-width="full" data-cell-border>
-    <caption class="dads-u-visually-hidden">{label}</caption>
-    <thead>
-      <tr>
-        <th class="dads-table__col-header" scope="col">日</th>
-        <th class="dads-table__col-header" scope="col">月</th>
-        <th class="dads-table__col-header" scope="col">火</th>
-        <th class="dads-table__col-header" scope="col">水</th>
-        <th class="dads-table__col-header" scope="col">木</th>
-        <th class="dads-table__col-header" scope="col">金</th>
-        <th class="dads-table__col-header" scope="col">土</th>
-      </tr>
-    </thead>
-    <tbody>
-      {#each weeks as week, weekIndex (weekIndex)}
+  <div class="dads-table">
+    <table class="dads-table__table" data-width="full" data-cell-border>
+      <caption class="dads-u-visually-hidden">
+        {label}
+      </caption>
+      <thead>
         <tr>
-          {#each week as cell, dayIndex (`${weekIndex}-${cell?.date ?? dayIndex}`)}
-            <td>
-              {#if cell}
-                {#if cell.href}
-                  <a class="dads-link" href={cell.href} aria-label={cell.accessibleName} aria-current={cell.current ? "date" : undefined}>{cell.day}</a>
-                {:else}
-                  <time datetime={cell.date} aria-current={cell.current ? "date" : undefined}>{cell.day}</time>
-                {/if}
-              {/if}
-            </td>
-          {/each}
+          <th class="dads-table__col-header" scope="col">日</th>
+          <th class="dads-table__col-header" scope="col">月</th>
+          <th class="dads-table__col-header" scope="col">火</th>
+          <th class="dads-table__col-header" scope="col">水</th>
+          <th class="dads-table__col-header" scope="col">木</th>
+          <th class="dads-table__col-header" scope="col">金</th>
+          <th class="dads-table__col-header" scope="col">土</th>
         </tr>
-      {/each}
-    </tbody>
-  </table>
-</div>
+      </thead>
+      <tbody>
+        {#each weeks as week, weekIndex (weekIndex)}
+          <tr>
+            {#each week as cell, dayIndex (`${weekIndex}-${cell?.date ?? dayIndex}`)}
+              <td>
+                {#if cell}
+                  {#if cell.href}
+                    <a
+                      class="dads-link"
+                      href={cell.href}
+                      aria-label={cell.accessibleName}
+                      aria-current={cell.current ? "date" : undefined}
+                    >
+                      {cell.day}
+                    </a>
+                  {:else}
+                    <time datetime={cell.date} aria-current={cell.current ? "date" : undefined}>
+                      {cell.day}
+                    </time>
+                  {/if}
+                {/if}
+              </td>
+            {/each}
+          </tr>
+        {/each}
+      </tbody>
+    </table>
+  </div>
 </div>
 <p><Link class="dads-link" href="/feed">フィードに切り替える</Link></p>
 

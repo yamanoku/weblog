@@ -59,7 +59,10 @@
     };
     sync();
     if (face !== "public") {
-      fetch("/login/status", { credentials: "same-origin", headers: { accept: "application/json" } })
+      fetch("/login/status", {
+        credentials: "same-origin",
+        headers: { accept: "application/json" },
+      })
         .then((response) => (response.ok ? response.json() : { owner: false }))
         .then((status: { owner?: boolean }) => {
           ownerVerified = status.owner === true;
@@ -90,7 +93,11 @@
 <header class="site-header">
   <p class="site-brand">
     <svg width="48" height="48" viewBox="0 0 246 242" role="img" aria-label="yamanoku">
-      <path fill-rule="evenodd" transform="translate(-64 -67)" d="M64,67v54l82,82-46,46v60h56L310,155V96H230l-21,20L160,67H64ZM176,203l-45,46h25L293,113H230l-39,39-31-31H94Z"></path>
+      <path
+        fill-rule="evenodd"
+        transform="translate(-64 -67)"
+        d="M64,67v54l82,82-46,46v60h56L310,155V96H230l-21,20L160,67H64ZM176,203l-45,46h25L293,113H230l-39,39-31-31H94Z"
+      ></path>
     </svg>
     <span>ウェブログ</span>
   </p>
@@ -100,9 +107,13 @@
       <Link
         class="dads-link site-login"
         href={loginHref}
-        aria-current={face === "public" ? undefined : ownerVerified ? here("/mypage") : here("/login")}
+        aria-current={
+          face === "public" ? undefined : ownerVerified ? here("/mypage") : here("/login")
+        }
       >
-        <span class="dads-u-visually-hidden">{face !== "public" && ownerVerified ? "マイページ" : "ログイン"}</span>
+        <span class="dads-u-visually-hidden">
+          {face !== "public" && ownerVerified ? "マイページ" : "ログイン"}
+        </span>
         <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
           {#if face !== "public" && ownerVerified}
             <path
@@ -129,7 +140,12 @@
   <p>© Copyright {year}, Okuto Oyama</p>
   <p>
     Source:
-    <a class="dads-utility-link" href="https://github.com/yamanoku/weblog" target="_blank" rel="noopener noreferrer">
+    <a
+      class="dads-utility-link"
+      href="https://github.com/yamanoku/weblog"
+      target="_blank"
+      rel="noopener noreferrer"
+    >
       <span class="dads-utility-link__label">yamanoku/weblog</span>
     </a>
   </p>
