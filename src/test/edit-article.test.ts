@@ -551,7 +551,11 @@ test("a bookmark page shows the stored URL beside the title", () => {
   assert.match(readRoot("pages/e/[id].svelte"), /kind === "bookmark" \? entry\.bookmarkUrl/);
   assert.match(readRoot("pages/e/[id].server.ts"), /bookmarkUrl: stored\.bookmarkUrl/);
   const heading = readRoot("ui/entry-heading.svelte");
-  assert.match(heading, /<h1 class="dads-heading__heading">\{title\}<\/h1>/);
+  assert.match(heading, /const titleSegments = \$derived\(parser\.parse\(title\)\)/);
+  assert.match(
+    heading,
+    /<h1 class="dads-heading__heading">\{#each titleSegments as segment, index \(index\)\}\{segment\}/,
+  );
   assert.match(heading, /class="entry-heading"/);
   assert.match(heading, /rel="external"/);
   assert.match(heading, /externalBookmarkHref/);

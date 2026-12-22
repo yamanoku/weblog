@@ -264,6 +264,7 @@ test("commitEntry reads back the entries row it writes", async () => {
     bookmarkUrl: null,
     publishedAt: null,
     createdAt: "2026-11-04T00:00:00Z",
+    updatedAt: "2026-11-04T00:00:00Z",
     inReplyToId: null,
     threadRootId: null,
     viewPath: null,
