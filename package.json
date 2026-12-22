@@ -18,26 +18,26 @@
   },
   "dependencies": {
     "@microsoft/focusgroup-polyfill": "1.6.0",
-    "@void/svelte": "^1.13.1",
+    "@void/svelte": "^1.18.1",
     "budoux": "0.11.0",
     "gen-interface-jp": "0.8.1",
-    "svelte": "^5.60.2",
-    "void": "^1.13.1"
+    "svelte": "^5.63.0",
+    "void": "^1.18.1"
   },
   "devDependencies": {
     "@types/better-sqlite3": "9.6.0",
-    "tsrs": "7.1.0-rc.2",
-    "vite-plus": "1.10.0"
+    "tsrs": "7.1.0",
+    "vite-plus": "1.11.1"
   },
   "overrides": {
-    "vite": "npm:@voidzero-dev/vite-plus-core@8.4.2000",
+    "vite": "npm:@voidzero-dev/vite-plus-core@8.4.4001",
     "vitest": "5.1.2"
   },
   "allowScripts": {
     "esbuild@0.18.20": true,
     "esbuild@0.25.12": true,
     "esbuild@0.28.2": true,
-    "workerd@1.20261127.1": true,
+    "workerd@1.20261210.1": true,
     "better-sqlite3@13.2.0": true
   }
 }
