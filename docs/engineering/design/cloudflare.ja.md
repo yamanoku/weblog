@@ -75,7 +75,7 @@ D1 が保存先である。KV に置くのは、リモート鍵の短時間の�
 
 ## デプロイに関する特記事項
 
-`main` への push は、GitHub Actions で `void deploy --platform cloudflare` を実行する。ジョブは、Actions のシークレット `CLOUDFLARE_API_TOKEN` で認証する。ワークフローは `CLOUDFLARE_ACCOUNT_ID` を、`void.lock.json` のアカウントに固定する。この文書は、Cloudflare の製品を用意しない。トークンには、Workers Scripts の編集、束ねた資源の読み取り、そのコマンドが用意する製品の編集が要る。出典は [CI からのデプロイ](https://void.cloud/integrations/cloudflare#deploying-from-ci) である。
+`main` への push は、公開する Worker が読むものが変わるとき、GitHub Actions で `void deploy --platform cloudflare` を実行する。変わったパスがすべて `docs/` 以下、リポジトリ直下の Markdown、`sdev.toml`、`bin/`、`.sdev/`、`.gitignore`、`.github/` のいずれかであるときは、ワークフローは起動しない。Worker のソースや Worker の設定も変わる push は、デプロイする。push が 1,000 コミットを超えるとき、または差分の生成が時間切れになるときは、ワークフローは起動する。差分が 3,000 ファイルを超え、フィルタが一致するファイルが先頭 3,000 に無いときは、ワークフローは起動しない。出典は [ワークフロー構文](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax) である。ジョブは、Actions のシークレット `CLOUDFLARE_API_TOKEN` で認証する。ワークフローは `CLOUDFLARE_ACCOUNT_ID` を、`void.lock.json` のアカウントに固定する。この文書は、Cloudflare の製品を用意しない。トークンには、Workers Scripts の編集、束ねた資源の読み取り、そのコマンドが用意する製品の編集が要る。出典は [CI からのデプロイ](https://void.cloud/integrations/cloudflare#deploying-from-ci) である。
 
 ## 検討した代替手段
 

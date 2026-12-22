@@ -2,6 +2,17 @@ name: Deploy to Cloudflare
 on:
   push:
     branches: [main]
+    paths-ignore:
+      # Do not start when every changed path is outside the published Worker.
+      # A push that also changes src/, packages/, public/, or Worker config still deploys.
+      # *.md matches repository-root Markdown only. src/styles/dads/NOTICE.md still deploys.
+      - "docs/**"
+      - "*.md"
+      - "sdev.toml"
+      - "bin/**"
+      - ".sdev/**"
+      - ".gitignore"
+      - ".github/**"
 
 concurrency:
   group: void-cloudflare-deploy-${{ github.repository }}-${{ github.ref }}
