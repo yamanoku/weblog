@@ -295,8 +295,6 @@ inbox がフォロワーを保存するのは、署名を検証でき、鍵の�
 
 基盤が CPU で止めた署名作業は、401 にしない。宛先は未送信のままである。再開は、[プロダクト](../../product.ja.md) の指針どおり、計算量を減らして無料枠へ戻す。有料プランは契約しない。
 
-Workers Logs は、2026-12-01 から Observability の料金へ移る。移るという記載の出典は、2026-10-02 更新の [Workers の料金](https://developers.cloudflare.com/workers/platform/pricing/) である。移行後の単価は、まだ確認していない。金額は、確認できるまで書かない。この設計は、古いログを読むことに依存しない。Logpush は使わない。
-
 ## デプロイに関する特記事項
 
 移行で足す表は、`activities`、`delivery_jobs`、`delivery_targets`、`followers`、`queue_op_tally`、`kv_write_tally` である。`delivery_records` は既存の表である。フォロワーが空でも、その状態は妥当である。`ACTOR_PRIVATE_KEY` が 2048 ビット以上の RSA 鍵一つを持つまで、アクター URL は 503 `actor_key_missing` である。Ed25519 は、その鍵にしない。
@@ -346,5 +344,3 @@ Fedify の Cloudflare Workers の例が受け付ける活動は、Follow と Und
 ## 未決事項
 
 この機能の実装を止める未決は無い。
-
-Workers Logs の 2026-12-01 以降の単価は、まだ確認していない。所有者が公開された価格を確認するまで、この設計は金額を書かない。暫定は、上のセキュリティの節のとおりである。古いログには依存しない。Logpush は使わない。

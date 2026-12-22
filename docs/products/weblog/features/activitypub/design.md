@@ -272,8 +272,6 @@ Delivery is at least once. A receiver that does not ignore a repeated activity I
 
 Signature work that the platform stops for CPU is not converted into 401. The target stays unsent. Resuming it follows the [product](../../product.md) principle: reduce that work until it fits the free tier. This feature does not contract a paid plan.
 
-Workers Logs move to Observability pricing on 2026-12-01. The source for that move is the [Workers pricing](https://developers.cloudflare.com/workers/platform/pricing/) page, updated 2026-10-02. The unit price after that date has not been confirmed. This design does not state an amount. This design does not rely on reading old logs. Logpush is not used.
-
 ## Deployment notes
 
 The migration adds `activities`, `delivery_jobs`, `delivery_targets`, `followers`, `queue_op_tally`, and `kv_write_tally`. `delivery_records` is the existing table. An empty followers table is valid. The actor URL is 503 `actor_key_missing` until `ACTOR_PRIVATE_KEY` holds one RSA key of at least 2048 bits. Ed25519 is not that key.
@@ -323,5 +321,3 @@ Fedify's Cloudflare Workers example accepts Follow and Undo(Follow) only. The so
 ## Open questions
 
 None that block implementation of this feature.
-
-The unit price of Workers Logs after 2026-12-01 is not confirmed. Until the owner checks a published price, this design states no amount. The interim remains the security section: do not depend on old logs, and do not use Logpush.

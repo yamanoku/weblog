@@ -71,7 +71,7 @@ Version 1 browser login is Access. Passkey is not the browser login. Removing Ac
 
 ## Security considerations
 
-The domain does not import the Cloudflare SDK. The app does not rely on reading old Workers Logs. The unit price of Workers Logs after 2026-12-01 is not stated here. Logpush is not used.
+The domain does not import the Cloudflare SDK.
 
 ## Deployment notes
 
@@ -129,4 +129,4 @@ Passkey is only a candidate for the time after Access. Version 1 does not adopt 
 
 ## Open questions
 
-The browser login after Access is removed stays open in owner writing. The Workers Logs unit price after 2026-12-01 stays unconfirmed. Neither blocks the list above.
+The browser login after Access is removed stays open in owner writing. It does not block the list above.
