@@ -54,7 +54,8 @@ These files live under `src/pages/`. The first response is HTML. After that, a m
 | `GET /e/{id}`               | HTML for the canonical URL when the request is not the Activity Streams case below. A verified owner also receives a draft here. An unverified draft matches a missing entry. |
 | `GET /login`                | The Cloudflare Access login page. A verified response links to `/edit` and `/new` and includes no draft body.                                                                 |
 | `GET /search`               | Title search results. `q` is the fragment and `page` is the page. The behavior is [Title search](../../products/weblog/features/search/requirements.md).                      |
-| `GET /edit`                 | Lists of stored diaries, articles, bookmarks, and notes. A form posts to `POST /edit/tokens` and does not show a token value. No create form and no note field.               |
+| `GET /mypage`               | Owner operation screen named マイページ. A form posts to `POST /edit/tokens` and does not show a token value. No draft body.                                                  |
+| `GET /edit`                 | Links to the diary, article, bookmark, and note lists. No list data, no create form, no note field, and no CLI token form.                                                    |
 | `GET /new`                  | Article, bookmark, and note create forms, one tab at a time. No lists.                                                                                                        |
 | `GET /edit/{id}`            | Edit form for that article, bookmark, or page. A note ID is 404.                                                                                                              |
 | `POST /edit`                | Create an article at the submitted visibility. The create form starts on Public and can select Draft. The form may send many images. Success redirects to that entry's page.  |

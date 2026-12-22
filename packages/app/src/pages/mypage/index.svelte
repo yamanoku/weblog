@@ -19,10 +19,19 @@
   <Link class="dads-button" data-size="lg" data-type="outline" href="/edit">編集</Link>
 </nav>
 
+<form class="cli-token" method="post" action="/edit/tokens" aria-labelledby="cli-token-heading">
+  <h2 id="cli-token-heading" class="dads-heading" data-size="32">CLI トークン</h2>
+  <button class="dads-button" data-size="md" data-type="solid-fill" type="submit">CLI トークンを発行</button>
+</form>
+
 <style>
   .login-nav {
     display: flex;
     flex-wrap: wrap;
     gap: 1rem;
+  }
+
+  .cli-token {
+    margin-top: 2rem;
   }
 </style>

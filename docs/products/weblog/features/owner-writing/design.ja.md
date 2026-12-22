@@ -222,7 +222,7 @@ CLI は環境変数 `WEBLOG_TOKEN` を Bearer として送る。トークンを�
 - GET `/entries` は所有者向けの一覧である。任意の `kind`、`visibility`、`cursor` クエリを受ける。`kind` と `visibility` は AND で絞り込む。`cursor` は返却した `nextCursor` をそのまま渡し、updatedAt と id の位置から次を読む。
 - POST `/tokens` は、有効な Bearer があるとき再発行する。トークンが無い CLI は、ここを呼べない。最初の発行は POST `/edit/tokens` だけである。成功時の本文は、`token` を一つ持つ JSON である。Bearer が無い、または無効なときは 401 であり、JSON の `error` は `unauthorized` である。
 
-GET `/edit` は、見出し `CLI トークン` を名前にするフォームを含む。送信ボタンは `CLI トークンを発行` である。フォームは POST `/edit/tokens` へ送り、トークンの値は出さない。POST `/edit/tokens` は、新しいトークンを一度だけ含む HTML を返す。POST `/tokens` と POST `/edit/tokens` は、どちらも `Cache-Control: no-store` を送る。どちらの経路も、保存に失敗したときは 503 `store_unavailable` であり、トークンを含めない。
+GET `/mypage` は、見出し `CLI トークン` を名前にするフォームを含む。送信ボタンは `CLI トークンを発行` である。フォームは POST `/edit/tokens` へ送り、トークンの値は出さない。GET `/edit` はそのフォームを含まない。POST `/edit/tokens` は、新しいトークンを一度だけ含む HTML を返す。POST `/tokens` と POST `/edit/tokens` は、どちらも `Cache-Control: no-store` を送る。どちらの経路も、保存に失敗したときは 503 `store_unavailable` であり、トークンを含めない。
 
 成功した作成、更新、取得は JSON を返す。プロパティは id、canonicalUrl、viewPath、kind である。title、body、visibility、bookmarkUrl も返す。publishedAt、createdAt、updatedAt、edges も返す。edges の要素は title と targetId である。targetId は NULL を許す。cosensePageId は所有者向け JSON に含めてよい。公開 HTML には出さない。一覧は同じ項目を 50 件ずつ返す。順序は updatedAt の新しい順である。同じ時刻なら id の降順である。続きがあるときだけ `nextCursor` を付ける。カーソルは updatedAt と id である。この件数は、人間向けフィードの件数ではない。DELETE の成功は 204 とし、存在しない ID と tombstone の ID は同じ 404 `not_found` にする。
 
@@ -312,7 +312,7 @@ draft の公開応答は、行が無いときと同じ 404 である。エラー
 
 HTML ページの共通ヘッダーは `/login/status` を同一オリジンの資格情報付きで要求し、サーバーの所有者確認結果に応じてリンク先と名前を切り替える。未確認時は GET `/login` へリンクし、ログインアイコンと名前「ログイン」を表示する。確認済み時は GET `/mypage` へリンクし、ユーザーアイコンと名前「マイページ」を表示する。要求中または失敗時は未確認状態を表示する。GET `/mypage` ではリンクを現在のページとして示す。状態応答は private としてキャッシュせず、現在の要求が確認済みかどうかだけを返し、本人情報は返さない。Access の対象は `/login` にする。確認済みの GET `/login` は GET `/mypage` へリダイレクトする。`/mypage` は従来 `/login` が返していた操作画面を返し、ページ名を「マイページ」とする。`/edit` と `/new` は Access アプリケーションに入れない。確認できない要求は Worker が 404 にする。ホスト全体を Access の背後に置くと、未認証の正規 URL がログイン画面の背後に入る。その配置はこの機能の公開応答に反する。
 
-最初の CLI トークンは、GET `/login` が確認したブラウザのセッションから発行する。要求は、これまでどおり POST `/edit/tokens` である。発行前の CLI は書き込めない。
+最初の CLI トークンは、GET `/login` が確認したブラウザのセッションから発行する。フォームは GET `/mypage` にある。要求は、これまでどおり POST `/edit/tokens` である。発行は、すでに `/edit/*` を覆う所有者ゲートに残す。発行前の CLI は書き込めない。
 
 ## 検討した代替手段
 

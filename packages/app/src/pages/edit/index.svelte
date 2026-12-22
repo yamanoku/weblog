@@ -20,11 +20,6 @@
 
 <p><Link class="dads-button" data-size="lg" data-type="outline" href="/new">新規</Link></p>
 
-<form method="post" action="/edit/tokens" aria-labelledby="cli-token-heading">
-  <h2 id="cli-token-heading">CLI トークン</h2>
-  <button class="dads-button" data-size="md" data-type="solid-fill" type="submit">CLI トークンを発行</button>
-</form>
-
 <nav aria-label="編集する種類">
   <ul>
     {#each categories as category}

@@ -99,9 +99,13 @@ test("a store failure does not return a token", async () => {
   assert.equal(await response.text(), "store_unavailable");
 });
 
-test("the edit screen posts to the browser issuance route", () => {
-  const page = readFileSync(join(rootDir, "pages/edit/index.svelte"), "utf8");
+test("the my page posts to the browser issuance route", () => {
+  const page = readFileSync(join(rootDir, "pages/mypage/index.svelte"), "utf8");
+  const edit = readFileSync(join(rootDir, "pages/edit/index.svelte"), "utf8");
   assert.match(page, /method="post"/);
   assert.match(page, /action="\/edit\/tokens"/);
+  assert.match(page, /CLI トークンを発行/);
   assert.equal(page.includes("WEBLOG_TOKEN"), false);
+  assert.equal(edit.includes("CLI トークン"), false);
+  assert.equal(edit.includes("/edit/tokens"), false);
 });
