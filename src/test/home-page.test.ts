@@ -140,6 +140,10 @@ test("an anniversary name repeats on that month and day and skips a missing day"
     { month: 10, day: 30, name: "  " },
     { month: 2, day: 29, name: "うるう" },
     { month: 2, day: 31, name: "無い" },
+    { year: 2019, month: 4, day: 3, name: "迎え入れた日" },
+    { month: 4, day: 3, name: "記念" },
+    { year: 2019, month: 4, day: 3, name: "  " },
+    { year: 2024, month: 2, day: 29, name: "一度" },
   ];
   const october = monthWeeks({ year: 2026, month: 10 }, {}, "2026-11-26", list).flat();
   const birthday = october.find((cell) => cell?.day === 30);
@@ -152,10 +156,20 @@ test("an anniversary name repeats on that month and day and skips a missing day"
     false,
   );
   const leap = monthWeeks({ year: 2024, month: 2 }, {}, "2026-11-26", list).flat();
-  assert.deepEqual(leap.find((cell) => cell?.day === 29)?.anniversaries, ["うるう"]);
+  assert.deepEqual(leap.find((cell) => cell?.day === 29)?.anniversaries, ["うるう", "一度"]);
+  const arrived = monthWeeks({ year: 2019, month: 4 }, {}, "2026-11-26", list).flat();
+  const third = arrived.find((cell) => cell?.day === 3);
+  assert.deepEqual(third?.anniversaries, ["迎え入れた日", "記念"]);
+  assert.equal(third?.accessibleName, "2019年4月3日、迎え入れた日、記念");
+  const later = monthWeeks({ year: 2020, month: 4 }, {}, "2026-11-26", list).flat();
+  const laterThird = later.find((cell) => cell?.day === 3);
+  assert.deepEqual(laterThird?.anniversaries, ["記念"]);
+  assert.equal(laterThird?.accessibleName, "2020年4月3日、記念");
+  const laterLeap = monthWeeks({ year: 2028, month: 2 }, {}, "2026-11-26", list).flat();
+  assert.deepEqual(laterLeap.find((cell) => cell?.day === 29)?.anniversaries, ["うるう"]);
   for (const item of anniversaries) {
     const name = item.name.trim();
-    const year = item.month === 2 && item.day === 29 ? 2024 : 2025;
+    const year = item.year ?? (item.month === 2 && item.day === 29 ? 2024 : 2025);
     const probe = new Date(Date.UTC(year, item.month - 1, item.day));
     if (probe.getUTCMonth() !== item.month - 1 || probe.getUTCDate() !== item.day) continue;
     const marked = monthWeeks({ year, month: item.month }, {}, "2026-11-26")

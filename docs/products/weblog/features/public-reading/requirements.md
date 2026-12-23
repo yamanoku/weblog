@@ -371,7 +371,7 @@ Scenario: When a page query is present, the calendar ignores it
 
 ### Tell an anniversary on the month calendar
 
-As an unauthenticated reader, I want the home month calendar to mark each yearly anniversary, so that I can tell that the day is an anniversary.
+As an unauthenticated reader, I want the home month calendar to mark each anniversary, so that I can tell that the day is an anniversary. A yearly item repeats. An item with a year appears once.
 
 **Acceptance criteria:**
 
@@ -392,6 +392,18 @@ Scenario: When a leap year has that day, the cell shows the name
 - Given: The anniversary list has 「うるう」 on February 29. 2024 is a leap year.
 - When: An unauthenticated client requests `GET /?month=2024-02`.
 - Then: The cell for the 29th shows the day number and the name 「うるう」.
+
+Scenario: When an item has a year, that year shows its name with any yearly name
+
+- Given: The anniversary list has 「迎え入れた日」 on 2019-04-03, 「記念」 on April 3 with no year, and a 2019-04-03 item whose name is only whitespace.
+- When: An unauthenticated client requests `GET /?month=2019-04`.
+- Then: The cell for the 3rd shows the day number and the names 「迎え入れた日、記念」. That cell's accessible name is `2019年4月3日、迎え入れた日、記念`. The cell does not show the year or a count of years.
+
+Scenario: When an item has a year, another year omits that name
+
+- Given: The anniversary list is the one in the previous scenario.
+- When: An unauthenticated client requests `GET /?month=2020-04`.
+- Then: The cell for the 3rd shows the day number and the name 「記念」. That cell's accessible name is `2020年4月3日、記念`. The name 「迎え入れた日」 is absent.
 
 ### Open the same day's writing under a dated diary
 
@@ -850,7 +862,7 @@ A date is a link when a public diary meets all of the following. Its visibility 
 
 The page links to the previous month and the next month. The texts are `前の月` and `次の月`. When the target month is the current month in Tokyo, the href is `/`. Otherwise the href is `/?month=` plus `YYYY-MM`. A month with no diary is still 200, and its dates are not links. Below the calendar, the page links to `/feed` with the text `フィードに切り替える`.
 
-An anniversary is an item in a list the owner keeps in the source. Each item has a month, a day, and a name. It has no year. The same month and day match that date's cell in every year where the date exists. February 29 matches only in a year that has that day. An item whose name is only whitespace does not match. When one day has several items, the cell shows all of them in list order. A matching cell shows the names under the day number. Several names are joined with an ideographic comma. A day with no name shows no name. Whether a diary exists still decides whether the day is a link. Feeds and diary pages do not show the names.
+An anniversary is an item in a list the owner keeps in the source. Each item has a month, a day, and a name. A year is optional. An item with no year matches that month and day in every year where the date exists. An item with a year matches only the cell for that year, month, and day. The same month and day in another year do not match it. February 29 matches only in a year that has that day. An item whose name is only whitespace does not match. When one day has several items, the cell shows all of them in list order. A matching cell shows the names under the day number. It does not add the year or a count of years. Several names are joined with an ideographic comma. A day with no name shows no name. Whether a diary exists still decides whether the day is a link. Feeds and diary pages do not show the names.
 
 Stored rows are unchanged. No new column is required.
 

@@ -145,7 +145,7 @@ export function monthWeeks(
   const cells: Array<CalendarDay | null> = Array.from({ length: leading }, () => null);
   for (let day = 1; day <= count; day += 1) {
     const date = `${padYear(month.year)}-${pad2(month.month)}-${pad2(day)}`;
-    const names = anniversaryNames(month.month, day, list);
+    const names = anniversaryNames(month.year, month.month, day, list);
     const label = `${month.year}年${month.month}月${day}日`;
     cells.push({
       date,
