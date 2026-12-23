@@ -25,8 +25,8 @@
   ]}
 />
 
-<div class="dads-heading search-heading" data-size="32">
-  <h1 class="dads-heading__heading">検索</h1>
+<div class="search-heading">
+  <h1>検索</h1>
   {#if term}
     <p class="query">- {term}</p>
   {/if}
@@ -37,21 +37,21 @@
 {/if}
 
 {#if items.length > 0}
-  <ul class="dads-list" data-spacing="8">
+  <ul class="page-list">
     {#each items as item (item.href)}
-      <li><Link class="dads-link" href={item.href}>{item.title}</Link></li>
+      <li><Link href={item.href}>{item.title}</Link></li>
     {/each}
   </ul>
 {/if}
 
 {#if firstHref}
-  <p><Link class="dads-link" href={firstHref}>最初の結果</Link></p>
+  <p><Link href={firstHref}>最初の結果</Link></p>
 {/if}
 
 {#if previousHref || nextHref}
   <nav class="search-pages" aria-label="検索結果">
-    {#if previousHref}<Link class="dads-link" href={previousHref}>前の結果</Link>{/if}
-    {#if nextHref}<Link class="dads-link" href={nextHref}>次の結果</Link>{/if}
+    {#if previousHref}<Link href={previousHref}>前の結果</Link>{/if}
+    {#if nextHref}<Link href={nextHref}>次の結果</Link>{/if}
   </nav>
 {/if}
 
@@ -64,7 +64,7 @@
   }
   .query {
     margin-block: 0;
-    color: var(--color-neutral-solid-gray-600, #666666);
+    color: var(--quiet, #3e5248);
     font-weight: 400;
     font-size: 1.25rem;
   }

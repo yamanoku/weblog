@@ -69,7 +69,10 @@ test("the HTML feed offers one link per kind and marks only the current one", ()
     page,
     /aria-current=\{!kindRejected && selectedKind === control\.kind \? "page" : undefined\}/,
   );
-  assert.match(page, /\.feed-kinds \[aria-current="page"\] \{\s*font-weight: 700;\s*\}/);
+  assert.match(
+    page,
+    /\.feed-kinds \[aria-current="page"\] \{[\s\S]*text-decoration-thickness: 3px;/
+  );
   assert.doesNotMatch(page, /role="menu"|role="menuitem"/);
 });
 

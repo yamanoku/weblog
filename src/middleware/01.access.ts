@@ -9,12 +9,18 @@ import {
 } from "../access/edit-gate.ts";
 import { certificatesForToken } from "../access/team-certs.ts";
 import { crossSiteWrite, requestOrigin } from "../access/write-origin.ts";
-import { hostDispatch, hostRole, previewPath, type HostRole } from "../domain/hosts.ts";
+import {
+  hostDispatch,
+  hostRole,
+  previewPath,
+  publicReadingChrome,
+  type HostRole,
+} from "../domain/hosts.ts";
 import { readsDevCatalog } from "../store/read-source.ts";
 
 declare module "void" {
   interface CloudContextVariables {
-    shared: { face: HostRole };
+    shared: { face: HostRole; reading: boolean };
   }
 }
 
@@ -91,7 +97,10 @@ export default defineMiddleware(async (context, next) => {
   const url = new URL(context.req.url);
   const host = requestHost(context, url);
   const face = hostRole(host);
-  context.set("shared", { face });
+  context.set("shared", {
+    face,
+    reading: publicReadingChrome(face, context.req.path),
+  });
   const origin = requestOrigin(
     context.req.header("x-forwarded-proto") ?? url.protocol.replace(":", ""),
     host,

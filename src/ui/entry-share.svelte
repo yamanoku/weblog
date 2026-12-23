@@ -1,6 +1,9 @@
 <script lang="ts">
   import { shareEntry as performShare } from "../domain/entry-share.ts";
+  import { useReading } from "./reading.ts";
   let { title, url }: { title: string; url: string } = $props();
+  const readingFace = useReading();
+  const reading = $derived(readingFace.current);
   let message = $state("");
   let busy = $state(false);
 
@@ -25,7 +28,12 @@
 
 <section class="entry-share" aria-labelledby="entry-share-heading">
   <h2 id="entry-share-heading">このページを共有</h2>
-  <button class="dads-button" data-size="md" data-type="outline" type="button" onclick={shareEntry}>
+  <button
+    class={reading ? "text-button" : "dads-button"}
+    data-size={reading ? undefined : "md"}
+    data-type={reading ? undefined : "outline"}
+    type="button" onclick={shareEntry}
+  >
     共有
   </button>
   <p role="status" aria-live="polite">{message}</p>

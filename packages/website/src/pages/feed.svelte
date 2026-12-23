@@ -30,13 +30,12 @@
   ]}
 />
 
-<div class="dads-heading" data-size="32"><h1 class="dads-heading__heading">フィード</h1></div>
+<h1>フィード</h1>
 <nav class="feed-kinds" aria-label="種類">
   <ul>
     {#each kindControls as control (control.href)}
       <li>
         <Link
-          class="dads-link"
           href={control.href}
           aria-current={!kindRejected && selectedKind === control.kind ? "page" : undefined}
         >
@@ -65,11 +64,11 @@
 {/if}
 {#if previousHref || nextHref}
   <nav class="feed-pagination" aria-label="フィード">
-    {#if previousHref}<Link class="dads-link" href={previousHref}>前へ</Link>{/if}
-    {#if nextHref}<Link class="dads-link" href={nextHref}>次へ</Link>{/if}
+    {#if previousHref}<Link href={previousHref}>前へ</Link>{/if}
+    {#if nextHref}<Link href={nextHref}>次へ</Link>{/if}
   </nav>
 {/if}
-<p><Link class="dads-link" href="/">カレンダービューに切り替える</Link></p>
+<p><Link href="/">カレンダービューに切り替える</Link></p>
 
 <style>
   .feed-kinds ul {
@@ -81,7 +80,9 @@
     padding: 0;
   }
   .feed-kinds [aria-current="page"] {
-    font-weight: 700;
+    font-weight: 500;
+    text-decoration-thickness: 3px;
+    text-underline-offset: 0.35em;
   }
   .feed-list {
     list-style: none;

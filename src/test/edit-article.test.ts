@@ -533,10 +533,8 @@ test("a public article or bookmark shows an edit link for the owner", () => {
     assert.equal(page.includes("`/edit/${entry.id}`"), false);
   }
   const heading = readRoot("ui/entry-heading.svelte");
-  assert.match(
-    heading,
-    /<div class="dads-heading" data-size="32">[\s\S]*href=\{editHref\}>edit<\/Link>/,
-  );
+  assert.match(heading, /class="entry-heading"[\s\S]*href=\{editHref\}>edit<\/Link>/);
+  assert.match(heading, /dads-heading/);
   const title = readRoot("pages/[title].server.ts");
   assert.match(title, /verifiedOwner\(/);
   assert.match(title, /private, no-store/);
@@ -554,7 +552,7 @@ test("a bookmark page shows the stored URL beside the title", () => {
   assert.match(heading, /const titleSegments = \$derived\(parser\.parse\(title\)\)/);
   assert.match(
     heading,
-    /<h1 class="dads-heading__heading">\s*\{#each titleSegments as segment, index \(index\)\}\s*\{segment\}/,
+    /<h1[\s\S]*\{#each titleSegments as segment, index \(index\)\}\s*\{segment\}/,
   );
   assert.match(heading, /class="entry-heading"/);
   assert.match(heading, /rel="external"/);

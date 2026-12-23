@@ -306,5 +306,5 @@
 
 .dads-search-box[data-size="sm"] .dads-search-box__input > input {
   padding-top: calc(7 / 16 * 1rem);
-  padding-bottom: calc(7 / 16 * 1rem);
+  padding-bottom: calc(12 / 16 * 1rem);
 }

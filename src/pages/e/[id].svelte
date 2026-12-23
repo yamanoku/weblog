@@ -8,6 +8,7 @@
   import EntryShare from "../../ui/entry-share.svelte";
   import RelatedPages from "../../ui/related-pages.svelte";
   import SameDay from "../../ui/same-day.svelte";
+  import { useReading } from "../../ui/reading.ts";
 
   let {
     entry = null,
@@ -23,6 +24,8 @@
     related = [],
     share = null,
   } = $props();
+  const readingFace = useReading();
+  const reading = $derived(readingFace.current);
 </script>
 
 <svelte:head>
@@ -53,7 +56,7 @@
       {#if note.imageHref}
         <img class="entry-image" src={note.imageHref} alt={note.imageAlt ?? ""} />
       {/if}
-      <p><Link class="dads-link" href={`/e/${note.id}`}>permalink</Link></p>
+      <p><Link class={reading ? undefined : "dads-link"} href={`/e/${note.id}`}>permalink</Link></p>
       {#if showReply}
         <details class="dads-disclosure">
           <summary class="dads-disclosure__summary">

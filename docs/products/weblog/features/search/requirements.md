@@ -162,7 +162,7 @@ The typed fragment is the reader's request. The host does not store it. A match 
 
 ## External service dependencies
 
-None. The match is read from titles this host already stores. The visible form uses the Digital Agency Design System snippets this project already copies. That copy is not a runtime service.
+None. The match is read from titles this host already stores. On the write host, the visible form uses the Digital Agency Design System snippets this project already copies. On the public host, the same fields are painted by the reading face. That copy is not a runtime service.
 
 ## Security considerations
 

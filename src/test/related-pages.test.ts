@@ -290,7 +290,8 @@ test("the sample catalog links articles to each other and the entry pages render
   assert.match(title, /<RelatedPages links=\{related\} \/>/);
   assert.match(canonical, /<RelatedPages links=\{related\} \/>/);
   assert.match(section, /関連ページ/);
-  assert.match(section, /<ul id="related-pages-list" class="dads-list" data-spacing="8">/);
+  assert.match(section, /id="related-pages-list"/);
+  assert.match(section, /dads-list/);
   assert.match(section, /links\.slice\(0, visibleLimit\)/);
   assert.equal(section.includes("until-found"), false);
   assert.equal(section.includes("onbeforematch"), false);
@@ -311,7 +312,7 @@ test("related pages show at most 10 links until the rest button is present in th
   assert.equal(ten.body.includes("関連ページ"), true);
   assert.equal(ten.body.includes("hidden"), false);
   assert.equal(ten.body.includes("件を表示"), false);
-  assert.equal((ten.body.match(/dads-link/g) ?? []).length, 10);
+  assert.equal((ten.body.match(/href="\/Page-/g) ?? []).length, 10);
 
   const twelve = render(RelatedPages, {
     props: { links: Array.from({ length: 12 }, (_, index) => relatedLink(index + 1)) },

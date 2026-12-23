@@ -1,7 +1,7 @@
 <script lang="ts">
-  import { onMount } from "svelte";
+  import { onMount, setContext } from "svelte";
   import { Link, useNavigation, useShared } from "@void/svelte";
-  import { writeOrigin } from "../domain/hosts.ts";
+  import { publicReadingChrome, writeOrigin } from "../domain/hosts.ts";
   import { renderXPosts } from "../ui/x-embeds.ts";
   import "../styles/dads/global.css";
   import "../styles/dads/heading.css";
@@ -20,6 +20,7 @@
   import "../styles/dads/table.css";
   import "../styles/dads/search-box.css";
   import "../styles/site.css";
+  import "../styles/public.css";
   import "gen-interface-jp/400.css";
   import "gen-interface-jp/700.css";
   import TitleSearch from "../ui/title-search.svelte";
@@ -31,6 +32,17 @@
   const shared = useShared();
   const face = $derived(shared.face ?? "local");
   let pathname = $state("");
+  // Empty path is the first paint, before the browser URL is copied. Use the host decision.
+  const reading = $derived(
+    pathname === ""
+      ? face === "public" || (face !== "write" && shared.reading === true)
+      : publicReadingChrome(face, pathname),
+  );
+  setContext("weblog-reading", {
+    get current() {
+      return reading;
+    },
+  });
   let ownerVerified = $state(false);
   const loginHref = $derived(
     face === "public" ? `${writeOrigin}/login` : ownerVerified ? "/mypage" : "/login",
@@ -88,8 +100,17 @@
 
 <svelte:head>
   <link rel="manifest" href="/manifest.webmanifest" />
+  {#if reading}
+    <meta name="text-scale" content="scale" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#E7EFEA" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#101916" />
+  {/if}
 </svelte:head>
 
+<div class:reading>
+{#if reading}
+  <a class="skip" href="#content">本文へ</a>
+{/if}
 <header class="site-header">
   <p class="site-brand">
     <svg width="48" height="48" viewBox="0 0 246 242" role="img" aria-label="yamanoku">
@@ -105,15 +126,19 @@
     <TitleSearch />
     <nav class="site-nav" aria-label="ヘッダー">
       <Link
-        class="dads-link site-login"
+        class={reading ? "site-login" : "dads-link site-login"}
         href={loginHref}
         aria-current={
           face === "public" ? undefined : ownerVerified ? here("/mypage") : here("/login")
         }
       >
-        <span class="dads-u-visually-hidden">
-          {face !== "public" && ownerVerified ? "マイページ" : "ログイン"}
-        </span>
+        {#if reading}
+          <span>{face !== "public" && ownerVerified ? "マイページ" : "ログイン"}</span>
+        {:else}
+          <span class="dads-u-visually-hidden">
+            {face !== "public" && ownerVerified ? "マイページ" : "ログイン"}
+          </span>
+        {/if}
         <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
           {#if face !== "public" && ownerVerified}
             <path
@@ -132,7 +157,7 @@
   </div>
 </header>
 
-<main class="site-main">
+<main class="site-main" id="content" tabindex={reading ? -1 : undefined}>
   {@render children()}
 </main>
 
@@ -140,13 +165,20 @@
   <p>© Copyright {year}, Okuto Oyama</p>
   <p>
     Source:
-    <a
-      class="dads-utility-link"
-      href="https://github.com/yamanoku/weblog"
-      target="_blank"
-      rel="noopener noreferrer"
-    >
-      <span class="dads-utility-link__label">yamanoku/weblog</span>
-    </a>
+    {#if reading}
+      <a href="https://github.com/yamanoku/weblog" target="_blank" rel="noopener noreferrer"
+        >yamanoku/weblog</a
+      >
+    {:else}
+      <a
+        class="dads-utility-link"
+        href="https://github.com/yamanoku/weblog"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        <span class="dads-utility-link__label">yamanoku/weblog</span>
+      </a>
+    {/if}
   </p>
 </footer>
+</div>

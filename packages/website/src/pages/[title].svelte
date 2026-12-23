@@ -75,24 +75,13 @@
     {#if isDatedDiaryTitle(entry) || adjacentDiaries.previous || adjacentDiaries.next}
       <nav class="entry-share-links" aria-label="日付の移動">
         {#if isDatedDiaryTitle(entry)}
-          <a
-            class="dads-button"
-            data-size="sm"
-            data-type="solid-fill"
-            href={`/?month=${entry.title.slice(0, 7)}`}
-          >
-            カレンダーを見る
-          </a>
+          <a class="text-button" href={`/?month=${entry.title.slice(0, 7)}`}>カレンダーを見る</a>
         {/if}
         {#if adjacentDiaries.previous}
-          <a class="dads-button" data-size="sm" data-type="outline" href={adjacentDiaries.previous}>
-            前日
-          </a>
+          <a class="text-button" href={adjacentDiaries.previous}>前日</a>
         {/if}
         {#if adjacentDiaries.next}
-          <a class="dads-button" data-size="sm" data-type="outline" href={adjacentDiaries.next}>
-            翌日
-          </a>
+          <a class="text-button" href={adjacentDiaries.next}>翌日</a>
         {/if}
       </nav>
     {/if}
@@ -110,13 +99,13 @@
   />
   <article class="entry-article">
     <div class="entry-heading">
-      <div class="dads-heading" data-size="32">
-        <h1 class="dads-heading__heading">{requestedTitle}</h1>
+      <div class="entry-title">
+        <h1>{requestedTitle}</h1>
       </div>
     </div>
     <RelatedPages links={related} />
     {#if owner && hostRole !== "public"}
-      <p><Link class="dads-link" href={missingTitleCreateHref(requestedTitle)}>作成</Link></p>
+      <p><Link href={missingTitleCreateHref(requestedTitle)}>作成</Link></p>
     {/if}
   </article>
 {/if}

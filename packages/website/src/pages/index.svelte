@@ -19,34 +19,31 @@
 </svelte:head>
 <HomeShareTags {share} />
 
-<div class="dads-heading" data-size="32">
-  <h1 class="dads-heading__heading">
-    <span class="subdomain">weblog.</span><span class="domain">yamanoku.net</span>
-  </h1>
-</div>
+<h1>
+  <span class="subdomain">weblog.</span><span class="domain">yamanoku.net</span>
+</h1>
 
 <nav class="month-nav" aria-label="月">
-  <a class="dads-button" data-size="sm" data-type="outline" href={previousHref}>前の月</a>
-  <h2 id="month-label" class="dads-heading__heading" data-size="24">{label}</h2>
-  <a class="dads-button" data-size="sm" data-type="outline" href={nextHref}>次の月</a>
+  <a href={previousHref}>前の月</a>
+  <h2 id="month-label">{label}</h2>
+  <a href={nextHref}>次の月</a>
 </nav>
 <div class="month-calendar">
-  <div class="dads-table">
-    <table class="dads-table__table" data-width="full" data-cell-border>
-      <caption class="dads-u-visually-hidden">
-        {label}
-      </caption>
-      <thead>
-        <tr>
-          <th class="dads-table__col-header" scope="col">日</th>
-          <th class="dads-table__col-header" scope="col">月</th>
-          <th class="dads-table__col-header" scope="col">火</th>
-          <th class="dads-table__col-header" scope="col">水</th>
-          <th class="dads-table__col-header" scope="col">木</th>
-          <th class="dads-table__col-header" scope="col">金</th>
-          <th class="dads-table__col-header" scope="col">土</th>
-        </tr>
-      </thead>
+  <table>
+    <caption class="visually-hidden">
+      {label}
+    </caption>
+    <thead>
+      <tr>
+        <th scope="col">日</th>
+        <th scope="col">月</th>
+        <th scope="col">火</th>
+        <th scope="col">水</th>
+        <th scope="col">木</th>
+        <th scope="col">金</th>
+        <th scope="col">土</th>
+      </tr>
+    </thead>
       <tbody>
         {#each weeks as week, weekIndex (weekIndex)}
           <tr>
@@ -55,7 +52,7 @@
                 {#if cell}
                   {#if cell.href}
                     <a
-                      class="dads-link"
+                      class="day-link"
                       href={cell.href}
                       aria-label={cell.accessibleName}
                       aria-current={cell.current ? "date" : undefined}
@@ -84,9 +81,8 @@
         {/each}
       </tbody>
     </table>
-  </div>
 </div>
-<p><Link class="dads-link" href="/feed">フィードに切り替える</Link></p>
+<p><Link href="/feed">フィードに切り替える</Link></p>
 
 <style>
   h1 {
@@ -101,7 +97,7 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
     align-items: center;
-    gap: 1rem;
+    gap: 2rem;
   }
 
   .month-nav > :last-child {
@@ -111,6 +107,9 @@
   .month-nav h2 {
     margin: 0;
     text-align: center;
+    font-size: 1.75rem;
+    font-weight: 500;
+    letter-spacing: 0;
   }
 
   table {
@@ -124,11 +123,8 @@
     }
 
     td:has([aria-current="date"]) {
-      border: 4px solid var(--color-neutral-solid-gray-700);
-    }
-
-    td.anniversary {
-      background-color: var(--color-primitive-red-100);
+      background: var(--today, #1b4332);
+      color: var(--today-ink, #e7efea);
     }
 
     td.anniversary :is(a, time) {
@@ -138,14 +134,15 @@
       row-gap: 0.125rem;
     }
 
-    td.anniversary time {
-      color: var(--color-neutral-solid-gray-900);
-    }
-
     td.anniversary .anniversary-name {
+      color: var(--persimmon, #7a3418);
       font-size: 0.75rem;
       font-weight: normal;
       line-height: 1.3;
+    }
+
+    td:has([aria-current="date"]) .anniversary-name {
+      color: var(--today-ink, #e7efea);
     }
   }
 </style>

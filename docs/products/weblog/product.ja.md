@@ -18,7 +18,7 @@ weblog.yamanoku.net は、yamanoku 一人が公開するハイパーテキスト
 - Cosense との双方向同期
 - 移行対象より後に Cosense で作られたページ。対象の定めは [Cosense からの取り込み](features/cosense-import/requirements.ja.md) にある
 - 既存の Mastodon や Misskey への投稿
-- 新しい見た目のシステム。ページ見出しに既にある印は、[インストール](features/install/requirements.ja.md) が必要な大きさで繰り返す。共通の画面書体はフロントエンド設計に記録した `Gen Interface JP` とする。どちらも新しい見た目のシステムを導入するものではない。
+- 書き込みホストの新しい見た目。`weblog.yamanoku.app` は、フロントエンド設計に記録したデジタル庁のスニペットと `Gen Interface JP` を維持する。公開ホストは、同じ設計の読み物の面を使う。ページ見出しに既にある印は、[インストール](features/install/requirements.ja.md) が必要な大きさで繰り返す。
 
 ## 背景と解決する課題
 

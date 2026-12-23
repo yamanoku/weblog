@@ -20,7 +20,7 @@ The HTML of an opened entry, feeds, and the edit screen stay in the features tha
 
 ## Approach
 
-The header form is the published Digital Agency Design System search box. The reader submits it with GET to the results page. While the field has a fragment, the browser asks for at most 8 titles and shows them under the field. The first HTML of a page does not include those titles.
+On the write host, the header form is the published Digital Agency Design System search box. On the public host, the same fields are painted by the reading face, so those snippet rules are not the used values. The reader submits it with GET to the results page. While the field has a fragment, the browser asks for at most 8 titles and shows them under the field. The first HTML of a page does not include those titles.
 
 The host compares the fragment with `instr` on `entries.title`. The read uses a covering index that stores the title and the columns the response needs, and does not store `body`. A suggestion and a results page use the same predicate. The results page returns 50 matches at a time.
 

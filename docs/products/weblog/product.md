@@ -18,7 +18,7 @@ The public host is `weblog.yamanoku.net`. The owner writes on `weblog.yamanoku.a
 - Two-way sync with Cosense
 - Cosense pages created after the migration set. The set is defined in [Cosense import](features/cosense-import/requirements.md)
 - Posting into an existing Mastodon or Misskey
-- A new visual design system. The existing header mark is repeated at the sizes [Install](features/install/requirements.md) needs, and the shared interface typeface is `Gen Interface JP` as recorded in the frontend design. Neither choice introduces a new visual system.
+- A new visual system on the write host. `weblog.yamanoku.app` keeps the Digital Agency snippets and `Gen Interface JP` recorded in the frontend design. The public host uses the reading face in that same design. The header mark is still repeated at the sizes [Install](features/install/requirements.md) needs.
 
 ## Background and problems
 

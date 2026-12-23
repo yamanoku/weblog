@@ -6,6 +6,7 @@ import {
   hostRole,
   previewPath,
   publicLink,
+  publicReadingChrome,
   saveLocation,
 } from "../domain/hosts.ts";
 
@@ -13,6 +14,16 @@ const pathFor = (entry: { id: string; visibility: string; viewPath?: string | nu
   entry.visibility === "public" && entry.viewPath
     ? `/${encodeURIComponent(entry.viewPath)}`
     : `/e/${entry.id}`;
+
+test("the reading face is the public host, not the write host", () => {
+  assert.equal(publicReadingChrome("public", "/"), true);
+  assert.equal(publicReadingChrome("public", "/edit"), true);
+  assert.equal(publicReadingChrome("write", "/"), false);
+  assert.equal(publicReadingChrome("write", "/e/note"), false);
+  assert.equal(publicReadingChrome("local", "/"), true);
+  assert.equal(publicReadingChrome("local", "/edit/1"), false);
+  assert.equal(publicReadingChrome("local", "/mypage"), false);
+});
 
 test("host roles keep the public name and the write name apart", () => {
   assert.equal(hostRole("weblog.yamanoku.net"), "public");

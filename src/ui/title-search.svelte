@@ -2,9 +2,12 @@
   import { Link, useNavigation, usePageQuery } from "@void/svelte";
   import { titleSearchTerm } from "../domain/title-search-term.ts";
   import type { TitleSearchItem } from "../domain/title-search.ts";
+  import { useReading } from "./reading.ts";
 
   const pageQuery = usePageQuery();
   const navigation = useNavigation();
+  const readingFace = useReading();
+  const reading = $derived(readingFace.current);
   let term = $state<string | null>(null);
   let seenPath = "";
   let items = $state<TitleSearchItem[]>([]);
@@ -116,12 +119,20 @@
 </script>
 
 <search class="site-search">
-  <form class="dads-search-box" data-size="sm" action="/search" method="get" onsubmit={onSubmit}>
-    <div class="dads-search-box__fields">
-      <div class="dads-search-box__input">
-        <label class="dads-u-visually-hidden" for="title-search">検索</label>
+  <form
+    class={reading ? "search-form" : "dads-search-box"}
+    data-size={reading ? undefined : "sm"}
+    action="/search"
+    method="get"
+    onsubmit={onSubmit}
+  >
+    <div class={reading ? "search-form__fields" : "dads-search-box__fields"}>
+      <div class={reading ? "search-form__input" : "dads-search-box__input"}>
+        <label class={reading ? "visually-hidden" : "dads-u-visually-hidden"} for="title-search"
+          >検索</label
+        >
         <button class="site-search-icon" type="submit">
-          <span class="dads-u-visually-hidden">検索</span>
+          <span class={reading ? "visually-hidden" : "dads-u-visually-hidden"}>検索</span>
           <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
             <path
               d="m21 20.5-6-6a7.4 7.4 0 0 0 1.9-5A7.4 7.4 0 0 0 9.5 2 7.5 7.5 0 1 0 14 15.5l6 6 1-1ZM3.5 9.5a6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6 6 6 0 0 1-6-6Z"
@@ -151,11 +162,16 @@
     </div>
   </form>
   {#if items.length > 0}
-    <ul id="title-search-list" class="dads-list site-suggest" role="listbox" data-spacing="4">
+    <ul
+      id="title-search-list"
+      class={reading ? "site-suggest" : "dads-list site-suggest"}
+      role="listbox"
+      data-spacing={reading ? undefined : "4"}
+    >
       {#each items as item, index (item.href)}
         <Link
           id="title-search-option-{index}"
-          class="dads-link"
+          class={reading ? undefined : "dads-link"}
           role="option"
           href={item.href}
           aria-selected={index === active}
