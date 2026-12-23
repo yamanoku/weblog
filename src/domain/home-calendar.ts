@@ -2,6 +2,7 @@
 // Asia/Tokyo is UTC+9 and has no daylight-saving transition.
 // A Tokyo calendar date is turned into the UTC instants Date.toISOString() stores.
 
+import { anniversaryNames, type Anniversary } from "./anniversaries.ts";
 import type { SameDayLink } from "./same-day.ts";
 
 export type { SameDayLink };
@@ -29,6 +30,7 @@ export type CalendarDay = {
   href: string | null;
   accessibleName: string;
   current: boolean;
+  anniversaries: readonly string[];
 };
 
 export function tokyoDate(now = new Date()): string {
@@ -136,18 +138,22 @@ export function monthWeeks(
   month: YearMonth,
   hrefs: Readonly<Record<string, string>>,
   today: string,
+  list?: readonly Anniversary[],
 ): Array<Array<CalendarDay | null>> {
   const count = new Date(Date.UTC(month.year, month.month, 0)).getUTCDate();
   const leading = new Date(Date.UTC(month.year, month.month - 1, 1)).getUTCDay();
   const cells: Array<CalendarDay | null> = Array.from({ length: leading }, () => null);
   for (let day = 1; day <= count; day += 1) {
     const date = `${padYear(month.year)}-${pad2(month.month)}-${pad2(day)}`;
+    const names = anniversaryNames(month.month, day, list);
+    const label = `${month.year}年${month.month}月${day}日`;
     cells.push({
       date,
       day,
       href: hrefs[date] ?? null,
-      accessibleName: `${month.year}年${month.month}月${day}日`,
+      accessibleName: names.length === 0 ? label : `${label}、${names.join("、")}`,
       current: date === today,
+      anniversaries: names,
     });
   }
   while (cells.length % 7 !== 0) cells.push(null);

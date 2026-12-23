@@ -5,6 +5,7 @@ import { URL, fileURLToPath } from "node:url";
 import Database from "better-sqlite3";
 import { drizzle } from "drizzle-orm/better-sqlite3";
 import { test } from "vitest";
+import { anniversaries } from "../domain/anniversaries.ts";
 import {
   adjacentDateTitle,
   isRealDateTitle,
@@ -126,9 +127,42 @@ test("a calendar link is only a public date diary with a view path", () => {
   const day = linked.find((cell) => cell?.date === "2026-11-26");
   assert.equal(day?.href, "/other");
   assert.equal(day?.accessibleName, "2026年11月26日");
+  assert.deepEqual(day?.anniversaries, []);
   assert.equal(day?.day, 26);
   assert.equal(day?.current, true);
   assert.equal(linked.find((cell) => cell?.date === "2026-11-22")?.href, null);
+});
+
+test("an anniversary name repeats on that month and day and skips a missing day", () => {
+  const list = [
+    { month: 10, day: 30, name: "誕生日" },
+    { month: 10, day: 30, name: " 記念 " },
+    { month: 10, day: 30, name: "  " },
+    { month: 2, day: 29, name: "うるう" },
+    { month: 2, day: 31, name: "無い" },
+  ];
+  const october = monthWeeks({ year: 2026, month: 10 }, {}, "2026-11-26", list).flat();
+  const birthday = october.find((cell) => cell?.day === 30);
+  assert.deepEqual(birthday?.anniversaries, ["誕生日", "記念"]);
+  assert.equal(birthday?.accessibleName, "2026年10月30日、誕生日、記念");
+  assert.deepEqual(october.find((cell) => cell?.day === 1)?.anniversaries, []);
+  const february = monthWeeks({ year: 2026, month: 2 }, {}, "2026-11-26", list).flat();
+  assert.equal(
+    february.some((cell) => cell?.day === 29),
+    false,
+  );
+  const leap = monthWeeks({ year: 2024, month: 2 }, {}, "2026-11-26", list).flat();
+  assert.deepEqual(leap.find((cell) => cell?.day === 29)?.anniversaries, ["うるう"]);
+  for (const item of anniversaries) {
+    const name = item.name.trim();
+    const year = item.month === 2 && item.day === 29 ? 2024 : 2025;
+    const probe = new Date(Date.UTC(year, item.month - 1, item.day));
+    if (probe.getUTCMonth() !== item.month - 1 || probe.getUTCDate() !== item.day) continue;
+    const marked = monthWeeks({ year, month: item.month }, {}, "2026-11-26")
+      .flat()
+      .find((cell) => cell?.day === item.day);
+    assert.equal(marked?.anniversaries.includes(name), true);
+  }
 });
 
 test("same-day links keep the Tokyo day, oldest first, on this host", () => {
@@ -205,7 +239,9 @@ test("the home page is a month table and a dated diary lists the same day", () =
   assert.match(page, />次の月</);
   assert.match(page, /aria-current=\{cell\.current \? "date" : undefined\}/);
   assert.match(page, /aria-label=\{cell\.accessibleName\}/);
-  assert.match(page, /<time datetime=\{cell\.date\}/);
+  assert.match(page, /class:anniversary=\{cell !== null && cell\.anniversaries\.length > 0\}/);
+  assert.match(page, /class="anniversary-name"/);
+  assert.match(page, /datetime=\{cell\.date\}/);
   assert.equal(page.includes("いまどうしてる？"), false);
   assert.equal(page.includes("noteBody"), false);
   assert.equal(page.includes("entry-grid"), false);

@@ -369,6 +369,30 @@ Scenario: When a page query is present, the calendar ignores it
 - When: An unauthenticated client requests `GET /?page=2`, `GET /?page=0`, or `GET /?page=2a`. Another request is `GET /?month=2020-01&page=2`.
 - Then: Each response that has only `page` is 200 and shows the same month as `GET /`. It does not list items from the thirteenth onward. The body is not `invalid_page`. The response that has both `month` and `page` is 200 and shows January 2020.
 
+### Tell an anniversary on the month calendar
+
+As an unauthenticated reader, I want the home month calendar to mark each yearly anniversary, so that I can tell that the day is an anniversary.
+
+**Acceptance criteria:**
+
+Scenario: When the list has that month and day, the cell shows the names every year
+
+- Given: Today's date in Tokyo is 2026-11-26. The anniversary list has 「誕生日」 on October 30, 「記念」 on the same day, and an October 30 item whose name is only whitespace.
+- When: An unauthenticated client requests `GET /?month=2026-10`.
+- Then: The cell for the 30th shows the day number and the names 「誕生日、記念」. That cell's accessible name is `2026年10月30日、誕生日、記念`. The cell for the 1st shows no name. Whether a diary exists still decides whether the day is a link.
+
+Scenario: When the year has no such day, the name is absent
+
+- Given: Today's date in Tokyo is 2026-11-26. The anniversary list has 「うるう」 on February 29. 2026 is not a leap year.
+- When: An unauthenticated client requests `GET /?month=2026-02`.
+- Then: February has no cell for the 29th. That name is absent.
+
+Scenario: When a leap year has that day, the cell shows the name
+
+- Given: The anniversary list has 「うるう」 on February 29. 2024 is a leap year.
+- When: An unauthenticated client requests `GET /?month=2024-02`.
+- Then: The cell for the 29th shows the day number and the name 「うるう」.
+
 ### Open the same day's writing under a dated diary
 
 As an unauthenticated reader, I want to open the article or bookmark written on a diary's date from below that diary, so that I can move between the diary and the other public entries from that day.
@@ -825,6 +849,8 @@ The response lists every date from the first through the last day of that month.
 A date is a link when a public diary meets all of the following. Its visibility is public. Its kind is diary. Its title equals that date written as `YYYY-MM-DD`. It has a view path. The link target is that view path. A draft, an article, a note, a bookmark, a page, a diary whose title is not a date, and a diary with no view path are not links. The home page does not show their bodies or titles. It is not a card grid.
 
 The page links to the previous month and the next month. The texts are `前の月` and `次の月`. When the target month is the current month in Tokyo, the href is `/`. Otherwise the href is `/?month=` plus `YYYY-MM`. A month with no diary is still 200, and its dates are not links. Below the calendar, the page links to `/feed` with the text `フィードに切り替える`.
+
+An anniversary is an item in a list the owner keeps in the source. Each item has a month, a day, and a name. It has no year. The same month and day match that date's cell in every year where the date exists. February 29 matches only in a year that has that day. An item whose name is only whitespace does not match. When one day has several items, the cell shows all of them in list order. A matching cell shows the names under the day number. Several names are joined with an ideographic comma. A day with no name shows no name. Whether a diary exists still decides whether the day is a link. Feeds and diary pages do not show the names.
 
 Stored rows are unchanged. No new column is required.
 

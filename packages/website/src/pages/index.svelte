@@ -51,7 +51,7 @@
         {#each weeks as week, weekIndex (weekIndex)}
           <tr>
             {#each week as cell, dayIndex (`${weekIndex}-${cell?.date ?? dayIndex}`)}
-              <td>
+              <td class:anniversary={cell !== null && cell.anniversaries.length > 0}>
                 {#if cell}
                   {#if cell.href}
                     <a
@@ -61,10 +61,20 @@
                       aria-current={cell.current ? "date" : undefined}
                     >
                       {cell.day}
+                      {#if cell.anniversaries.length > 0}
+                        <span class="anniversary-name">{cell.anniversaries.join("、")}</span>
+                      {/if}
                     </a>
                   {:else}
-                    <time datetime={cell.date} aria-current={cell.current ? "date" : undefined}>
+                    <time
+                      datetime={cell.date}
+                      aria-label={cell.anniversaries.length > 0 ? cell.accessibleName : undefined}
+                      aria-current={cell.current ? "date" : undefined}
+                    >
                       {cell.day}
+                      {#if cell.anniversaries.length > 0}
+                        <span class="anniversary-name">{cell.anniversaries.join("、")}</span>
+                      {/if}
                     </time>
                   {/if}
                 {/if}
@@ -115,6 +125,27 @@
 
     td:has([aria-current="date"]) {
       border: 4px solid var(--color-neutral-solid-gray-700);
+    }
+
+    td.anniversary {
+      background-color: var(--color-primitive-red-100);
+    }
+
+    td.anniversary :is(a, time) {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      row-gap: 0.125rem;
+    }
+
+    td.anniversary time {
+      color: var(--color-neutral-solid-gray-900);
+    }
+
+    td.anniversary .anniversary-name {
+      font-size: 0.75rem;
+      font-weight: normal;
+      line-height: 1.3;
     }
   }
 </style>
