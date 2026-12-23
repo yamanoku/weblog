@@ -344,7 +344,6 @@ html:has(.reading) ::selection {
   font-size: 1.125rem;
   line-height: 1.8;
   letter-spacing: 0.01em;
-  max-inline-size: 66ch;
 }
 
 .reading .entry-heading h1,
