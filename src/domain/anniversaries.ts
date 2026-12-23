@@ -8,7 +8,11 @@ export type Anniversary = {
   name: string;
 };
 
-export const anniversaries: readonly Anniversary[] = [{ month: 10, day: 30, name: "誕生日" }];
+export const anniversaries: readonly Anniversary[] = [
+  { month: 10, day: 30, name: "誕生日" },
+  { year: 2014, month: 11, day: 3, name: "結婚" },
+  { year: 2019, month: 9, day: 30, name: "千葉県流山市へ" },
+];
 
 export function anniversaryNames(
   year: number,
