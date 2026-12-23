@@ -172,6 +172,8 @@ html:has(.reading) ::selection {
 .reading .site-suggest a {
   color: var(--ink);
   text-decoration: none;
+  display: block;
+  padding-inline: 1rem;
 }
 
 .reading .site-suggest a[aria-selected="true"] {
@@ -296,12 +298,6 @@ html:has(.reading) ::selection {
 .reading a:is([href^="http://" i], [href^="https://" i]) {
   text-decoration-style: dotted;
   background: transparent;
-}
-
-@media (hover: hover) {
-  .reading a:is([href^="http://" i], [href^="https://" i]):hover {
-    background-color: color-mix(in oklab, var(--color-primitive-yellow-100) 55%, white);
-  }
 }
 
 .reading .crumb,
