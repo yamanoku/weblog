@@ -75,13 +75,13 @@
     {#if isDatedDiaryTitle(entry) || adjacentDiaries.previous || adjacentDiaries.next}
       <nav class="entry-share-links" aria-label="日付の移動">
         {#if isDatedDiaryTitle(entry)}
-          <a class="text-button" href={`/?month=${entry.title.slice(0, 7)}`}>カレンダーを見る</a>
+          <a href={`/?month=${entry.title.slice(0, 7)}`}>カレンダーを見る</a>
         {/if}
         {#if adjacentDiaries.previous}
-          <a class="text-button" href={adjacentDiaries.previous}>前日</a>
+          <a href={adjacentDiaries.previous}>前日</a>
         {/if}
         {#if adjacentDiaries.next}
-          <a class="text-button" href={adjacentDiaries.next}>翌日</a>
+          <a href={adjacentDiaries.next}>翌日</a>
         {/if}
       </nav>
     {/if}
