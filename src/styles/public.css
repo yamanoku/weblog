@@ -10,7 +10,6 @@ html:has(.reading) {
   --navy: #36465d;
   --navy-visited: #19283d;
   --quiet: #434e5d;
-  --persimmon: #7a3418;
   --line: #bac3d0;
   --today: #36465d;
   --today-ink: #f2f5fb;
@@ -28,7 +27,6 @@ html:has(.reading) {
     --navy: #b5cdf1;
     --navy-visited: #dae6f7;
     --quiet: #c8d0dd;
-    --persimmon: #f0b89a;
     --line: #2f3744;
     --today: #b5cdf1;
     --today-ink: #12171e;
@@ -42,7 +40,6 @@ html:has(.reading) {
     --navy: light-dark(#36465d, #b5cdf1);
     --navy-visited: light-dark(#19283d, #dae6f7);
     --quiet: light-dark(#434e5d, #c8d0dd);
-    --persimmon: light-dark(#7a3418, #f0b89a);
     --line: light-dark(#bac3d0, #2f3744);
     --today: light-dark(#36465d, #b5cdf1);
     --today-ink: light-dark(#f2f5fb, #12171e);
@@ -301,7 +298,7 @@ html:has(.reading) ::selection {
   text-decoration-thickness: 1px;
 }
 
-.reading .month-calendar td:has([aria-current="date"]) :is(a, time, .anniversary-name),
+.reading .month-calendar td:has([aria-current="date"]) :is(a, time),
 .reading .month-calendar td:has([aria-current="date"]) a:visited {
   color: var(--today-ink);
 }

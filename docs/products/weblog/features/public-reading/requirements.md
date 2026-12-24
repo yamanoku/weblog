@@ -371,39 +371,57 @@ Scenario: When a page query is present, the calendar ignores it
 
 ### Tell an anniversary on the month calendar
 
-As an unauthenticated reader, I want the home month calendar to mark each anniversary, so that I can tell that the day is an anniversary. A yearly item repeats. An item with a year appears once.
+As an unauthenticated reader, I want the home month calendar to mark each anniversary, so that I can tell that the day is an anniversary. A yearly item repeats. An item with a start year repeats in that year and later, and does not match an earlier year. An item with a year appears once. An item with both a year and a start year does not match. The cell shows an emoji, not the name text. The spoken name stays the name.
 
 **Acceptance criteria:**
 
-Scenario: When the list has that month and day, the cell shows the names every year
+Scenario: When the list has that month and day, the cell shows the emoji every year
 
-- Given: Today's date in Tokyo is 2026-11-26. The anniversary list has 「誕生日」 on October 30, 「記念」 on the same day, and an October 30 item whose name is only whitespace.
+- Given: Today's date in Tokyo is 2026-11-26. The anniversary list has 「誕生日」 on October 30 with the emoji 🎂 and the start year 1989, 「記念」 on the same day with the emoji 🎉, an October 30 item whose name is only whitespace, and an October 30 item 「空」 whose emoji is only whitespace.
 - When: An unauthenticated client requests `GET /?month=2026-10`.
-- Then: The cell for the 30th shows the day number and the names 「誕生日、記念」. That cell's accessible name is `2026年10月30日、誕生日、記念`. The cell for the 1st shows no name. Whether a diary exists still decides whether the day is a link.
+- Then: The cell for the 30th shows the day number and the emoji 🎂🎉. It does not show the name text. That cell's accessible name is `2026年10月30日、誕生日、記念`. The cell for the 1st shows no emoji. Whether a diary exists still decides whether the day is a link.
 
-Scenario: When the year has no such day, the name is absent
+Scenario: When the year has no such day, the emoji is absent
 
-- Given: Today's date in Tokyo is 2026-11-26. The anniversary list has 「うるう」 on February 29. 2026 is not a leap year.
+- Given: Today's date in Tokyo is 2026-11-26. The anniversary list has 「うるう」 on February 29 with the emoji 🌙. 2026 is not a leap year.
 - When: An unauthenticated client requests `GET /?month=2026-02`.
-- Then: February has no cell for the 29th. That name is absent.
+- Then: February has no cell for the 29th. That emoji is absent.
 
-Scenario: When a leap year has that day, the cell shows the name
+Scenario: When a leap year has that day, the cell shows the emoji
 
-- Given: The anniversary list has 「うるう」 on February 29. 2024 is a leap year.
+- Given: The anniversary list has 「うるう」 on February 29 with the emoji 🌙. 2024 is a leap year.
 - When: An unauthenticated client requests `GET /?month=2024-02`.
-- Then: The cell for the 29th shows the day number and the name 「うるう」.
+- Then: The cell for the 29th shows the day number and the emoji 🌙. It does not show the name 「うるう」.
 
-Scenario: When an item has a year, that year shows its name with any yearly name
+Scenario: When an item has a year, that year shows its emoji with any yearly emoji
 
-- Given: The anniversary list has 「迎え入れた日」 on 2019-04-03, 「記念」 on April 3 with no year, and a 2019-04-03 item whose name is only whitespace.
+- Given: The anniversary list has 「迎え入れた日」 on 2019-04-03 with the emoji 🚪, 「記念」 on April 3 with no year and the emoji 🎉, and a 2019-04-03 item whose name is only whitespace.
 - When: An unauthenticated client requests `GET /?month=2019-04`.
-- Then: The cell for the 3rd shows the day number and the names 「迎え入れた日、記念」. That cell's accessible name is `2019年4月3日、迎え入れた日、記念`. The cell does not show the year or a count of years.
+- Then: The cell for the 3rd shows the day number and the emoji 🚪🎉. It does not show the name text. That cell's accessible name is `2019年4月3日、迎え入れた日、記念`. The cell does not show the year or a count of years.
 
-Scenario: When an item has a year, another year omits that name
+Scenario: When an item has a year, another year omits that emoji
 
 - Given: The anniversary list is the one in the previous scenario.
 - When: An unauthenticated client requests `GET /?month=2020-04`.
-- Then: The cell for the 3rd shows the day number and the name 「記念」. That cell's accessible name is `2020年4月3日、記念`. The name 「迎え入れた日」 is absent.
+- Then: The cell for the 3rd shows the day number and the emoji 🎉. The name 「迎え入れた日」 is absent. That cell's accessible name is `2020年4月3日、記念`.
+
+Scenario: When the displayed year is before the start year, that emoji is absent
+
+- Given: Today's date in Tokyo is 2026-11-26. The anniversary list has 「誕生日」 on October 30 with the emoji 🎂 and the start year 1989, and 「記念」 on the same day with the emoji 🎉 and neither a year nor a start year.
+- When: An unauthenticated client requests `GET /?month=1988-10`.
+- Then: The cell for the 30th shows the day number and the emoji 🎉. 🎂 is absent. The name 「誕生日」 is absent. That cell's accessible name is `1988年10月30日、記念`.
+
+Scenario: When the displayed year is the start year or later, the cell shows that emoji
+
+- Given: The anniversary list is the one in the previous scenario.
+- When: An unauthenticated client requests `GET /?month=1989-10`.
+- Then: The cell for the 30th shows the day number and the emoji 🎂🎉. That cell's accessible name is `1989年10月30日、誕生日、記念`. The cell does not show the year or a count of years.
+
+Scenario: When an item has both a year and a start year, it does not match
+
+- Given: The anniversary list has 「両方」 on October 30 with the emoji 🎈. Its year is 1989, and its start year is also 1989.
+- When: An unauthenticated client requests `GET /?month=1989-10` and `GET /?month=2026-10`.
+- Then: Neither cell for the 30th shows 🎈. The name 「両方」 is absent.
 
 ### Open the same day's writing under a dated diary
 
@@ -874,7 +892,7 @@ A date is a link when a public diary meets all of the following. Its visibility 
 
 The page links to the previous month and the next month. The texts are `前の月` and `次の月`. When the target month is the current month in Tokyo, the href is `/`. Otherwise the href is `/?month=` plus `YYYY-MM`. A month with no diary is still 200, and its dates are not links. Below the calendar, the page links to `/feed` with the text `フィードに切り替える`.
 
-An anniversary is an item in a list the owner keeps in the source. Each item has a month, a day, and a name. A year is optional. An item with no year matches that month and day in every year where the date exists. An item with a year matches only the cell for that year, month, and day. The same month and day in another year do not match it. February 29 matches only in a year that has that day. An item whose name is only whitespace does not match. When one day has several items, the cell shows all of them in list order. A matching cell shows the names under the day number. It does not add the year or a count of years. Several names are joined with an ideographic comma. A day with no name shows no name. Whether a diary exists still decides whether the day is a link. Feeds and diary pages do not show the names.
+An anniversary is an item in a list the owner keeps in the source. Each item has a month, a day, a name, and an emoji. A year is optional. A start year is also optional. An item with neither a year nor a start year matches that month and day in every year where the date exists. An item with a start year matches that month and day in that year and later, where the date exists. It does not match an earlier year. An item with a year matches only the cell for that year, month, and day. The same month and day in another year do not match it. An item with both a year and a start year does not match. February 29 matches only in a year that has that day. An item whose name is only whitespace does not match. An item whose emoji is only whitespace does not match. The deployed birthday is October 30, and its start year is 1989. It does not match October 30 in 1988 or earlier. It matches October 30 in 1989 and later. When one day has several items, the cell shows all of them in list order. A matching cell shows the emoji under the day number. It does not show the name text, the year, or a count of years. Several emoji are placed in order with no character between them. A day with no emoji shows no emoji. The accessible name continues after the date with an ideographic comma and the names. Several names are joined with an ideographic comma. Whether a diary exists still decides whether the day is a link. Feeds and diary pages do not show the emoji.
 
 Stored rows are unchanged. No new column is required.
 

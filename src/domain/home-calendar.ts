@@ -2,7 +2,7 @@
 // Asia/Tokyo is UTC+9 and has no daylight-saving transition.
 // A Tokyo calendar date is turned into the UTC instants Date.toISOString() stores.
 
-import { anniversaryNames, type Anniversary } from "./anniversaries.ts";
+import { anniversaryHits, type Anniversary } from "./anniversaries.ts";
 import type { SameDayLink } from "./same-day.ts";
 
 export type { SameDayLink };
@@ -145,15 +145,16 @@ export function monthWeeks(
   const cells: Array<CalendarDay | null> = Array.from({ length: leading }, () => null);
   for (let day = 1; day <= count; day += 1) {
     const date = `${padYear(month.year)}-${pad2(month.month)}-${pad2(day)}`;
-    const names = anniversaryNames(month.year, month.month, day, list);
+    const hits = anniversaryHits(month.year, month.month, day, list);
     const label = `${month.year}年${month.month}月${day}日`;
     cells.push({
       date,
       day,
       href: hrefs[date] ?? null,
-      accessibleName: names.length === 0 ? label : `${label}、${names.join("、")}`,
+      accessibleName:
+        hits.length === 0 ? label : `${label}、${hits.map((hit) => hit.name).join("、")}`,
       current: date === today,
-      anniversaries: names,
+      anniversaries: hits.map((hit) => hit.mark),
     });
   }
   while (cells.length % 7 !== 0) cells.push(null);

@@ -133,22 +133,35 @@ test("a calendar link is only a public date diary with a view path", () => {
   assert.equal(linked.find((cell) => cell?.date === "2026-11-22")?.href, null);
 });
 
-test("an anniversary name repeats on that month and day and skips a missing day", () => {
+test("an anniversary emoji repeats on that month and day and skips a missing day", () => {
   const list = [
-    { month: 10, day: 30, name: "誕生日" },
-    { month: 10, day: 30, name: " 記念 " },
-    { month: 10, day: 30, name: "  " },
-    { month: 2, day: 29, name: "うるう" },
-    { month: 2, day: 31, name: "無い" },
-    { year: 2019, month: 4, day: 3, name: "迎え入れた日" },
-    { month: 4, day: 3, name: "記念" },
-    { year: 2019, month: 4, day: 3, name: "  " },
-    { year: 2024, month: 2, day: 29, name: "一度" },
+    { month: 10, day: 30, name: "誕生日", mark: "🎂", since: 1989 },
+    { month: 10, day: 30, name: " 記念 ", mark: " 🎉 " },
+    { month: 10, day: 30, name: "  ", mark: "🎂" },
+    { month: 10, day: 30, name: "空", mark: "  " },
+    { year: 1989, since: 1989, month: 10, day: 30, name: "両方", mark: "🎈" },
+    { month: 2, day: 29, name: "うるう", mark: "🌙" },
+    { month: 2, day: 31, name: "無い", mark: "❌" },
+    { year: 2019, month: 4, day: 3, name: "迎え入れた日", mark: "🚪" },
+    { month: 4, day: 3, name: "記念", mark: "🎉" },
+    { year: 2019, month: 4, day: 3, name: "  ", mark: "🚪" },
+    { year: 2024, month: 2, day: 29, name: "一度", mark: "⭐" },
   ];
   const october = monthWeeks({ year: 2026, month: 10 }, {}, "2026-11-26", list).flat();
   const birthday = october.find((cell) => cell?.day === 30);
-  assert.deepEqual(birthday?.anniversaries, ["誕生日", "記念"]);
+  assert.deepEqual(birthday?.anniversaries, ["🎂", "🎉"]);
+  assert.equal(birthday?.anniversaries.includes("🎈"), false);
   assert.equal(birthday?.accessibleName, "2026年10月30日、誕生日、記念");
+  assert.equal(birthday?.accessibleName.includes("両方"), false);
+  const born = monthWeeks({ year: 1989, month: 10 }, {}, "2026-11-26", list).flat();
+  const bornDay = born.find((cell) => cell?.day === 30);
+  assert.deepEqual(bornDay?.anniversaries, ["🎂", "🎉"]);
+  assert.equal(bornDay?.accessibleName, "1989年10月30日、誕生日、記念");
+  assert.equal(bornDay?.anniversaries.includes("🎈"), false);
+  const beforeBirth = monthWeeks({ year: 1988, month: 10 }, {}, "2026-11-26", list).flat();
+  const beforeDay = beforeBirth.find((cell) => cell?.day === 30);
+  assert.deepEqual(beforeDay?.anniversaries, ["🎉"]);
+  assert.equal(beforeDay?.accessibleName, "1988年10月30日、記念");
   assert.deepEqual(october.find((cell) => cell?.day === 1)?.anniversaries, []);
   const february = monthWeeks({ year: 2026, month: 2 }, {}, "2026-11-26", list).flat();
   assert.equal(
@@ -156,26 +169,35 @@ test("an anniversary name repeats on that month and day and skips a missing day"
     false,
   );
   const leap = monthWeeks({ year: 2024, month: 2 }, {}, "2026-11-26", list).flat();
-  assert.deepEqual(leap.find((cell) => cell?.day === 29)?.anniversaries, ["うるう", "一度"]);
+  assert.deepEqual(leap.find((cell) => cell?.day === 29)?.anniversaries, ["🌙", "⭐"]);
   const arrived = monthWeeks({ year: 2019, month: 4 }, {}, "2026-11-26", list).flat();
   const third = arrived.find((cell) => cell?.day === 3);
-  assert.deepEqual(third?.anniversaries, ["迎え入れた日", "記念"]);
+  assert.deepEqual(third?.anniversaries, ["🚪", "🎉"]);
   assert.equal(third?.accessibleName, "2019年4月3日、迎え入れた日、記念");
   const later = monthWeeks({ year: 2020, month: 4 }, {}, "2026-11-26", list).flat();
   const laterThird = later.find((cell) => cell?.day === 3);
-  assert.deepEqual(laterThird?.anniversaries, ["記念"]);
+  assert.deepEqual(laterThird?.anniversaries, ["🎉"]);
   assert.equal(laterThird?.accessibleName, "2020年4月3日、記念");
   const laterLeap = monthWeeks({ year: 2028, month: 2 }, {}, "2026-11-26", list).flat();
-  assert.deepEqual(laterLeap.find((cell) => cell?.day === 29)?.anniversaries, ["うるう"]);
+  assert.deepEqual(laterLeap.find((cell) => cell?.day === 29)?.anniversaries, ["🌙"]);
   for (const item of anniversaries) {
     const name = item.name.trim();
-    const year = item.year ?? (item.month === 2 && item.day === 29 ? 2024 : 2025);
+    const mark = item.mark.trim();
+    const year = item.year ?? item.since ?? (item.month === 2 && item.day === 29 ? 2024 : 2025);
     const probe = new Date(Date.UTC(year, item.month - 1, item.day));
     if (probe.getUTCMonth() !== item.month - 1 || probe.getUTCDate() !== item.day) continue;
     const marked = monthWeeks({ year, month: item.month }, {}, "2026-11-26")
       .flat()
       .find((cell) => cell?.day === item.day);
-    assert.equal(marked?.anniversaries.includes(name), true);
+    assert.equal(marked?.anniversaries.includes(mark), true);
+    assert.equal(marked?.anniversaries.includes(name), false);
+    assert.equal(marked?.accessibleName.includes(name), true);
+    if (item.since === undefined || item.year !== undefined) continue;
+    const earlier = monthWeeks({ year: item.since - 1, month: item.month }, {}, "2026-11-26")
+      .flat()
+      .find((cell) => cell?.day === item.day);
+    assert.equal(earlier?.anniversaries.includes(mark), false);
+    assert.equal(earlier?.accessibleName.includes(name), false);
   }
 });
 
@@ -254,7 +276,10 @@ test("the home page is a month table and a dated diary lists the same day", () =
   assert.match(page, /aria-current=\{cell\.current \? "date" : undefined\}/);
   assert.match(page, /aria-label=\{cell\.accessibleName\}/);
   assert.match(page, /class:anniversary=\{cell !== null && cell\.anniversaries\.length > 0\}/);
-  assert.match(page, /class="anniversary-name"/);
+  assert.match(page, /class="anniversary-mark" aria-hidden="true"/);
+  assert.match(page, /cell\.anniversaries\.join\(""\)/);
+  assert.equal(page.includes("anniversary-name"), false);
+  assert.equal(page.includes("persimmon"), false);
   assert.match(page, /datetime=\{cell\.date\}/);
   assert.equal(page.includes("いまどうしてる？"), false);
   assert.equal(page.includes("noteBody"), false);

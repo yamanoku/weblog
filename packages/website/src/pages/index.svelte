@@ -59,7 +59,7 @@
                     >
                       {cell.day}
                       {#if cell.anniversaries.length > 0}
-                        <span class="anniversary-name">{cell.anniversaries.join("、")}</span>
+                        <span class="anniversary-mark" aria-hidden="true">{cell.anniversaries.join("")}</span>
                       {/if}
                     </a>
                   {:else}
@@ -70,7 +70,7 @@
                     >
                       {cell.day}
                       {#if cell.anniversaries.length > 0}
-                        <span class="anniversary-name">{cell.anniversaries.join("、")}</span>
+                        <span class="anniversary-mark" aria-hidden="true">{cell.anniversaries.join("")}</span>
                       {/if}
                     </time>
                   {/if}
@@ -134,15 +134,11 @@
       row-gap: 0.125rem;
     }
 
-    td.anniversary .anniversary-name {
-      color: var(--persimmon, #7a3418);
-      font-size: 0.75rem;
+    td.anniversary .anniversary-mark {
+      font-size: 1rem;
       font-weight: normal;
-      line-height: 1.3;
-    }
-
-    td:has([aria-current="date"]) .anniversary-name {
-      color: var(--today-ink, #f2f5fb);
+      line-height: 1;
+      font-variant-emoji: emoji;
     }
   }
 </style>
