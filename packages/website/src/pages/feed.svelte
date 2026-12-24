@@ -79,11 +79,6 @@
     margin: 0;
     padding: 0;
   }
-  .feed-kinds [aria-current="page"] {
-    font-weight: 500;
-    text-decoration-thickness: 3px;
-    text-underline-offset: 0.35em;
-  }
   .feed-list {
     list-style: none;
     margin: 0;

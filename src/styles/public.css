@@ -1,32 +1,52 @@
 /* Reading face for weblog.yamanoku.net.
+   Tokens are a navy family around the identity color #36465d.
    The write host does not have .reading, so these rules do not apply there.
    Digital Agency rules still match some hooks; this file is later and more specific,
    so those rules are not the used values on the public host. */
 
 html:has(.reading) {
-  --paper: #e7efea;
-  --ink: #1a2822;
-  --cedar: #1b4332;
-  --cedar-visited: #0e2e22;
-  --quiet: #3e5248;
+  --paper: #f2f5fb;
+  --ink: #1e252f;
+  --navy: #36465d;
+  --navy-visited: #19283d;
+  --quiet: #434e5d;
   --persimmon: #7a3418;
-  --line: #b7c7be;
-  --today: #1b4332;
-  --today-ink: #e7efea;
-  --paper: light-dark(#f5f5f5, #101916);
-  --ink: light-dark(#1a2822, #e7efea);
-  --cedar: light-dark(#1b4332, #a9d8c4);
-  --cedar-visited: light-dark(#0e2e22, #d5ebe2);
-  --quiet: light-dark(#3e5248, #c5d4cc);
-  --persimmon: light-dark(#7a3418, #f0b89a);
-  --line: light-dark(#b7c7be, #2a3b34);
-  --today: light-dark(#1b4332, #a9d8c4);
-  --today-ink: light-dark(#e7efea, #101916);
+  --line: #bac3d0;
+  --today: #36465d;
+  --today-ink: #f2f5fb;
   color-scheme: light dark;
-  accent-color: var(--cedar);
+  accent-color: var(--navy);
   background: var(--paper);
   color: var(--ink);
-  scrollbar-color: var(--cedar) var(--paper);
+  scrollbar-color: var(--navy) var(--paper);
+}
+
+@media (prefers-color-scheme: dark) {
+  html:has(.reading) {
+    --paper: #12171e;
+    --ink: #e8edf4;
+    --navy: #b5cdf1;
+    --navy-visited: #dae6f7;
+    --quiet: #c8d0dd;
+    --persimmon: #f0b89a;
+    --line: #2f3744;
+    --today: #b5cdf1;
+    --today-ink: #12171e;
+  }
+}
+
+@supports (color: light-dark(white, black)) {
+  html:has(.reading) {
+    --paper: light-dark(#f2f5fb, #12171e);
+    --ink: light-dark(#1e252f, #e8edf4);
+    --navy: light-dark(#36465d, #b5cdf1);
+    --navy-visited: light-dark(#19283d, #dae6f7);
+    --quiet: light-dark(#434e5d, #c8d0dd);
+    --persimmon: light-dark(#7a3418, #f0b89a);
+    --line: light-dark(#bac3d0, #2f3744);
+    --today: light-dark(#36465d, #b5cdf1);
+    --today-ink: light-dark(#f2f5fb, #12171e);
+  }
 }
 
 @supports not (font-size-adjust: from-font) {
@@ -43,7 +63,7 @@ html:has(.reading) :where(header, main, footer) {
 }
 
 html:has(.reading) ::selection {
-  background: var(--cedar);
+  background: var(--navy);
   color: var(--today-ink);
 }
 
@@ -103,7 +123,7 @@ html:has(.reading) ::selection {
 .reading .site-brand svg {
   inline-size: 3.25rem;
   block-size: auto;
-  fill: var(--ink);
+  fill: var(--navy);
 }
 
 .reading .site-nav {
@@ -140,7 +160,7 @@ html:has(.reading) ::selection {
 .reading .search-form__input > input {
   inline-size: 100%;
   border: 0;
-  border-block-end: 1px solid var(--cedar);
+  border-block-end: 1px solid var(--navy);
   border-radius: 0;
   background: transparent;
   color: var(--ink);
@@ -150,13 +170,13 @@ html:has(.reading) ::selection {
 }
 
 .reading .site-search-icon {
-  color: var(--cedar);
+  color: var(--navy);
   min-inline-size: 2.75rem;
   min-block-size: 2.75rem;
 }
 
 .reading .site-suggest {
-  border: 1px solid var(--cedar);
+  border: 1px solid var(--navy);
   border-radius: 0;
   background: var(--paper);
   color: var(--ink);
@@ -265,7 +285,7 @@ html:has(.reading) ::selection {
 }
 
 .reading .month-calendar td:has(a) {
-  background: color-mix(in oklab, var(--cedar) 14%, var(--paper));
+  background: color-mix(in oklab, var(--navy) 14%, var(--paper));
 }
 
 .reading .month-calendar :is(a, time) {
@@ -292,11 +312,11 @@ html:has(.reading) ::selection {
 }
 
 .reading :is(a, button).text-button {
-  border: 1px solid var(--cedar);
+  border: 1px solid var(--navy);
   border-radius: 4px;
   background: transparent;
   box-shadow: none;
-  color: var(--cedar);
+  color: var(--navy);
   min-inline-size: 0;
   min-block-size: 2.75rem;
   padding: 0.2rem 0.75rem;
@@ -310,7 +330,7 @@ html:has(.reading) ::selection {
 }
 
 .reading a:any-link {
-  color: var(--cedar);
+  color: var(--navy);
   background: transparent;
 }
 
@@ -381,7 +401,7 @@ html:has(.reading) ::selection {
 
 .reading .entry-body blockquote {
   border: 0;
-  border-inline-start: 3px solid var(--cedar);
+  border-inline-start: 3px solid var(--navy);
   border-radius: 0;
   background: transparent;
   padding-inline: 1rem;
@@ -390,7 +410,7 @@ html:has(.reading) ::selection {
 .reading .entry-body pre,
 .reading .entry-body code {
   border-radius: 0;
-  background: color-mix(in oklab, var(--cedar) 10%, var(--paper));
+  background: color-mix(in oklab, var(--navy) 10%, var(--paper));
   font-family: ui-monospace, "Noto Sans Mono", monospace;
 }
 
@@ -409,6 +429,12 @@ html:has(.reading) ::selection {
   color: var(--ink);
   font-size: 1.15rem;
   font-weight: 500;
+}
+
+.reading .feed-kinds a[aria-current="page"] {
+  font-weight: 700;
+  text-decoration-thickness: 3px;
+  text-underline-offset: 0.35em;
 }
 
 .reading .feed-card {

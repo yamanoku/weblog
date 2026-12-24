@@ -123,8 +123,8 @@
     }
 
     td:has([aria-current="date"]) {
-      background: var(--today, #1b4332);
-      color: var(--today-ink, #e7efea);
+      background: var(--today, #36465d);
+      color: var(--today-ink, #f2f5fb);
     }
 
     td.anniversary :is(a, time) {
@@ -142,7 +142,7 @@
     }
 
     td:has([aria-current="date"]) .anniversary-name {
-      color: var(--today-ink, #e7efea);
+      color: var(--today-ink, #f2f5fb);
     }
   }
 </style>

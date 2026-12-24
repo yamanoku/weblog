@@ -64,7 +64,7 @@
   }
   .query {
     margin-block: 0;
-    color: var(--quiet, #3e5248);
+    color: var(--quiet, #434e5d);
     font-weight: 400;
     font-size: 1.25rem;
   }

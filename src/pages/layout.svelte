@@ -102,8 +102,8 @@
   <link rel="manifest" href="/manifest.webmanifest" />
   {#if reading}
     <meta name="text-scale" content="scale" />
-    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#E7EFEA" />
-    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#101916" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#F2F5FB" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#12171E" />
   {/if}
 </svelte:head>
 
