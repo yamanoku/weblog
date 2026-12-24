@@ -16,19 +16,19 @@
     diaries: {
       heading: "Diaries",
       empty: "No diaries yet.",
-      deleteAction: "?deleteDiary",
+      deleteAction: "/edit?deleteDiary",
       deleteName: "diaryId",
     },
     entries: {
       heading: "Entries",
       empty: "No entries yet.",
-      deleteAction: "?deleteArticle",
+      deleteAction: "/edit?deleteArticle",
       deleteName: "articleId",
     },
     bookmarks: {
       heading: "Bookmarks",
       empty: "No bookmarks yet.",
-      deleteAction: "?deleteBookmark",
+      deleteAction: "/edit?deleteBookmark",
       deleteName: "bookmarkId",
     },
     notes: {

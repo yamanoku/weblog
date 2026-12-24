@@ -381,7 +381,7 @@ test("the edit screen posts a bookmark form and opens bookmark edit", () => {
   assert.equal(list.includes("useForm"), false);
   assert.match(list, /href: "\/edit\/bookmarks", label: "Bookmarks"/);
   const category = readFileSync(join(rootDir, "ui/edit-category.svelte"), "utf8");
-  assert.match(category, /deleteAction: "\?deleteBookmark"/);
+  assert.match(category, /deleteAction: "\/edit\?deleteBookmark"/);
   assert.match(category, /deleteName: "bookmarkId"/);
   assert.match(
     readFileSync(join(rootDir, "pages/edit/bookmarks.server.ts"), "utf8"),

@@ -228,10 +228,13 @@ test("the create form posts the markdown body to the article submit", () => {
     assert.match(list, new RegExp(`/edit/${category}`));
     assert.match(readRoot(`pages/edit/${category}.server.ts`), /list.*ForEdit/);
   }
+  const category = readRoot("ui/edit-category.svelte");
   assert.match(
-    readRoot("ui/edit-category.svelte"),
+    category,
     /category === "notes" \? `\/e\/\$\{item\.id\}` : `\/edit\/\$\{item\.id\}`/,
   );
+  assert.match(category, /deleteAction: "\/edit\?deleteDiary"/);
+  assert.match(category, /deleteAction: "\/edit\?deleteArticle"/);
   const table = readRoot("ui/edit-list.svelte");
   assert.match(table, /<h2\b[^>]*>/);
   assert.match(table, /<table>/);
