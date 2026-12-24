@@ -592,7 +592,7 @@ iframe.twitter-embed {
 
 .site-main audio,
 .preview audio {
-  display: block;
+  display: inline-block;
   inline-size: 100%;
   max-inline-size: 100%;
 }
