@@ -415,10 +415,6 @@ html:has(.reading) ::selection {
   text-wrap: balance;
 }
 
-.reading .site-main :is(img, video):not(.page-icon) {
-  max-block-size: none;
-}
-
 .reading :focus-visible {
   outline: 3px solid var(--ink);
   outline-offset: 3px;
