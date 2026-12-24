@@ -508,7 +508,7 @@ iframe.twitter-embed {
   font-size: 1.125rem;
 }
 
-.entry-body :is(p, ul, pre, blockquote) {
+.entry-body :is(p, ul, ol, pre, blockquote) {
   margin: 0;
 }
 
@@ -535,7 +535,7 @@ iframe.twitter-embed {
   }
 }
 
-.entry-body :lang(ja) :is(p, ul) {
+.entry-body :lang(ja) :is(p, ul, ol) {
   hanging-punctuation: allow-end;
 }
 
@@ -549,19 +549,19 @@ iframe.twitter-embed {
   display: none;
 }
 
-.entry-body ul {
+.entry-body :is(ul, ol) {
   margin-top: 0;
   margin-bottom: 0;
   padding-left: calc(32 / 16 * 1rem);
   list-style-type: revert;
 }
 
-.entry-body ul > li {
+.entry-body :is(ul, ol) > li {
   padding-top: 0;
   padding-bottom: 0;
 }
 
-.entry-body ul ul {
+.entry-body :is(ul, ol) :is(ul, ol) {
   margin-top: 0;
   margin-bottom: 0;
 }

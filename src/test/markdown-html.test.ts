@@ -86,6 +86,78 @@ test("article markdown becomes html and raw html stays text", () => {
   assert.match(nested, /<del>gone<\/del>/);
 });
 
+test("ordered list lines become an ol and keep the first number", () => {
+  const html = markdownToHtml(
+    [
+      "1. first",
+      "2. second",
+      "  1. nested",
+      "3. > quoted",
+      "4. ```",
+      "kept",
+      "```",
+      "5. <b>raw</b>",
+      "6. code:js",
+      "  1. const n = 1;",
+      "",
+      "3. third",
+      "4. fourth",
+      "  8. inner",
+      "",
+      "0. zero",
+      "",
+      "01. padded",
+      "",
+      "03. also",
+      "",
+      "1) item",
+      "",
+      "1.item",
+      "",
+      "1234567890. ten",
+      "",
+      " 1. odd",
+      "",
+      "```",
+      "1. kept",
+      "```",
+      "",
+      "`1. kept`",
+      "",
+      "1. one",
+      "",
+      "5. five",
+      "- bullet",
+      "2. after",
+      "- parent",
+      "  1. child",
+    ].join("\n"),
+  );
+  assert.equal(
+    html.includes(
+      "<ol><li>first</li><li>second<ol><li>nested</li></ol></li><li><blockquote><p>quoted</p></blockquote></li><li><pre><code>kept</code></pre></li><li>&lt;b&gt;raw&lt;/b&gt;</li><li><pre><code>const n = 1;</code></pre></li></ol>",
+    ),
+    true,
+  );
+  assert.equal(html.includes('<ol start="3"><li>third</li><li>fourth<ol start="8"><li>inner</li></ol></li></ol>'), true);
+  assert.equal(html.includes('<ol start="0"><li>zero</li></ol>'), true);
+  assert.equal(html.includes("<ol><li>padded</li></ol>"), true);
+  assert.equal(html.includes('<ol start="3"><li>also</li></ol>'), true);
+  assert.equal(html.includes("<ol><li>item</li>"), false);
+  assert.match(html, /<p>1\) item<\/p>/);
+  assert.match(html, /<p>1\.item<\/p>/);
+  assert.match(html, /<p>1234567890\. ten<\/p>/);
+  assert.match(html, /<p> 1\. odd<\/p>/);
+  assert.match(html, /<pre><code>1\. kept<\/code><\/pre>/);
+  assert.match(html, /<p><code>1\. kept<\/code><\/p>/);
+  assert.equal(
+    html.includes('<ol><li>one</li></ol>\n<ol start="5"><li>five</li></ol>\n<ul><li>bullet</li></ul>\n<ol start="2"><li>after</li></ol>'),
+    true,
+  );
+  assert.match(html, /<ul><li>parent<ol><li>child<\/li><\/ol><\/li><\/ul>/);
+  assert.equal(html.includes("value="), false);
+});
+
 test("public article pages render markdown and the edit form keeps the source", () => {
   const home = readFileSync(join(rootDir, "pages/index.svelte"), "utf8");
   assert.equal(home.includes("cardBodyExcerpt"), false);

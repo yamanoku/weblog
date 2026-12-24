@@ -210,13 +210,23 @@ function renderInline(
   return html;
 }
 
-type ListItem = { level: number; text: string };
+type ListKind = "bullet" | "ordered";
+
+type ListItem = { level: number; kind: ListKind; start: number; text: string };
 
 function listItem(line: string): ListItem | null {
-  const match = /^( *)([-*]) (.*)$/.exec(line);
-  if (!match || match[2] === undefined || match[3] === undefined) return null;
-  if (match[1] === undefined || match[1].length % 2 !== 0) return null;
-  return { level: match[1].length / 2, text: match[3] };
+  const indent = /^( *)/.exec(line)?.[1]?.length ?? 0;
+  if (indent % 2 !== 0) return null;
+  const rest = line.slice(indent);
+  const bullet = /^([-*]) (.*)$/.exec(rest);
+  if (bullet?.[1] !== undefined && bullet[2] !== undefined) {
+    return { level: indent / 2, kind: "bullet", start: 1, text: bullet[2] };
+  }
+  const ordered = /^(\d{1,9})\. (.*)$/.exec(rest);
+  if (ordered?.[1] === undefined || ordered[2] === undefined) return null;
+  const start = Number(ordered[1]);
+  if (!Number.isInteger(start)) return null;
+  return { level: indent / 2, kind: "ordered", start, text: ordered[2] };
 }
 
 function splitCells(line: string): string[] {
@@ -319,6 +329,8 @@ function renderList(
   lines: string[],
   cursor: { index: number },
   level: number,
+  kind: ListKind,
+  start: number,
   decks: SpeakerDeckPlayers,
   icons: PageIconIndex,
   xPosts = false,
@@ -327,8 +339,18 @@ function renderList(
   while (cursor.index < lines.length) {
     const parsed = listItem(lines[cursor.index] ?? "");
     if (!parsed || parsed.level < level) break;
+    if (parsed.level === level && parsed.kind !== kind) break;
     if (parsed.level > level) {
-      const child = renderList(lines, cursor, parsed.level, decks, icons, xPosts);
+      const child = renderList(
+        lines,
+        cursor,
+        parsed.level,
+        parsed.kind,
+        parsed.start,
+        decks,
+        icons,
+        xPosts,
+      );
       if (items.length === 0) items.push(`<li>${child}</li>`);
       else items[items.length - 1] = `${items[items.length - 1]?.slice(0, -5) ?? ""}${child}</li>`;
       continue;
@@ -344,7 +366,13 @@ function renderList(
       const quotes = [renderInline(parsed.text.replace(/^>\s?/, ""), decks, true, icons, xPosts)];
       while (cursor.index < lines.length) {
         const quoted = listItem(lines[cursor.index] ?? "");
-        if (!quoted || quoted.level !== level || !quoted.text.startsWith(">")) break;
+        if (
+          !quoted ||
+          quoted.level !== level ||
+          quoted.kind !== kind ||
+          !quoted.text.startsWith(">")
+        )
+          break;
         quotes.push(renderInline(quoted.text.replace(/^>\s?/, ""), decks, true, icons, xPosts));
         cursor.index += 1;
       }
@@ -354,10 +382,12 @@ function renderList(
     }
     const next = listItem(lines[cursor.index] ?? "");
     if (next && next.level > level)
-      html += renderList(lines, cursor, next.level, decks, icons, xPosts);
+      html += renderList(lines, cursor, next.level, next.kind, next.start, decks, icons, xPosts);
     items.push(`<li>${html}</li>`);
   }
-  return `<ul>${items.join("")}</ul>`;
+  const tag = kind === "ordered" ? "ol" : "ul";
+  const startAttr = kind === "ordered" && start !== 1 ? ` start="${start}"` : "";
+  return `<${tag}${startAttr}>${items.join("")}</${tag}>`;
 }
 
 function renderTable(
@@ -470,8 +500,11 @@ export function markdownToHtml(
       cursor.index += 1;
       continue;
     }
-    if (listItem(line)) {
-      blocks.push(renderList(lines, cursor, listItem(line)?.level ?? 0, decks, icons, xPosts));
+    const item = listItem(line);
+    if (item) {
+      blocks.push(
+        renderList(lines, cursor, item.level, item.kind, item.start, decks, icons, xPosts),
+      );
       continue;
     }
     if (line.startsWith(">")) {
