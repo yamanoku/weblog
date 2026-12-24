@@ -413,7 +413,7 @@ iframe.twitter-embed {
   max-inline-size: 100%;
 }
 
-.entry-article :where(img, video, iframe) {
+.entry-article :where(img, video, iframe, audio) {
   min-inline-size: 0;
   max-inline-size: 100%;
 }
@@ -590,6 +590,13 @@ iframe.twitter-embed {
   max-height: 480px;
 }
 
+.site-main audio,
+.preview audio {
+  display: block;
+  inline-size: 100%;
+  max-inline-size: 100%;
+}
+
 .site-main img.page-icon {
   width: 1.25em;
   height: 1.25em;
@@ -683,11 +690,11 @@ a.dads-link:is([href^="http://" i], [href^="https://" i]):not(
     background-color: color-mix(in oklab, var(--color-primitive-yellow-100) 55%, white);
   }
 
-  &:has(:is(img, video)) {
+  &:has(:is(img, video, audio)) {
     text-decoration: none;
     background-color: transparent;
 
-    :is(img, video) {
+    :is(img, video, audio) {
       outline: calc(2 / 16 * 1rem) solid currentColor;
       outline-offset: calc(2 / 16 * 1rem);
     }

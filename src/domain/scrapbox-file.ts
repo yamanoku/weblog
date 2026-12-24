@@ -1,6 +1,8 @@
 // Public HTML for a scrapbox.io/files URL. The stored body keeps the original URL.
 // A file yamanoku does not hold is not in the index, so the HTML keeps that URL.
 
+import { gyazoContentType } from "./gyazo.ts";
+
 export type ScrapboxFileIndex = Readonly<Record<string, readonly string[]>>;
 
 export const scrapboxFileOrigin = "https://weblog.yamanoku.net";
@@ -8,6 +10,31 @@ export const heldScrapboxProject = "yamanoku";
 export const scrapboxObjectPrefix = "scrapbox-files";
 
 const imageExtensions = new Set(["png", "jpg", "jpeg", "gif", "webp"]);
+
+// Extensions whose name is audio, not a container that is also video.
+// webm, mp4, and mov stay out. wma is recognizable but browsers do not play it here.
+export const scrapboxAudioContentTypes: Readonly<Record<string, string>> = {
+  aac: "audio/aac",
+  aif: "audio/aiff",
+  aiff: "audio/aiff",
+  flac: "audio/flac",
+  m4a: "audio/mp4",
+  mp3: "audio/mpeg",
+  oga: "audio/ogg",
+  ogg: "audio/ogg",
+  opus: "audio/opus",
+  wav: "audio/wav",
+  wave: "audio/wav",
+};
+
+export function isScrapboxAudioExtension(extension: string): boolean {
+  return Object.hasOwn(scrapboxAudioContentTypes, extension);
+}
+
+// GET /files uses this map. A stored HTML or SVG label is not the response type.
+export function scrapboxFileContentType(extension: string, stored?: string | null): string {
+  return scrapboxAudioContentTypes[extension.toLowerCase()] ?? gyazoContentType(extension, stored);
+}
 
 export function scrapboxObjectKey(fileId: string, extension: string): string {
   return `${scrapboxObjectPrefix}/${fileId}.${extension}`;
@@ -59,7 +86,13 @@ function replacement(original: string, index: ScrapboxFileIndex): string | null 
   const extension = parsed ? chosenExtension(parsed, index) : null;
   if (!parsed || !extension) return null;
   const hostUrl = `${scrapboxFileOrigin}/files/${encodeURIComponent(parsed.fileId)}.${extension}`;
-  if (imageExtensions.has(extension) || extension === "mp4") return `![${original}](${hostUrl})`;
+  if (
+    imageExtensions.has(extension) ||
+    extension === "mp4" ||
+    isScrapboxAudioExtension(extension)
+  ) {
+    return `![${original}](${hostUrl})`;
+  }
   return `[${hostUrl}](${hostUrl})`;
 }
 

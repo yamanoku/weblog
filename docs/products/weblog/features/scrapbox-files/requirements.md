@@ -4,7 +4,7 @@
 
 ## About this document
 
-The owner copies `scrapbox.io/files` URLs written on yamaScrapbox into the existing archive, and public HTML shows a copied file the same way it shows a Gyazo URL. The stored body keeps the original URL.
+The owner copies `scrapbox.io/files` URLs written on yamaScrapbox into the existing archive. Public HTML shows a copied image or `mp4` the same way it shows a Gyazo URL. A copied audio extension is a playable `audio` element. That rule is [Public reading](../public-reading/requirements.md). The stored body keeps the original URL.
 
 The parent product is [weblog.yamanoku.net](../../product.md). Public HTML and the byte response are [Public reading](../public-reading/requirements.md). Import still stores the URL as text and does not upload the file; that rule is [Cosense import](../cosense-import/requirements.md).
 
@@ -123,7 +123,7 @@ A held file is not a foreign key of an entry. The public page finds it by readin
 
 ### Personal information
 
-The file list includes page titles from yamaScrapbox. It does not include the owner's email. File bytes may contain images of people. The purpose is to show those files on this host the same way Gyazo files are shown. The command does not write that email into the index.
+The file list includes page titles from yamaScrapbox. It does not include the owner's email. File bytes may contain images of people or a recorded voice. The purpose is to show those files on this host. An image or `mp4` uses the Gyazo presentation. An audio extension is played with the browser's controls. The command does not write that email into the index.
 
 ## External services
 

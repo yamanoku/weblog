@@ -218,7 +218,7 @@ Public resolution uses public rows only.
 - Otherwise, exactly one public past title has the latest `recorded_at` for that string. Comparison is text. A tie has no single target.
 - Otherwise there is no single target.
 
-The href is the absolute view path when the one public target has one. It is the canonical URL when that target has no view path. It is the title path when there is no single public target. A Gyazo URL and a `scrapbox.io/files` URL stay anchors to the written URL. This fragment does not emit `img` or `video`.
+The href is the absolute view path when the one public target has one. It is the canonical URL when that target has no view path. It is the title path when there is no single public target. A Gyazo URL and a `scrapbox.io/files` URL stay anchors to the written URL. This fragment does not emit `img`, `video`, or `audio`.
 
 A bookmark appends one anchor after the body when the stored external URL is `http` or `https`. The anchor text is that URL. Any other non-empty value is escaped text. The stored body is not changed.
 

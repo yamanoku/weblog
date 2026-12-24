@@ -1,6 +1,10 @@
 import { cosenseProjectLink } from "./cosense-project-link.ts";
 import { gyazoMarkdown, type GyazoIndex } from "./gyazo.ts";
-import { scrapboxFileMarkdown, type ScrapboxFileIndex } from "./scrapbox-file.ts";
+import {
+  isScrapboxAudioExtension,
+  scrapboxFileMarkdown,
+  type ScrapboxFileIndex,
+} from "./scrapbox-file.ts";
 import { mediaEmbedHtml, xPostsForEntry, type SpeakerDeckPlayers } from "./media-embed.ts";
 import type { PageIconIndex } from "./page-icon.ts";
 
@@ -21,13 +25,23 @@ function safeUrl(url: string): string | null {
   return null;
 }
 
-function isMp4(url: string): boolean {
+function pathExtension(url: string): string | null {
   try {
     const path = url.startsWith("/") ? url : new URL(url).pathname;
-    return path.toLowerCase().endsWith(".mp4");
+    const extension = path.split(".").pop()?.toLowerCase() ?? "";
+    return extension || null;
   } catch {
-    return false;
+    return null;
   }
+}
+
+function mediaHtml(url: string, alt: string): string {
+  const extension = pathExtension(url);
+  if (extension === "mp4") return `<video controls src="${escapeHtml(url)}"></video>`;
+  if (extension && isScrapboxAudioExtension(extension)) {
+    return `<audio controls preload="none" loading="lazy" src="${escapeHtml(url)}"></audio>`;
+  }
+  return `<img src="${escapeHtml(url)}" alt="${escapeHtml(alt)}">`;
 }
 
 function markdownLinkAt(
@@ -124,9 +138,7 @@ function renderInline(
       const href = linked?.[3] ? safeUrl(linked[3]) : null;
       if (linked && src && href) {
         const alt = linked[1] ?? "";
-        const media = isMp4(src)
-          ? `<video controls src="${escapeHtml(src)}"></video>`
-          : `<img src="${escapeHtml(src)}" alt="${escapeHtml(alt)}">`;
+        const media = mediaHtml(src, alt);
         html += `<a href="${escapeHtml(href)}">${media}</a>`;
         index += linked[0].length;
         continue;
@@ -140,9 +152,7 @@ function renderInline(
           const url = safeUrl(source.slice(labelEnd + 2, urlEnd));
           if (url) {
             const alt = source.slice(index + 2, labelEnd);
-            html += isMp4(url)
-              ? `<video controls src="${escapeHtml(url)}"></video>`
-              : `<img src="${escapeHtml(url)}" alt="${escapeHtml(alt)}">`;
+            html += mediaHtml(url, alt);
             index = urlEnd + 1;
             continue;
           }

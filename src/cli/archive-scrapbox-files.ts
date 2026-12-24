@@ -10,6 +10,7 @@ import { join } from "node:path";
 import {
   collectScrapboxFileMentions,
   heldScrapboxProjectName,
+  scrapboxAudioContentTypes,
   scrapboxObjectKey,
   type ScrapboxFileMention,
 } from "../domain/scrapbox-file.ts";
@@ -116,10 +117,8 @@ function contentTypeFor(extension: string): string {
     webp: "image/webp",
     mp4: "video/mp4",
     mov: "video/quicktime",
-    wav: "audio/wav",
-    m4a: "audio/mp4",
   };
-  return types[extension] ?? "application/octet-stream";
+  return scrapboxAudioContentTypes[extension] ?? types[extension] ?? "application/octet-stream";
 }
 
 async function upload(url: string, mention: ScrapboxFileMention): Promise<void> {

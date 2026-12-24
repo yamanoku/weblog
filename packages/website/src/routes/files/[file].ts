@@ -1,6 +1,5 @@
 import { defineHandler } from "void";
-import { gyazoContentType } from "../../domain/gyazo.ts";
-import { parseScrapboxFilePath } from "../../domain/scrapbox-file.ts";
+import { parseScrapboxFilePath, scrapboxFileContentType } from "../../domain/scrapbox-file.ts";
 import { editArticleDatabase } from "../../store/edit-article.ts";
 import { readScrapboxObject } from "../../store/scrapbox-objects.ts";
 
@@ -49,7 +48,10 @@ export const GET = defineHandler(async (c) => {
   return new Response(object.body, {
     status: 200,
     headers: {
-      "content-type": gyazoContentType(parsed.extension, object.httpMetadata?.contentType ?? null),
+      "content-type": scrapboxFileContentType(
+        parsed.extension,
+        object.httpMetadata?.contentType ?? null,
+      ),
       "x-content-type-options": "nosniff",
       "content-security-policy": "default-src 'none'",
       "cache-control": "public, max-age=86400",
