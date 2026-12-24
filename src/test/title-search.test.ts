@@ -276,6 +276,13 @@ test("the header form and the results page follow the title-search contract", ()
   assert.match(page, /前の結果/);
   assert.match(suggest, /titleSearchTerm/);
   assert.match(suggest, /loadTitleSearch\(term, titleSearchSuggestionLimit, 0, false\)/);
+  const siteCss = readFileSync(join(rootDir, "styles/site.css"), "utf8");
+  const publicCss = readFileSync(join(rootDir, "styles/public.css"), "utf8");
+  assert.match(siteCss, /@media \(hover: hover\) \{[\s\S]*\.site-suggest \[role="option"\]:hover/);
+  assert.match(
+    publicCss,
+    /@media \(hover: hover\) \{[\s\S]*\.reading \.site-suggest \[role="option"\]:hover/,
+  );
   assert.match(
     readFileSync(join(rootDir, "pages/search/index.server.ts"), "utf8"),
     /too_many_requests/,

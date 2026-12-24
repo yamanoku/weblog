@@ -161,6 +161,44 @@ html[lang="ja"] body {
   background: var(--color-primitive-yellow-300);
 }
 
+@media (hover: hover) {
+  .site-suggest [role="option"]:hover {
+    background-color: var(--color-neutral-solid-gray-50);
+    text-decoration: underline;
+    text-decoration-thickness: calc(1 / 16 * 1rem);
+    text-underline-offset: calc(3 / 16 * 1rem);
+  }
+
+  .site-suggest [role="option"][aria-selected="true"]:hover {
+    background-color: var(--color-primitive-yellow-300);
+  }
+}
+
+.site-suggest [role="option"]:active,
+.site-suggest [role="option"][aria-selected="true"]:active {
+  background-color: var(--color-neutral-solid-gray-100);
+  color: var(--color-primitive-orange-800);
+  text-decoration-thickness: calc(1 / 16 * 1rem);
+}
+
+@media (forced-colors: active) {
+  .site-suggest [role="option"]:active,
+  .site-suggest [role="option"][aria-selected="true"]:active {
+    background: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
+  }
+}
+
+@media (forced-colors: active) and (hover: hover) {
+  .site-suggest [role="option"]:hover,
+  .site-suggest [role="option"][aria-selected="true"]:hover {
+    background: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
+  }
+}
+
 .search-pages {
   display: flex;
   gap: 1rem;

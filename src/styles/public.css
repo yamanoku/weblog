@@ -166,12 +166,35 @@ html:has(.reading) ::selection {
   color: var(--ink);
   text-decoration: none;
   display: block;
+  padding-block: 0.5rem;
   padding-inline: 1rem;
 }
 
 .reading .site-suggest a[aria-selected="true"] {
   background: var(--today);
   color: var(--today-ink);
+}
+
+@media (hover: hover) {
+  .reading .site-suggest [role="option"]:hover {
+    background: color-mix(in oklab, var(--today) 14%, var(--paper));
+    color: var(--ink);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.25em;
+  }
+
+  .reading .site-suggest [role="option"][aria-selected="true"]:hover {
+    background: var(--today);
+    color: var(--today-ink);
+    text-decoration-color: var(--today-ink);
+  }
+}
+
+.reading .site-suggest [role="option"]:active,
+.reading .site-suggest [role="option"][aria-selected="true"]:active {
+  background: color-mix(in oklab, var(--today) 28%, var(--paper));
+  color: var(--ink);
 }
 
 .reading .site-main {
@@ -448,6 +471,13 @@ html:has(.reading) ::selection {
     color: CanvasText;
   }
 
+  .reading .site-suggest [role="option"]:active,
+  .reading .site-suggest [role="option"][aria-selected="true"]:active {
+    background: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
+  }
+
   .reading a:any-link,
   .reading .site-login,
   .reading :is(a, button).text-button {
@@ -470,5 +500,14 @@ html:has(.reading) ::selection {
 
   .reading .search-form__input > input {
     border-block-end-color: CanvasText;
+  }
+}
+
+@media (forced-colors: active) and (hover: hover) {
+  .reading .site-suggest [role="option"]:hover,
+  .reading .site-suggest [role="option"][aria-selected="true"]:hover {
+    background: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
   }
 }
