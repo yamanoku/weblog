@@ -8,6 +8,7 @@
   import Breadcrumb from "../ui/breadcrumb.svelte";
   import EntryHeading from "../ui/entry-heading.svelte";
   import EntryShare from "../ui/entry-share.svelte";
+  import MissingTitleCreate from "../ui/missing-title-create.svelte";
   import RelatedPages from "../ui/related-pages.svelte";
   import SameDay from "../ui/same-day.svelte";
 
@@ -105,7 +106,10 @@
     </div>
     <RelatedPages links={related} />
     {#if owner && hostRole !== "public"}
-      <p><Link href={missingTitleCreateHref(requestedTitle)}>作成</Link></p>
+      <p><Link class="text-button" href={missingTitleCreateHref(requestedTitle)}>作成</Link></p>
+    {/if}
+    {#if hostRole === "public"}
+      <MissingTitleCreate title={requestedTitle} />
     {/if}
   </article>
 {/if}

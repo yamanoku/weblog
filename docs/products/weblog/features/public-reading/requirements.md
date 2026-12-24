@@ -627,11 +627,11 @@ Scenario: When a title has no public entry and no public inbound edge, the host 
 - When: An unauthenticated client requests that title path.
 - Then: The response is 200 HTML and includes a breadcrumb from `トップ` to the requested title, with the requested title marked as the current page. It shows the title. It has no source list, includes no draft body, and creates no entry.
 
-Scenario: The public host does not offer a create link on a missing title
+Scenario: The public host omits a create link from the first HTML of a missing title
 
 - Given: No public entry has the title `ぼくのなつやすみ`.
 - When: A caller opens that title path on the public host, with or without an admin cookie.
-- Then: The response omits the `作成` link. It stores no entry. The local dev server still includes that link for the owner, as [Write host](../write-host/requirements.md) states.
+- Then: The first HTML omits the `作成` link. It stores no entry. The page script shows that link only after the write host says the browser is the owner, as [Write host](../write-host/requirements.md) states. The local dev server still includes that link for the owner in the first HTML.
 
 ### Read a Gyazo image
 
@@ -846,7 +846,7 @@ The canonical page of a public note lists every public note in its thread. The o
 
 When no public entry has the requested title, the response is 200 regardless of whether a public inbound edge points to it. The page shows the title and, when public inbound edges exist, the current titles of those public sources. Each source links to its view path, or to its canonical URL when it has no view path. With no public sources, the page has no source list. The page does not include a draft body and does not say that a draft exists.
 
-The public host omits the `作成` link on a missing title. It does not read the admin session, and it stores no entry. The local dev server still includes that link for the owner. [Write host](../write-host/requirements.md) states that split. Owner writing defines the create form.
+The public host omits the `作成` link from the first HTML of a missing title. It does not read the admin session, and it stores no entry. The page script shows that link only after the write host says the browser is the owner. [Write host](../write-host/requirements.md) states that check. The local dev server still includes that link for the owner in the first HTML. Owner writing defines the create form.
 
 ##### Related pages
 

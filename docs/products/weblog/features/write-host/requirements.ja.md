@@ -86,7 +86,13 @@ Scenario: 公開の article、diary、bookmark、page を出すとき、edit リ
 
 - Given: エントリは公開であり、種類は article、diary、bookmark、page のいずれかである。
 - When: 読み手が公開ホストで、そのビュー経路か正規ページを開く。
-- Then: HTML は、見える文字が `edit` で、向き先が `https://weblog.yamanoku.app/edit/{id}` のリンクを含む。管理の Cookie があっても無くても、HTML は同じである。公開の note はそのリンクを出さない。公開ホストは、無いタイトルの `作成` リンクを出さない。
+- Then: HTML は、見える文字が `edit` で、向き先が `https://weblog.yamanoku.app/edit/{id}` のリンクを含む。管理の Cookie があっても無くても、HTML は同じである。公開の note はそのリンクを出さない。
+
+Scenario: 公開ホストの無いタイトルは、確認できた所有者にだけ作成リンクを出す
+
+- Given: タイトル `ぼくのなつやすみ` の公開エントリは無い。
+- When: 読み手が公開ホストでそのタイトルのパスを開く。
+- Then: 最初の HTML は、管理の Cookie があっても無くても同じであり、`作成` リンクを含まない。公開ホストはその HTML を出すために管理のセッションを読まない。エントリは保存しない。ページのスクリプトは、`https://weblog.yamanoku.app/login/status` を資格情報付きで取る。その要求はタイトルを送らない。応答が所有者であるとき、見える文字が `作成` で、向き先がタイトルを百分率符号化した `https://weblog.yamanoku.app/new?title=` のリンクを出す。所有者でない、応答が失敗した、またはスクリプトが動かないときは、リンクを出さない。ブラウザが書き込みホストの Cookie をその要求に付けないときも、所有者であっても出さない。ローカルの開発サーバは、最初の HTML にそのリンクを出す。向き先は同じオリジンの `/new?title=` である。
 
 Scenario: ローカルの開発サーバがホストであるとき、両方の面はそのオリジンに残る
 
@@ -168,7 +174,7 @@ Worker 一つが、カスタムドメインを二つ持つ。エントリの正�
 
 ## セキュリティ上の考慮事項
 
-公開ホストは書き込み口ではない。`Origin` が要求のホストと違う POST は、所有者の書き込みが既に述べるとおり拒む。書き込みホストは二つ目のアクターを出さない。公開 HTML は `Cf-Access-Jwt-Assertion` も `CF_Authorization` も読まない。
+公開ホストは書き込み口ではない。`Origin` が要求のホストと違う POST は、所有者の書き込みが既に述べるとおり拒む。書き込みホストは二つ目のアクターを出さない。公開 HTML は `Cf-Access-Jwt-Assertion` も `CF_Authorization` も読まない。無いタイトルのページは、書き込みホストの GET `/login/status` をブラウザから取る。その応答は、`Origin` が `https://weblog.yamanoku.net` のときだけ、そのオリジンへの資格情報付き読み取りを許す。別の `Origin` には許さない。応答は `{ owner: true }` か `{ owner: false }` であり、本人情報は無い。
 
 ## 未決事項
 

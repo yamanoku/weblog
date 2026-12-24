@@ -86,7 +86,13 @@ Scenario: When a public article, diary, bookmark, or page is shown, the edit lin
 
 - Given: The entry is public and its kind is article, diary, bookmark, or page.
 - When: A reader opens its view path or canonical page on the public host.
-- Then: The HTML includes a link whose visible text is `edit` and whose target is `https://weblog.yamanoku.app/edit/{id}`. The HTML is the same whether or not an admin cookie is present. A public note omits the link. The public host omits the `作成` link on a missing title.
+- Then: The HTML includes a link whose visible text is `edit` and whose target is `https://weblog.yamanoku.app/edit/{id}`. The HTML is the same whether or not an admin cookie is present. A public note omits the link.
+
+Scenario: A missing title on the public host offers create only to the verified owner
+
+- Given: No public entry has the title `ぼくのなつやすみ`.
+- When: A reader opens that title path on the public host.
+- Then: The first HTML is the same whether or not an admin cookie is present, and it does not include a `作成` link. The public host does not read the admin session to produce that HTML. It stores no entry. The page script requests `https://weblog.yamanoku.app/login/status` with credentials. That request does not send the title. When the response says the browser is the owner, the page shows a link whose visible text is `作成` and whose target is `https://weblog.yamanoku.app/new?title=` plus the title percent-encoded. When the browser is not the owner, the response fails, or the script does not run, the link stays absent. It also stays absent when the browser does not send the write-host cookie on that request, even if the reader is the owner. The local dev server includes the link in the first HTML. Its target is `/new?title=` on that origin.
 
 Scenario: When the local dev server is the host, both faces stay on that origin
 
@@ -168,7 +174,7 @@ The write host shows draft bodies only to the verified owner. The public host do
 
 ## Security considerations
 
-The public host is not a write mouth. A cross-site POST is still refused when its `Origin` is not the request host, as owner writing already states. The write host does not publish a second actor. Public HTML does not read `Cf-Access-Jwt-Assertion` or `CF_Authorization`.
+The public host is not a write mouth. A cross-site POST is still refused when its `Origin` is not the request host, as owner writing already states. The write host does not publish a second actor. Public HTML does not read `Cf-Access-Jwt-Assertion` or `CF_Authorization`. A missing-title page requests GET `/login/status` on the write host from the browser. That response allows a credentialed read from `Origin` `https://weblog.yamanoku.net` only. Any other `Origin` is not allowed. The body is `{ owner: true }` or `{ owner: false }`, and it includes no identity.
 
 ## Open questions
 

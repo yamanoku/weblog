@@ -4,6 +4,7 @@ import {
   editHrefFor,
   hostDispatch,
   hostRole,
+  loginStatusHeaders,
   previewPath,
   publicLink,
   publicReadingChrome,
@@ -14,6 +15,27 @@ const pathFor = (entry: { id: string; visibility: string; viewPath?: string | nu
   entry.visibility === "public" && entry.viewPath
     ? `/${encodeURIComponent(entry.viewPath)}`
     : `/e/${entry.id}`;
+
+test("login status allows credentials only from the public origin", () => {
+  const allowed = loginStatusHeaders("https://weblog.yamanoku.net");
+  assert.equal(allowed["access-control-allow-origin"], "https://weblog.yamanoku.net");
+  assert.equal(allowed["access-control-allow-credentials"], "true");
+  assert.equal(allowed["cache-control"], "private, no-store");
+  assert.equal(allowed.vary, "Cookie, Origin");
+  for (const origin of [
+    undefined,
+    "",
+    "https://weblog.yamanoku.app",
+    "https://weblog.yamanoku.net.evil.example",
+    "https://weblog.yamanoku.net/",
+    "http://weblog.yamanoku.net",
+  ]) {
+    const denied = loginStatusHeaders(origin);
+    assert.equal(denied["access-control-allow-origin"], undefined);
+    assert.equal(denied["access-control-allow-credentials"], undefined);
+    assert.equal(denied.vary, "Cookie");
+  }
+});
 
 test("the reading face is the public host, not the write host", () => {
   assert.equal(publicReadingChrome("public", "/"), true);

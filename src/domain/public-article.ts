@@ -1,4 +1,5 @@
 import { isReservedTitle } from "./catalog.ts";
+import { writeOrigin, type HostRole } from "./hosts.ts";
 
 const documentHost = "weblog.yamanoku.net";
 
@@ -24,8 +25,11 @@ export function publicArticleHref(article: { id: string; title: string }): strin
 }
 
 // A missing title opens the article form with that path title already filled in.
-export function missingTitleCreateHref(title: string): string {
-  return `/new?title=${encodeURIComponent(title)}`;
+// The public host cannot carry the write-host cookie, so its link is absolute.
+export function missingTitleCreateHref(title: string, role: HostRole = "local"): string {
+  const path = `/new?title=${encodeURIComponent(title)}`;
+  if (role === "public") return `${writeOrigin}${path}`;
+  return path;
 }
 
 // A public bookmark title opens the site URL. Other kinds stay on this host.

@@ -32,7 +32,7 @@ A middleware decides before the owner check. On the public role, GET and HEAD of
 
 A successful public save builds the existing relative path, then prefixes `https://weblog.yamanoku.net` when the role is write. A draft save keeps the relative `GET /e/{id}`. The local role keeps the relative path.
 
-Public page loaders do not call the Access verifier. They always pass an edit link of `https://weblog.yamanoku.app/edit/{id}` for an editable public kind, and they omit the create link. The shared layout, on the public role, links to that login URL and does not fetch `/login/status`. On the write role and the local role, it still fetches that status with same-origin credentials.
+Public page loaders do not call the Access verifier. They always pass an edit link of `https://weblog.yamanoku.app/edit/{id}` for an editable public kind, and they omit the create link from the first HTML. Only a missing-title page on the public host, after mount, requests `https://weblog.yamanoku.app/login/status` with `credentials: "include"` and `referrerPolicy: "no-referrer"`. It adds a link whose visible text is `作成` only when `owner` is true. The href is `https://weblog.yamanoku.app/new?title=` plus the path title percent-encoded. The shared layout, on the public role, links to that login URL and does not fetch `/login/status`. On the write role and the local role, it still fetches that status with same-origin credentials.
 
 The CLI default `WEBLOG_URL` is `https://weblog.yamanoku.app`. The clip package opens `https://weblog.yamanoku.app/new`. Image Markdown stays the relative `/note-images/{id}` path.
 
@@ -50,7 +50,7 @@ None. This design adds no table and no column. Canonical URLs stay on the public
 
 ## APIs and interfaces
 
-The new interface is the host gate in the Worker middleware. It adds no path. Write APIs stay `/entries` and `/tokens`, and they answer only on the write host and on the local dev server. The clip navigation target is `https://weblog.yamanoku.app/new`.
+The new interface is the host gate in the Worker middleware. It adds no path. Write APIs stay `/entries` and `/tokens`, and they answer only on the write host and on the local dev server. The clip navigation target is `https://weblog.yamanoku.app/new`. GET `/login/status` sets `Access-Control-Allow-Origin` to `https://weblog.yamanoku.net` and `Access-Control-Allow-Credentials` to `true` only when `Origin` is exactly that value. `Vary` is `Cookie, Origin`. Any other `Origin`, including `https://weblog.yamanoku.net.evil.example`, gets neither CORS header. `Cache-Control` stays `private, no-store`.
 
 ## External service integration
 
@@ -62,7 +62,7 @@ This design adds no stored record. The public response does not vary on the admi
 
 ## Authentication and authorization notes
 
-Version 1 browser login stays Access, on the write host only. `/entries` and `/tokens` stay Bearer checks and are not Access paths. The public host does not read the Access JWT.
+Version 1 browser login stays Access, on the write host only. `/entries` and `/tokens` stay Bearer checks and are not Access paths. The public host does not read the Access JWT. The default SameSite of the write host's `CF_Authorization` cookie is None. The source is [Authorization cookie](https://developers.cloudflare.com/cloudflare-one/access-controls/applications/http-apps/authorization-cookie/). When a browser refuses third-party cookies, that cookie is not sent on the status request from a public page. The create link stays absent even for the owner. This design does not send the cookie to the public host.
 
 ## Security considerations
 

@@ -32,7 +32,7 @@ Worker は、要求のホストを `x-forwarded-host`、次いで `Host` から�
 
 公開できた保存は、既存の相対経路を作り、役割が書き込みのとき `https://weblog.yamanoku.net` を前置する。下書きの保存は、相対の `GET /e/{id}` のままである。ローカルの役割は、相対経路のままである。
 
-公開ページのローダは、Access の検証を呼ばない。編集できる公開の種類には、常に `https://weblog.yamanoku.app/edit/{id}` の edit リンクを渡し、作成リンクは出さない。共通レイアウトは、公開の役割ではそのログイン URL へリンクし、`/login/status` を取らない。書き込みの役割とローカルの役割では、同一オリジンの資格情報でその状態を取る。
+公開ページのローダは、Access の検証を呼ばない。編集できる公開の種類には、常に `https://weblog.yamanoku.app/edit/{id}` の edit リンクを渡し、作成リンクは最初の HTML に出さない。無いタイトルの公開ページだけが、マウント後に `https://weblog.yamanoku.app/login/status` を `credentials: "include"` と `referrerPolicy: "no-referrer"` で取る。`owner` が true のときだけ、表示 `作成` のリンクを足す。href は `https://weblog.yamanoku.app/new?title=` にパスのタイトルを百分率符号化したものである。共通レイアウトは、公開の役割ではそのログイン URL へリンクし、`/login/status` を取らない。書き込みの役割とローカルの役割では、同一オリジンの資格情報でその状態を取る。
 
 CLI の `WEBLOG_URL` の既定値は `https://weblog.yamanoku.app` である。拡張は `https://weblog.yamanoku.app/new` を開く。画像の Markdown は、相対経路 `/note-images/{id}` のままである。
 
@@ -50,7 +50,7 @@ Access のアプリケーションは、`weblog.yamanoku.app` の経路 `/login`
 
 ## API・インターフェース
 
-新しい接点は、Worker ミドルウェアのホストの門である。経路は足さない。書き込み API は `/entries` と `/tokens` のままである。答えるのは、書き込みホストとローカルの開発サーバだけである。拡張の向き先は `https://weblog.yamanoku.app/new` である。
+新しい接点は、Worker ミドルウェアのホストの門である。経路は足さない。書き込み API は `/entries` と `/tokens` のままである。答えるのは、書き込みホストとローカルの開発サーバだけである。拡張の向き先は `https://weblog.yamanoku.app/new` である。GET `/login/status` は、`Origin` が `https://weblog.yamanoku.net` と完全に一致するときだけ `Access-Control-Allow-Origin` をその値にし、`Access-Control-Allow-Credentials` を `true` にする。`Vary` は `Cookie, Origin` である。それ以外の `Origin` には、その二つの CORS ヘッダを付けない。`https://weblog.yamanoku.net.evil.example` も付けない。`Cache-Control` は `private, no-store` のままである。
 
 ## 外部サービスとの連携方式
 
@@ -62,7 +62,7 @@ Cloudflare は、`weblog.yamanoku.app` をこの Worker のカスタムドメイ
 
 ## 認証認可に関する特記事項
 
-初版のブラウザログインは Access のままである。対象は書き込みホストだけである。`/entries` と `/tokens` は Bearer の確認のままであり、Access の経路ではない。公開ホストは Access の JWT を読まない。
+初版のブラウザログインは Access のままである。対象は書き込みホストだけである。`/entries` と `/tokens` は Bearer の確認のままであり、Access の経路ではない。公開ホストは Access の JWT を読まない。書き込みホストの `CF_Authorization` の SameSite の既定は None である。出典は [Authorization cookie](https://developers.cloudflare.com/cloudflare-one/access-controls/applications/http-apps/authorization-cookie/) である。ブラウザがサードパーティ Cookie を拒むときは、公開ページからの状態の要求にその Cookie は付かない。そのときは所有者であっても作成リンクは出ない。この設計は、公開ホストへ Cookie を送る変更をしない。
 
 ## セキュリティ上の留意事項
 

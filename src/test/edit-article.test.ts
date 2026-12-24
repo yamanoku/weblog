@@ -490,11 +490,22 @@ test("a missing title links the owner to a new article with that title", () => {
     missingTitleCreateHref("ぼくのなつやすみ"),
     "/new?title=" + encodeURIComponent("ぼくのなつやすみ"),
   );
+  assert.equal(
+    missingTitleCreateHref("ぼくのなつやすみ", "public"),
+    "https://weblog.yamanoku.app/new?title=" + encodeURIComponent("ぼくのなつやすみ"),
+  );
   const page = readRoot("pages/[title].svelte");
   assert.match(
     page,
     /requestedTitle[\s\S]*\{#if owner && hostRole !== \"public\"\}[\s\S]*missingTitleCreateHref\(requestedTitle\)\}>作成<\/Link>/,
   );
+  assert.match(page, /\{#if hostRole === \"public\"\}[\s\S]*<MissingTitleCreate title=\{requestedTitle\} \/>/);
+  const reveal = readRoot("ui/missing-title-create.svelte");
+  assert.match(reveal, /writeOrigin\}\/login\/status/);
+  assert.match(reveal, /credentials: "include"/);
+  assert.match(reveal, /status\?\.owner === true/);
+  assert.match(reveal, /missingTitleCreateHref\(title, "public"\)/);
+  assert.match(reveal, /\{#if href\}[\s\S]*>作成<\/Link>/);
   const loader = readRoot("pages/[title].server.ts");
   assert.match(loader, /requestedTitle: title/);
   assert.match(loader, /listEmptyPageSources\(/);

@@ -146,3 +146,19 @@ export function publicLink(path: string, role: HostRole): string {
   if (role === "write") return `${publicOrigin}${path}`;
   return path;
 }
+
+// GET /login/status may be read from the public origin only. Any other Origin,
+// including a prefix of the public origin, gets no CORS headers.
+export function loginStatusHeaders(origin: string | undefined): Record<string, string> {
+  const headers: Record<string, string> = {
+    "content-type": "application/json; charset=utf-8",
+    "cache-control": "private, no-store",
+    vary: "Cookie",
+  };
+  if (origin === publicOrigin) {
+    headers["access-control-allow-origin"] = publicOrigin;
+    headers["access-control-allow-credentials"] = "true";
+    headers.vary = "Cookie, Origin";
+  }
+  return headers;
+}
