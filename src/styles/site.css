@@ -576,7 +576,6 @@ iframe.twitter-embed {
 .entry-body .table-scroll {
   overflow: auto;
   max-inline-size: 100%;
-  overscroll-behavior: contain;
 }
 
 .entry-body table {
