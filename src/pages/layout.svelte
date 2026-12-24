@@ -112,18 +112,17 @@
   <a class="skip" href="#content">本文へ</a>
 {/if}
 <header class="site-header">
-  <p class="site-brand">
-    <svg width="48" height="48" viewBox="0 0 246 242" role="img" aria-label="yamanoku">
-      <path
-        fill-rule="evenodd"
-        transform="translate(-64 -67)"
-        d="M64,67v54l82,82-46,46v60h56L310,155V96H230l-21,20L160,67H64ZM176,203l-45,46h25L293,113H230l-39,39-31-31H94Z"
-      ></path>
-    </svg>
-    <span>ウェブログ</span>
-  </p>
-  <div class="site-tools">
-    <TitleSearch />
+  <div class="site-bar">
+    <p class="site-brand">
+      <svg width="48" height="48" viewBox="0 0 246 242" role="img" aria-label="yamanoku">
+        <path
+          fill-rule="evenodd"
+          transform="translate(-64 -67)"
+          d="M64,67v54l82,82-46,46v60h56L310,155V96H230l-21,20L160,67H64ZM176,203l-45,46h25L293,113H230l-39,39-31-31H94Z"
+        ></path>
+      </svg>
+      <span>ウェブログ</span>
+    </p>
     <nav class="site-nav" aria-label="ヘッダー">
       <Link
         class={reading ? "site-login" : "dads-link site-login"}
@@ -154,6 +153,9 @@
         </svg>
       </Link>
     </nav>
+  </div>
+  <div class="site-tools">
+    <TitleSearch />
   </div>
 </header>
 

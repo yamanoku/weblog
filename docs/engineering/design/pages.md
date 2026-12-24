@@ -123,7 +123,7 @@ This design adds no stored record. A page receives props from its loader. It doe
 
 Access covers `/login`. The Worker returns 404 for an unverified `/edit`, `/edit/*`, `/new`, or `/new/*`. Public HTML, feeds, WebFinger, both inboxes, and `/entries` stay outside that login. The credentials for each path stay in the requirements linked above.
 
-Every HTML page uses the shared header. That header shows the mark, then the title-search form, then a link to GET `/login`. The link shows an icon. Its accessible name is ログイン. The mark is one flex item (`flex: 1 1 auto`). The form and the link share the next item (`flex: 999 1 0`, `min-inline-size: max(50%, 13rem)`). That item fills the space beside the mark and does not wrap inside itself. The mark is narrower than half a phone-width header, so half the header would still fit beside it. The 13rem floor makes the item wrap under the mark instead, and that item then fills the lower line. On GET `/login` the link is the current page. The form's behavior is [Title search](../../products/weblog/features/search/requirements.md).
+Every HTML page uses the shared header. The header wraps the mark and the link to GET `/login` in one row. The mark is on the left and the link is on the right. The link shows an icon. Its accessible name is ログイン. That row takes the header width (`flex: 1 1 100%`). It may wrap inside itself. The link sits at the end of the row (`margin-inline-start: auto`). The title-search form is the next item, and it is not placed between the mark and the link. The form also takes the header width and fills the next line. On GET `/login` the link is the current page. The form's behavior is [Title search](../../products/weblog/features/search/requirements.md).
 
 ## Security considerations
 
@@ -138,6 +138,10 @@ Publishing this app does not change the hostname. GET `/new` is another page on 
 ### Serve feeds from Svelte pages
 
 A feed URL would then be a page in the browser. Public reading requires Atom and JSON Feed documents, and image bytes, on those paths. Those responses stay under `src/routes/`.
+
+### Keep the form and login in one item
+
+The search would sit beside the mark, and login would stay at the far end of that item. The request is to put login in one row with the mark, mark on the left and login on the right. The form stays out of that row.
 
 ### Keep the edit screen off `src/pages/`
 

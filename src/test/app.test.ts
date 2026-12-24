@@ -91,7 +91,9 @@ test("the app manifest declares the Svelte Void packages", () => {
     /class="dads-u-visually-hidden">\s*\{face !== "public" && ownerVerified \? "マイページ" : "ログイン"\}\s*<\/span>/,
   );
   assert.match(layout, /class="site-header"/);
+  assert.match(layout, /class="site-bar"[\s\S]*class="site-brand"[\s\S]*class="site-nav"/);
   assert.match(layout, /class="site-tools"/);
+  assert.equal(/class="site-tools"[\s\S]*class="site-nav"/.test(layout), false);
 });
 
 test("Vite+ runs the app tasks and registers the Void Svelte plugins", () => {

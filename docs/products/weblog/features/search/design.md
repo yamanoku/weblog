@@ -60,7 +60,7 @@ The link is `/{view_path}` when `view_path` is present and is not a reserved com
 
 ### Header form
 
-Every HTML page renders the form between the mark and the login link. The form is `GET /search` with one field named `q`. The header uses the search box at `data-size="sm"`. The magnifying-glass icon inside the field is `type="submit"`, and its accessible name is 検索. The field's accessible name is also 検索. There is no second button beside the field.
+Every HTML page renders the form outside the row of the mark and the login link. The mark is on the left and the login link is on the right. The form is `GET /search` with one field named `q`. The header uses the search box at `data-size="sm"`. The magnifying-glass icon inside the field is `type="submit"`, and its accessible name is 検索. The field's accessible name is also 検索. There is no second button beside the field.
 
 The browser does not request suggestions for the value already in the field when the page arrives. A request starts after the reader changes the field, waits 300 milliseconds from the last change, and drops a response for an older fragment. An empty field clears the list and does not send the request. Zero items leave the list out of the document. Enter submits the form. Enter while a suggestion is highlighted opens that suggestion. A keydown that is still an IME composition does not submit and does not open a suggestion.
 

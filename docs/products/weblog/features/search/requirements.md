@@ -8,7 +8,7 @@ A reader can look up a public entry by a fragment of its title. The parent produ
 
 ### Scope
 
-- A search form on every HTML page, between the header mark and the login link
+- A search form on every HTML page header. The mark and the login link share one row, with the mark on the left and the login link on the right, and the form is not in that row
 - Suggestions that appear after the reader types a title fragment
 - A results page for the same match, opened by submitting the form
 - Public articles, diaries, notes, and bookmarks
@@ -25,15 +25,15 @@ A reader can look up a public entry by a fragment of its title. The parent produ
 
 ### Look up a public title from the header
 
-As a reader who is not logged in, I want a search form between the mark and the login link so that I can find a public entry by its title.
+As a reader who is not logged in, I want a search form in the header so that I can find a public entry by its title.
 
 **Acceptance criteria:**
 
-Scenario: When a reader opens an HTML page, the header places the search form between the mark and login
+Scenario: When a reader opens an HTML page, the header places the search form outside the mark and login row
 
 - Given: The reader has no owner credential.
 - When: The reader opens any HTML page on this host.
-- Then: The header shows the mark, then a search form, then the login link. The link shows an icon, and its accessible name is ログイン. The form has one text field. The magnifying-glass icon in that field submits the form, and its accessible name is 検索. That first HTML does not list public titles as suggestions.
+- Then: The header places the mark and the login link in one row. The mark is on the left and the login link is on the right. The search form is not in that row, and it is not between the mark and the login link. The link shows an icon, and its accessible name is ログイン. The form has one text field. The magnifying-glass icon in that field submits the form, and its accessible name is 検索. That first HTML does not list public titles as suggestions.
 
 Scenario: When the reader types a fragment, suggestions show matching public titles
 
