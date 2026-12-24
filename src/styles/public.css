@@ -222,13 +222,16 @@ html:has(.reading) ::selection {
 }
 
 .reading .month-calendar table {
-  border-collapse: separate;
-  border-spacing: 0.35rem;
+  border-collapse: collapse;
   inline-size: 100%;
 }
 
+.reading .month-calendar thead th {
+  border-bottom: 1px solid var(--line);
+}
+
 .reading .month-calendar :is(td, th) {
-  padding: 0.2rem;
+  padding: 1rem 0;
   text-align: center;
   vertical-align: middle;
 }
