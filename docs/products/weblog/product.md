@@ -12,7 +12,6 @@ The public host is `weblog.yamanoku.net`. The owner writes on `weblog.yamanoku.a
 
 - Following other actors
 - Replies by anyone other than the owner, ActivityPub Reply activities, boosts, and favorites
-- WebMention
 - Realtime co-editing
 - A migration from [archives.yamanoku.net](https://archives.yamanoku.net/)
 - Two-way sync with Cosense
@@ -94,6 +93,7 @@ The product is successful when all of the following hold.
 
 - The owner can publish articles, short posts, and bookmarks to weblog.yamanoku.net from the browser and the CLI. The owner can also move the created pages named by the import requirements onto the same host.
 - A person who is not logged in can read public entries and follow title links in both directions. They can also read the human-readable feeds. On a note's canonical page, they can read the replies the owner added. Those replies are not feed items and are not delivered.
+- A WebMention that arrives from another page is readable on the page of the public entry it points to. Receiving and rendering are delegated to a receiving service outside this host.
 - A remote instance can follow `acct:yamanoku@weblog.yamanoku.net` and receive the public entries this host delivers.
 - A Cosense page whose title is a real calendar date written `YYYY-MM-DD` is a diary. Any other Cosense page is an article. Each follows the feed and delivery rules of that kind. This import does not send an activity when it creates one, or when it moves a stored non-date page from diary to article. The same-day list under a dated diary does not include an entry that stores a Cosense page ID. The home calendar includes a Cosense page only when public reading treats it as a date-titled diary.
 - The new cost of running the app is zero yen. Work past the free allowance fails or waits until 00:00 UTC the next day. The app does not move itself onto a paid plan.

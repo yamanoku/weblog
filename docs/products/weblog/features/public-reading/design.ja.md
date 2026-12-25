@@ -264,11 +264,13 @@ id の読取は `WHERE image_id IN (...)` である。80 個ずつに分け、�
 
 閲覧用パスと正規 URL の HTML では、メディアの埋め込みでない bookmark の外部 URL を、`.entry-heading` の中で `h1` の横に描く。本文が使うのと同じ埋め込みになる URL が四つある。YouTube のメディア URL である。Spotify のメディア URL である。プレーヤーが分かっている Speaker Deck の URL である。bookmark では、東京の作成日が `2026-11-27` 以降であるときの X の投稿 URL も同じ埋め込みである。タイトルが `2026-12-01` 以降の暦日であるときの X の投稿 URL も同じ埋め込みである。その iframe は `article.entry-article` の子であり、`.entry-heading` のあとにある。`.entry-heading` の中には入れない。それ以外の `http` または `https` は、テキストをその URL とした外部アンカーにし、`.entry-heading` の中に置く。それ以外の空でない値は、エスケープしたテキストにする。所有者の書き込みは、スキームを検証しないからである。保存された本文は書き換えない。article、note、page は、そのアンカーを描かない。当日分では、bookmark のリンクをこのホストの閲覧用パスか正規 URL にする。
 
-文書の応答は `text/html; charset=utf-8` と `Cache-Control: no-cache` を使う。Content-Security-Policy の値は、次のとおりである。
+文書の応答は `text/html; charset=utf-8` と `Cache-Control: no-cache` を使う。公開エントリの文書の Content-Security-Policy の値は、次のとおりである。
 
 ```text
-default-src 'none'; img-src 'self'; media-src 'self'; frame-src https://www.youtube-nocookie.com https://open.spotify.com https://speakerdeck.com https://platform.twitter.com; base-uri 'none'; form-action 'none'
+default-src 'none'; script-src https://webmention.io; style-src https://webmention.io; connect-src https://webmention.io; img-src 'self' https:; media-src 'self'; frame-src https://www.youtube-nocookie.com https://open.spotify.com https://speakerdeck.com https://platform.twitter.com; base-uri 'none'; form-action 'none'
 ```
+
+`script-src`、`style-src`、`connect-src` の `https://webmention.io` と、`img-src` の `https:` は、WebMention の受信が外部から部品とアバターを読むために足したものである。その定めは WebMention の受信の設計にある。画像経路の `default-src 'none'` はこの値を使わない。
 
 GET `/e/{id}` が返信欄を含むとき、その応答の `form-action` はこのホストの `/edit` である。他の文書応答は `form-action 'none'` のままである。
 

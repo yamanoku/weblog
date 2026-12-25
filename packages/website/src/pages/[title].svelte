@@ -3,6 +3,7 @@
   import { markdownToHtml } from "../domain/markdown-html.ts";
   import { entryClass } from "../domain/entry-kind-class.ts";
   import { isDatedDiaryTitle } from "../domain/home-calendar.ts";
+  import { publicOrigin } from "../domain/hosts.ts";
   import { missingTitleCreateHref, publicArticleHref } from "../domain/public-article.ts";
   import ArticleShare from "../ui/article-share.svelte";
   import Breadcrumb from "../ui/breadcrumb.svelte";
@@ -11,6 +12,7 @@
   import MissingTitleCreate from "../ui/missing-title-create.svelte";
   import RelatedPages from "../ui/related-pages.svelte";
   import SameDay from "../ui/same-day.svelte";
+  import Webmentions from "../ui/webmentions.svelte";
 
   let {
     entry,
@@ -71,6 +73,7 @@
         </div>
       {/if}
     {/if}
+    <Webmentions target={`${publicOrigin}/e/${entry.id}`} />
     <SameDay links={sameDay} />
     <RelatedPages links={related} />
     {#if isDatedDiaryTitle(entry) || adjacentDiaries.previous || adjacentDiaries.next}

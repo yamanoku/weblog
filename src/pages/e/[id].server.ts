@@ -3,6 +3,7 @@ import { defineHandler } from "void";
 import { catalogRelatedPages, catalogSameDayLinks, entryById } from "../../domain/catalog.ts";
 import { isDatedDiaryTitle } from "../../domain/home-calendar.ts";
 import { articleShare } from "../../domain/article-share.ts";
+import { setDocumentCsp } from "../../domain/document-csp.ts";
 import { editHrefFor, requestHostRole } from "../../domain/hosts.ts";
 import { publicAbsoluteHref, publicDocumentTitle } from "../../domain/public-article.ts";
 import { verifiedOwner } from "../../middleware/01.access.ts";
@@ -78,6 +79,7 @@ export const loader = defineHandler(async (c) => {
     const entry = entryById(id);
     if (entry?.kind === "note" && entry.visibility === "public") {
       privateOwner(c);
+      if (hostRole !== "write") setDocumentCsp(c, hostRole !== "public");
       return {
         entry: null,
         thread: [{ id: entry.id, body: entry.body, replyToId: null }],
@@ -97,6 +99,7 @@ export const loader = defineHandler(async (c) => {
     }
     const showEdit = owner && editableKind(entry?.kind);
     if (showEdit || entry?.visibility === "draft") privateOwner(c);
+    if (entry?.visibility === "public" && hostRole !== "write") setDocumentCsp(c);
     const date = datedDiaryLinks(entry);
     return {
       entry,
@@ -118,6 +121,7 @@ export const loader = defineHandler(async (c) => {
   }
   if (stored?.visibility === "public" && stored.kind === "note") {
     if (owner) privateOwner(c);
+    if (hostRole !== "write") setDocumentCsp(c, hostRole !== "public" && owner);
     return {
       entry: null,
       thread: await listPublicNoteThread(editArticleDatabase(), id),
@@ -139,6 +143,7 @@ export const loader = defineHandler(async (c) => {
   if (stored && (stored.visibility === "public" || (stored.visibility === "draft" && owner))) {
     const showEdit = owner && editableKind(stored.kind);
     if (showEdit || stored.visibility === "draft") privateOwner(c);
+    if (stored.visibility === "public" && hostRole !== "write") setDocumentCsp(c);
     const date = datedDiaryLinks(stored);
     return {
       entry: await renderedEntry(stored),

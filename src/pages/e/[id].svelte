@@ -1,6 +1,7 @@
 <script lang="ts">
   import { Link } from "@void/svelte";
   import { entryClass } from "../../domain/entry-kind-class.ts";
+  import { publicOrigin } from "../../domain/hosts.ts";
   import { markdownToHtml } from "../../domain/markdown-html.ts";
   import ArticleShare from "../../ui/article-share.svelte";
   import Breadcrumb from "../../ui/breadcrumb.svelte";
@@ -8,6 +9,7 @@
   import EntryShare from "../../ui/entry-share.svelte";
   import RelatedPages from "../../ui/related-pages.svelte";
   import SameDay from "../../ui/same-day.svelte";
+  import Webmentions from "../../ui/webmentions.svelte";
   import { useReading } from "../../ui/reading.ts";
 
   let {
@@ -108,6 +110,7 @@
       {/if}
     </article>
   {/each}
+  <Webmentions target={threadShare?.url ?? null} />
   <RelatedPages links={related} />
   {#if threadShare}
     <EntryShare title={threadShare.title} url={threadShare.url} />
@@ -157,6 +160,7 @@
         </div>
       {/if}
     {/if}
+    <Webmentions target={draft ? null : `${publicOrigin}/e/${entry.id}`} />
     <SameDay links={sameDay} />
     <RelatedPages links={related} />
     <EntryShare

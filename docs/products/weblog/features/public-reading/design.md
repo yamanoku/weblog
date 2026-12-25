@@ -260,11 +260,13 @@ A bracket whose whole text is a title plus the suffix `.icon`, and which is not 
 
 On the view path and on the canonical HTML page, a bookmark's external URL that is not a media embed is rendered beside the `h1`, inside `.entry-heading`. A YouTube or Spotify media URL, a Speaker Deck URL whose player is known, or an X post URL when the bookmark's Tokyo creation date is `2026-11-27` or later, or when the bookmark title is a calendar date on or after `2026-12-01`, is the same embed the body uses for that URL. That iframe is a child of `article.entry-article`, after `.entry-heading`, and it is not inside `.entry-heading`. Any other `http` or `https` value is an external anchor whose text is the URL, inside `.entry-heading`. Any other non-empty value is escaped text, because owner writing does not validate the scheme. The stored body is not rewritten. An article, a note, and a page do not render that anchor. A same-day bookmark links to this host's view path or canonical URL.
 
-Document responses use `text/html; charset=utf-8` and `Cache-Control: no-cache`. The Content-Security-Policy value is:
+Document responses use `text/html; charset=utf-8` and `Cache-Control: no-cache`. The Content-Security-Policy value of a public entry's document is:
 
 ```text
-default-src 'none'; img-src 'self'; media-src 'self'; frame-src https://www.youtube-nocookie.com https://open.spotify.com https://speakerdeck.com https://platform.twitter.com; base-uri 'none'; form-action 'none'
+default-src 'none'; script-src https://webmention.io; style-src https://webmention.io; connect-src https://webmention.io; img-src 'self' https:; media-src 'self'; frame-src https://www.youtube-nocookie.com https://open.spotify.com https://speakerdeck.com https://platform.twitter.com; base-uri 'none'; form-action 'none'
 ```
+
+The `https://webmention.io` in `script-src`, `style-src`, and `connect-src`, and the `https:` in `img-src` were added so that Receiving WebMention can read parts and avatars from outside. Its design holds that decision. The image routes' `default-src 'none'` does not use this value.
 
 When GET `/e/{id}` includes a reply field, that response sets `form-action` to this host's `/edit`. Other document responses keep `form-action 'none'`.
 

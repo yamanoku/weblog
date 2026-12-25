@@ -8,6 +8,7 @@ import {
 } from "../domain/catalog.ts";
 import { adjacentDateTitle, isDatedDiaryTitle } from "../domain/home-calendar.ts";
 import { articleShare } from "../domain/article-share.ts";
+import { setDocumentCsp } from "../domain/document-csp.ts";
 import { editHrefFor, requestHostRole } from "../domain/hosts.ts";
 import { publicAbsoluteHref, publicDocumentTitle } from "../domain/public-article.ts";
 import { defineHandler } from "void";
@@ -105,6 +106,7 @@ export const loader = defineHandler(async (c) => {
       c.header("cache-control", "private, no-store");
       c.header("vary", "Cookie");
     }
+    if (hostRole !== "write") setDocumentCsp(c);
     return {
       entry,
       owner,
