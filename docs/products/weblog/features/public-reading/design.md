@@ -263,10 +263,10 @@ On the view path and on the canonical HTML page, a bookmark's external URL that 
 Document responses use `text/html; charset=utf-8` and `Cache-Control: no-cache`. The Content-Security-Policy value of a public entry's document is:
 
 ```text
-default-src 'none'; script-src https://webmention.io; style-src https://webmention.io; connect-src https://webmention.io; img-src 'self' https:; media-src 'self'; frame-src https://www.youtube-nocookie.com https://open.spotify.com https://speakerdeck.com https://platform.twitter.com; base-uri 'none'; form-action 'none'
+default-src 'none'; script-src 'self' https://webmention.io; style-src 'self' https://webmention.io; connect-src 'self' https://webmention.io; img-src 'self' https:; media-src 'self'; frame-src https://www.youtube-nocookie.com https://open.spotify.com https://speakerdeck.com https://platform.twitter.com; base-uri 'none'; form-action 'none'
 ```
 
-The `https://webmention.io` in `script-src`, `style-src`, and `connect-src`, and the `https:` in `img-src` were added so that Receiving WebMention can read parts and avatars from outside. Its design holds that decision. The image routes' `default-src 'none'` does not use this value.
+The `'self'` in `script-src`, `style-src`, and `connect-src` is this host's own assets and routes. The `https://webmention.io` in those directives, and the `https:` in `img-src`, were added so that Receiving WebMention can read parts and avatars from outside. Its design holds that decision. The image routes' `default-src 'none'` does not use this value.
 
 When GET `/e/{id}` includes a reply field, that response sets `form-action` to this host's `/edit`. Other document responses keep `form-action 'none'`.
 

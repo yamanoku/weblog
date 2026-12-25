@@ -267,10 +267,10 @@ id の読取は `WHERE image_id IN (...)` である。80 個ずつに分け、�
 文書の応答は `text/html; charset=utf-8` と `Cache-Control: no-cache` を使う。公開エントリの文書の Content-Security-Policy の値は、次のとおりである。
 
 ```text
-default-src 'none'; script-src https://webmention.io; style-src https://webmention.io; connect-src https://webmention.io; img-src 'self' https:; media-src 'self'; frame-src https://www.youtube-nocookie.com https://open.spotify.com https://speakerdeck.com https://platform.twitter.com; base-uri 'none'; form-action 'none'
+default-src 'none'; script-src 'self' https://webmention.io; style-src 'self' https://webmention.io; connect-src 'self' https://webmention.io; img-src 'self' https:; media-src 'self'; frame-src https://www.youtube-nocookie.com https://open.spotify.com https://speakerdeck.com https://platform.twitter.com; base-uri 'none'; form-action 'none'
 ```
 
-`script-src`、`style-src`、`connect-src` の `https://webmention.io` と、`img-src` の `https:` は、WebMention の受信が外部から部品とアバターを読むために足したものである。その定めは WebMention の受信の設計にある。画像経路の `default-src 'none'` はこの値を使わない。
+`script-src`、`style-src`、`connect-src` の `'self'` はこのホスト自身のアセットと経路である。同じ directive の `https://webmention.io` と、`img-src` の `https:` は、WebMention の受信が外部から部品とアバターを読むために足したものである。その定めは WebMention の受信の設計にある。画像経路の `default-src 'none'` はこの値を使わない。
 
 GET `/e/{id}` が返信欄を含むとき、その応答の `form-action` はこのホストの `/edit` である。他の文書応答は `form-action 'none'` のままである。
 

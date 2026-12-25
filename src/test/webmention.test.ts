@@ -71,9 +71,9 @@ test("faces without showing never mount it", () => {
 
 test("the document CSP grants webmention.io and author avatars only", () => {
   assert.ok(documentCsp.startsWith("default-src 'none'"));
-  assert.ok(documentCsp.includes("script-src https://webmention.io"));
-  assert.ok(documentCsp.includes("style-src https://webmention.io"));
-  assert.ok(documentCsp.includes("connect-src https://webmention.io"));
+  assert.ok(documentCsp.includes("script-src 'self' https://webmention.io"));
+  assert.ok(documentCsp.includes("style-src 'self' https://webmention.io"));
+  assert.ok(documentCsp.includes("connect-src 'self' https://webmention.io"));
   assert.ok(documentCsp.includes("img-src 'self' https:"));
   assert.ok(documentCsp.includes("media-src 'self'"));
   assert.ok(documentCsp.includes("frame-src https://www.youtube-nocookie.com"));
