@@ -101,6 +101,8 @@ source の検証は [XRay](https://github.com/aaronpk/XRay) が行う。その P
 
 未作成タイトルのページは `h-entry` を出さない。entry が無く、microformats の対象が無いからである。書き込みホストの下書きも `h-entry` を出すが、`noindex` のままで、外部から検証される source にはならない。
 
+著者は h-entry が持たない。microformats の著者決定は、祖先とページ初出の h-card を遡って拾うので、`src/pages/layout.svelte` がページ先頭に `hidden` な h-card を一つ出す。`p-name` は `Okuto Oyama`（フッターの著作表示と同じ名前）、`u-url` は `publicOrigin`、`u-photo` は `publicOrigin` の `icons/icon-192.png` である。これを受け取った mention は `author.name` と `author.photo` を持つ。このカードは見た目に現れない。`hidden` は microformats のパーサから除外されない。
+
 ### 応答ヘッダ
 
 公開エントリの文書応答は、次の Content-Security-Policy を持つ。

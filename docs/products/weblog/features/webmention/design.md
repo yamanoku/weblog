@@ -101,6 +101,8 @@ The same judgment runs when this host is the source, that is, when two articles 
 
 An untitled page emits no `h-entry`, because there is no entry and nothing for microformats to describe. A draft on the write host keeps its `h-entry`, but it stays `noindex` and never becomes a source that anyone verifies.
 
+An entry carries no author of its own. The microformats author decision walks up to an ancestor and then to the page's first h-card, so `src/pages/layout.svelte` emits one `hidden` h-card at the top of the page. Its `p-name` is `Okuto Oyama`, the same name the footer credits, its `u-url` is `publicOrigin`, and its `u-photo` is `publicOrigin`'s `icons/icon-192.png`. A mention received from such a page then carries `author.name` and `author.photo`. The card never appears in the view, and a microformats parser does not exclude it for being `hidden`.
+
 ### Response headers
 
 A document response of a public entry carries this Content-Security-Policy:
