@@ -33,7 +33,7 @@
 
 <div class="entry-heading">
   <div class={reading ? "entry-title" : "dads-heading"} data-size={reading ? undefined : "32"}>
-    <h1 class={reading ? undefined : "dads-heading__heading"}>
+    <h1 class={reading ? "p-name" : "dads-heading__heading p-name"}>
       {#each titleSegments as segment, index (index)}
         {segment}{#if index < titleSegments.length - 1}<wbr />{/if}
       {/each}

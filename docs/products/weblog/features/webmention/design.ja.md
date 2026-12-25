@@ -87,6 +87,20 @@ div は一つだけで、次の位置に置く。
 
 `data-webmention-html` は付けない。mention の本文は webmention.io のレンダリングがプレーンテキストとして描く。
 
+### microformats
+
+source の検証は [XRay](https://github.com/aaronpk/XRay) が行う。その Parser は、microformats が在ればそのツリーの中のリンクを探し、無ければ生の HTML を見る。生の HTML の検索は `href` の文字列を target と**完全一致で比べ、相対 URL を解決しない**。このホストの本文リンクは相対パスなので、microformats 無しの source は同じサイト内の記事 link でも検証に落ちる（2026-12-25 に `no_link_found` で確かめた）。
+
+このホストが source になるとき、つまりサイト内の記事どうしが link するときも同じ判定を通る。そこで、記事の文書は microformats を出す。
+
+- `<article>` に `h-entry`
+- 本文に `e-content`。note の本文はプレーンテキストなので `p-content`
+- 見出しの `<h1>` に `p-name`
+- note の permalink の `<a>` に `u-url`
+- 正規 URL は上の `rel="canonical"` が持つ。h-entry の url 決定はそれを読む
+
+未作成タイトルのページは `h-entry` を出さない。entry が無く、microformats の対象が無いからである。書き込みホストの下書きも `h-entry` を出すが、`noindex` のままで、外部から検証される source にはならない。
+
 ### 応答ヘッダ
 
 公開エントリの文書応答は、次の Content-Security-Policy を持つ。

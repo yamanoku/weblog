@@ -87,6 +87,20 @@ There is exactly one div, placed as follows.
 
 No `data-webmention-html` attribute. The webmention.io rendering draws a mention's body as plain text.
 
+### Microformats
+
+[XRay](https://github.com/aaronpk/XRay) performs the source verification. Its Parser looks for the link inside the microformats tree when there is microformats, and falls back to the raw HTML when there is not. That raw search compares the `href` string to the target with **exact equality and does not resolve a relative URL**. This host's body links are relative paths, so a source without microformats fails verification even for a link between two articles on this same site (confirmed with `no_link_found` on 2026-12-25).
+
+The same judgment runs when this host is the source, that is, when two articles here link to each other. The document of an entry therefore carries microformats:
+
+- `h-entry` on `<article>`
+- `e-content` on the body. A note's body is plain text, so it gets `p-content`
+- `p-name` on the heading's `<h1>`
+- `u-url` on a note's permalink `<a>`
+- The canonical URL is the `rel="canonical"` above; an h-entry's url decision reads it
+
+An untitled page emits no `h-entry`, because there is no entry and nothing for microformats to describe. A draft on the write host keeps its `h-entry`, but it stays `noindex` and never becomes a source that anyone verifies.
+
 ### Response headers
 
 A document response of a public entry carries this Content-Security-Policy:

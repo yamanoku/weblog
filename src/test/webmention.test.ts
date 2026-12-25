@@ -131,6 +131,21 @@ test("the shared head carries the rel=me link IndieLogin needs", () => {
   assert.match(config, /\{ rel: "me", href: "https:\/\/github\.com\/yamanoku" \}/);
 });
 
+test("entry markup carries the microformats a sender's link is verified against", () => {
+  const title = read("../pages/[title].svelte");
+  assert.ok(title.includes('entryClass("entry-article", entry.kind)} h-entry'));
+  assert.ok(title.includes('class="entry-body e-content"'));
+  assert.ok(title.includes('class="entry-body p-content"'));
+  const canonical = read("../pages/e/[id].svelte");
+  assert.ok(canonical.includes('class="entry-article h-entry"'));
+  assert.equal(canonical.match(/entry-body e-content/g)?.length, 1);
+  assert.ok(canonical.includes('class="entry-body p-content"'));
+  assert.ok(canonical.includes('reading ? "u-url" : "dads-link u-url"'));
+  assert.doesNotMatch(title, /<article class="entry-article">[\s\S]{0,40}h-entry/);
+  const heading = read("../ui/entry-heading.svelte");
+  assert.ok(heading.includes('reading ? "p-name" : "dads-heading__heading p-name"'));
+});
+
 test("entry documents name their canonical URL so a mention files under it", () => {
   const title = read("../pages/[title].svelte");
   assert.ok(title.includes('<link rel="canonical" href={`${publicOrigin}/e/${entry.id}`} />'));

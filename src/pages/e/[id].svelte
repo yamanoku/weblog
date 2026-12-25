@@ -58,12 +58,14 @@
     <p class="dads-textarea__error-text" role="alert">本文が空です</p>
   {/if}
   {#each thread as note (note.id)}
-    <article class="entry-article" id="note-{note.id}">
-      <p class="entry-body" style="white-space: pre-wrap">{note.body}</p>
+    <article class="entry-article h-entry" id="note-{note.id}">
+      <p class="entry-body p-content" style="white-space: pre-wrap">{note.body}</p>
       {#if note.imageHref}
         <img class="entry-image" src={note.imageHref} alt={note.imageAlt ?? ""} />
       {/if}
-      <p><Link class={reading ? undefined : "dads-link"} href={`/e/${note.id}`}>permalink</Link></p>
+      <p>
+        <Link class={reading ? "u-url" : "dads-link u-url"} href={`/e/${note.id}`}>permalink</Link>
+      </p>
       {#if showReply}
         <details class="dads-disclosure">
           <summary class="dads-disclosure__summary">
@@ -135,7 +137,7 @@
   {#if draft}
     <p>下書き</p>
   {/if}
-  <article class={entryClass("entry-article", entry.kind)}>
+  <article class={`${entryClass("entry-article", entry.kind)} h-entry`}>
     <EntryHeading
       title={entry.title}
       bookmarkUrl={entry.kind === "bookmark" ? entry.bookmarkUrl : null}
@@ -144,9 +146,9 @@
       {editHref}
     />
     {#if entry.kind === "note"}
-      <p class="entry-body" style="white-space: pre-wrap">{entry.body}</p>
+      <p class="entry-body p-content" style="white-space: pre-wrap">{entry.body}</p>
     {:else}
-      <div class="entry-body">
+      <div class="entry-body e-content">
         {@html markdownToHtml(
           entry.body,
           entry.gyazo ?? {},

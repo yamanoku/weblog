@@ -27,7 +27,7 @@ test("the public entry and the owner forms use the kind class", () => {
   assert.equal(home.includes('entryClass("entry-card"'), false);
   assert.match(title, /entryClass\("entry-article", entry\.kind\)/);
   assert.match(canonical, /entryClass\("entry-article", entry\.kind\)/);
-  assert.match(canonical, /class="entry-article" id="note-/);
+  assert.match(canonical, /class="entry-article h-entry" id="note-/);
   assert.match(edit, /entryClass\("form-stack", entry\.kind\)/);
   assert.match(create, /class="form-stack entry--diary"/);
   assert.match(create, /class="form-stack entry--article"/);

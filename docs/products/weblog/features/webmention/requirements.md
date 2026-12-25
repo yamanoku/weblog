@@ -135,7 +135,7 @@ A response outside that scope carries no link tag. Feeds keep only their feed it
 
 ##### Kinds shown
 
-No filtering by kind. Replies, likes, bookmarks, reposts, RSVPs, and mentions are all shown. What webmention.io received as `pingback` mixes into the same showing as a `mention-of`.
+No filtering by kind. Replies, likes, bookmarks, reposts, RSVPs, and mentions are all shown. What webmention.io received as `pingback` mixes into the same showing as a `mention-of`. Deciding which kind one mention is belongs to webmention.io, reading the microformats of the page on the source side. That decision is the external service's work, and this host cannot change the markup of what arrives.
 
 ##### Position and order of the showing
 

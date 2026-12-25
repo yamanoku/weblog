@@ -46,7 +46,7 @@
       { href: publicArticleHref(entry), label: entry.title, current: true },
     ]}
   />
-  <article class={entryClass("entry-article", entry.kind)}>
+  <article class={`${entryClass("entry-article", entry.kind)} h-entry`}>
     <EntryHeading
       title={entry.title}
       bookmarkUrl={entry.kind === "bookmark" ? entry.bookmarkUrl : null}
@@ -55,9 +55,9 @@
       {editHref}
     />
     {#if entry.kind === "note"}
-      <p class="entry-body" style="white-space: pre-wrap">{entry.body}</p>
+      <p class="entry-body p-content" style="white-space: pre-wrap">{entry.body}</p>
     {:else}
-      <div class="entry-body">
+      <div class="entry-body e-content">
         {@html markdownToHtml(
           entry.body,
           entry.gyazo ?? {},
