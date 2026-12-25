@@ -107,6 +107,8 @@ default-src 'none'; script-src https://webmention.io; style-src https://webmenti
 
 受信の登録は手作業である。所有者が webmention.io にログインし、Sites で `weblog.yamanoku.net` を登録する。登録が無いと、endpoint を出しても webmention.io はそのドメインの webmention を受け付けない。
 
+ログインは IndieLogin.com を経由する。そのフローは、このホストのホームから GitHub プロフィールへの `rel="me"` のリンクを探す。共有 head はそのリンクを出し、所有者は GitHub のプロフィールに `https://weblog.yamanoku.net` を置く。二つが揃わないと、ログインは `We couldn't find any way to authenticate you using your website.` で止まる。2026-12-25 に、このホストにはそのリンクが無いことを確かめた。
+
 接続は閲覧者のブラウザから `https://webmention.io/api/mentions.jf2?target=…` へ行う。この API は `Access-Control-Allow-Origin: *` を返すので、ブラウザから直接読める。`target` の查詢は公開であり、token は要らない。token を要するのは `domain` 查询と export であり、この機能はそれを使わない。ホスト側は表示のために webmention.io を呼ばない。
 
 障害時の扱いは、読める側を優先する。webmention.io が読めなければ、script の fetch は失敗し、div は空のままである。文書の本文、関連ページ、当日分のリンクは読めるままである。script 自体が読めないときも、表示の場所が空であるだけで、他の表示は壊れない。この障害を理由に、このホストの Worker に取得処理を足さない。

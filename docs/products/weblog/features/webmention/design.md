@@ -107,6 +107,8 @@ When GET `/e/{id}` contains the reply form, its `form-action` stays this host's 
 
 Receiving is registered by hand. The owner signs in to webmention.io and adds `weblog.yamanoku.net` under Sites. Without that registration, webmention.io does not accept WebMentions for the domain even with the endpoint declared.
 
+Signing in goes through IndieLogin.com. Its flow looks on this host's home page for a `rel="me"` link to a GitHub profile. The shared head emits that link, and the owner puts `https://weblog.yamanoku.net` on the GitHub profile in return. Until both exist, signing in stops at `We couldn't find any way to authenticate you using your website.` On 2026-12-25 this host was confirmed to have no such link.
+
 The connection goes from the reader's browser to `https://webmention.io/api/mentions.jf2?target=…`. That API answers with `Access-Control-Allow-Origin: *`, so a browser can call it directly. A `target` query is public and needs no token. Tokens exist for `domain` queries and export, and this feature uses neither. The host side never calls webmention.io for showing.
 
 Failure handling prefers the readable side. When webmention.io cannot be read, the script's fetch fails and the div stays empty. The document's body, related pages, and same-day links stay readable. When the script itself fails, only the showing place is empty and nothing else breaks. This failure never adds a fetching path to this host's Worker.

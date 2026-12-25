@@ -124,3 +124,8 @@ test("the image routes keep their own default-src none", () => {
   assert.match(gyazo, /content-security-policy": "default-src 'none'/);
   assert.doesNotMatch(gyazo, /webmention/);
 });
+
+test("the shared head carries the rel=me link IndieLogin needs", () => {
+  const config = read("../../void.config.ts");
+  assert.match(config, /\{ rel: "me", href: "https:\/\/github\.com\/yamanoku" \}/);
+});

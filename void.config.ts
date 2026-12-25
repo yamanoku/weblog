@@ -54,6 +54,9 @@ export default defineConfig({
     link: [
       { rel: "icon", href: "/icons/icon-192.png", type: "image/png", sizes: "192x192" },
       { rel: "apple-touch-icon", href: "/icons/icon-192.png" },
+      // IndieLogin.com finds this on the home page and proves the owner owns GitHub.
+      // The GitHub profile must carry https://weblog.yamanoku.net in return.
+      { rel: "me", href: "https://github.com/yamanoku" },
     ],
   },
 });
