@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { URL } from "node:url";
 import { test } from "vitest";
 import { documentCsp, documentCspWithReply } from "../domain/document-csp.ts";
 import { publicHost, publicOrigin } from "../domain/hosts.ts";
