@@ -4,6 +4,7 @@
   import { publicOrigin } from "../../domain/hosts.ts";
   import { markdownToHtml } from "../../domain/markdown-html.ts";
   import ArticleShare from "../../ui/article-share.svelte";
+  import AuthorCard from "../../ui/author-card.svelte";
   import Breadcrumb from "../../ui/breadcrumb.svelte";
   import EntryHeading from "../../ui/entry-heading.svelte";
   import EntryShare from "../../ui/entry-share.svelte";
@@ -59,6 +60,7 @@
   {/if}
   {#each thread as note (note.id)}
     <article class="entry-article h-entry" id="note-{note.id}">
+      <span class="p-author h-card" hidden><AuthorCard /></span>
       <p class="entry-body p-content" style="white-space: pre-wrap">{note.body}</p>
       {#if note.imageHref}
         <img class="entry-image" src={note.imageHref} alt={note.imageAlt ?? ""} />
@@ -138,6 +140,7 @@
     <p>下書き</p>
   {/if}
   <article class={`${entryClass("entry-article", entry.kind)} h-entry`}>
+    <span class="p-author h-card" hidden><AuthorCard /></span>
     <EntryHeading
       title={entry.title}
       bookmarkUrl={entry.kind === "bookmark" ? entry.bookmarkUrl : null}

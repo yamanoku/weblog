@@ -3,6 +3,7 @@
   import { Link, useNavigation, useShared } from "@void/svelte";
   import { publicOrigin, publicReadingChrome, writeOrigin } from "../domain/hosts.ts";
   import { renderXPosts } from "../ui/x-embeds.ts";
+  import AuthorCard from "../ui/author-card.svelte";
   import "../styles/dads/global.css";
   import "../styles/dads/heading.css";
   import "../styles/dads/link.css";
@@ -110,15 +111,7 @@
 <!-- The page's h-card: an entry's author falls back to the first card on the page,
      which is how a mention received from here gets a name and an avatar. -->
 <div class="h-card" hidden>
-  <span class="p-name">Okuto Oyama</span>
-  <a class="u-url" href={publicOrigin}>yamanoku</a>
-  <img
-    class="u-photo"
-    src={`${publicOrigin}/icons/icon-192.png`}
-    alt=""
-    width="192"
-    height="192"
-  />
+  <AuthorCard />
 </div>
 
 <div class:reading>

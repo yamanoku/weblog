@@ -101,7 +101,7 @@ The same judgment runs when this host is the source, that is, when two articles 
 
 An untitled page emits no `h-entry`, because there is no entry and nothing for microformats to describe. A draft on the write host keeps its `h-entry`, but it stays `noindex` and never becomes a source that anyone verifies.
 
-An entry carries no author of its own. The microformats author decision walks up to an ancestor and then to the page's first h-card, so `src/pages/layout.svelte` emits one `hidden` h-card at the top of the page. Its `p-name` is `Okuto Oyama`, the same name the footer credits, its `u-url` is `publicOrigin`, and its `u-photo` is `publicOrigin`'s `icons/icon-192.png`. A mention received from such a page then carries `author.name` and `author.photo`. The card never appears in the view, and a microformats parser does not exclude it for being `hidden`.
+The author comes from one part, `src/ui/author-card.svelte`. Its `p-name` is `Okuto Oyama`, the same name the footer credits, its `u-url` is `publicOrigin`, and its `u-photo` is `publicOrigin`'s `icons/icon-192.png`. The part appears in two places: wrapped as `<span class="p-author h-card">` as a child of an entry's `<article>`, and as a `<div class="h-card">` on the page. A mention received from such a page then carries `author.name` and `author.photo`. A microformats parser does not implement the fallback that would take the page's first h-card as the author; it reads the `p-author` property only. On 2026-12-25 the page card alone left the author empty, and adding `p-author` filled it. Both carry `hidden`, so the view does not change, and a microformats parser does not exclude `hidden` from parsing.
 
 ### Response headers
 

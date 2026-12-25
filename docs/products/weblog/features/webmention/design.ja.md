@@ -101,7 +101,7 @@ source の検証は [XRay](https://github.com/aaronpk/XRay) が行う。その P
 
 未作成タイトルのページは `h-entry` を出さない。entry が無く、microformats の対象が無いからである。書き込みホストの下書きも `h-entry` を出すが、`noindex` のままで、外部から検証される source にはならない。
 
-著者は h-entry が持たない。microformats の著者決定は、祖先とページ初出の h-card を遡って拾うので、`src/pages/layout.svelte` がページ先頭に `hidden` な h-card を一つ出す。`p-name` は `Okuto Oyama`（フッターの著作表示と同じ名前）、`u-url` は `publicOrigin`、`u-photo` は `publicOrigin` の `icons/icon-192.png` である。これを受け取った mention は `author.name` と `author.photo` を持つ。このカードは見た目に現れない。`hidden` は microformats のパーサから除外されない。
+著者は `src/ui/author-card.svelte` が一つの部品として出す。`p-name` は `Okuto Oyama`（フッターの著作表示と同じ名前）、`u-url` は `publicOrigin`、`u-photo` は `publicOrigin` の `icons/icon-192.png` である。この部品は二箇所に出る。記事の `<article>` の子として `<span class="p-author h-card">` に包んで出す。これを受け取った mention は `author.name` と `author.photo` を持つ。ページにも `<div class="h-card">` として同じ部品を出しているが、microformats のパーサは「ページ初出の h-card を author にする」という fallback を実装しておらず、`p-author` プロパティだけを拾う。2026-12-25 にページの h-card だけでは author が空のままであり、`p-author` を足して初めて埋まったことを確かめた。両方とも `hidden` であり、見た目は変わらない。microformats のパーサは `hidden` を解析から外さない。
 
 ### 応答ヘッダ
 

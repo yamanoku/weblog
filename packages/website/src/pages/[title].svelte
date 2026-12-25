@@ -6,6 +6,7 @@
   import { publicOrigin } from "../domain/hosts.ts";
   import { missingTitleCreateHref, publicArticleHref } from "../domain/public-article.ts";
   import ArticleShare from "../ui/article-share.svelte";
+  import AuthorCard from "../ui/author-card.svelte";
   import Breadcrumb from "../ui/breadcrumb.svelte";
   import EntryHeading from "../ui/entry-heading.svelte";
   import EntryShare from "../ui/entry-share.svelte";
@@ -47,6 +48,7 @@
     ]}
   />
   <article class={`${entryClass("entry-article", entry.kind)} h-entry`}>
+    <span class="p-author h-card" hidden><AuthorCard /></span>
     <EntryHeading
       title={entry.title}
       bookmarkUrl={entry.kind === "bookmark" ? entry.bookmarkUrl : null}

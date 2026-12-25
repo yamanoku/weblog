@@ -149,12 +149,18 @@ test("entry markup carries the microformats a sender's link is verified against"
 test("the page carries an h-card so a received mention gets an author", () => {
   const layout = read("../pages/layout.svelte");
   assert.ok(layout.includes('<div class="h-card" hidden>'), "the card is hidden from view");
-  assert.ok(layout.includes('<span class="p-name">Okuto Oyama</span>'));
-  assert.ok(layout.includes('class="u-url" href={publicOrigin}'));
-  assert.ok(layout.includes("src={`${publicOrigin}/icons/icon-192.png`}"));
+  assert.ok(layout.includes("<AuthorCard />"));
   const card = layout.indexOf('class="h-card"');
   const reading = layout.indexOf("<div class:reading>");
   assert.ok(card > 0 && reading > card, "the h-card is the first card on the page");
+  const cardPart = read("../ui/author-card.svelte");
+  assert.ok(cardPart.includes('<span class="p-name">Okuto Oyama</span>'));
+  assert.ok(cardPart.includes('class="u-url" href={publicOrigin}'));
+  assert.ok(cardPart.includes("src={`${publicOrigin}/icons/icon-192.png`}"));
+  const title = read("../pages/[title].svelte");
+  assert.ok(title.includes('<span class="p-author h-card" hidden><AuthorCard /></span>'));
+  const canonical = read("../pages/e/[id].svelte");
+  assert.equal(canonical.match(/p-author h-card/g)?.length, 2, "both entry and note carry it");
 });
 
 test("entry documents name their canonical URL so a mention files under it", () => {
