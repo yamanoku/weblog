@@ -32,6 +32,11 @@
 
 <svelte:head>
   <title>{headTitle}</title>
+  {#if threadShare}
+    <link rel="canonical" href={threadShare.url} />
+  {:else if entry && !draft}
+    <link rel="canonical" href={`${publicOrigin}/e/${entry.id}`} />
+  {/if}
   {#if entry?.kind === "bookmark"}
     <meta name="robots" content="noindex, follow" />
   {/if}

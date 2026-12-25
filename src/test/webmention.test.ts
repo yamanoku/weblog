@@ -129,3 +129,15 @@ test("the shared head carries the rel=me link IndieLogin needs", () => {
   const config = read("../../void.config.ts");
   assert.match(config, /\{ rel: "me", href: "https:\/\/github\.com\/yamanoku" \}/);
 });
+
+test("entry documents name their canonical URL so a mention files under it", () => {
+  const title = read("../pages/[title].svelte");
+  assert.ok(title.includes('<link rel="canonical" href={`${publicOrigin}/e/${entry.id}`} />'));
+  const canonical = read("../pages/e/[id].svelte");
+  assert.ok(canonical.includes('<link rel="canonical" href={threadShare.url} />'));
+  assert.ok(
+    canonical.includes("{:else if entry && !draft}") &&
+      canonical.includes('<link rel="canonical" href={`${publicOrigin}/e/${entry.id}`} />'),
+    "a draft names no canonical URL",
+  );
+});

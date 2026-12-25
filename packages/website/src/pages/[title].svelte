@@ -30,6 +30,9 @@
 
 <svelte:head>
   <title>{headTitle}</title>
+  {#if entry}
+    <link rel="canonical" href={`${publicOrigin}/e/${entry.id}`} />
+  {/if}
   {#if entry?.kind === "bookmark"}
     <meta name="robots" content="noindex, follow" />
   {/if}
