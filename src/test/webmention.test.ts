@@ -91,6 +91,11 @@ test("the document responses of public entries carry the CSP", () => {
   const title = read("../pages/[title].server.ts");
   assert.match(title, /import \{ setDocumentCsp \} from "\.\.\/domain\/document-csp\.ts"/);
   assert.match(title, /if \(hostRole !== "write"\) setDocumentCsp\(c\)/);
+  assert.equal(
+    title.match(/setDocumentCsp\(c\)/g)?.length,
+    2,
+    "the dev catalog branch and the stored entry branch both carry it",
+  );
   const emptyTitlePageBody = title.slice(
     title.indexOf("function emptyTitlePage"),
     title.indexOf("async function shippedFile"),

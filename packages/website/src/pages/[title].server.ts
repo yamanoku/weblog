@@ -139,6 +139,7 @@ export const loader = defineHandler(async (c) => {
     c.header("cache-control", "private, no-store");
     c.header("vary", "Cookie");
   }
+  if (hostRole !== "write") setDocumentCsp(c);
   const images =
     entry.kind === "bookmark"
       ? ((await entryImageViews(editArticleDatabase(), [entry.id])).get(entry.id) ?? [])
