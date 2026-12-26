@@ -73,7 +73,7 @@ test("the HTML feed offers one link per kind and marks only the current one", ()
   const css = readFileSync(new URL("../styles/public.css", import.meta.url), "utf8");
   assert.match(
     css,
-    /\.reading \.feed-kinds a\[aria-current="page"\] \{[\s\S]*font-weight: 700;[\s\S]*text-decoration-thickness: 3px;/
+    /\.reading \.feed-kinds a\[aria-current="page"\] \{[\s\S]*font-weight: 700;[\s\S]*text-decoration-thickness: 3px;/,
   );
   assert.doesNotMatch(page, /role="menu"|role="menuitem"/);
 });

@@ -78,15 +78,15 @@ Scenario: When the owner replies to a note, the form is on the write host
 
 ### Find the edit screen from a public page
 
-As the owner, I want a public page to link to the write host so that I can open the edit screen without the public host knowing whether I am logged in.
+As the owner, I want to open the write host's edit screen from a public page. The edit link appears only when the browser is verified as the owner.
 
 **Acceptance criteria:**
 
-Scenario: When a public article, diary, bookmark, or page is shown, the edit link is absolute
+Scenario: When a public article, diary, bookmark, or page is shown, the edit link appears only after owner verification
 
-- Given: The entry is public and its kind is article, diary, bookmark, or page.
+- Given: The entry is public and its kind is article, diary, bookmark, or page. A public note also exists.
 - When: A reader opens its view path or canonical page on the public host.
-- Then: The HTML includes a link whose visible text is `edit` and whose target is `https://weblog.yamanoku.app/edit/{id}`. The HTML is the same whether or not an admin cookie is present. A public note omits the link.
+- Then: The first HTML does not include an edit link and is the same whether or not an admin cookie is present. The page script requests `https://weblog.yamanoku.app/login/status` with credentials. Only when the response says the browser is the owner does the page show a link whose visible text is `edit` and whose target is `https://weblog.yamanoku.app/edit/{id}`. The link stays absent when the browser is not the owner, the response fails, the script does not run, or the browser cannot send the write-host cookie. A public note omits the link.
 
 Scenario: A missing title on the public host offers create only to the verified owner
 

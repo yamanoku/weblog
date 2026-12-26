@@ -40,7 +40,7 @@ Free プランの D1 は、Worker の 1 回の実行でクエリ 50 までであ
 
 ドメインは、公開行の読取、公開タイトルの解決、HTML の描画を行う。アダプタが D1 と R2 バケットを読む。ドメインは Cloudflare SDK、D1 の型、R2 の型を import しない。ORM と Fedify の型も import しない。実行場所を外すときは、アダプタだけを差し替える。描画は描画ポートである。オブジェクトポートは、画像取得ポートである。保存ポートは、この読み取りのエントリ保存である。
 
-公開経路は所有者の資格を読まない。例外は GET `/{title}` と GET `/e/{id}` である。GET `/` は Access の JWT を読まない。GET `/{title}` は、公開 article、bookmark、page の edit リンクを出すかを決めるために同じ JWT を読む。公開エントリが無いときの `作成` リンクは、この JWT では決めない。最初の HTML には出さない。GET `/e/{id}` は、同じ JWT を三つの判定に使う。公開 note の返信欄を出すかを決める。公開 article、bookmark、page の edit リンクを出すかを決める。所有者へ draft の本文を返すかを決める。配送対象の一覧は、どの呼び出し手でも同じである。確認できていない応答に draft は出ない。所有者として確認できた GET `/e/{id}` は、その draft の HTML を返し、エントリが draft だと示す。閲覧用パス、ホームのカレンダー、フィードは draft を出さない。GET `/entries/{id}` と GET `/edit/{id}` は、所有者の書き込みの経路のままである。
+公開経路は、HTML を選ぶために所有者の資格を読まない。GET `/`、GET `/{title}`、GET `/e/{id}` の公開ホストの応答は管理 Cookie で変わらない。公開 article、bookmark、page の GET `/{title}` と GET `/e/{id}` は、最初の HTML に edit リンクを出さない。ページのスクリプトが書き込みホストの GET `/login/status` で所有者と確認できたときだけリンクを足す。公開エントリが無いときの `作成` リンクも同じ状態確認を使う。公開 note の返信欄と所有者向け draft の本文は書き込みホストに置き、公開ホストは返さない。配送対象の一覧は、どの呼び出し手でも同じである。GET `/entries/{id}` と GET `/edit/{id}` は、所有者の書き込みの経路のままである。
 
 読み取りの流れは、次の順である。
 
@@ -267,14 +267,14 @@ id の読取は `WHERE image_id IN (...)` である。80 個ずつに分け、�
 文書の応答は `text/html; charset=utf-8` と `Cache-Control: no-cache` を使う。公開エントリの文書の Content-Security-Policy の値は、次のとおりである。
 
 ```text
-default-src 'none'; script-src 'self' https://webmention.io; style-src 'self' https://webmention.io; connect-src 'self' https://webmention.io; img-src 'self' https:; media-src 'self'; frame-src https://www.youtube-nocookie.com https://open.spotify.com https://speakerdeck.com https://platform.twitter.com; base-uri 'none'; form-action 'none'
+default-src 'none'; script-src 'self' https://webmention.io; style-src 'self' https://webmention.io; connect-src 'self' https://webmention.io https://weblog.yamanoku.app; img-src 'self' https:; media-src 'self'; frame-src https://www.youtube-nocookie.com https://open.spotify.com https://speakerdeck.com https://platform.twitter.com; base-uri 'none'; form-action 'none'
 ```
 
-`script-src`、`style-src`、`connect-src` の `'self'` はこのホスト自身のアセットと経路である。同じ directive の `https://webmention.io` と、`img-src` の `https:` は、WebMention の受信が外部から部品とアバターを読むために足したものである。その定めは WebMention の受信の設計にある。画像経路の `default-src 'none'` はこの値を使わない。
+`script-src`、`style-src`、`connect-src` の `'self'` はこのホスト自身のアセットと経路である。同じ directive の `https://webmention.io` と、`img-src` の `https:` は、WebMention の受信が外部から部品とアバターを読むために足したものである。その定めは WebMention の受信の設計にある。`connect-src` の `https://weblog.yamanoku.app` は、所有者にだけ出す edit リンクと作成リンクのためにログイン状態を確認する接続先である。画像経路の `default-src 'none'` はこの値を使わない。
 
 GET `/e/{id}` が返信欄を含むとき、その応答の `form-action` はこのホストの `/edit` である。他の文書応答は `form-action 'none'` のままである。
 
-文書の言語は `ja` である。次ページのアンカー文言は `次へ` である。公開記事のタイトルは BudouX で文節に分け、文節間に `<wbr>` を置く。記事のスタイルは日本語の禁則、句読点のぶら下げ、タイトルと見出しの字形、段落の折り返し、コード専用の空き調整を行う。注記の段落とリスト項目にはぶら下げインデントを使う。ルート文書の下線は `0.3em` 離し、小さなボタンラベルは切り詰めたテキストボックスと補償するブロック余白を使う。日本語の強調文字は斜体にせず中ウェイトにする。フォントフェイスと代替フォントのメトリクスはアプリケーションのスタイルで設定する。画面幅に対する受け入れ条件は Requirements の日本語文字組み規則に従う。これらの応答は Cookie で変えない。例外は、所有者の GET `/` と、note の GET `/e/{id}` である。edit リンクを含む公開 article、公開 bookmark、公開 page の GET `/{title}` と GET `/e/{id}` も例外である。公開エントリが無い GET `/{title}` は、`作成` リンクでは Cookie で変えない。
+文書の言語は `ja` である。次ページのアンカー文言は `次へ` である。公開記事のタイトルは BudouX で文節に分け、文節間に `<wbr>` を置く。記事のスタイルは日本語の禁則、句読点のぶら下げ、タイトルと見出しの字形、段落の折り返し、コード専用の空き調整を行う。注記の段落とリスト項目にはぶら下げインデントを使う。ルート文書の下線は `0.3em` 離し、小さなボタンラベルは切り詰めたテキストボックスと補償するブロック余白を使う。日本語の強調文字は斜体にせず中ウェイトにする。フォントフェイスと代替フォントのメトリクスはアプリケーションのスタイルで設定する。画面幅に対する受け入れ条件は Requirements の日本語文字組み規則に従う。これらの応答は Cookie で変えない。公開ホストの edit リンクと作成リンクは、最初の HTML に含めず、ブラウザが書き込みホストで所有者を確認できたときだけ足す。書き込みホストが所有者へ返す draft や返信欄の応答は、所有者向けのキャッシュ規則に従う。
 
 article の閲覧用パス、正規 URL、所有者向けの下書きの正規 URL は、文書タイトルのあとに共有タグを足す。ドメインの関数は、エントリと、共有画像の ID または ID 無しを受け取る。絶対 URL のホストは `https://weblog.yamanoku.net` である。タグは `twitter:card` から始める。続けて `og:title`、`og:type`、`og:url`、`og:image` を出す。説明の文字が空でないときは `og:description` を足す。続けて `twitter:title` を出す。説明の文字が空でないときは `twitter:description` を足す。最後は `twitter:image` である。その article の `note_images` 行に `og_image` が 1 の行があるとき、`twitter:card` は `summary_large_image` である。無いときは `summary` である。`og:image` と `twitter:image` は、その行の `https://weblog.yamanoku.net/note-images/{id}` である。印が無いときは `https://weblog.yamanoku.net/default-og-image.png` である。既定のファイルは `public/default-og-image.png` であり、静的ファイルとして返す。比較キー `default-og-image.png` は、ほかの閲覧用パスのキーと同じく予約する。タイトルはその URL を取らない。`og:title` と `twitter:title` は文書タイトルである。`og:type` は `article` である。`og:url` は `https://weblog.yamanoku.net/e/{id}` である。`og:description` は、保存した本文の見える文字であり、Unicode スカラー値で 200 までである。省略記号は足さない。ドメインの関数は、ホームカードの抜粋と同じ Markdown の取り出しを使い、省略記号は足さない。`twitter:description` は、それと同じ内容である。結果が空なら、両方の説明タグは出さない。他の種類、フィード、無いタイトルは、これらのタグを出さない。`vp dev` では、カタログの article に共有画像は無いので、タグは既定の画像を使う。
 
@@ -377,7 +377,7 @@ Gyazo の索引は、所有者のコマンドが読み込む。読者の要求�
 
 ## 認証・認可に関する注記
 
-これらの経路は、draft や別のエントリ一覧を選ぶために資格を確認しない。GET `/` は `Cf-Access-Jwt-Assertion` を読まない。`CF_Authorization` Cookie も読まない。GET `/{title}` は、公開 article、公開 bookmark、公開 page の edit リンクを出すかを決めるために同じ値を読む。公開エントリが無いときの `作成` リンクは、この値では決めない。GET `/e/{id}` は、公開 note の返信欄を出すか省くために同じ値を読む。公開 article、公開 bookmark、公開 page では、edit リンクを出すか省くためにも読む。JWT が無いとき、無効なときも、200 のまま返信欄とリンクを出さない。返信欄か edit リンクを含む所有者の応答は `Cache-Control: private, no-store` を付ける。他の経路は `Cf-Access-Jwt-Assertion` と `Authorization` を読まない。draft は、所有者の書き込みが定める所有者経路に残す。
+これらの経路は、draft や別のエントリ一覧を選ぶために資格を確認しない。GET `/`、GET `/{title}`、GET `/e/{id}` の公開ホストの応答は、edit リンクや作成リンクを出すために `Cf-Access-Jwt-Assertion` や `CF_Authorization` Cookie を読まない。公開 article、公開 bookmark、公開 page の最初の HTML は edit リンクを含めない。ページのスクリプトが書き込みホストの GET `/login/status` を資格情報付きで取り、所有者と確認できたときだけリンクを足す。無いタイトルの作成リンクも同じである。状態を確認できないときは 200 の本文を変えず、リンクを出さない。公開 note の返信欄と draft の本文は書き込みホストの所有者経路に残す。
 
 ## セキュリティ上の考慮事項
 
@@ -385,7 +385,7 @@ Gyazo の索引は、所有者のコマンドが読み込む。読者の要求�
 
 公開 HTML は、保存されたテキストをエスケープしてから、生成した `http`、`https`、またはこのホストのパスのアンカーを挿入する。コンテンツセキュリティポリシーは、スクリプトを拒否する。他ホストの画像も拒否する。書き換えた画像は、このホストから読む。この機能が残した元の Gyazo URL はアンカーなので、ポリシーはそれを画像としては取得しない。
 
-これらの経路の応答は、draft の本文を含めない。所有者として確認できた公開 note の GET `/e/{id}` も、同じ二つのヘッダを送る。共有キャッシュが返信欄を保存しないようにするためである。所有者として確認できた公開 article、bookmark、または page の GET `/{title}` と GET `/e/{id}` は、edit リンクを含めるとき、同じ二つのヘッダを送る。共有キャッシュがそのリンクを保存しないようにするためである。公開エントリが無い GET `/{title}` は、`作成` リンクを最初の HTML に含めない。そのリンクのために、この二つのヘッダは送らない。他の応答は Cookie によって変えない。削除前の本文は SELECT しない。画像経路は、一つのオブジェクトのバイト列を返す。画像経路でないパスは、アーカイブのバイト列を返さない。バケットの一覧も返さない。
+これらの経路の応答は、draft の本文を含めない。公開ホストの最初の HTML は edit リンクと作成リンクを含めず、管理 Cookie によって変えない。ブラウザが書き込みホストで所有者を確認できたときだけリンクを足すため、共有キャッシュが所有者用のリンクを保存することはない。書き込みホストが所有者へ返す返信欄やサーバ描画の edit リンクを含む応答は `Cache-Control: private, no-store` と `Vary: Cookie` を付ける。削除前の本文は SELECT しない。画像経路は、一つのオブジェクトのバイト列を返す。画像経路でないパスは、アーカイブのバイト列を返さない。バケットの一覧も返さない。
 
 ## デプロイに関する注記
 

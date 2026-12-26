@@ -55,6 +55,7 @@
       speakerdeck={entry.speakerdeck ?? {}}
       createdAt={entry.createdAt}
       {editHref}
+      editOwnerVerified={owner}
     />
     {#if entry.kind === "note"}
       <p class="entry-body p-content" style="white-space: pre-wrap">{entry.body}</p>

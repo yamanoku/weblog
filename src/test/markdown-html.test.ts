@@ -139,7 +139,12 @@ test("ordered list lines become an ol and keep the first number", () => {
     ),
     true,
   );
-  assert.equal(html.includes('<ol start="3"><li>third</li><li>fourth<ol start="8"><li>inner</li></ol></li></ol>'), true);
+  assert.equal(
+    html.includes(
+      '<ol start="3"><li>third</li><li>fourth<ol start="8"><li>inner</li></ol></li></ol>',
+    ),
+    true,
+  );
   assert.equal(html.includes('<ol start="0"><li>zero</li></ol>'), true);
   assert.equal(html.includes("<ol><li>padded</li></ol>"), true);
   assert.equal(html.includes('<ol start="3"><li>also</li></ol>'), true);
@@ -151,7 +156,9 @@ test("ordered list lines become an ol and keep the first number", () => {
   assert.match(html, /<pre><code>1\. kept<\/code><\/pre>/);
   assert.match(html, /<p><code>1\. kept<\/code><\/p>/);
   assert.equal(
-    html.includes('<ol><li>one</li></ol>\n<ol start="5"><li>five</li></ol>\n<ul><li>bullet</li></ul>\n<ol start="2"><li>after</li></ol>'),
+    html.includes(
+      '<ol><li>one</li></ol>\n<ol start="5"><li>five</li></ol>\n<ul><li>bullet</li></ul>\n<ol start="2"><li>after</li></ol>',
+    ),
     true,
   );
   assert.match(html, /<ul><li>parent<ol><li>child<\/li><\/ol><\/li><\/ul>/);

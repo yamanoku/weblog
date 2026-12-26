@@ -78,15 +78,15 @@ Scenario: 所有者が note に返信すると、欄は書き込みホストに�
 
 ### 公開ページから編集画面を開く
 
-所有者として、公開ページから書き込みホストへリンクしておきたい。公開ホストが、ログインしているかどうかを知らなくても、編集画面を開ける。
+所有者として、公開ページから書き込みホストの編集画面を開きたい。編集へのリンクは、ブラウザが所有者として確認できたときだけ表示する。
 
 **受け入れ条件:**
 
-Scenario: 公開の article、diary、bookmark、page を出すとき、edit リンクは絶対 URL である
+Scenario: 公開の article、diary、bookmark、page を出すとき、所有者確認後だけ edit リンクを出す
 
-- Given: エントリは公開であり、種類は article、diary、bookmark、page のいずれかである。
-- When: 読み手が公開ホストで、そのビュー経路か正規ページを開く。
-- Then: HTML は、見える文字が `edit` で、向き先が `https://weblog.yamanoku.app/edit/{id}` のリンクを含む。管理の Cookie があっても無くても、HTML は同じである。公開の note はそのリンクを出さない。
+- Given: エントリは公開であり、種類は article、diary、bookmark、page のいずれかである。公開の note もある。
+- When: 読み手が公開ホストで、その閲覧用パスか正規ページを開く。
+- Then: 最初の HTML は edit リンクを含まず、管理の Cookie があっても無くても同じである。ページのスクリプトは `https://weblog.yamanoku.app/login/status` を資格情報付きで取り、応答が所有者であるときだけ、見える文字が `edit` で、向き先が `https://weblog.yamanoku.app/edit/{id}` のリンクを出す。所有者でない、応答が失敗した、スクリプトが動かない、またはブラウザが書き込みホストの Cookie を送れないときは、リンクを出さない。公開の note はそのリンクを出さない。
 
 Scenario: 公開ホストの無いタイトルは、確認できた所有者にだけ作成リンクを出す
 

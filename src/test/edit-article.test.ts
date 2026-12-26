@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { URL, fileURLToPath } from "node:url";
 import Database from "better-sqlite3";
 import { drizzle } from "drizzle-orm/better-sqlite3";
+import { render } from "svelte/server";
 import { test } from "vitest";
 import { asc, eq } from "void/db";
 import {
@@ -32,6 +33,7 @@ import {
   entryImagesForEdit,
   type EntryImageObjects,
 } from "../store/entry-images.ts";
+import OwnerEditLink from "../ui/owner-edit-link.svelte";
 import type { NoteImageBytes } from "../domain/note-image.ts";
 import {
   missingTitleCreateHref,
@@ -500,9 +502,12 @@ test("a missing title links the owner to a new article with that title", () => {
   const page = readRoot("pages/[title].svelte");
   assert.match(
     page,
-    /requestedTitle[\s\S]*\{#if owner && hostRole !== \"public\"\}[\s\S]*missingTitleCreateHref\(requestedTitle\)\}>作成<\/Link>/,
+    /requestedTitle[\s\S]*\{#if owner && hostRole !== "public"\}[\s\S]*missingTitleCreateHref\(requestedTitle\)\}>作成<\/Link>/,
   );
-  assert.match(page, /\{#if hostRole === \"public\"\}[\s\S]*<MissingTitleCreate title=\{requestedTitle\} \/>/);
+  assert.match(
+    page,
+    /\{#if hostRole === "public"\}[\s\S]*<MissingTitleCreate title=\{requestedTitle\} \/>/,
+  );
   const reveal = readRoot("ui/missing-title-create.svelte");
   assert.match(reveal, /writeOrigin\}\/login\/status/);
   assert.match(reveal, /credentials: "include"/);
@@ -540,15 +545,35 @@ test("a missing title links the owner to a new article with that title", () => {
   assert.match(createdLoader, /diaryTitle: tokyoDateTitle\(\)/);
 });
 
+test("an unverified public response does not render the edit link", () => {
+  const { body } = render(OwnerEditLink, {
+    props: { href: "https://weblog.yamanoku.app/edit/a", reading: true },
+  });
+  assert.doesNotMatch(body, />edit</);
+  assert.doesNotMatch(body, /weblog\.yamanoku\.app\/edit/);
+});
+
 test("a public article or bookmark shows an edit link for the owner", () => {
   for (const path of ["pages/[title].svelte", "pages/e/[id].svelte"]) {
     const page = readRoot(path);
     assert.match(page, /editHref/);
+    assert.match(page, /editOwnerVerified=\{owner\}/);
     assert.equal(page.includes("`/edit/${entry.id}`"), false);
   }
   const heading = readRoot("ui/entry-heading.svelte");
   assert.match(heading, /class="entry-heading"[\s\S]*href=\{editHref\}>edit<\/Link>/);
+  assert.match(
+    heading,
+    /\{#if editOwnerVerified\}[\s\S]*<OwnerEditLink href=\{editHref\} \{reading\} \/>/,
+  );
   assert.match(heading, /dads-heading/);
+  const reveal = readRoot("ui/owner-edit-link.svelte");
+  assert.match(reveal, /let owner = \$state\(false\)/);
+  assert.match(reveal, /writeOrigin\}\/login\/status/);
+  assert.match(reveal, /credentials: "include"/);
+  assert.match(reveal, /referrerPolicy: "no-referrer"/);
+  assert.match(reveal, /owner = status\?\.owner === true/);
+  assert.match(reveal, /\{#if owner\}[\s\S]*\{href\}>edit<\/Link>/);
   const title = readRoot("pages/[title].server.ts");
   assert.match(title, /verifiedOwner\(/);
   assert.match(title, /private, no-store/);

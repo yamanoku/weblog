@@ -32,7 +32,7 @@ A middleware decides before the owner check. On the public role, GET and HEAD of
 
 A successful public save builds the existing relative path, then prefixes `https://weblog.yamanoku.net` when the role is write. A draft save keeps the relative `GET /e/{id}`. The local role keeps the relative path.
 
-Public page loaders do not call the Access verifier. They always pass an edit link of `https://weblog.yamanoku.app/edit/{id}` for an editable public kind, and they omit the create link from the first HTML. Only a missing-title page on the public host, after mount, requests `https://weblog.yamanoku.app/login/status` with `credentials: "include"` and `referrerPolicy: "no-referrer"`. It adds a link whose visible text is `作成` only when `owner` is true. The href is `https://weblog.yamanoku.app/new?title=` plus the path title percent-encoded. The shared layout, on the public role, links to that login URL and does not fetch `/login/status`. On the write role and the local role, it still fetches that status with same-origin credentials.
+Public page loaders do not call the Access verifier, and the first HTML omits both edit and create links. An editable entry page or a missing-title page on the public host, after mount, requests `https://weblog.yamanoku.app/login/status` with `credentials: "include"` and `referrerPolicy: "no-referrer"`. Only when `owner` is true, an entry page adds a link whose visible text is `edit` and whose href is `https://weblog.yamanoku.app/edit/{id}`, while a missing-title page adds `作成` with an href of `https://weblog.yamanoku.app/new?title=` plus the path title percent-encoded. The shared layout, on the public role, links to that login URL and does not fetch `/login/status`. On the write role and the local role, it still fetches that status with same-origin credentials.
 
 The CLI default `WEBLOG_URL` is `https://weblog.yamanoku.app`. The clip package opens `https://weblog.yamanoku.app/new`. Image Markdown stays the relative `/note-images/{id}` path.
 
@@ -62,7 +62,7 @@ This design adds no stored record. The public response does not vary on the admi
 
 ## Authentication and authorization notes
 
-Version 1 browser login stays Access, on the write host only. `/entries` and `/tokens` stay Bearer checks and are not Access paths. The public host does not read the Access JWT. The default SameSite of the write host's `CF_Authorization` cookie is None. The source is [Authorization cookie](https://developers.cloudflare.com/cloudflare-one/access-controls/applications/http-apps/authorization-cookie/). When a browser refuses third-party cookies, that cookie is not sent on the status request from a public page. The create link stays absent even for the owner. This design does not send the cookie to the public host.
+Version 1 browser login stays Access, on the write host only. `/entries` and `/tokens` stay Bearer checks and are not Access paths. The public host does not read the Access JWT. The default SameSite of the write host's `CF_Authorization` cookie is None. The source is [Authorization cookie](https://developers.cloudflare.com/cloudflare-one/access-controls/applications/http-apps/authorization-cookie/). When a browser refuses third-party cookies, that cookie is not sent on the status request from a public page. The create and edit links stay absent even for the owner. This design does not send the cookie to the public host.
 
 ## Security considerations
 
@@ -86,9 +86,9 @@ Void discovers pages from one `sourceDir`. Deploying each package as its own Voi
 
 Moving only the HTML and posting back to `weblog.yamanoku.net` would make `crossSiteWrite` reject the owner's save. The write APIs move with the screens.
 
-### Showing the edit link only to a verified owner on the public host
+### Sending the admin cookie to the public host
 
-The admin cookie is not sent to the public host, so that host cannot tell. The link is absolute and does not vary the HTML.
+That host could verify the owner on the server, but the admin cookie boundary would widen. Not adopted. The first HTML stays public, and the browser adds the edit link only after the write host confirms the owner through its status endpoint.
 
 ## Open questions
 

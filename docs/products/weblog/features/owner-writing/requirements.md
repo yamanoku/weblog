@@ -647,17 +647,17 @@ As the owner, I want an edit link beside the title, inside the heading of a publ
 
 **Acceptance criteria:**
 
-Scenario: A public article page includes the edit link without reading the session
+Scenario: When the browser is not verified as the owner, a public article page omits the edit link
 
-- Given: One public article has a view path. The request may or may not carry an admin cookie.
+- Given: One public article has a view path. The browser is not verified as the owner.
 - When: The caller opens that view path and the canonical URL on the public host.
-- Then: Each response is 200 and includes the body. The edit link is present. Its target is `https://weblog.yamanoku.app/edit/{id}`. The two responses match. The stored body is unchanged.
+- Then: Each response is 200 and includes the body. The first HTML does not include an edit link, and the link stays absent after the login-status check. The two responses match. The stored body is unchanged.
 
-Scenario: The owner opens the edit screen from the public page
+Scenario: The owner opens the edit screen from the public page after owner verification
 
-- Given: One public article, one public bookmark, and one public page each have a view path.
-- When: A caller opens each view path and each canonical URL on the public host.
-- Then: Each response is 200 and includes the body. Inside the heading, beside the title, a link reads `edit` and opens `https://weblog.yamanoku.app/edit/{id}` for that entry. The stored body is unchanged.
+- Given: One public article, one public bookmark, and one public page each have a view path. The write host can verify this browser as the owner.
+- When: The owner opens each view path and each canonical URL on the public host, and the page script checks the login status.
+- Then: Each response is 200 and includes the body. The first HTML does not include an edit link. After the browser is verified as the owner, a link appears inside the heading beside the title. It reads `edit` and opens `https://weblog.yamanoku.app/edit/{id}` for that entry. The stored body is unchanged.
 
 Scenario: A note omits the edit link
 

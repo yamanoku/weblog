@@ -116,8 +116,8 @@ export function hostDispatch(input: {
 
 const editableKinds = new Set(["article", "diary", "bookmark", "page"]);
 
-// Public HTML does not read the admin session. The edit link is absolute.
-// Local and the write host keep a relative link, and only for the owner.
+// The public host supplies an absolute target, but the page reveals it only after
+// the write host verifies this browser. Local and the write host use a relative link.
 export function editHrefFor(
   id: string,
   kind: string | undefined,

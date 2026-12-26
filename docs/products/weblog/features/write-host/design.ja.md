@@ -32,7 +32,7 @@ Worker は、要求のホストを `x-forwarded-host`、次いで `Host` から�
 
 公開できた保存は、既存の相対経路を作り、役割が書き込みのとき `https://weblog.yamanoku.net` を前置する。下書きの保存は、相対の `GET /e/{id}` のままである。ローカルの役割は、相対経路のままである。
 
-公開ページのローダは、Access の検証を呼ばない。編集できる公開の種類には、常に `https://weblog.yamanoku.app/edit/{id}` の edit リンクを渡し、作成リンクは最初の HTML に出さない。無いタイトルの公開ページだけが、マウント後に `https://weblog.yamanoku.app/login/status` を `credentials: "include"` と `referrerPolicy: "no-referrer"` で取る。`owner` が true のときだけ、表示 `作成` のリンクを足す。href は `https://weblog.yamanoku.app/new?title=` にパスのタイトルを百分率符号化したものである。共通レイアウトは、公開の役割ではそのログイン URL へリンクし、`/login/status` を取らない。書き込みの役割とローカルの役割では、同一オリジンの資格情報でその状態を取る。
+公開ページのローダは Access の検証を呼ばず、最初の HTML には edit リンクと作成リンクを出さない。公開ホストの編集できるエントリのページと無いタイトルのページは、マウント後に `https://weblog.yamanoku.app/login/status` を `credentials: "include"` と `referrerPolicy: "no-referrer"` で取る。`owner` が true のときだけ、エントリのページには表示 `edit`、href `https://weblog.yamanoku.app/edit/{id}` のリンクを足し、無いタイトルのページには表示 `作成`、href `https://weblog.yamanoku.app/new?title=` にパスのタイトルを百分率符号化したリンクを足す。共通レイアウトは、公開の役割ではそのログイン URL へリンクし、`/login/status` を取らない。書き込みの役割とローカルの役割では、同一オリジンの資格情報でその状態を取る。
 
 CLI の `WEBLOG_URL` の既定値は `https://weblog.yamanoku.app` である。拡張は `https://weblog.yamanoku.app/new` を開く。画像の Markdown は、相対経路 `/note-images/{id}` のままである。
 
@@ -62,7 +62,7 @@ Cloudflare は、`weblog.yamanoku.app` をこの Worker のカスタムドメイ
 
 ## 認証認可に関する特記事項
 
-初版のブラウザログインは Access のままである。対象は書き込みホストだけである。`/entries` と `/tokens` は Bearer の確認のままであり、Access の経路ではない。公開ホストは Access の JWT を読まない。書き込みホストの `CF_Authorization` の SameSite の既定は None である。出典は [Authorization cookie](https://developers.cloudflare.com/cloudflare-one/access-controls/applications/http-apps/authorization-cookie/) である。ブラウザがサードパーティ Cookie を拒むときは、公開ページからの状態の要求にその Cookie は付かない。そのときは所有者であっても作成リンクは出ない。この設計は、公開ホストへ Cookie を送る変更をしない。
+初版のブラウザログインは Access のままである。対象は書き込みホストだけである。`/entries` と `/tokens` は Bearer の確認のままであり、Access の経路ではない。公開ホストは Access の JWT を読まない。書き込みホストの `CF_Authorization` の SameSite の既定は None である。出典は [Authorization cookie](https://developers.cloudflare.com/cloudflare-one/access-controls/applications/http-apps/authorization-cookie/) である。ブラウザがサードパーティ Cookie を拒むときは、公開ページからの状態の要求にその Cookie は付かない。そのときは所有者であっても作成リンクと edit リンクは出ない。この設計は、公開ホストへ Cookie を送る変更をしない。
 
 ## セキュリティ上の留意事項
 
@@ -86,9 +86,9 @@ Void は `sourceDir` 一つからページを見つける。各パッケージ�
 
 HTML だけ移し、POST 先を `weblog.yamanoku.net` に残すと、`crossSiteWrite` が所有者の保存を拒む。書き込み API は画面と一緒に移す。
 
-### 公開ホストで、確認できた所有者にだけ edit リンクを出す
+### 管理の Cookie を公開ホストへ送る
 
-管理の Cookie は公開ホストへ送られない。そのホストは判別できない。リンクは絶対 URL であり、HTML を変えない。
+公開ホストがサーバ側で所有者を判別できるが、管理 Cookie の境界を広げることになる。採らない。最初の HTML は公開のままとし、ブラウザが書き込みホストへ状態を尋ねて所有者と確認できたときだけ edit リンクを足す。
 
 ## 未決事項
 

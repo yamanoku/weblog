@@ -1,10 +1,10 @@
 {
   "name": "weblog",
   "private": true,
-  "type": "module",
   "workspaces": [
     "packages/*"
   ],
+  "type": "module",
   "scripts": {
     "dev": "vp dev",
     "build": "vp build",

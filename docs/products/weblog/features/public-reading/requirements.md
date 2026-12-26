@@ -66,11 +66,17 @@ Scenario: When the reader opens the canonical URL, the same public entry is retu
 - When: An unauthenticated client requests that URL and does not ask for Activity Streams.
 - Then: The response is 200 HTML for that entry. The canonical URL stays the one issued at creation.
 
-Scenario: A public article, bookmark, or page includes an edit link without reading the session
+Scenario: When the browser is not verified as the owner, a public page omits the edit link
 
-- Given: One public article, one public bookmark, and one public page each have a view path. One public note exists. The request may or may not carry an admin cookie.
+- Given: One public article, one public bookmark, and one public page each have a view path. One public note exists. The browser is not verified as the owner.
 - When: A caller opens each article, bookmark, and page view path and canonical URL on the public host, and also opens the note's canonical URL.
-- Then: Each article, bookmark, and page response is 200 and, inside the heading beside the title, includes a link whose text is `edit` and whose target is `https://weblog.yamanoku.app/edit/{id}`. The note response does not include that link. The article HTML does not change when an admin cookie is added. The stored body is unchanged. The public host does not read the admin session.
+- Then: Each response is 200 and includes the body. Neither the first HTML nor the page after its login-status check includes an edit link. The link also stays absent when the status check fails, the script does not run, or the browser cannot send the write-host cookie. Adding an admin cookie does not change the public host's first HTML, and the public host does not read the admin session. The stored body is unchanged.
+
+Scenario: When the owner is logged in, a public page shows the edit link after checking the login status
+
+- Given: One public article, one public bookmark, and one public page each have a view path. The write host can verify this browser as the owner.
+- When: The owner opens each view path and canonical URL on the public host, and the page script checks the login status.
+- Then: The first HTML does not include an edit link. After the browser is verified as the owner, each page shows a link whose text is `edit` and whose target is `https://weblog.yamanoku.app/edit/{id}` inside the heading beside the title. The stored body is unchanged.
 
 Scenario: When a body line is only hyphens, the page shows a horizontal rule
 

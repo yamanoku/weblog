@@ -8,6 +8,7 @@
   } from "../domain/media-embed.ts";
   import { externalBookmarkHref } from "../domain/public-article.ts";
   import { useReading } from "./reading.ts";
+  import OwnerEditLink from "./owner-edit-link.svelte";
 
   let {
     title,
@@ -15,12 +16,14 @@
     speakerdeck = {},
     createdAt = null,
     editHref = null,
+    editOwnerVerified = false,
   }: {
     title: string;
     bookmarkUrl?: string | null;
     speakerdeck?: SpeakerDeckPlayers;
     createdAt?: string | null;
     editHref?: string | null;
+    editOwnerVerified?: boolean;
   } = $props();
   const parser = loadDefaultJapaneseParser();
   const titleSegments = $derived(parser.parse(title));
@@ -39,9 +42,13 @@
       {/each}
     </h1>
     {#if editHref}
-      <p class="entry-heading__edit">
-        <Link class={reading ? undefined : "dads-link"} href={editHref}>edit</Link>
-      </p>
+      {#if editOwnerVerified}
+        <p class="entry-heading__edit">
+          <Link class={reading ? undefined : "dads-link"} href={editHref}>edit</Link>
+        </p>
+      {:else}
+        <OwnerEditLink href={editHref} {reading} />
+      {/if}
     {/if}
   </div>
   {#if href && !embed}

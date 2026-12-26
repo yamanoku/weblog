@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { URL } from "node:url";
 import { test } from "vitest";
 import { documentCsp, documentCspWithReply } from "../domain/document-csp.ts";
-import { publicHost, publicOrigin } from "../domain/hosts.ts";
+import { publicHost, publicOrigin, writeOrigin } from "../domain/hosts.ts";
 
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), "utf8");
 
@@ -69,11 +69,11 @@ test("faces without showing never mount it", () => {
   }
 });
 
-test("the document CSP grants webmention.io and author avatars only", () => {
+test("the document CSP grants webmention.io, login status, and author avatars", () => {
   assert.ok(documentCsp.startsWith("default-src 'none'"));
   assert.ok(documentCsp.includes("script-src 'self' https://webmention.io"));
   assert.ok(documentCsp.includes("style-src 'self' https://webmention.io"));
-  assert.ok(documentCsp.includes("connect-src 'self' https://webmention.io"));
+  assert.ok(documentCsp.includes(`connect-src 'self' https://webmention.io ${writeOrigin}`));
   assert.ok(documentCsp.includes("img-src 'self' https:"));
   assert.ok(documentCsp.includes("media-src 'self'"));
   assert.ok(documentCsp.includes("frame-src https://www.youtube-nocookie.com"));

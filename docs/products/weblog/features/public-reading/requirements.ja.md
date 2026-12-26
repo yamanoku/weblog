@@ -67,11 +67,17 @@ Scenario: 正規 URL を開いた場合、同じ公開エントリを返す
 - When: 未認証のクライアントが、Activity Streams を求めずにその URL を要求する。
 - Then: 応答は、そのエントリの 200 の HTML である。正規 URL は、作成時のままである。
 
-Scenario: 公開の article、bookmark、page は、セッションを読まずに edit リンクを出す
+Scenario: 所有者として確認できていない場合、公開ページは edit リンクを出さない
 
-- Given: 公開の article、公開の bookmark、公開の page に、それぞれ閲覧用パスがある。公開の note がある。要求は、管理の Cookie を持っていてもいなくてもよい。
+- Given: 公開の article、公開の bookmark、公開の page に、それぞれ閲覧用パスがある。公開の note がある。ブラウザは所有者として確認できていない。
 - When: 呼び出し手が、公開ホストで article、bookmark、page の閲覧用パスと正規 URL、および note の正規 URL を開く。
-- Then: article、bookmark、page の各応答は 200 である。見出しの中でタイトルの横に、表示が `edit` で、行き先が `https://weblog.yamanoku.app/edit/{id}` であるリンクを含む。note の応答は、そのリンクを含まない。管理の Cookie を足しても、article の HTML は変わらない。保存された本文は変えない。公開ホストは管理のセッションを読まない。
+- Then: 各応答は 200 であり、本文を含む。最初の HTML には edit リンクが無く、ログイン状態を確認したあとも出さない。状態の確認が失敗したとき、スクリプトが動かないとき、書き込みホストの Cookie を送れないときも出さない。管理の Cookie を足しても公開ホストの最初の HTML は変わらず、公開ホストは管理のセッションを読まない。保存された本文は変えない。
+
+Scenario: ログイン済みの所有者の場合、状態確認後に公開ページへ edit リンクを出す
+
+- Given: 公開の article、公開の bookmark、公開の page に、それぞれ閲覧用パスがある。書き込みホストは、このブラウザを所有者として確認できる。
+- When: 所有者が公開ホストでそれぞれの閲覧用パスと正規 URL を開き、ページのスクリプトがログイン状態を確認する。
+- Then: 最初の HTML には edit リンクが無い。所有者と確認できたあと、各ページの見出しの中でタイトルの横に、表示が `edit` で、行き先が `https://weblog.yamanoku.app/edit/{id}` であるリンクを出す。保存された本文は変えない。
 
 Scenario: 本文の行がハイフンだけである場合、罫線を出す
 
