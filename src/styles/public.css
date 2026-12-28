@@ -5,14 +5,14 @@
    so those rules are not the used values on the public host. */
 
 html:has(.reading) {
-  --paper: #f2f5fb;
+  --paper: #ffffff;
   --ink: #1e252f;
   --navy: #36465d;
   --navy-visited: #19283d;
   --quiet: #434e5d;
   --line: #bac3d0;
   --today: #36465d;
-  --today-ink: #f2f5fb;
+  --today-ink: #ffffff;
   color-scheme: light dark;
   accent-color: var(--navy);
   background: var(--paper);
@@ -35,14 +35,14 @@ html:has(.reading) {
 
 @supports (color: light-dark(white, black)) {
   html:has(.reading) {
-    --paper: light-dark(#f2f5fb, #12171e);
+    --paper: light-dark(#ffffff, #12171e);
     --ink: light-dark(#1e252f, #e8edf4);
     --navy: light-dark(#36465d, #b5cdf1);
     --navy-visited: light-dark(#19283d, #dae6f7);
     --quiet: light-dark(#434e5d, #c8d0dd);
     --line: light-dark(#bac3d0, #2f3744);
     --today: light-dark(#36465d, #b5cdf1);
-    --today-ink: light-dark(#f2f5fb, #12171e);
+    --today-ink: light-dark(#ffffff, #12171e);
   }
 }
 
