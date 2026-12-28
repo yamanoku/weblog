@@ -1,3 +1,4 @@
+-- void:allow-destructive
 DELETE FROM `note_images` WHERE `entry_id` IN (SELECT `id` FROM `entries` WHERE `kind` = 'note');--> statement-breakpoint
 DELETE FROM `edges` WHERE `source_id` IN (SELECT `id` FROM `entries` WHERE `kind` = 'note');--> statement-breakpoint
 DELETE FROM `past_titles` WHERE `entry_id` IN (SELECT `id` FROM `entries` WHERE `kind` = 'note');--> statement-breakpoint
