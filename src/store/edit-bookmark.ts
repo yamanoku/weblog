@@ -93,7 +93,6 @@ export async function submitBookmarkFromEdit(
     visibility: bookmark.visibility,
     createdAt: stamped,
     cosensePageId: null,
-    inReplyToId: null,
   });
   const values = {
     id,
@@ -148,7 +147,6 @@ export async function updateBookmarkFromEdit(
     visibility: update.visibility,
     createdAt: current.createdAt,
     cosensePageId: current.cosensePageId,
-    inReplyToId: current.inReplyToId,
   });
   const publishedAt =
     update.visibility === "public"
@@ -216,7 +214,6 @@ export async function deleteBookmarkFromEdit(
     visibility: current.visibility,
     createdAt: current.createdAt,
     cosensePageId: await bookmarkCosensePageId(database, id),
-    inReplyToId: current.inReplyToId,
   });
   if (plan) plan.allowCreate = false;
   const delivered = await database

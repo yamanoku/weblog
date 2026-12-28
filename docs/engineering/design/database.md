@@ -37,13 +37,11 @@ No diagram. The sections below are the schema. A picture would repeat the same n
 
 ### `entries`
 
-Columns are `id`, `kind`, `title`, `body`, `visibility`, `bookmark_url`, `published_at`, `cosense_page_id`, `created_at`, `updated_at`, `view_path`, `last_imported_body`, `source_updated_at`, `in_reply_to_id`, and `thread_root_id`.
+Columns are `id`, `kind`, `title`, `body`, `visibility`, `bookmark_url`, `published_at`, `cosense_page_id`, `created_at`, `updated_at`, `view_path`, `last_imported_body`, `source_updated_at`.
 
-`id` is the primary key. `kind` is article, diary, note, bookmark, or page. `visibility` is draft or public. `view_path` is unique, and many rows may be NULL. `cosense_page_id` is unique and may be NULL. The owner's HTTP API does not accept `cosense_page_id`. Owner update SQL does not write it.
+`id` is the primary key. `kind` is article, diary, bookmark, or page. `visibility` is draft or public. `view_path` is unique, and many rows may be NULL. `cosense_page_id` is unique and may be NULL. The owner's HTTP API does not accept `cosense_page_id`. Owner update SQL does not write it.
 
 `last_imported_body` and `source_updated_at` may be NULL. Only an import commit writes them. `source_updated_at` is an integer number of Unix seconds. It is not `updated_at`.
-
-`in_reply_to_id` and `thread_root_id` may be NULL. Neither column has a foreign key. A note that does not reply to another note leaves both NULL. A reply stores the chosen note's id in `in_reply_to_id`. It stores that note's `thread_root_id` when the chosen note has one, and otherwise stores the chosen note's id. Deleting a note does not change these columns on another row.
 
 ### `edges`
 
@@ -71,7 +69,7 @@ Columns are `entry_id` and `deleted_at`. The row has no body. It is inserted onl
 
 ### `note_images`
 
-Columns are `id`, `entry_id`, `position`, `media_type`, `byte_length`, `alt_text`, and `og_image`. `og_image` is an integer, not null, default 0. The value 1 means that image is the article's share image. At most one row of an entry is 1. A diary, a bookmark, a note, and a page store 0. `id` is the primary key. `entry_id` is not unique. `position` is the order on that entry. There is no foreign key. The index `note_images_entry` is `entry_id` then `position`. `alt_text` is the alternative text, with surrounding whitespace removed. It may be empty for an article or a bookmark. A note still requires it. The image bytes are not in this row. They live in the R2 binding `STORAGE` at the key `notes/{id}`. For a note, `id` is the entry id, so an existing object stays at `notes/{entryId}`. That binding is not the bucket `gyazo-archives`. `media_type` is `image/jpeg`, `image/png`, `image/gif`, or `image/webp`. Deleting the entry removes these rows, then removes those objects.
+Columns are `id`, `entry_id`, `position`, `media_type`, `byte_length`, `alt_text`, and `og_image`. `og_image` is an integer, not null, default 0. The value 1 means that image is the article's share image. At most one row of an entry is 1. A diary, a bookmark, and a page store 0. `id` is the primary key. `entry_id` is not unique. `position` is the order on that entry. There is no foreign key. The index `note_images_entry` is `entry_id` then `position`. `alt_text` is the alternative text, with surrounding whitespace removed. It may be empty for an article or a bookmark. A note still requires it. The image bytes are not in this row. They live in the R2 binding `STORAGE` at the key `notes/{id}`. For a note, `id` is the entry id, so an existing object stays at `notes/{entryId}`. That binding is not the bucket `gyazo-archives`. `media_type` is `image/jpeg`, `image/png`, `image/gif`, or `image/webp`. Deleting the entry removes these rows, then removes those objects.
 
 ### `gyazo_objects`
 
@@ -88,7 +86,7 @@ Read indexes, and they do not replace the unique `view_path` or the edge and pas
 - `entries_thread` on `(thread_root_id, created_at, id)`
 - `entries_visibility_title` on `(visibility, title)`. Title equality, `title IN (...)`, and a title range that also name `visibility` use this index. `entries_titles` starts at `updated_at`, so it does not serve those predicates. A path read looks up `view_path` first and `title` second. It does not combine those two predicates with `OR`, because that plan reads every row of the named visibility.
 - `entries_created_at` on `(created_at, id)`. A `created_at` range uses this index.
-- `entries_search_title` on `(visibility, kind, updated_at, id, title, view_path)` where `visibility = 'public'`, `in_reply_to_id` is null, and `kind` is `article`, `diary`, `note`, or `bookmark`. A title-fragment read selects those columns and does not read `body`.
+- `entries_search_title` on `(visibility, kind, updated_at, id, title, view_path)` where `visibility = 'public'` and `kind` is `article`, `diary`, or `bookmark`. A title-fragment read selects those columns and does not read `body`.
 
 Inbound related-page lookup still uses `instr` on `entries.body`. A b-tree index does not serve that predicate. An FTS5 trigram index of the stored bodies would, and the bodies are about 8 MB. Building that index writes one row per trigram, which is more than the free daily row-write allowance, so this design does not add it.
 
@@ -119,7 +117,7 @@ The database is the one D1 binding. This document adds no other database product
 
 ## Data handling
 
-The body stored in `entries` is plain text. HTML is not stored. `tombstones` does not copy the body. `delivery_records` and `tombstones` stay after the entry row is gone. `note_images` stores the type, the byte length, the position, and the alternative text of each entry image. A note has at most one. An article or a bookmark has zero or more. A reader does not write that row. `gyazo_objects` is loaded by an owner command from a local listing. A reader does not write it.
+The body stored in `entries` is plain text. HTML is not stored. `tombstones` does not copy the body. `delivery_records` and `tombstones` stay after the entry row is gone. `note_images` stores the type, the byte length, the position, and the alternative text of each entry image. An article, a diary, or a bookmark has zero or more. A reader does not write that row. `gyazo_objects` is loaded by an owner command from a local listing. A reader does not write it.
 
 ## Authentication and authorization notes
 

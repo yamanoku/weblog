@@ -10,12 +10,11 @@ const rootDir = fileURLToPath(new URL("..", import.meta.url));
 test("diary and article get their own class beside the shared layout class", () => {
   assert.equal(entryKindClass("diary"), "entry--diary");
   assert.equal(entryKindClass("article"), "entry--article");
-  assert.equal(entryKindClass("note"), "");
   assert.equal(entryKindClass("bookmark"), "entry--bookmark");
   assert.equal(entryKindClass("page"), "");
   assert.equal(entryClass("entry-card", "diary"), "entry-card entry--diary");
   assert.equal(entryClass("entry-article", "article"), "entry-article entry--article");
-  assert.equal(entryClass("form-stack", "note"), "form-stack");
+  assert.equal(entryClass("form-stack", "page"), "form-stack");
 });
 
 test("the public entry and the owner forms use the kind class", () => {
@@ -27,7 +26,6 @@ test("the public entry and the owner forms use the kind class", () => {
   assert.equal(home.includes('entryClass("entry-card"'), false);
   assert.match(title, /entryClass\("entry-article", entry\.kind\)/);
   assert.match(canonical, /entryClass\("entry-article", entry\.kind\)/);
-  assert.match(canonical, /class="entry-article h-entry" id="note-/);
   assert.match(edit, /entryClass\("form-stack", entry\.kind\)/);
   assert.match(create, /class="form-stack entry--diary"/);
   assert.match(create, /class="form-stack entry--article"/);

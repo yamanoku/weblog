@@ -121,25 +121,28 @@ test("owner API preserves title redirects and removes both paths on a collision"
   );
 });
 
-test("owner API accepts a draft note and clears publishedAt on a change to draft", async () => {
+test("owner API accepts a draft article and clears publishedAt on a change to draft", async () => {
   const { db } = open();
-  const note = await writeOwnerEntry(db, null, {
-    kind: "note",
+  const draft = await writeOwnerEntry(db, null, {
+    kind: "article",
+    title: "Draft",
     body: "draft body",
     visibility: "draft",
   });
-  assert.ok("id" in note);
-  assert.equal(note.title, "");
-  assert.equal(note.publishedAt, null);
-  const publicNote = await writeOwnerEntry(db, note.id, {
-    kind: "note",
+  assert.ok("id" in draft);
+  assert.equal(draft.title, "Draft");
+  assert.equal(draft.publishedAt, null);
+  const published = await writeOwnerEntry(db, draft.id, {
+    kind: "article",
+    title: "Draft",
     body: "public body",
     visibility: "public",
   });
-  assert.ok("id" in publicNote);
-  assert.ok(publicNote.publishedAt);
-  const backToDraft = await writeOwnerEntry(db, note.id, {
-    kind: "note",
+  assert.ok("id" in published);
+  assert.ok(published.publishedAt);
+  const backToDraft = await writeOwnerEntry(db, draft.id, {
+    kind: "article",
+    title: "Draft",
     body: "",
     visibility: "draft",
   });

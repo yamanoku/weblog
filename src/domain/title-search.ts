@@ -6,7 +6,7 @@ export { titleSearchTerm, titleSearchTermLimit };
 export const titleSearchSuggestionLimit = 8;
 export const titleSearchPageSize = 50;
 
-const searchKinds = new Set(["article", "diary", "note", "bookmark"]);
+const searchKinds = new Set(["article", "diary", "bookmark"]);
 
 export type TitleSearchSource = {
   id: string;
@@ -16,7 +16,6 @@ export type TitleSearchSource = {
   viewPath?: string | null;
   updatedAt?: string | null;
   publishedAt?: string | null;
-  inReplyToId?: string | null;
 };
 
 export type TitleSearchItem = {
@@ -61,11 +60,7 @@ export function matchingTitleRows(
 ): TitleSearchSource[] {
   return rows
     .filter(
-      (row) =>
-        row.visibility === "public" &&
-        searchKinds.has(row.kind) &&
-        row.inReplyToId == null &&
-        row.title.includes(term),
+      (row) => row.visibility === "public" && searchKinds.has(row.kind) && row.title.includes(term),
     )
     .sort((left, right) => {
       const leftTime = stamp(left);

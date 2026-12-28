@@ -19,7 +19,6 @@ The public host weblog.yamanoku.net receives WebMentions that arrive from other 
 - Webhooks, server-side API calls, and storing mentions on this host
 - Showing on an untitled page, the home page, and the three feeds. Their endpoint declaration is out of scope too
 - An endpoint declaration and showing on the write host `weblog.yamanoku.app`
-- Showing the replies the owner adds to a note. Those stay in [Public reading](../public-reading/requirements.md)
 - ActivityPub replies, boosts, and favorites. Those stay in [ActivityPub](../activitypub/requirements.md)
 - Deleting and rejecting mentions. That happens on the webmention.io dashboard
 - Implementing the sending side of WebMention
@@ -34,7 +33,7 @@ As a reader who is not logged in, I want to read WebMentions of a public entry's
 
 Scenario: The document of a public entry declares the endpoint
 
-- Given: A request to the public host is a document of a public article, diary, note, or bookmark.
+- Given: A request to the public host is a document of a public article, diary, or bookmark.
 - When: Its head is read.
 - Then: It contains `<link rel="webmention" href="https://webmention.io/weblog.yamanoku.net/webmention">`. The hostname is `weblog.yamanoku.net`. Documents of the write host do not carry this link.
 
@@ -111,7 +110,7 @@ The parent product sets no ratio target. This feature is adopted or dropped by t
 
 ##### Documents in scope
 
-Only the document at a public entry's reading path, the document at its canonical URL, and the document of a note's thread declare the endpoint. The write host, GET `/`, the three feeds, and an untitled page do not.
+Only the document at a public entry's reading path and the document at its canonical URL declare the endpoint. The write host, GET `/`, the three feeds, and an untitled page do not.
 
 #### Behavior in failure cases
 
@@ -125,7 +124,7 @@ A response outside that scope carries no link tag. Feeds keep only their feed it
 
 **Input:** The entry's canonical URL, used as the value of `data-webmention-target`.
 
-**Output:** One showing area on the documents of articles, diaries, notes, and bookmarks. No stored mention rows are created.
+**Output:** One showing area on the documents of articles, diaries, and bookmarks. No stored mention rows are created.
 
 #### Conditions that apply
 

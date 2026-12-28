@@ -105,7 +105,7 @@ erDiagram
 
 ### バイト列を `weblog-storage` に置く
 
-そのバケットは note 画像のバインディングである。所有者は、公開の読み取りが既存の `GYAZO_BUCKET` を使うよう、`gyazo-archives` の別プレフィックスを選んだ。
+そのバケットはエントリ画像のバインディングである。所有者は、公開の読み取りが既存の `GYAZO_BUCKET` を使うよう、`gyazo-archives` の別プレフィックスを選んだ。
 
 ### `gyazo_objects` と `/gyazo/` を流用する
 

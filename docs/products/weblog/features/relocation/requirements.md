@@ -121,14 +121,13 @@ The owner can take out the following items. Being able to restore them is an acc
 - **Times:** The stored times, including created time, updated time, and publishedAt when one is stored.
 - **Cosense page ID:** The external page id, when one is stored.
 - **Edges:** The links stored for the entry.
-- **Reply link:** For a note that replies to another note, the id of that note and the id of the note that started the thread. Restore keeps both. Deleting one note does not remove the other notes from that thread.
 - **Follower actor URL:** The actor URL of each current follower.
 - **Delivered activity IDs:** The IDs of activities that were delivered.
 - **Actor private key:** The signing key. It is part of this set and is not a public field.
 
 ### Relationships
 
-One restore set contains the entries, their edges, the current followers, the delivered activity IDs, and the one actor private key. The bucket `gyazo-archives` moves with the host. Its bytes are not a field of the entry body. Image bytes for a note, an article, or a bookmark live in the R2 bucket bound as `STORAGE`, under the keys `notes/{id}`. For a note, that id is the entry id. A move copies that bucket with the host. Those bytes are not a field of the entry body.
+One restore set contains the entries, their edges, the current followers, the delivered activity IDs, and the one actor private key. The bucket `gyazo-archives` moves with the host. Its bytes are not a field of the entry body. Image bytes for an article, a diary, or a bookmark live in the R2 bucket bound as `STORAGE`, under the keys `notes/{id}`. A move copies that bucket with the host. Those bytes are not a field of the entry body.
 
 ### Personal information
 
@@ -143,7 +142,7 @@ A follower actor URL identifies a remote actor. Those URLs are already world-rea
 
 - **R2 binding `STORAGE`**
   - **Related user stories:** Move the host
-  - **Reason for dependency:** Note image bytes live in this bucket. [Public reading](../public-reading/requirements.md) reads them at `/note-images/{id}`.
+  - **Reason for dependency:** Entry image bytes live in this bucket. [Public reading](../public-reading/requirements.md) reads them at `/note-images/{id}`.
   - **Contractual and usage decisions:** A host move copies this bucket. The bucket is not `gyazo-archives`. Storage beyond the free allowance stays outside the zero-yen target, as the parent product states.
 
 - **Bucket `gyazo-archives`**

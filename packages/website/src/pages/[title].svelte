@@ -57,27 +57,23 @@
       {editHref}
       editOwnerVerified={owner}
     />
-    {#if entry.kind === "note"}
-      <p class="entry-body p-content" style="white-space: pre-wrap">{entry.body}</p>
-    {:else}
-      <div class="entry-body e-content">
-        {@html markdownToHtml(
-          entry.body,
-          entry.gyazo ?? {},
-          entry.speakerdeck ?? {},
-          entry.icons ?? {},
-          entry.createdAt,
-          entry.title,
-          entry.scrapbox ?? {},
-        )}
+    <div class="entry-body e-content">
+      {@html markdownToHtml(
+        entry.body,
+        entry.gyazo ?? {},
+        entry.speakerdeck ?? {},
+        entry.icons ?? {},
+        entry.createdAt,
+        entry.title,
+        entry.scrapbox ?? {},
+      )}
+    </div>
+    {#if entry.kind === "bookmark"}
+      <div class="entry-images">
+        {#each entry.images ?? [] as image (image.href)}
+          <img src={image.href} alt={image.alt} />
+        {/each}
       </div>
-      {#if entry.kind === "bookmark"}
-        <div class="entry-images">
-          {#each entry.images ?? [] as image (image.href)}
-            <img src={image.href} alt={image.alt} />
-          {/each}
-        </div>
-      {/if}
     {/if}
     <Webmentions target={`${publicOrigin}/e/${entry.id}`} />
     <SameDay links={sameDay} />

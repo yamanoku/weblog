@@ -65,7 +65,7 @@ function writeApi(path: string): boolean {
   );
 }
 
-// Draft preview and the note reply form. One id segment, no extra slash.
+// Draft preview. One id segment, no extra slash.
 export function previewPath(path: string): boolean {
   if (!path.startsWith("/e/")) return false;
   const id = path.slice(3);

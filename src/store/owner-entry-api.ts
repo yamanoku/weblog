@@ -18,7 +18,7 @@ export type OwnerEntryInput = {
   posted?: string;
 };
 export type OwnerEntryWrite = StoredEntry | { error: string };
-export const apiKinds = ["article", "diary", "note", "bookmark", "page"] as const;
+export const apiKinds = ["article", "diary", "bookmark", "page"] as const;
 
 function normalizeTitle(value: string): string {
   return value.trim().replace(/\s+/g, " ");
@@ -27,7 +27,7 @@ function error(name: string): { error: string } {
   return { error: name };
 }
 function deliverable(kind: string, visibility: string): boolean {
-  return visibility === "public" && ["article", "diary", "note", "bookmark"].includes(kind);
+  return visibility === "public" && ["article", "diary", "bookmark"].includes(kind);
 }
 function edgePayload(titles: string[], targets: Map<string, string>): string {
   return JSON.stringify(titles.map((title) => ({ title, targetId: targets.get(title) ?? null })));
@@ -91,10 +91,10 @@ export async function writeOwnerEntry(
     return error("invalid_visibility");
   const current = id ? (await database.select().from(entries).where(eq(entries.id, id)))[0] : null;
   if (id && !current) return error("not_found");
-  const title = input.kind === "note" ? "" : normalizeTitle(input.title ?? "");
+  const title = normalizeTitle(input.title ?? "");
   const body = input.body ?? "";
   const bookmarkUrl = input.kind === "bookmark" ? (input.bookmarkUrl ?? "").trim() : "";
-  if (input.kind !== "note" && title === "") return error("missing_title");
+  if (title === "") return error("missing_title");
   if (input.kind === "bookmark" && bookmarkUrl === "") return error("missing_bookmark_url");
   if (input.visibility === "public" && body === "" && input.kind !== "bookmark")
     return error("empty_body");
@@ -108,8 +108,7 @@ export async function writeOwnerEntry(
   const entryId = current?.id ?? id ?? crypto.randomUUID().toLowerCase();
   const createdAt = current?.createdAt ?? postedAt ?? now;
   const wasDeliverable = current ? deliverable(current.kind, current.visibility) : false;
-  const willDeliver =
-    deliverable(input.kind, input.visibility) && !(input.kind === "note" && current?.inReplyToId);
+  const willDeliver = deliverable(input.kind, input.visibility);
   const publishedAt = willDeliver
     ? wasDeliverable && current?.publishedAt
       ? current.publishedAt
@@ -139,16 +138,14 @@ export async function writeOwnerEntry(
   const oldCanAffectDiary = current && (current.kind === "article" || current.kind === "bookmark");
   const diarySubject = oldCanAffectDiary
     ? current
-    : { kind: input.kind, createdAt, cosensePageId: null, inReplyToId: null };
+    : { kind: input.kind, createdAt, cosensePageId: null };
   const plan = await planDayDiary(database, {
     kind: diarySubject.kind,
     visibility: input.visibility,
     createdAt,
     cosensePageId: diarySubject.cosensePageId ?? null,
-    inReplyToId: diarySubject.inReplyToId ?? null,
   });
   const statements: object[] = [];
-  const keepReply = current?.kind === "note" && input.kind === "note";
   const row = {
     id: entryId,
     kind: input.kind,
@@ -163,8 +160,6 @@ export async function writeOwnerEntry(
     viewPath,
     lastImportedBody: current?.lastImportedBody ?? null,
     sourceUpdatedAt: current?.sourceUpdatedAt ?? null,
-    inReplyToId: keepReply ? (current?.inReplyToId ?? null) : null,
-    threadRootId: keepReply ? (current?.threadRootId ?? null) : null,
   };
   statements.push(
     current

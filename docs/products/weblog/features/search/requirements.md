@@ -11,13 +11,13 @@ A reader can look up a public entry by a fragment of its title. The parent produ
 - A search form on every HTML page header. The mark and the login link share one row, with the mark on the left and the login link on the right, and the form is not in that row
 - Suggestions that appear after the reader types a title fragment
 - A results page for the same match, opened by submitting the form
-- Public articles, diaries, notes, and bookmarks
+- Public articles, diaries, and bookmarks
 
 ### Out of scope
 
 - Searching the body, a past title, or a bookmark URL
 - A full-text index of stored bodies
-- Drafts, replies, and any other kind
+- Drafts and any other kind
 - Listing every public title in the first HTML of a page
 - The owner's edit lists, feeds, and ActivityPub
 
@@ -37,13 +37,13 @@ Scenario: When a reader opens an HTML page, the header places the search form ou
 
 Scenario: When the reader types a fragment, suggestions show matching public titles
 
-- Given: A public article, a public diary, a public note, and a public bookmark each have a title that contains `デザイン`. A public entry of another kind has that fragment only in its title. A draft title contains `デザイン`. A public reply title contains `デザイン`. A public article body contains `デザイン` and its title does not.
+- Given: A public article, a public diary, and a public bookmark each have a title that contains `デザイン`. A public entry of another kind has that fragment only in its title. A draft title contains `デザイン`. A public article body contains `デザイン` and its title does not.
 - When: The reader types `デザイン` into the field.
-- Then: A suggestion list appears. It includes the public article, diary, note, and bookmark. It excludes the other kind, the draft, the reply, and the body-only article. Each suggestion shows that entry's title. The list is ordered by `updated_at` descending, then by id descending. At most 8 suggestions appear. Further matches stay off this list.
+- Then: A suggestion list appears. It includes the public article, diary, and bookmark. It excludes the other kind, the draft, and the body-only article. Each suggestion shows that entry's title. The list is ordered by `updated_at` descending, then by id descending. At most 8 suggestions appear. Further matches stay off this list.
 
 Scenario: When no title contains the typed text, the header shows no suggestion list
 
-- Given: No public article, diary, note, or bookmark title contains `missing-fragment`.
+- Given: No public article, diary, or bookmark title contains `missing-fragment`.
 - When: The reader types `missing-fragment` into the field.
 - Then: The header shows no suggestion list and no message that the count is zero.
 
@@ -61,7 +61,7 @@ Scenario: When the reader submits the form, the results page lists the same matc
 
 Scenario: When the submitted text matches nothing, the results page says so
 
-- Given: No public article, diary, note, or bookmark title contains `missing-fragment`.
+- Given: No public article, diary, or bookmark title contains `missing-fragment`.
 - When: The reader submits `missing-fragment`.
 - Then: `GET /search?q=missing-fragment` is 200 HTML. The page includes the text 一致するタイトルはありません. It includes no result list.
 
@@ -132,7 +132,7 @@ The parent product sets no availability target. This feature is accepted or reje
 
 The compared text is the field value with surrounding whitespace removed. The comparison uses at most the first 200 Unicode scalar values of that text. The fragment must occur in the stored title. Letter case is the stored case. One search compares the whole fragment, including spaces.
 
-A match is a public article, diary, note, or bookmark whose `in_reply_to_id` is null. Drafts, replies, and other kinds are not matches. The body is not compared.
+A match is a public article, diary, or bookmark. Drafts and other kinds are not matches. The body is not compared.
 
 Order is `updated_at` descending, then id descending. Suggestions return at most 8 matches. The results page returns at most 50 matches for the requested page. The first page is page 1. A missing or non-numeric `page` is page 1. A page past the last page lists no titles and links to the first page of that fragment.
 
@@ -150,7 +150,7 @@ A suggestion response with zero matches adds no list and no zero-count message. 
 
 ### Data the feature needs
 
-- **Public title:** The title, kind, visibility, reply link, view path, id, and `updated_at` of a stored entry. The role is to decide a match and to open the entry. The body is not a search input. The feature stores no new record and does not keep the typed fragment.
+- **Public title:** The title, kind, visibility, view path, id, and `updated_at` of a stored entry. The role is to decide a match and to open the entry. The body is not a search input. The feature stores no new record and does not keep the typed fragment.
 
 ### Relationships
 
@@ -166,7 +166,7 @@ None. The match is read from titles this host already stores. On the write host,
 
 ## Security considerations
 
-The form, the suggestions, and the results page are available without login. They return only public titles of the four kinds, and they do not return a draft or a reply. Owner credentials do not change the matches. After 30 title reads in 60 seconds from the same address on one isolate, the next read returns 429 and lists no titles. The header then shows no suggestions. An empty field does not count as a read.
+The form, the suggestions, and the results page are available without login. They return only public titles of the three kinds, and they do not return a draft. Owner credentials do not change the matches. After 30 title reads in 60 seconds from the same address on one isolate, the next read returns 429 and lists no titles. The header then shows no suggestions. An empty field does not count as a read.
 
 ## Open questions
 

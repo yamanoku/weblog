@@ -19,7 +19,7 @@
 ### スコープ外
 
 - このホストから他のアクターをフォローすること
-- ActivityPub の返信、Boost、お気に入り、WebMention。所有者が note へ足す返信は、所有者の書き込みに残す。その note は配送対象ではなく、この機能は送らない
+- ActivityPub の返信、Boost、お気に入り、WebMention。この機能はそれらを送らない
 - このホストの利用者を二人以上にすること
 - クライアントが投稿する API。所有者の書き込みは、所有者の書き込みに残す
 - 人間向けの HTML、Atom、JSON Feed、空のページ、Gyazo のバイト列
@@ -87,21 +87,15 @@ Scenario: 活動が Follow でも Undo でもない場合、成功を返し何�
 
 ### 配送されたエントリを受け取る
 
-フォロワーとして、新しい公開の記事、日記、ミニブログ、ブックマークを受け取りたい。それによって、フォローのあとで受け取る。保存済み page の付け替えでは、その page を送らない。
+フォロワーとして、新しい公開の記事、日記、ブックマークを受け取りたい。それによって、フォローのあとで受け取る。保存済み page の付け替えでは、その page を送らない。
 
 **受け入れ条件:**
 
 Scenario: エントリが配送対象になった場合、フォロワーへ Create を一つ送る
 
-- Given: エントリは配送対象ではなく、配送されたことも無い。所有者が、公開の article、note、bookmark のいずれかにする。フォロワーが一人以上いる。
+- Given: エントリは配送対象ではなく、配送されたことも無い。所有者が、公開の article、diary、bookmark のいずれかにする。フォロワーが一人以上いる。
 - When: 所有者の保存が成功する。
-- Then: 保存の応答は、フォロワーへの POST を待たない。Create は一つである。宛先は Public とフォロワー一覧である。article と diary のオブジェクト型は Article である。note と bookmark のオブジェクト型は Note である。オブジェクト ID は `https://weblog.yamanoku.net/e/{id}` である。article を Note として重ねては送らない。エントリは配送済みになる。
-
-Scenario: 配送対象の note に画像がある場合、Note は画像の添付を一つ持つ
-
-- Given: 所有者が、note の作成フォームから画像を 1 枚付けた公開の note を保存する。そのエントリは配送対象になる。
-- When: ホストが Create を宛先へ向ける。
-- Then: Note の `attachment` は項目を一つ持つ。型は Image である。mediaType は保存した画像の型である。url は、その note の公開画像 URL である。name は、その note と一緒に保存した代替テキストである。`content` は保存された本文から作る HTML であり、画像を埋め込まない。画像の無い note は `attachment` を持たない。画像を持つ article と bookmark は、保存した画像ごとに Image を一つ、保存した順で足す。name は保存した代替テキストであり、空で保存したときは空である。`content` はその一覧を埋め込まない。公開画像 URL は [公開閲覧](../public-reading/requirements.ja.md) が名付ける。
+- Then: 保存の応答は、フォロワーへの POST を待たない。Create は一つである。宛先は Public とフォロワー一覧である。article と diary のオブジェクト型は Article である。bookmark のオブジェクト型は Note である。オブジェクト ID は `https://weblog.yamanoku.net/e/{id}` である。article を Note として重ねては送らない。エントリは配送済みになる。
 
 Scenario: まだ誰もフォローしていない場合、Create は公開のままである
 
@@ -292,9 +286,9 @@ Scenario: 無料のキュー枠が戻った場合、保存したジョブを送�
 
 配送対象になったエントリは、Create を一つ作る。宛先は Public とフォロワー一覧である。`to` は Public を含む。`cc` はフォロワー一覧を含む。
 
-オブジェクト ID は正規 URL である。タイトルが変わっても、この ID は変わらない。オブジェクト ID に、タイトル文字列は使わない。タイトル文字列にすると、リネームでリモートの参照が切れる。article の型は Article である。Note としては重ねて送らない。note と bookmark の型は Note である。Mastodon 系のクライアントは、Article を Note より弱く表示する場合がある。初版はこの差を受け入れる。表示が不足するかは、公開後に実クライアントで確認する。確認の前に、Note へ変えることは決めていない。
+オブジェクト ID は正規 URL である。タイトルが変わっても、この ID は変わらない。オブジェクト ID に、タイトル文字列は使わない。タイトル文字列にすると、リネームでリモートの参照が切れる。article の型は Article である。Note としては重ねて送らない。bookmark の型は Note である。Mastodon 系のクライアントは、Article を Note より弱く表示する場合がある。初版はこの差を受け入れる。表示が不足するかは、公開後に実クライアントで確認する。確認の前に、Note へ変えることは決めていない。
 
-オブジェクトの `content` は、保存されたプレーンテキストから作る HTML である。その HTML のページリンクはアンカーである。保存された本文は書き換えない。画像を 1 枚持つ note は、`attachment` に Image を一つ足す。その url は公開画像 URL である。その name は、その note と一緒に保存した代替テキストである。`content` はその画像を埋め込まない。画像の無い note は `attachment` を省く。article と bookmark は、保存した画像ごとに Image を一つ、保存した順で足す。name は保存した代替テキストであり、空で保存したときは空である。`content` はその一覧を埋め込まない。画像の無いエントリは `attachment` を省く。bookmark の Note は、保存された外部 URL へのリンクも含む。bookmark の受信側のリンクプレビューは、その URL に任せる。Article の `summary` は、プレーンテキストの先頭 100 文字である。それより短い本文は、全文を使う。summary に省略記号は付けない。Note には、この summary を付けない。`published` は、エントリの publishedAt である。`attributedTo` はアクター ID である。
+オブジェクトの `content` は、保存されたプレーンテキストから作る HTML である。その HTML のページリンクはアンカーである。保存された本文は書き換えない。article と bookmark は、保存した画像ごとに Image を一つ、保存した順で足す。name は保存した代替テキストであり、空で保存したときは空である。`content` はその一覧を埋め込まない。画像の無いエントリは `attachment` を省く。bookmark の Note は、保存された外部 URL へのリンクも含む。bookmark の受信側のリンクプレビューは、その URL に任せる。Article の `summary` は、プレーンテキストの先頭 100 文字である。それより短い本文は、全文を使う。summary に省略記号は付けない。Note には、この summary を付けない。`published` は、エントリの publishedAt である。`attributedTo` はアクター ID である。
 
 本文が変わり、配送対象のままなら、同じオブジェクト ID の Update を一つ作る。タイトルだけの変更は Update を作らない。bookmark の URL だけの変更も Update を作らない。
 

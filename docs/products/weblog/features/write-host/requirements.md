@@ -10,7 +10,7 @@ The public face stays on `weblog.yamanoku.net`. The owner writes on `weblog.yama
 
 - Which host serves a path
 - Where a successful save sends the browser
-- The edit link and the reply field on a public page
+- The edit link on a public page
 - The clip package and the CLI base URL
 
 ### Out of scope
@@ -70,23 +70,11 @@ Scenario: When the owner previews a draft, the write host shows it
 - When: The owner requests `GET /e/{id}`.
 - Then: The response is 200 HTML, says the entry is a draft, and includes the draft body. An unverified request for that URL is 404 and does not include the draft body. The public host does not return the draft body.
 
-Scenario: When the owner replies to a note, the form is on the write host
-
-- Given: A public note exists.
-- When: The owner opens `GET /e/{id}` on the write host.
-- Then: The page shows the thread and a reply field. The field posts to the write host. The public host's note page shows the thread and omits the reply field. The public host does not read the admin session to decide that.
-
-### Find the edit screen from a public page
-
-As the owner, I want to open the write host's edit screen from a public page. The edit link appears only when the browser is verified as the owner.
-
-**Acceptance criteria:**
-
 Scenario: When a public article, diary, bookmark, or page is shown, the edit link appears only after owner verification
 
-- Given: The entry is public and its kind is article, diary, bookmark, or page. A public note also exists.
+- Given: The entry is public and its kind is article, diary, bookmark, or page.
 - When: A reader opens its view path or canonical page on the public host.
-- Then: The first HTML does not include an edit link and is the same whether or not an admin cookie is present. The page script requests `https://weblog.yamanoku.app/login/status` with credentials. Only when the response says the browser is the owner does the page show a link whose visible text is `edit` and whose target is `https://weblog.yamanoku.app/edit/{id}`. The link stays absent when the browser is not the owner, the response fails, the script does not run, or the browser cannot send the write-host cookie. A public note omits the link.
+- Then: The first HTML does not include an edit link and is the same whether or not an admin cookie is present. The page script requests `https://weblog.yamanoku.app/login/status` with credentials. Only when the response says the browser is the owner does the page show a link whose visible text is `edit` and whose target is `https://weblog.yamanoku.app/edit/{id}`. The link stays absent when the browser is not the owner, the response fails, the script does not run, or the browser cannot send the write-host cookie.
 
 Scenario: A missing title on the public host offers create only to the verified owner
 
@@ -131,7 +119,7 @@ A successful public save redirects to the public host. A draft stays on the writ
 
 The local dev server is one origin. Production preview URLs and `workers.dev` follow the public-host rule.
 
-**Exceptions:** A write on the public host is 404 and stores nothing. A public document requested on the write host with GET or HEAD redirects to the public host, except draft preview and the note reply page. Other methods on that public document are 404.
+**Exceptions:** A write on the public host is 404 and stores nothing. A public document requested on the write host with GET or HEAD redirects to the public host, except draft preview. Other methods on that public document are 404.
 
 ### Packages
 

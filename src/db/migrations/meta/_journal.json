@@ -85,6 +85,13 @@
       "when": 1797744000000,
       "tag": "20261220120000_scrapbox_objects",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "6",
+      "when": 1797830400000,
+      "tag": "20261221120000_remove_note_kind",
+      "breakpoints": true
     }
   ]
 }

@@ -178,8 +178,6 @@ test("the shipped migration creates the database.md tables, keys, and indexes", 
       "view_path",
       "last_imported_body",
       "source_updated_at",
-      "in_reply_to_id",
-      "thread_root_id",
     ],
   );
   assert.deepEqual(primaryKey(sqlite, "entries"), ["id"]);
@@ -189,7 +187,6 @@ test("the shipped migration creates the database.md tables, keys, and indexes", 
   );
   assert.match(tableSql(sqlite, "entries_feed"), /updated_at/);
   assert.match(tableSql(sqlite, "entries_titles"), /visibility = 'public' AND title <> ''/);
-  assert.match(tableSql(sqlite, "entries_thread"), /thread_root_id/);
   assert.match(tableSql(sqlite, "entries_visibility_title"), /visibility/);
   assert.match(tableSql(sqlite, "entries_visibility_title"), /title/);
   assert.equal(
@@ -248,8 +245,8 @@ test("commitEntry reads back the entries row it writes", async () => {
   const database = drizzle(sqlite);
   const saved = await commitEntry(database, {
     id: "11111111-1111-4111-8111-111111111111",
-    kind: "note",
-    title: "stored-note",
+    kind: "diary",
+    title: "stored-entry",
     body: "plain text",
     visibility: "draft",
     createdAt: "2026-11-04T00:00:00Z",
@@ -257,16 +254,14 @@ test("commitEntry reads back the entries row it writes", async () => {
   });
   assert.deepEqual(saved, {
     id: "11111111-1111-4111-8111-111111111111",
-    kind: "note",
-    title: "stored-note",
+    kind: "diary",
+    title: "stored-entry",
     body: "plain text",
     visibility: "draft",
     bookmarkUrl: null,
     publishedAt: null,
     createdAt: "2026-11-04T00:00:00Z",
     updatedAt: "2026-11-04T00:00:00Z",
-    inReplyToId: null,
-    threadRootId: null,
     viewPath: null,
   });
   sqlite.close();

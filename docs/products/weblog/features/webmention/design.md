@@ -18,7 +18,6 @@ The acceptance criteria of [Receiving WebMention](requirements.md). How the cano
 
 - Sending WebMention to other sites
 - Webhooks, server-side API calls, and storing mentions
-- Showing the replies the owner adds to a note. Those stay in [Public reading](../public-reading/requirements.md)
 - ActivityPub replies, boosts, and favorites
 - The operation of deleting and rejecting a mention. That lives on the webmention.io dashboard
 
@@ -26,7 +25,7 @@ The acceptance criteria of [Receiving WebMention](requirements.md). How the cano
 
 The deliverable is one Svelte component, `src/ui/webmentions.svelte`. It declares the WebMention endpoint and the rendering in the head, and places one place for showing after the body. The Worker of the public host neither receives WebMention nor calls webmention.io. No new table, no new column, and no new file is created.
 
-Exactly two documents mount it. `src/pages/[title].svelte` is the document at the reading path, and `src/pages/e/[id].svelte` is the document at the canonical URL and in a note's thread. Each mounts it only when an entry exists, its visibility is public, and the reading face is in effect. The judgment of the reading face stays `useReading()`. The write host's draft preview is not the reading face, so it never shows. An untitled page with no entry does not mount it. Neither do the home page and the three feeds. `src/pages/layout.svelte` does not change.
+Exactly two documents mount it. `src/pages/[title].svelte` is the document at the reading path, and `src/pages/e/[id].svelte` is the document at the canonical URL. Each mounts it only when an entry exists, its visibility is public, and the reading face is in effect. The judgment of the reading face stays `useReading()`. The write host's draft preview is not the reading face, so it never shows. An untitled page with no entry does not mount it. Neither do the home page and the three feeds. `src/pages/layout.svelte` does not change.
 
 The endpoint href is built from `publicOrigin` in `src/domain/hosts.ts`. No literal is hardcoded. The showing target is the same `publicOrigin` plus `/e/{id}`, a canonical URL. A reading path's string is never the target.
 
@@ -74,7 +73,6 @@ The `<svelte:head>` of `src/ui/webmentions.svelte` emits three things.
 There is exactly one div, placed as follows.
 
 - `src/pages/[title].svelte`: inside `<article class="entry-article">`, directly after the body block, before `SameDay`.
-- The thread branch of `src/pages/e/[id].svelte`: directly after `{#each thread}`, before `RelatedPages`. However many notes are opened, that document holds one div.
 - The entry branch of `src/pages/e/[id].svelte`: directly after the body block. When `draft` is true, it does not mount.
 
 ### The div's value
@@ -83,7 +81,7 @@ There is exactly one div, placed as follows.
 <div data-webmention-target={`${publicOrigin}/e/${entry.id}`}></div>
 ```
 
-`data-webmention-target` names the canonical URL explicitly, never the current URL. This host has two forms, the reading path and the canonical URL, and webmention.io folds a target into its `rel="canonical"`. The showing names the same canonical URL so that both documents read the same mentions. In a note's thread it is the opened note's own `/e/{id}`, never the id of another note listed in the thread.
+`data-webmention-target` names the canonical URL explicitly, never the current URL. This host has two forms, the reading path and the canonical URL, and webmention.io folds a target into its `rel="canonical"`. The showing names the same canonical URL so that both documents read the same mentions.
 
 No `data-webmention-html` attribute. The webmention.io rendering draws a mention's body as plain text.
 
@@ -94,9 +92,8 @@ No `data-webmention-html` attribute. The webmention.io rendering draws a mention
 The same judgment runs when this host is the source, that is, when two articles here link to each other. The document of an entry therefore carries microformats:
 
 - `h-entry` on `<article>`
-- `e-content` on the body. A note's body is plain text, so it gets `p-content`
+- `e-content` on the body
 - `p-name` on the heading's `<h1>`
-- `u-url` on a note's permalink `<a>`
 - The canonical URL is the `rel="canonical"` above; an h-entry's url decision reads it
 
 An untitled page emits no `h-entry`, because there is no entry and nothing for microformats to describe. A draft on the write host keeps its `h-entry`, but it stays `noindex` and never becomes a source that anyone verifies.
@@ -115,7 +112,7 @@ default-src 'none'; script-src 'self' https://webmention.io; style-src 'self' ht
 
 A search on 2026-12-25 found no code in `src` or `packages` that attaches this header to a document response. The value exists only as written in the design of [Public reading](../public-reading/requirements.md), and only the image routes' `default-src 'none'` is implemented. This feature's implementation includes actually attaching the value above to document responses. In the same change, the CSP value written in the design of Public reading is updated to this one. The image routes' `default-src 'none'` does not change.
 
-When GET `/e/{id}` contains the reply form, its `form-action` stays this host's `/edit` as Public reading defines. This feature does not change `form-action`.
+This feature does not change `form-action`.
 
 ## How it connects to external services
 

@@ -1,4 +1,4 @@
-// One still image on a home-page note. The body text stays what the owner typed.
+// One still image stored with an entry. The body text stays what the owner typed.
 // The canonical host does not follow the request Host header.
 
 export const noteImageByteLimit = 8 * 1024 * 1024;
@@ -36,19 +36,6 @@ export function noteActivityAttachment(id: string, mediaType: NoteImageMediaType
     url: noteImageCanonicalUrl(id),
     name,
   };
-}
-
-// Alternative text is required only when an image is attached.
-// Ends are removed. A value of only whitespace is missing.
-export function noteImageAlt(
-  value: unknown,
-  hasImage: boolean,
-): { alt: string | null } | { error: NoteImageAltError } {
-  if (!hasImage) return { alt: null };
-  const text = typeof value === "string" ? value.trim() : "";
-  if (text === "") return { error: "image_alt" };
-  if ([...text].length > noteImageAltLimit) return { error: "image_alt_length" };
-  return { alt: text };
 }
 
 export function sniffNoteImage(bytes: Uint8Array): NoteImageMediaType | null {
@@ -118,44 +105,12 @@ export function decodeNoteImage(value: string): Uint8Array | null {
   }
 }
 
-function isBlob(value: unknown): value is Blob {
-  return (
-    typeof value === "object" &&
-    value !== null &&
-    "arrayBuffer" in value &&
-    typeof (value as { arrayBuffer?: unknown }).arrayBuffer === "function"
-  );
-}
-
-// The note form sends one base64 string. A file input sends one blob. More than one file is refused.
-export async function noteImageFromField(
-  value: unknown,
-): Promise<{ image: NoteImageBytes | null } | { error: NoteImageError }> {
-  if (value === undefined || value === null || value === "") return { image: null };
-  if (Array.isArray(value)) {
-    if (value.length > 1) return { error: "image_count" };
-    return noteImageFromField(value[0]);
-  }
-  if (typeof value === "string") {
-    const bytes = decodeNoteImage(value);
-    if (!bytes) return { error: "image_type" };
-    return acceptNoteImage(bytes);
-  }
-  if (value instanceof Uint8Array) return acceptNoteImage(value);
-  if (isBlob(value)) {
-    const bytes = new Uint8Array(await value.arrayBuffer());
-    return acceptNoteImage(bytes);
-  }
-  return { error: "image_type" };
-}
-
 export function noteImageIsPublic(
   entry: { kind: string; visibility: string } | null,
   mediaType: string | null,
 ): mediaType is NoteImageMediaType {
   return (
-    (entry?.kind === "note" ||
-      entry?.kind === "article" ||
+    (entry?.kind === "article" ||
       entry?.kind === "diary" ||
       entry?.kind === "bookmark" ||
       entry?.kind === "page") &&

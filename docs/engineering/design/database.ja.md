@@ -37,13 +37,11 @@ D1 は一つである。この設計は、二つ目のデータベースを足�
 
 ### `entries`
 
-列の前半は `id`、`kind`、`title`、`body`、`visibility`、`bookmark_url`、`published_at` である。続く列は `cosense_page_id`、`created_at`、`updated_at`、`view_path`、`last_imported_body`、`source_updated_at` である。返信の列は `in_reply_to_id` と `thread_root_id` である。
+列の前半は `id`、`kind`、`title`、`body`、`visibility`、`bookmark_url`、`published_at` である。続く列は `cosense_page_id`、`created_at`、`updated_at`、`view_path`、`last_imported_body`、`source_updated_at` である。
 
-`id` は主キーである。`kind` は article、diary、note、bookmark、page のいずれかである。`visibility` は draft か public である。`view_path` は一意である。NULL の行は複数あってよい。`cosense_page_id` は一意である。NULL でもよい。所有者の HTTP API は、`cosense_page_id` を受け付けない。所有者の更新 SQL は、その列を書かない。
+`id` は主キーである。`kind` は article、diary、bookmark、page のいずれかである。`visibility` は draft か public である。`view_path` は一意である。NULL の行は複数あってよい。`cosense_page_id` は一意である。NULL でもよい。所有者の HTTP API は、`cosense_page_id` を受け付けない。所有者の更新 SQL は、その列を書かない。
 
 `last_imported_body` と `source_updated_at` は NULL でもよい。書くのは、取り込みの確定だけである。`source_updated_at` は Unix 秒の整数である。`updated_at` ではない。
-
-`in_reply_to_id` と `thread_root_id` は NULL でもよい。どちらにも外部キーは無い。他の note への返信ではない note は、両方を NULL のままにする。返信は、選んだ note の id を `in_reply_to_id` に入れる。選んだ note に `thread_root_id` があるときはその値を入れ、無いときは選んだ note の id を入れる。一つの note を削除しても、他の行のこれらの列は変えない。
 
 ### `edges`
 
@@ -71,7 +69,7 @@ D1 は一つである。この設計は、二つ目のデータベースを足�
 
 ### `note_images`
 
-列は `id`、`entry_id`、`position`、`media_type`、`byte_length`、`alt_text`、`og_image` である。`og_image` は整数であり、null ではなく、既定は 0 である。1 は、その画像が article の共有画像であることを示す。一つのエントリで 1 になる行は一枚までである。diary、bookmark、note、page は 0 を保存する。主キーは `id` である。`entry_id` は一意ではない。`position` は、そのエントリの中の順である。外部キーは無い。索引 `note_images_entry` は `entry_id`、次に `position` である。`alt_text` は代替テキストである。前後の空白は除いて保存する。article と bookmark では空でもよい。note は文を必須にする。画像のバイト列はこの行に置かない。バイト列は R2 のバインディング `STORAGE` にあり、キーは `notes/{id}` である。note では `id` がエントリ ID なので、既存のオブジェクトは `notes/{entryId}` のままである。このバインディングはバケット `gyazo-archives` ではない。`media_type` は `image/jpeg`、`image/png`、`image/gif`、`image/webp` のいずれかである。エントリを削除すると、これらの行を消し、そのあとオブジェクトを消す。
+列は `id`、`entry_id`、`position`、`media_type`、`byte_length`、`alt_text`、`og_image` である。`og_image` は整数であり、null ではなく、既定は 0 である。1 は、その画像が article の共有画像であることを示す。一つのエントリで 1 になる行は一枚までである。diary、bookmark、page は 0 を保存する。主キーは `id` である。`entry_id` は一意ではない。`position` は、そのエントリの中の順である。外部キーは無い。索引 `note_images_entry` は `entry_id`、次に `position` である。`alt_text` は代替テキストである。前後の空白は除いて保存する。article と bookmark では空でもよい。note は文を必須にする。画像のバイト列はこの行に置かない。バイト列は R2 のバインディング `STORAGE` にあり、キーは `notes/{id}` である。note では `id` がエントリ ID なので、既存のオブジェクトは `notes/{entryId}` のままである。このバインディングはバケット `gyazo-archives` ではない。`media_type` は `image/jpeg`、`image/png`、`image/gif`、`image/webp` のいずれかである。エントリを削除すると、これらの行を消し、そのあとオブジェクトを消す。
 
 ### `gyazo_objects`
 
@@ -88,7 +86,7 @@ D1 は一つである。この設計は、二つ目のデータベースを足�
 - `entries_thread` は `(thread_root_id, created_at, id)` である。
 - `entries_visibility_title` は `(visibility, title)` である。`visibility` を条件に含むタイトルの等価、`title IN (...)`、タイトルの範囲は、この索引を使う。`entries_titles` の先頭は `updated_at` なので、それらの述語には使わない。パスの読取は、先に `view_path`、次に `title` を見る。二つの述語を `OR` でつなぐと、その `visibility` の行をすべて読む。
 - `entries_created_at` は `(created_at, id)` である。`created_at` の範囲は、この索引を使う。
-- `entries_search_title` は `(visibility, kind, updated_at, id, title, view_path)` である。条件は `visibility = 'public'`、`in_reply_to_id` が NULL、`kind` が `article`、`diary`、`note`、`bookmark` のいずれかである。タイトルの一部の読み取りは、これらの列を選び、`body` を読まない。
+- `entries_search_title` は `(visibility, kind, updated_at, id, title, view_path)` である。条件は `visibility = 'public'` と、`kind` が `article`、`diary`、`bookmark` のいずれかである。タイトルの一部の読み取りは、これらの列を選び、`body` を読まない。
 
 関連ページの内向き検索は、これまでどおり `entries.body` の `instr` である。B-tree 索引はこの述語に使えない。保存された本文は約 8 MB であり、FTS5 の trigram 索引を作ると trigram ごとに行を書く。その書き込みは無料枠の 1 日の行数を超えるので、この設計では足さない。
 
@@ -119,7 +117,7 @@ D1 は一つである。この設計は、二つ目のデータベースを足�
 
 ## データの取り扱い設計
 
-`entries` に保存する本文は、プレーンテキストである。HTML は保存しない。`tombstones` は本文を写さない。`delivery_records` と `tombstones` は、エントリの行が消えたあとも残る。`note_images` は、各画像の型とバイト長と位置と代替テキストを保存する。note は一つまでである。article と bookmark は零枚以上である。閲覧者はその行を書かない。`gyazo_objects` は、所有者のコマンドが手元の一覧から入れる。閲覧者は書かない。
+`entries` に保存する本文は、プレーンテキストである。HTML は保存しない。`tombstones` は本文を写さない。`delivery_records` と `tombstones` は、エントリの行が消えたあとも残る。`note_images` は、各画像の型とバイト長と位置と代替テキストを保存する。article、diary、bookmark は零枚以上である。閲覧者はその行を書かない。`gyazo_objects` は、所有者のコマンドが手元の一覧から入れる。閲覧者は書かない。
 
 ## 認証認可に関する特記事項
 

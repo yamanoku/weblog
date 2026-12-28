@@ -22,11 +22,6 @@ module ownerWritingTest {
     init
       .then(createBookmark(1, 1, 1, Draft, 0).fail())
 
-  run noteMayHaveAnEmptyTitleTest =
-    init
-      .then(createNote(1, 0, 1, Public))
-      .expect(entries.get(1).present and entries.get(1).title == 0 and entries.get(1).kind == Note and deliverable(entries.get(1)))
-
   run publicEmptyBodyStoresNothingTest =
     init
       .then(createArticle(1, 1, 0, Public).fail())
@@ -71,12 +66,12 @@ module ownerWritingTest {
 
   run draftClearsPublishedAtAndKeepsDeliveredTest =
     init
-      .then(createNote(1, 1, 1, Public))
+      .then(createArticle(1, 1, 1, Public))
       .then(markDelivered(1))
-      .then(write(1, Note, 1, 1, Draft, 0))
+      .then(write(1, Article, 1, 1, Draft, 0))
       .expect(not(deliverable(entries.get(1))) and entries.get(1).publishedAt == 0 and entries.get(1).delivered and not(readerSeesBody(entries.get(1))))
-      .then(write(1, Note, 1, 1, Public, 0))
-      .expect(entries.get(1).publishedAt == 2 and entries.get(1).delivered and trace.didRepublish)
+      .then(write(1, Article, 1, 1, Public, 0))
+      .expect(entries.get(1).publishedAt == 3 and entries.get(1).delivered and trace.didRepublish)
 
   run diaryIsDeliverableLikeAnArticleTest =
     init
@@ -98,24 +93,10 @@ module ownerWritingTest {
       .then(write(1, PageKind, 2, 2, Public, 0))
       .expect(entries.get(1).cosenseId == 1 and entries.get(1).title == 2 and entries.get(1).past.contains(1) and entries.get(1).publishedAt == 0)
 
-  run replyHasNoPublishedAtTest =
-    init
-      .then(createNote(1, 0, 1, Public))
-      .then(createReply(2, 1, 1))
-      .expect(and {
-        entries.get(2).replyTo == 1,
-        entries.get(2).title == 0,
-        entries.get(2).visibility == Public,
-        entries.get(2).publishedAt == 0,
-        not(deliverable(entries.get(2))),
-        deliverable(entries.get(1)),
-        readerSeesBody(entries.get(2)),
-      })
-
   run deleteUndeliveredIsAMissTest =
     init
       .then(createArticle(1, 1, 1, Public))
-      .then(createNote(2, 1, 1, Draft))
+      .then(createArticle(2, 2, 1, Draft))
       .then(delete(1))
       .expect(entries.get(1).deleted and not(entries.get(1).present) and not(entries.get(1).delivered) and entries.get(1).body == 0 and entries.get(2).present)
 
@@ -174,15 +155,6 @@ module ownerWritingTest {
     init
       .then(createArticle(1, 1, 1, Draft))
       .expect(not(entries.get(3).present))
-
-  run noteDoesNotEnsureDayDiaryTest =
-    init
-      .then(createNote(1, 0, 1, Public))
-      .expect(not(entries.get(3).present) and entries.get(1).kind == Note)
-      .then(createArticle(2, 1, 1, Public))
-      .expect(entries.get(3).present and entries.get(3).body == 1)
-      .then(write(1, Note, 0, 2, Public, 0))
-      .expect(entries.get(3).body == 1)
 
   run existingDiaryBlocksTheGeneratedDiaryTest =
     init

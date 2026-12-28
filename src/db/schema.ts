@@ -20,8 +20,6 @@ export const entries = sqliteTable(
     viewPath: text("view_path").unique(),
     lastImportedBody: text("last_imported_body"),
     sourceUpdatedAt: integer("source_updated_at"),
-    inReplyToId: text("in_reply_to_id"),
-    threadRootId: text("thread_root_id"),
   },
   (table) => [
     index("entries_feed")
@@ -30,14 +28,11 @@ export const entries = sqliteTable(
     index("entries_titles")
       .on(table.updatedAt, table.id)
       .where(sql`visibility = 'public' AND title <> ''`),
-    index("entries_thread").on(table.threadRootId, table.createdAt, table.id),
     index("entries_visibility_title").on(table.visibility, table.title),
     index("entries_created_at").on(table.createdAt, table.id),
     index("entries_search_title")
       .on(table.visibility, table.kind, table.updatedAt, table.id, table.title, table.viewPath)
-      .where(
-        sql`visibility = 'public' AND in_reply_to_id IS NULL AND kind IN ('article', 'diary', 'note', 'bookmark')`,
-      ),
+      .where(sql`visibility = 'public' AND kind IN ('article', 'diary', 'bookmark')`),
   ],
 );
 

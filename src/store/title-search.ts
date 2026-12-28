@@ -1,5 +1,5 @@
 import type { BetterSQLite3Database } from "drizzle-orm/better-sqlite3";
-import { and, count, desc, eq, isNull, sql } from "void/db";
+import { and, count, desc, eq, sql } from "void/db";
 import { entries } from "../db/schema.ts";
 import { catalogSearchRows } from "../domain/catalog.ts";
 import { titleSearchSlice, type TitleSearchSource } from "../domain/title-search.ts";
@@ -11,8 +11,7 @@ export type TitleSearchDatabase = BetterSQLite3Database;
 const searchWhere = (term: string) =>
   and(
     eq(entries.visibility, "public"),
-    sql`${entries.kind} IN ('article', 'diary', 'note', 'bookmark')`,
-    isNull(entries.inReplyToId),
+    sql`${entries.kind} IN ('article', 'diary', 'bookmark')`,
     sql`instr(${entries.title}, ${term}) > 0`,
   );
 
@@ -36,7 +35,6 @@ export async function searchPublicTitles(
       visibility: entries.visibility,
       viewPath: entries.viewPath,
       updatedAt: entries.updatedAt,
-      inReplyToId: entries.inReplyToId,
     })
     .from(entries)
     .where(where)

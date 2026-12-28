@@ -19,7 +19,6 @@ import {
   submitBookmarkFromEdit,
   updateBookmarkFromEdit,
 } from "../store/edit-bookmark.ts";
-import { listNotesForEdit } from "../store/edit-note.ts";
 
 const rootDir = fileURLToPath(new URL("..", import.meta.url));
 
@@ -66,7 +65,7 @@ test("a bookmark form refuses an empty title or a missing URL", () => {
   assert.deepEqual(bookmarkDeleteId({ bookmarkId: "abc" }), { id: "abc" });
 });
 
-test("the bookmark form stores a draft and leaves articles and notes out of that list", async () => {
+test("the bookmark form stores a draft and leaves articles out of that list", async () => {
   const sqlite = applyShippedMigrations();
   const database = drizzle(sqlite);
   const refused = await submitBookmarkFromEdit(database, {
@@ -109,7 +108,6 @@ test("the bookmark form stores a draft and leaves articles and notes out of that
   assert.equal(entry.visibility, "draft");
   assert.equal(entry.publishedAt, null);
   assert.equal((await listArticlesForEdit(database)).length, 0);
-  assert.equal((await listNotesForEdit(database)).length, 0);
   const listed = await listBookmarksForEdit(database);
   assert.equal(listed.length, 1);
   assert.equal(listed[0]?.id, saved.id);
@@ -209,16 +207,6 @@ test("the edit screen lists bookmarks and updates only that bookmark", async () 
     createdAt: now,
     updatedAt: now,
   });
-  await commitEntry(database, {
-    id: "note-1",
-    kind: "note",
-    title: "",
-    body: "note",
-    visibility: "public",
-    createdAt: now,
-    updatedAt: now,
-  });
-
   const listed = await listBookmarksForEdit(database);
   assert.deepEqual(
     listed.map((bookmark) => bookmark.id),
@@ -226,7 +214,6 @@ test("the edit screen lists bookmarks and updates only that bookmark", async () 
   );
   assert.equal(listed[0]?.bookmarkUrl, "https://example.com/new");
   assert.equal((await listArticlesForEdit(database)).length, 1);
-  assert.equal((await listNotesForEdit(database)).length, 1);
 
   const publishedEmpty = await updateBookmarkFromEdit(
     database,
@@ -322,10 +309,10 @@ test("deleting a bookmark removes only that bookmark", async () => {
     updatedAt: now,
   });
   await commitEntry(database, {
-    id: "note-1",
-    kind: "note",
-    title: "",
-    body: "note",
+    id: "diary-1",
+    kind: "diary",
+    title: "2026-11-01",
+    body: "daily",
     visibility: "public",
     createdAt: now,
     updatedAt: now,
@@ -336,9 +323,9 @@ test("deleting a bookmark removes only that bookmark", async () => {
   await database.insert(deliveryRecords).values({ entryId: "bookmark-new" });
 
   assert.deepEqual(await deleteBookmarkFromEdit(database, "article-1"), { error: "not_found" });
-  assert.deepEqual(await deleteBookmarkFromEdit(database, "note-1"), { error: "not_found" });
+  assert.deepEqual(await deleteBookmarkFromEdit(database, "diary-1"), { error: "not_found" });
   assert.equal((await readStoredEntry(database, "article-1"))?.kind, "article");
-  assert.equal((await readStoredEntry(database, "note-1"))?.kind, "note");
+  assert.equal((await readStoredEntry(database, "diary-1"))?.kind, "diary");
 
   assert.deepEqual(await deleteBookmarkFromEdit(database, "bookmark-old"), { ok: true });
   assert.equal(await readStoredEntry(database, "bookmark-old"), null);

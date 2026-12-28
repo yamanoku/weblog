@@ -9,7 +9,6 @@ import { eq } from "void/db";
 import { entries } from "../db/schema.ts";
 import { dayDiaryBody, tokyoDateOfInstant } from "../domain/day-diary.ts";
 import { commitEntry, listSameDayLinks } from "../store/entries.ts";
-import { submitReplyFromEdit, submitNoteFromEdit } from "../store/edit-note.ts";
 import { submitBookmarkFromEdit } from "../store/edit-bookmark.ts";
 import {
   deleteArticleFromEdit,
@@ -196,44 +195,6 @@ test("removing one same-day entry refreshes the list, and the last link stays wh
   const left = await alone.select().from(entries).where(eq(entries.kind, "diary"));
   assert.equal(left[0]?.body, "[Only](/Only)");
   assert.equal(left[0]?.visibility, "public");
-});
-
-test("a public note does not create a diary or join the same-day list", async () => {
-  const database = applyShippedMigrations();
-  const article = await submitArticleFromEdit(database, {
-    title: "Alpha",
-    body: "text",
-    visibility: "public",
-    posted: "2026-11-26",
-  });
-  assert.equal("error" in article, false);
-  const before = await database.select().from(entries).where(eq(entries.kind, "diary"));
-  assert.equal(before.length, 1);
-  const diary = before[0];
-  assert.ok(diary);
-
-  const note = await submitNoteFromEdit(database, "morning");
-  assert.equal("id" in note, true);
-  if (!("id" in note)) return;
-  const diaries = await database.select().from(entries).where(eq(entries.kind, "diary"));
-  assert.equal(diaries.length, 1);
-  assert.equal(diaries[0]?.body, diary.body);
-  assert.equal(diaries[0]?.updatedAt, diary.updatedAt);
-  const links = await listSameDayLinks(database, "2026-11-26");
-  assert.equal(
-    links.some((link) => link.id === note.id),
-    false,
-  );
-
-  const reply = await submitReplyFromEdit(database, "later", note.id);
-  assert.equal("id" in reply, true);
-  const reread = await database.select().from(entries).where(eq(entries.id, diary.id));
-  assert.equal(reread[0]?.body, diary.body);
-
-  const alone = applyShippedMigrations();
-  const only = await submitNoteFromEdit(alone, "only note");
-  assert.equal("id" in only, true);
-  assert.equal((await alone.select().from(entries).where(eq(entries.kind, "diary"))).length, 0);
 });
 
 test("an empty public article and a Cosense row do not create a diary", async () => {

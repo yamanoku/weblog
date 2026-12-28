@@ -19,7 +19,6 @@
 - webhook、サーバ側での API 取得、mention をこのホストへ保存すること
 - 未作成タイトルのページ、ホーム、三つのフィードへの表示。それらは endpoint の宣言も含めない
 - 書き込みホスト `weblog.yamanoku.app` の文書への endpoint 宣言と表示
-- 所有者が note へ足した返信の表示。それは [公開閲覧](../public-reading/requirements.ja.md) にある
 - ActivityPub の返信、Boost、お気に入り。それは [ActivityPub](../activitypub/requirements.ja.md) にある
 - mention の削除と拒否。それは webmention.io のダッシュボードで行う
 - WebMention を送る側の実装
@@ -34,7 +33,7 @@
 
 Scenario: 公開エントリの文書は endpoint を宣言する
 
-- Given: 公開ホストへの要求は、公開の article、diary、note、bookmark の文書である。
+- Given: 公開ホストへの要求は、公開の article、diary、bookmark の文書である。
 - When: その応答の head を読む。
 - Then: `<link rel="webmention" href="https://webmention.io/weblog.yamanoku.net/webmention">` がある。ホスト名は `weblog.yamanoku.net` である。書き込みホストの文書にはこの link は無い。
 
@@ -111,7 +110,7 @@ Scenario: mention を保存しない
 
 ##### 対象の文書
 
-endpoint を出すのは、公開エントリの閲覧用パスの文書と正規 URL の文書、note のスレッドの文書だけである。書き込みホスト、GET `/`、三つのフィード、未作成タイトルのページには出さない。
+endpoint を出すのは、公開エントリの閲覧用パスの文書と正規 URL の文書だけである。書き込みホスト、GET `/`、三つのフィード、未作成タイトルのページには出さない。
 
 #### 例外ケースでの振る舞い
 
@@ -125,7 +124,7 @@ endpoint を出すのは、公開エントリの閲覧用パスの文書と正�
 
 **入力:** `data-webmention-target` の値である、そのエントリの正規 URL。
 
-**出力:** 記事、日記、ノート、ブックマークの文書に一つの表示領域。このホストが保存した mention の行は作らない。
+**出力:** 記事、日記、ブックマークの文書に一つの表示領域。このホストが保存した mention の行は作らない。
 
 #### 適用する条件
 

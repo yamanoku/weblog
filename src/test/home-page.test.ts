@@ -32,7 +32,6 @@ function source(
     visibility: "public",
     viewPath: null,
     createdAt: null,
-    inReplyToId: null,
     ...row,
   };
 }
@@ -209,7 +208,6 @@ test("same-day links keep the Tokyo day, oldest first, on this host", () => {
   const links = sameDayLinks(
     [
       source({ id: "d", title: "明日", kind: "article", createdAt: "2026-11-26T15:00:00.000Z" }),
-      source({ id: "b", title: "メモ", kind: "note", createdAt: "2026-11-26T14:59:59.999Z" }),
       source({
         id: "c",
         title: "保存",
@@ -218,13 +216,6 @@ test("same-day links keep the Tokyo day, oldest first, on this host", () => {
         viewPath: "saved",
       }),
       source({ id: "a", title: "記事", kind: "article", createdAt: "2026-11-25T15:00:00.000Z" }),
-      source({
-        id: "reply",
-        title: "返信",
-        kind: "note",
-        createdAt: "2026-11-26T01:00:00.000Z",
-        inReplyToId: "b",
-      }),
       source({
         id: "draft",
         title: "下書き",
@@ -282,7 +273,6 @@ test("the home page is a month table and a dated diary lists the same day", () =
   assert.equal(page.includes("persimmon"), false);
   assert.match(page, /datetime=\{cell\.date\}/);
   assert.equal(page.includes("いまどうしてる？"), false);
-  assert.equal(page.includes("noteBody"), false);
   assert.equal(page.includes("entry-grid"), false);
   assert.equal(page.includes("cardBodyExcerpt"), false);
   assert.match(loader, /invalid_month/);
@@ -305,7 +295,6 @@ test("stored rows use the Tokyo bounds for the calendar and the same-day list", 
   const rows = [
     ["a", "article", "記事", "2026-11-25T15:00:00.000Z", null],
     ["c", "bookmark", "保存", "2026-11-26T03:00:00.000Z", "saved"],
-    ["b", "note", "メモ", "2026-11-26T14:59:59.999Z", null],
     ["d", "article", "明日", "2026-11-26T15:00:00.000Z", null],
     ["diary", "diary", "2026-11-26", "2026-11-26T00:00:00.000Z", "2026-11-26"],
     ["nopath", "diary", "2026-11-22", "2026-11-22T00:00:00.000Z", null],

@@ -41,7 +41,7 @@ test("the reading face is the public host, not the write host", () => {
   assert.equal(publicReadingChrome("public", "/"), true);
   assert.equal(publicReadingChrome("public", "/edit"), true);
   assert.equal(publicReadingChrome("write", "/"), false);
-  assert.equal(publicReadingChrome("write", "/e/note"), false);
+  assert.equal(publicReadingChrome("write", "/e/entry"), false);
   assert.equal(publicReadingChrome("local", "/"), true);
   assert.equal(publicReadingChrome("local", "/edit/1"), false);
   assert.equal(publicReadingChrome("local", "/mypage"), false);
@@ -127,7 +127,7 @@ test("the write host keeps writes and preview, and does not publish the public f
 
 test("edit links and save locations follow the host role", () => {
   assert.equal(editHrefFor("a", "article", "public", false), "https://weblog.yamanoku.app/edit/a");
-  assert.equal(editHrefFor("a", "note", "public", true), null);
+  assert.equal(editHrefFor("a", "unknown", "public", true), null);
   assert.equal(editHrefFor("a", "article", "local", false), null);
   assert.equal(editHrefFor("a", "page", "write", true), "/edit/a");
   assert.equal(

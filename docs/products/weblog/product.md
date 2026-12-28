@@ -4,14 +4,14 @@
 
 ## Overview
 
-weblog.yamanoku.net is the public hypertext of one person, yamanoku. Hypertext here means pages whose titles can be followed in both directions. The host publishes blog articles, short posts, bookmarks, and pages brought in from [the Cosense project yamanoku](https://scrapbox.io/yamanoku/). An entry is the stored unit of body text. Those kinds are entries on this host, not separate applications. The canonical body is plain text. HTML shown to readers is produced from that text and is not the stored form.
+weblog.yamanoku.net is the public hypertext of one person, yamanoku. Hypertext here means pages whose titles can be followed in both directions. The host publishes blog articles, diaries, bookmarks, and pages brought in from [the Cosense project yamanoku](https://scrapbox.io/yamanoku/). An entry is the stored unit of body text. Those kinds are entries on this host, not separate applications. The canonical body is plain text. HTML shown to readers is produced from that text and is not the stored form.
 
-People can read the public pages and the human-readable feeds. On a note's canonical page, they can also read the notes the owner added as replies. A reply stays on that page. ActivityPub is the protocol other instances use to follow an actor and receive activities. A remote instance can follow `acct:yamanoku@weblog.yamanoku.net` and receive the public entries this host delivers. Delivered entries are public articles, diaries, short posts, and bookmarks. A diary is a dated post. A page brought in from Cosense is a diary when its title is a real calendar date written `YYYY-MM-DD`, and an article otherwise. A public diary is deliverable on the same rule as a public article. Reclassifying an already stored page as diary does not send an activity. Moving an already stored Cosense page whose title is not that date from diary to article does not send an activity. The home HTML is the month calendar that public reading defines.
+People can read the public pages and the human-readable feeds. ActivityPub is the protocol other instances use to follow an actor and receive activities. A remote instance can follow `acct:yamanoku@weblog.yamanoku.net` and receive the public entries this host delivers. Delivered entries are public articles, diaries, and bookmarks. A diary is a dated post. A page brought in from Cosense is a diary when its title is a real calendar date written `YYYY-MM-DD`, and an article otherwise. A public diary is deliverable on the same rule as a public article. Reclassifying an already stored page as diary does not send an activity. Moving an already stored Cosense page whose title is not that date from diary to article does not send an activity. The home HTML is the month calendar that public reading defines.
 
 The public host is `weblog.yamanoku.net`. The owner writes on `weblog.yamanoku.app`. That name is not a second public site and not a second actor. The apex `yamanoku.app` is not a host of this product. The only writer is the owner, and the product has no signup. The product does not include the following.
 
 - Following other actors
-- Replies by anyone other than the owner, ActivityPub Reply activities, boosts, and favorites
+- ActivityPub Reply activities, boosts, and favorites
 - Realtime co-editing
 - A migration from [archives.yamanoku.net](https://archives.yamanoku.net/)
 - Two-way sync with Cosense
@@ -29,7 +29,7 @@ The public host is `weblog.yamanoku.net`. The owner writes on `weblog.yamanoku.a
 
 ### Problems to solve
 
-The owner keeps articles, short posts, bookmarks, and linked notes in different places. The static archive cannot accept a remote follow, and it cannot take writes from both a browser and a CLI. Cosense pages can be followed by title, and they are not published as this host's actor.
+The owner keeps articles, diaries, and bookmarks in different places. The static archive cannot accept a remote follow, and it cannot take writes from both a browser and a CLI. Cosense pages can be followed by title, and they are not published as this host's actor.
 
 A reader without an account has no place on this host to read public entries and follow their titles. There is also no place to subscribe to a human-readable feed.
 
@@ -60,7 +60,7 @@ A remote ActivityPub instance has no actor `acct:yamanoku@weblog.yamanoku.net` t
 ### One public hypertext
 
 - **Recipient:** The owner and unauthenticated readers
-- **Offering:** Blog articles, short posts, bookmarks, and imported pages on one host. Title references can be followed in both directions.
+- **Offering:** Blog articles, diaries, bookmarks, and imported pages on one host. Title references can be followed in both directions.
 - **Reason:** The owner wants one site and the same bidirectional title links as the Cosense project. The static archive collects past articles. Cosense is not this host's public site.
 
 ### Human-readable feeds
@@ -91,8 +91,8 @@ A remote ActivityPub instance has no actor `acct:yamanoku@weblog.yamanoku.net` t
 
 The product is successful when all of the following hold.
 
-- The owner can publish articles, short posts, and bookmarks to weblog.yamanoku.net from the browser and the CLI. The owner can also move the created pages named by the import requirements onto the same host.
-- A person who is not logged in can read public entries and follow title links in both directions. They can also read the human-readable feeds. On a note's canonical page, they can read the replies the owner added. Those replies are not feed items and are not delivered.
+- The owner can publish articles, diaries, and bookmarks to weblog.yamanoku.net from the browser and the CLI. The owner can also move the created pages named by the import requirements onto the same host.
+- A person who is not logged in can read public entries and follow title links in both directions. They can also read the human-readable feeds.
 - A WebMention that arrives from another page is readable on the page of the public entry it points to. Receiving and rendering are delegated to a receiving service outside this host.
 - A remote instance can follow `acct:yamanoku@weblog.yamanoku.net` and receive the public entries this host delivers.
 - A Cosense page whose title is a real calendar date written `YYYY-MM-DD` is a diary. Any other Cosense page is an article. Each follows the feed and delivery rules of that kind. This import does not send an activity when it creates one, or when it moves a stored non-date page from diary to article. The same-day list under a dated diary does not include an entry that stores a Cosense page ID. The home calendar includes a Cosense page only when public reading treats it as a date-titled diary.
@@ -110,7 +110,7 @@ The product is successful when all of the following hold.
 - When creating or checking an HTTP signature exceeds the free CPU time for one invocation, reduce that work and keep running on the free tier. Do not contract a paid plan for this reason. Until the work fits, do not run it.
 - The D1 free allowance includes 5 million row reads a day and 5 GB of storage for the account. The source is the D1 table on that same Workers pricing page, updated 2026-10-02.
 - Domain registration fees are outside the zero-yen target. So is existing Gyazo archive storage beyond 10 GB a month.
-- Pages brought in from Cosense are not classified automatically into articles, short posts, or bookmarks. They are not delivered to followers in bulk.
+- Pages brought in from Cosense are not classified automatically into articles, diaries, or bookmarks. They are not delivered to followers in bulk.
 - The public URL and the activity ID are fixed in this version. Adding the federation contract later would change the host after publication. Implementation order is not a separate decision.
 - Do not post this host's entries into an existing Mastodon or Misskey server. Remote follow could be met that way. Articles, bookmarks, and bidirectional links to titles that do not exist yet cannot be produced from one line of text.
 - The UI framework is Svelte. The ORM is `void/db`. The first store adapter stays D1. Work that exceeds D1's 500 MB database size, the free daily row limits, or 50 queries per invocation is rejected.

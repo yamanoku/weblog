@@ -13,7 +13,6 @@ import { resolveSpeakerDeckPlayers } from "../../domain/speakerdeck.ts";
 import { gyazoIndexForBody } from "../../store/gyazo-objects.ts";
 import { scrapboxIndexForBody } from "../../store/scrapbox-objects.ts";
 import { pageIconsForBody } from "../../store/page-icons.ts";
-import { listPublicNoteThread } from "../../store/edit-note.ts";
 import {
   hasTombstone,
   listSameDayLinks,
@@ -42,16 +41,10 @@ async function renderedEntry(stored: StoredEntry) {
     stored.kind === "bookmark"
       ? ((await entryImageViews(editArticleDatabase(), [stored.id])).get(stored.id) ?? [])
       : [];
-  const gyazo =
-    stored.kind === "note" ? {} : await gyazoIndexForBody(editArticleDatabase(), stored.body);
-  const scrapbox =
-    stored.kind === "note" ? {} : await scrapboxIndexForBody(editArticleDatabase(), stored.body);
-  const icons =
-    stored.kind === "note" ? {} : await pageIconsForBody(editArticleDatabase(), stored.body);
-  const speakerdeck =
-    stored.kind === "note"
-      ? {}
-      : await resolveSpeakerDeckPlayers([stored.body, stored.bookmarkUrl ?? ""]);
+  const gyazo = await gyazoIndexForBody(editArticleDatabase(), stored.body);
+  const scrapbox = await scrapboxIndexForBody(editArticleDatabase(), stored.body);
+  const icons = await pageIconsForBody(editArticleDatabase(), stored.body);
+  const speakerdeck = await resolveSpeakerDeckPlayers([stored.body, stored.bookmarkUrl ?? ""]);
   return {
     id: stored.id,
     title: stored.title,
@@ -71,43 +64,19 @@ export const loader = defineHandler(async (c) => {
   const id = c.req.param("id") ?? "";
   const hostRole = requestHostRole(c.req.header("x-forwarded-host") ?? c.req.header("host"));
   const owner = hostRole === "public" ? false : readsDevCatalog() || (await verifiedOwner(c));
-  const refused = owner && c.req.query("refused") === "empty_body" ? "empty_body" : null;
   if (hostRole === "write" && !owner) {
     throw new HTTPException(404, { message: "Not found" });
   }
   if (readsDevCatalog()) {
     const entry = entryById(id);
-    if (entry?.kind === "note" && entry.visibility === "public") {
-      privateOwner(c);
-      if (hostRole !== "write") setDocumentCsp(c, hostRole !== "public");
-      return {
-        entry: null,
-        thread: [{ id: entry.id, body: entry.body, replyToId: null }],
-        threadShare: {
-          title: publicDocumentTitle(entry),
-          url: `https://weblog.yamanoku.net/e/${id}`,
-        },
-        owner: true,
-        showReply: hostRole !== "public",
-        editHref: null,
-        refused,
-        headTitle: publicDocumentTitle(entry),
-        sameDay: [],
-        related: catalogRelatedPages(entry),
-        share: null,
-      };
-    }
     const showEdit = owner && editableKind(entry?.kind);
     if (showEdit || entry?.visibility === "draft") privateOwner(c);
     if (entry?.visibility === "public" && hostRole !== "write") setDocumentCsp(c);
     const date = datedDiaryLinks(entry);
     return {
       entry,
-      thread: null,
       owner: showEdit,
-      showReply: false,
       editHref: editHrefFor(entry?.id ?? "", entry?.kind, hostRole, owner),
-      refused: null,
       draft: entry?.visibility === "draft",
       headTitle: publicDocumentTitle(entry),
       sameDay: date ? catalogSameDayLinks(date) : [],
@@ -116,29 +85,8 @@ export const loader = defineHandler(async (c) => {
     };
   }
   const stored = await readStoredEntry(editArticleDatabase(), id);
-  if (hostRole === "write" && stored && stored.visibility === "public" && stored.kind !== "note") {
+  if (hostRole === "write" && stored && stored.visibility === "public") {
     return c.redirect(publicAbsoluteHref(stored), 302);
-  }
-  if (stored?.visibility === "public" && stored.kind === "note") {
-    if (owner) privateOwner(c);
-    if (hostRole !== "write") setDocumentCsp(c, hostRole !== "public" && owner);
-    return {
-      entry: null,
-      thread: await listPublicNoteThread(editArticleDatabase(), id),
-      threadShare: {
-        title: publicDocumentTitle({ title: stored.title, id }),
-        url: `https://weblog.yamanoku.net/e/${id}`,
-      },
-      owner,
-      showReply: hostRole !== "public" && owner,
-      editHref: null,
-      refused,
-      draft: false,
-      headTitle: publicDocumentTitle({ title: stored.title, id }),
-      sameDay: [],
-      related: await listRelatedPages(editArticleDatabase(), stored),
-      share: null,
-    };
   }
   if (stored && (stored.visibility === "public" || (stored.visibility === "draft" && owner))) {
     const showEdit = owner && editableKind(stored.kind);
@@ -147,11 +95,8 @@ export const loader = defineHandler(async (c) => {
     const date = datedDiaryLinks(stored);
     return {
       entry: await renderedEntry(stored),
-      thread: null,
       owner: showEdit,
-      showReply: false,
       editHref: editHrefFor(stored.id, stored.kind, hostRole, owner),
-      refused: null,
       draft: stored.visibility === "draft",
       headTitle: publicDocumentTitle({ title: stored.title, id }),
       sameDay: date ? await listSameDayLinks(editArticleDatabase(), date) : [],

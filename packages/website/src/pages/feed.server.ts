@@ -58,7 +58,7 @@ export const loader = defineHandler(async (c) => {
       }))
       .filter(
         (entry) =>
-          ["article", "diary", "note", "bookmark"].includes(entry.kind) &&
+          ["article", "diary", "bookmark"].includes(entry.kind) &&
           (selectedKind === null || entry.kind === selectedKind),
       );
     const remaining = cursor
@@ -83,7 +83,7 @@ export const loader = defineHandler(async (c) => {
   }
   const cards = feedCards(rows).map((card) => ({
     ...card,
-    excerpt: cardBodyExcerpt(card.body, card.kind),
+    excerpt: cardBodyExcerpt(card.body),
   }));
   const base = `${new URL(c.req.url).origin}/feed`;
   return {

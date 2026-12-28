@@ -17,7 +17,7 @@
 ### このドキュメントで扱わないこと
 
 - エントリの検証と、保存する項目。これらは所有者の書き込みに残る。
-- ホスト、edit リンク、返信欄以外の公開 HTML。
+- ホストと edit リンク以外の公開 HTML。
 - Access を外したあとのブラウザ認証。
 
 ## 実装方針
@@ -26,7 +26,7 @@
 
 Worker は、要求のホストを `x-forwarded-host`、次いで `Host` から読む。`weblog.yamanoku.app` は書き込みの役割である。`localhost`、`127.0.0.1`、`::1` はローカルの役割である。それ以外の名前は公開の役割である。`weblog.yamanoku.net` と `workers.dev` も公開である。
 
-ミドルウェアは、所有者の確認より前に決める。公開の役割では、`/login`、`/edit`、`/new`、`/mypage` とその下の GET と HEAD を、302 で `https://weblog.yamanoku.app` の同じ経路とクエリへ移す。それらの経路への他のメソッドと、`/entries` と `/tokens` のすべてのメソッドは 404 であり、保存を呼ばない。書き込みの役割では、それらの経路を続ける。公開文書の GET と HEAD は `https://weblog.yamanoku.net` へ移す。`GET /e/{id}`、静的アセット、`/cdn-cgi/` は除く。書き込みの役割の `GET /e/{id}` は、`/edit` と同じ所有者確認を要する。JWT が無い、または無効なら 404 である。公開の note は残し、所有者が返信できるようにする。公開の article、diary、bookmark、page は、公開の絶対 URL へ移す。下書きは、確認できた所有者にだけ出す。
+ミドルウェアは、所有者の確認より前に決める。公開の役割では、`/login`、`/edit`、`/new`、`/mypage` とその下の GET と HEAD を、302 で `https://weblog.yamanoku.app` の同じ経路とクエリへ移す。それらの経路への他のメソッドと、`/entries` と `/tokens` のすべてのメソッドは 404 であり、保存を呼ばない。書き込みの役割では、それらの経路を続ける。公開文書の GET と HEAD は `https://weblog.yamanoku.net` へ移す。`GET /e/{id}`、静的アセット、`/cdn-cgi/` は除く。書き込みの役割の `GET /e/{id}` は、`/edit` と同じ所有者確認を要する。JWT が無い、または無効なら 404 である。公開の article、diary、bookmark、page は、公開の絶対 URL へ移す。下書きは、確認できた所有者にだけ出す。
 
 `crossSiteWrite` は、これまでどおり `Origin` を要求のホストと比べる。書き込みホストのブラウザ POST は同一オリジンである。公開ホストの POST は、その確認に届かない。ホストの門が先に 404 を返す。
 

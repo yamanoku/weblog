@@ -15,7 +15,6 @@
     { kind: "diary", label: "日報", href: "/feed?kind=diary" },
     { kind: "article", label: "記事", href: "/feed?kind=article" },
     { kind: "bookmark", label: "ブックマーク", href: "/feed?kind=bookmark" },
-    { kind: "note", label: "ノート", href: "/feed?kind=note" },
   ];
 </script>
 

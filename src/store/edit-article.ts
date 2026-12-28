@@ -63,7 +63,6 @@ export async function submitArticleFromEdit(
     visibility: article.visibility,
     createdAt: stamped,
     cosensePageId: null,
-    inReplyToId: null,
   });
   const values = {
     id,
@@ -195,7 +194,6 @@ async function deleteOwnedKindFromEdit(
           visibility: current.visibility,
           createdAt: current.createdAt,
           cosensePageId: await storedCosensePageId(database, id),
-          inReplyToId: current.inReplyToId,
         })
       : null;
   const delivered = await database
@@ -257,7 +255,6 @@ export async function updateArticleFromEdit(
     visibility: update.visibility,
     createdAt: current.createdAt,
     cosensePageId: current.cosensePageId,
-    inReplyToId: current.inReplyToId,
   });
   const publishedAt =
     update.visibility === "public"

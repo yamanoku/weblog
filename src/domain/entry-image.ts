@@ -68,7 +68,7 @@ export async function entryImagesFromField(
   return { images };
 }
 
-// Diary, bookmark, page, and note saves do not keep a share mark.
+// Diary, bookmark, and page saves do not keep a share mark.
 export function entryImagesWithoutShare(images: EntryImageDraft[]): EntryImageDraft[] {
   return images.map((image) => (image.og ? { ...image, og: false } : image));
 }

@@ -29,7 +29,7 @@ Workers Free の Cron Trigger は、アカウントあたり 5 件までであ�
 - 所有者の検証、編集画面、CLI トークン
 - 人間向けの HTML、Atom、JSON Feed、空のページ、Gyazo のバイト列
 - Cosense の一覧、取り込みのカーソル、ローカル編集と新しいソースの合流
-- ブロックリスト、ActivityPub の返信、ブースト、いいね、クライアント投稿 API。note への所有者の返信は、所有者の書き込みに残し、配送しない
+- ブロックリスト、ActivityPub の返信、ブースト、いいね、クライアント投稿 API
 - UI フレームワークと ORM
 
 ## 実装方針
@@ -42,7 +42,7 @@ Workers Free の Cron Trigger は、アカウントあたり 5 件までであ�
 
 ### どの変更が活動を計画するか
 
-`planDelivery` は、保存済みのエントリと次のエントリを比べる。前のエントリが無いときは、配送対象ではない。配送対象とは、種類が `article`、`note`、`bookmark` のいずれかであり、公開状態が `public` であり、他の note への返信ではないことである。返信の定義は、所有者の書き込みにある。
+`planDelivery` は、保存済みのエントリと次のエントリを比べる。前のエントリが無いときは、配送対象ではない。配送対象とは、種類が `article`、`diary`、`bookmark` のいずれかであり、公開状態が `public` である。配送対象の定義は、所有者の書き込みにある。
 
 - エントリが配送対象になる。計画は `create` である。フォロワーがゼロでも、batch は `delivery_records` を挿入する。
 - 配送対象のままで、プレーンテキストの本文が変わる。計画は `update` である。
@@ -223,7 +223,7 @@ outbox が列挙するのは `Create`、`Update`、`Delete` だけである。`p
 
 手順 3 の Accept 判定は、tombstone の分岐と同じである。オブジェクトのコンテンツ型は `application/activity+json; charset=utf-8` である。`Cache-Control` は `no-cache` である。`id` は正規 URL である。`attributedTo` はアクター ID である。`published` は `publishedAt` である。`to` と `cc` は、上の活動と同じ宛先である。
 
-型は、article なら `Article`、note と bookmark なら `Note`、page なら `Page` である。page は配送しない。GET のオブジェクトは `Page` にする。page を Article や Note としては出さない。`name` は、保存されたタイトルが空でないときにそのタイトルである。空のときは省く。`summary` を付けるのは Article だけである。値は、保存されたプレーンテキスト本文の、Unicode スカラ値で先頭 100 個である。本文がそれより短いときは、全文である。省略記号は付けない。数える単位は、UTF-16 の符号単位ではない。Note と Page は `summary` を省く。
+型は、article なら `Article`、bookmark なら `Note`、page なら `Page` である。page は配送しない。GET のオブジェクトは `Page` にする。page を Article や Note としては出さない。`name` は、保存されたタイトルが空でないときにそのタイトルである。空のときは省く。`summary` を付けるのは Article だけである。値は、保存されたプレーンテキスト本文の、Unicode スカラ値で先頭 100 個である。本文がそれより短いときは、全文である。省略記号は付けない。数える単位は、UTF-16 の符号単位ではない。Note と Page は `summary` を省く。
 
 `content` は HTML の断片である。描画は、保存された文字をエスケープしてからアンカーを入れる。保存された本文は書き換えない。ページリンクの範囲は、所有者の書き込みにある抽出関数から取る。`code:` または `table:` のブロックの行は、エスケープした文字のままである。ただし、その中のページリンクはアンカーにする。外部 URL は、それらのブロックの外にある `http://` または `https://` の並びである。終わりは空白、`[`、`]` のいずれかである。ほかのスキームは、エスケープした文字のままである。生成する href は `http` と `https` だけである。
 
@@ -237,7 +237,7 @@ href は、その公開対象に閲覧用パスがあるときは、その絶対
 
 bookmark は、保存された外部 URL が `http` または `https` のとき、本文のあとにアンカーを一つ足す。アンカーの文字は、その URL である。それ以外の空でない値は、エスケープした文字である。保存された本文は変えない。
 
-画像を 1 枚持つ note は、`attachment` に項目を一つ足す。型は `Image` である。`mediaType` は保存した型である。`url` は `https://weblog.yamanoku.net/note-images/{id}` である。`name` は、その note と一緒に保存した代替テキストである。`content` はその画像を埋め込まない。画像の無い note は `attachment` を省く。article と bookmark は、保存した画像ごとに Image を一つ、保存した順で足す。`name` は保存した代替テキストであり、空で保存したときは空である。`content` はその一覧を埋め込まない。画像の無いエントリは `attachment` を省く。出典は [Mastodon の ActivityPub](https://docs.joinmastodon.org/spec/activitypub/) である。そのページは、Note の添付を型 Image とし、`mediaType` と `url` を示す。
+article と bookmark は、保存した画像ごとに Image を一つ、保存した順で足す。それぞれの `url` は `https://weblog.yamanoku.net/note-images/{id}` である。`name` は保存した代替テキストであり、空で保存したときは空である。`content` はその一覧を埋め込まない。画像の無いエントリは `attachment` を省く。出典は [Mastodon の ActivityPub](https://docs.joinmastodon.org/spec/activitypub/) である。そのページは、Note の添付を型 Image とし、`mediaType` と `url` を示す。
 
 ### キューと cron
 

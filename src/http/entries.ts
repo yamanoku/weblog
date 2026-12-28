@@ -7,7 +7,6 @@ import {
   editArticleDatabase,
 } from "../store/edit-article.ts";
 import { deleteBookmarkFromEdit } from "../store/edit-bookmark.ts";
-import { deleteNoteFromEdit } from "../store/edit-note.ts";
 import { hasTombstone, readStoredEntry } from "../store/entries.ts";
 import { deleteStoredEntryRows } from "../store/remove-entry.ts";
 import { noteImageObjects } from "../store/note-image-object.ts";
@@ -110,7 +109,7 @@ export async function listOwnerEntries(request: Request, db = editArticleDatabas
     const url = new URL(request.url),
       kind = url.searchParams.get("kind"),
       visibility = url.searchParams.get("visibility");
-    if (kind && !(["article", "diary", "note", "bookmark", "page"] as string[]).includes(kind))
+    if (kind && !(["article", "diary", "bookmark", "page"] as string[]).includes(kind))
       return fail(422, "invalid_kind");
     if (visibility && visibility !== "draft" && visibility !== "public")
       return fail(422, "invalid_visibility");
@@ -158,20 +157,13 @@ export async function deleteOwnerEntry(request: Request, id: string, db = editAr
   try {
     const item = await readStoredEntry(db, id);
     if (!item || (await hasTombstone(db, id))) return fail(404, "not_found");
-    if (
-      item.kind === "article" ||
-      item.kind === "diary" ||
-      item.kind === "bookmark" ||
-      item.kind === "note"
-    ) {
+    if (item.kind === "article" || item.kind === "diary" || item.kind === "bookmark") {
       const deleted =
         item.kind === "article"
           ? await deleteArticleFromEdit(db, id, undefined, noteImageObjects)
           : item.kind === "diary"
             ? await deleteDiaryFromEdit(db, id, undefined, noteImageObjects)
-            : item.kind === "bookmark"
-              ? await deleteBookmarkFromEdit(db, id, undefined, noteImageObjects)
-              : await deleteNoteFromEdit(db, id, undefined, noteImageObjects);
+            : await deleteBookmarkFromEdit(db, id, undefined, noteImageObjects);
       if ("error" in deleted) return fail(404, "not_found");
     } else {
       const delivered = await db

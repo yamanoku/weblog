@@ -25,8 +25,6 @@ export type EntryCommit = {
   viewPath?: string | null;
   lastImportedBody?: string | null;
   sourceUpdatedAt?: number | null;
-  inReplyToId?: string | null;
-  threadRootId?: string | null;
 };
 
 export type StoredEntry = {
@@ -39,8 +37,6 @@ export type StoredEntry = {
   publishedAt: string | null;
   createdAt: string;
   updatedAt: string;
-  inReplyToId: string | null;
-  threadRootId: string | null;
   viewPath: string | null;
 };
 
@@ -68,8 +64,6 @@ export async function readStoredEntry(
     publishedAt: saved.publishedAt,
     createdAt: saved.createdAt,
     updatedAt: saved.updatedAt,
-    inReplyToId: saved.inReplyToId ?? null,
-    threadRootId: saved.threadRootId ?? null,
     viewPath: saved.viewPath ?? null,
   };
 }
@@ -94,8 +88,6 @@ export async function commitEntry(
     viewPath: row.viewPath ?? null,
     lastImportedBody: row.lastImportedBody ?? null,
     sourceUpdatedAt: row.sourceUpdatedAt ?? null,
-    inReplyToId: row.inReplyToId ?? null,
-    threadRootId: row.threadRootId ?? null,
   });
   const saved = await readStoredEntry(database, row.id);
   if (!saved) throw new Error("entry was not stored");
@@ -116,14 +108,12 @@ export type PublicEntryRow = {
 const deliverableKind = or(
   eq(entries.kind, "article"),
   eq(entries.kind, "diary"),
-  eq(entries.kind, "note"),
   eq(entries.kind, "bookmark"),
 );
 
 const deliverableWhere = and(
   eq(entries.visibility, "public"),
   isNotNull(entries.publishedAt),
-  isNull(entries.inReplyToId),
   deliverableKind,
 );
 
@@ -158,7 +148,7 @@ function publicEntryRow(row: {
 export async function listPublicFeedPage(
   database: BetterSQLite3Database,
   cursor: { direction: "before" | "after"; value: string; id: string } | null,
-  kind?: "article" | "diary" | "note" | "bookmark",
+  kind?: "article" | "diary" | "bookmark",
 ): Promise<{ rows: PublicEntryRow[]; hasMore: boolean }> {
   const listed = kind ? and(deliverableWhere, eq(entries.kind, kind)) : deliverableWhere;
   const result = await database
@@ -186,7 +176,7 @@ export async function listPublicFeedPage(
   };
 }
 
-// Public articles, notes, and bookmarks that have a published time. Pages and drafts stay out.
+// Public articles, diaries, and bookmarks that have a published time. Pages and drafts stay out.
 export async function listDeliverableEntries(
   database: BetterSQLite3Database,
 ): Promise<PublicEntryRow[]> {
@@ -238,7 +228,7 @@ export async function listMonthDiaryHrefs(
   return monthDiaryHrefs(rows.map(calendarDiary), month);
 }
 
-// Public articles and bookmarks created on that Tokyo date. Notes stay out.
+// Public articles and bookmarks created on that Tokyo date.
 export async function listSameDayLinks(
   database: BetterSQLite3Database,
   date: string,
@@ -251,14 +241,12 @@ export async function listSameDayLinks(
       kind: entries.kind,
       createdAt: entries.createdAt,
       viewPath: entries.viewPath,
-      inReplyToId: entries.inReplyToId,
     })
     .from(entries)
     .where(
       and(
         eq(entries.visibility, "public"),
         or(eq(entries.kind, "article"), eq(entries.kind, "bookmark")),
-        isNull(entries.inReplyToId),
         isNull(entries.cosensePageId),
         sql`${entries.createdAt} >= ${bounds.start} AND ${entries.createdAt} < ${bounds.end}`,
       ),
@@ -279,7 +267,6 @@ function calendarDiary(row: {
     visibility: "public",
     viewPath: row.viewPath,
     createdAt: null,
-    inReplyToId: null,
   };
 }
 
@@ -289,7 +276,6 @@ function calendarSameDay(row: {
   kind: string;
   createdAt: string;
   viewPath: string | null;
-  inReplyToId: string | null;
 }): CalendarSource {
   return {
     id: row.id,
@@ -298,7 +284,6 @@ function calendarSameDay(row: {
     visibility: "public",
     viewPath: row.viewPath,
     createdAt: row.createdAt,
-    inReplyToId: row.inReplyToId,
   };
 }
 

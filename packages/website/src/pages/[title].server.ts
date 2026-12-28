@@ -145,14 +145,9 @@ export const loader = defineHandler(async (c) => {
       ? ((await entryImageViews(editArticleDatabase(), [entry.id])).get(entry.id) ?? [])
       : [];
   const gyazo = await gyazoIndexForBody(editArticleDatabase(), entry.body);
-  const scrapbox =
-    entry.kind === "note" ? {} : await scrapboxIndexForBody(editArticleDatabase(), entry.body);
-  const icons =
-    entry.kind === "note" ? {} : await pageIconsForBody(editArticleDatabase(), entry.body);
-  const speakerdeck =
-    entry.kind === "note"
-      ? {}
-      : await resolveSpeakerDeckPlayers([entry.body, entry.bookmarkUrl ?? ""]);
+  const scrapbox = await scrapboxIndexForBody(editArticleDatabase(), entry.body);
+  const icons = await pageIconsForBody(editArticleDatabase(), entry.body);
+  const speakerdeck = await resolveSpeakerDeckPlayers([entry.body, entry.bookmarkUrl ?? ""]);
   return {
     entry: { ...entry, images, gyazo, scrapbox, speakerdeck, icons },
     owner,

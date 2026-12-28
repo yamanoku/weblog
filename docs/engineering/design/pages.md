@@ -49,23 +49,21 @@ These files live under `src/pages/`. The first response is HTML. After that, a m
 
 | Path                        | Role                                                                                                                                                                          |
 | --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `GET /`                     | A month calendar. Another month sets `month`. The note field is absent. `page` is ignored.                                                                                    |
+| `GET /`                     | A month calendar. Another month sets `month`. No create form. `page` is ignored.                                                                                    |
 | `GET /{title}`              | Public entry HTML, or the empty page when the requirements say so.                                                                                                            |
 | `GET /e/{id}`               | HTML for the canonical URL when the request is not the Activity Streams case below. A verified owner also receives a draft here. An unverified draft matches a missing entry. |
 | `GET /login`                | The Cloudflare Access login page. A verified response links to `/edit` and `/new` and includes no draft body.                                                                 |
 | `GET /search`               | Title search results. `q` is the fragment and `page` is the page. The behavior is [Title search](../../products/weblog/features/search/requirements.md).                      |
 | `GET /mypage`               | Owner operation screen named マイページ. A form posts to `POST /edit/tokens` and does not show a token value. No draft body.                                                  |
-| `GET /edit`                 | Links to the diary, article, bookmark, and note lists. No list data, no create form, no note field, and no CLI token form.                                                    |
-| `GET /new`                  | Article, bookmark, and note create forms, one tab at a time. No lists.                                                                                                        |
-| `GET /edit/{id}`            | Edit form for that article, bookmark, or page. A note ID is 404.                                                                                                              |
+| `GET /edit`                 | Links to the diary, article, and bookmark lists. No list data, no create form, and no CLI token form.                                                    |
+| `GET /new`                  | Diary, article, and bookmark create forms, one tab at a time. No lists.                                                                                                        |
+| `GET /edit/{id}`            | Edit form for that article, bookmark, or page.                                                                                                              |
 | `POST /edit`                | Create an article at the submitted visibility. The create form starts on Public and can select Draft. The form may send many images. Success redirects to that entry's page.  |
-| `POST /edit?note`           | Create a public note from the note create form on GET `/new`. The form sends the body and at most one image. Success redirects to GET `/e/{id}`.                              |
 | `POST /edit?bookmark`       | Create a bookmark at the submitted visibility. The create form starts on Public and can select Draft. The form may send many images. Success redirects to that entry's page.  |
 | `POST /edit/{id}`           | Update that article, bookmark, or page, including its images. A page keeps its kind and visibility. Success redirects to that entry's page.                                   |
 | `GET /edit/images/{id}`     | Image bytes for the verified owner, including a draft.                                                                                                                        |
 | `POST /edit?deleteDiary`    | Delete one diary from the edit screen.                                                                                                                                        |
 | `POST /edit?deleteArticle`  | Delete one article from the edit screen.                                                                                                                                      |
-| `POST /edit?deleteNote`     | Delete one note from the edit screen.                                                                                                                                         |
 | `POST /edit?deleteBookmark` | Delete one bookmark from the edit screen.                                                                                                                                     |
 | `POST /edit/tokens`         | Issue or reissue the CLI token from the browser.                                                                                                                              |
 
@@ -81,11 +79,10 @@ These handlers live under `routes/`. They are outside the browser move between S
 | `GET /feed.xml`                    | Atom for every deliverable entry.                                                                                                                                              |
 | `GET /feed.json`                   | JSON Feed for the same entries.                                                                                                                                                |
 | `GET /feed/articles.xml`           | Atom for articles.                                                                                                                                                             |
-| `GET /feed/notes.xml`              | Atom for notes.                                                                                                                                                                |
 | `GET /feed/bookmarks.xml`          | Atom for bookmarks.                                                                                                                                                            |
 | `GET /gyazo/{imageId}.{extension}` | Image bytes. `GET /gyazo` with no image id is not this route.                                                                                                                  |
 | `GET /files/{fileId}.{extension}`  | Copied Scrapbox file bytes. `GET /files` with no file id is not this route.                                                                                                    |
-| `GET /note-images/{id}`            | One stored image for a public note, article, or bookmark. The id is the image id. For a note, that id is the note id.                                                          |
+| `GET /note-images/{id}`            | One stored image for a public article, diary, or bookmark. The id is the image id.                                                          |
 | `GET /e/{id}`                      | The Activity Streams object when Accept asks for Activity Streams and accepts neither HTML nor `*/*`.                                                                          |
 | `GET /.well-known/webfinger`       | Resolve this account.                                                                                                                                                          |
 | `GET /users/yamanoku`              | The actor document.                                                                                                                                                            |

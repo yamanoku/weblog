@@ -2,7 +2,6 @@
   import { onMount } from "svelte";
   import { Form, Link, useForm } from "@void/svelte";
   import EntryImages from "../../ui/entry-images-field.svelte";
-  import NoteComposer from "../../ui/note-composer.svelte";
   import Breadcrumb from "../../ui/breadcrumb.svelte";
 
   let {
@@ -26,7 +25,7 @@
     visibility: "public",
     posted: "",
   });
-  let createTab = $state<"diary" | "entry" | "bookmark" | "note">(
+  let createTab = $state<"diary" | "entry" | "bookmark">(
     presetBookmarkUrl.trim().length > 0
       ? "bookmark"
       : presetTitle.trim().length > 0
@@ -97,7 +96,7 @@
     };
   }
 
-  function selectCreate(tab: "diary" | "entry" | "bookmark" | "note", event?: Event) {
+  function selectCreate(tab: "diary" | "entry" | "bookmark", event?: Event) {
     createTab = tab;
     const button = event?.currentTarget;
     if (button instanceof HTMLElement) {
@@ -115,7 +114,6 @@
     if (panel.id === "create-diary-panel") createTab = "diary";
     if (panel.id === "create-entry-panel") createTab = "entry";
     if (panel.id === "create-bookmark-panel") createTab = "bookmark";
-    if (panel.id === "create-note-panel") createTab = "note";
     const panels = panel.parentElement?.querySelectorAll<HTMLElement>("[role='tabpanel']") ?? [];
     for (const other of panels) {
       if (other !== panel) other.hidden = "until-found";
@@ -184,19 +182,6 @@
       onclick={(event) => selectCreate("bookmark", event)}
     >
       Bookmark
-    </button>
-    <button
-      class="create-tabs__tab"
-      type="button"
-      role="tab"
-      id="create-note-tab"
-      aria-selected={createTab === "note" ? "true" : "false"}
-      aria-controls="create-note-panel"
-      focusgroupstart={createTab === "note" ? "" : undefined}
-      onfocus={(event) => selectCreate("note", event)}
-      onclick={(event) => selectCreate("note", event)}
-    >
-      Note
     </button>
   </div>
   <div class="create-tabs__panels">
@@ -553,16 +538,6 @@
             Save bookmark
           </button>
         </Form>
-      </div>
-    </div>
-    <div
-      role="tabpanel"
-      id="create-note-panel"
-      aria-labelledby="create-note-tab"
-      hidden={createTab === "note" ? undefined : "until-found"}
-    >
-      <div class="create-tabs__panel">
-        <NoteComposer />
       </div>
     </div>
   </div>

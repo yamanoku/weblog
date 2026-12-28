@@ -5,7 +5,6 @@
     { href: "/edit/diaries", label: "Diaries" },
     { href: "/edit/entries", label: "Entries" },
     { href: "/edit/bookmarks", label: "Bookmarks" },
-    { href: "/edit/notes", label: "Notes" },
   ];
 </script>
 

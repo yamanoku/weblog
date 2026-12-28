@@ -72,13 +72,6 @@ test("title search matches public titles only, in updated order, and pages them"
       updatedAt: "2026-06-01T00:00:00.000Z",
     }),
     row({
-      id: "reply",
-      title: "デザイン返信",
-      kind: "note",
-      inReplyToId: "parent",
-      updatedAt: "2026-06-01T00:00:00.000Z",
-    }),
-    row({
       id: "page",
       title: "デザインページ",
       kind: "page",
@@ -92,13 +85,12 @@ test("title search matches public titles only, in updated order, and pages them"
       kind: "bookmark",
       updatedAt: "2026-05-01T00:00:00.000Z",
     }),
-    row({ id: "note", title: "デザインメモ", kind: "note", updatedAt: "2026-04-01T00:00:00.000Z" }),
     row({ id: "case", title: "FooBar", updatedAt: "2026-03-01T00:00:00.000Z" }),
     row({ id: "space", title: "Foo Bar baz", updatedAt: "2026-02-01T00:00:00.000Z" }),
   ];
   assert.deepEqual(
     matchingTitleRows(rows, "デザイン").map((entry) => entry.id),
-    ["new", "note", "old"],
+    ["new", "old"],
   );
   assert.deepEqual(
     matchingTitleRows(rows, "foo").map((entry) => entry.id),
@@ -117,10 +109,10 @@ test("title search matches public titles only, in updated order, and pages them"
     [],
   );
   const paged = titleSearchSlice(rows, "デザイン", 2, 0);
-  assert.equal(paged.total, 3);
+  assert.equal(paged.total, 2);
   assert.deepEqual(
     paged.rows.map((entry) => entry.id),
-    ["new", "note"],
+    ["new", "old"],
   );
   assert.equal(titleSearchPageCount(0, titleSearchPageSize), 0);
   assert.equal(titleSearchPageCount(51, titleSearchPageSize), 2);
@@ -152,12 +144,12 @@ test("the title index answers a fragment without reading the body", async () => 
     .prepare<[string], { sql: string }>("SELECT sql FROM sqlite_master WHERE name = ?")
     .get("entries_search_title");
   assert.match(indexSql?.sql ?? "", /entries_search_title/);
-  assert.match(indexSql?.sql ?? "", /`in_reply_to_id` IS NULL/);
+  assert.match(indexSql?.sql ?? "", /`kind` IN \('article', 'diary', 'bookmark'\)/);
   assert.equal(indexSql?.sql.includes("body"), false);
 
   const insert = sqlite.prepare(
-    `INSERT INTO entries (id, kind, title, body, visibility, updated_at, created_at, published_at, view_path, in_reply_to_id)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    `INSERT INTO entries (id, kind, title, body, visibility, updated_at, created_at, published_at, view_path)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
   );
   insert.run(
     "draft",
@@ -169,19 +161,6 @@ test("the title index answers a fragment without reading the body", async () => 
     "2026-06-01T00:00:00.000Z",
     null,
     null,
-    null,
-  );
-  insert.run(
-    "reply",
-    "note",
-    "デザイン返信",
-    "body",
-    "public",
-    "2026-06-01T00:00:00.000Z",
-    "2026-06-01T00:00:00.000Z",
-    "2026-06-01T00:00:00.000Z",
-    "reply",
-    "parent",
   );
   insert.run(
     "page",
@@ -193,7 +172,6 @@ test("the title index answers a fragment without reading the body", async () => 
     "2026-06-01T00:00:00.000Z",
     "2026-06-01T00:00:00.000Z",
     "page-title",
-    null,
   );
   insert.run(
     "body",
@@ -205,7 +183,6 @@ test("the title index answers a fragment without reading the body", async () => 
     "2026-03-01T00:00:00.000Z",
     "2026-03-01T00:00:00.000Z",
     "body-title",
-    null,
   );
   insert.run(
     "new",
@@ -217,7 +194,6 @@ test("the title index answers a fragment without reading the body", async () => 
     "2026-05-01T00:00:00.000Z",
     "2026-05-01T00:00:00.000Z",
     "new-title",
-    null,
   );
   insert.run(
     "old",
@@ -229,7 +205,6 @@ test("the title index answers a fragment without reading the body", async () => 
     "2026-01-01T00:00:00.000Z",
     "2026-01-01T00:00:00.000Z",
     "old-title",
-    null,
   );
 
   const found = await searchPublicTitles(database, "デザイン", 8, 0);
@@ -242,11 +217,10 @@ test("the title index answers a fragment without reading the body", async () => 
 
   const plan = sqlite
     .prepare(
-      `EXPLAIN QUERY PLAN SELECT id, title, kind, visibility, view_path, updated_at, in_reply_to_id
+      `EXPLAIN QUERY PLAN SELECT id, title, kind, visibility, view_path, updated_at
        FROM entries
        WHERE visibility = 'public'
-         AND kind IN ('article', 'diary', 'note', 'bookmark')
-         AND in_reply_to_id IS NULL
+         AND kind IN ('article', 'diary', 'bookmark')
          AND instr(title, ?) > 0
        ORDER BY updated_at DESC, id DESC
        LIMIT 8`,

@@ -105,7 +105,7 @@ One search would be shorter. On 2026-12-20 it returned 100 pages and ignored ski
 
 ### Put the bytes in `weblog-storage`
 
-That bucket is the note-image binding. The owner chose `gyazo-archives` with a separate prefix so the public read uses the existing `GYAZO_BUCKET` binding.
+That bucket is the entry-image binding. The owner chose `gyazo-archives` with a separate prefix so the public read uses the existing `GYAZO_BUCKET` binding.
 
 ### Reuse `gyazo_objects` and `/gyazo/`
 

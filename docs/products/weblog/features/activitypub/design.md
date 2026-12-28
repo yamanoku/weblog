@@ -29,7 +29,7 @@ The signature joint follows the Social Web Incubator Community Group report on A
 - Owner validation, the edit screen, and the CLI token
 - Human-readable HTML, Atom, JSON Feed, empty pages, and Gyazo bytes
 - Cosense listing, the import cursor, and merging a local edit with a newer source
-- A block list, ActivityPub Reply activities, boosts, likes, and a client posting API. An owner reply on a note stays in owner writing and is not delivered
+- A block list, ActivityPub Reply activities, boosts, likes, and a client posting API
 - The UI framework and the ORM
 
 ## Implementation approach
@@ -42,7 +42,7 @@ The save response returns after that batch. It does not wait for a follower POST
 
 ### Which change plans an activity
 
-`planDelivery` compares the stored entry with the next one. A missing previous entry is not deliverable. Deliverable means kind `article`, `note`, or `bookmark`, visibility `public`, and the entry is not a reply to another note. Owner writing defines that reply.
+`planDelivery` compares the stored entry with the next one. A missing previous entry is not deliverable. Deliverable means kind `article`, `diary`, or `bookmark` and visibility `public`. Owner writing defines deliverable.
 
 - The entry becomes deliverable. The plan is `create`. The batch inserts `delivery_records` even when no follower exists.
 - The entry stays deliverable and the plain-text body changes. The plan is `update`.
@@ -208,7 +208,7 @@ Create and Update embed the object while the entry row exists. Delete sets `obje
 
 The same Accept test as the tombstone branch decides step 3. The object content type is `application/activity+json; charset=utf-8`. `Cache-Control` is `no-cache`. `id` is the canonical URL. `attributedTo` is the actor id. `published` is `publishedAt`. `to` and `cc` match the activity audiences above.
 
-The type is `Article` for an article, `Note` for a note or a bookmark, and `Page` for a page. A page is not delivered. Its GET object still uses `Page`, so a page is not presented as an Article or a Note. `name` is the stored title when the title is non-empty, and is omitted when the title is empty. `summary` is set only on an Article. It is the first 100 Unicode scalar values of the stored plain-text body. A shorter body is the whole body. No ellipsis is added. A UTF-16 code unit is not the unit. A Note and a Page omit `summary`.
+The type is `Article` for an article, `Note` for a bookmark, and `Page` for a page. A page is not delivered. Its GET object still uses `Page`, so a page is not presented as an Article or a Note. `name` is the stored title when the title is non-empty, and is omitted when the title is empty. `summary` is set only on an Article. It is the first 100 Unicode scalar values of the stored plain-text body. A shorter body is the whole body. No ellipsis is added. A UTF-16 code unit is not the unit. A Note and a Page omit `summary`.
 
 `content` is an HTML fragment. The renderer escapes the stored text, then inserts anchors. The stored body is not rewritten. Page-link spans come from the extract function in owner writing. Lines in a `code:` or `table:` block stay escaped text, except a page-link span inside them becomes an anchor. An external URL is an `http://` or `https://` run outside those blocks, ending at whitespace, `[`, or `]`. Any other scheme stays escaped text. Generated hrefs are only `http` or `https`.
 
@@ -222,7 +222,7 @@ The href is the absolute view path when the one public target has one. It is the
 
 A bookmark appends one anchor after the body when the stored external URL is `http` or `https`. The anchor text is that URL. Any other non-empty value is escaped text. The stored body is not changed.
 
-A note that has one image adds `attachment` with one item. The type is `Image`. `mediaType` is the stored type. `url` is `https://weblog.yamanoku.net/note-images/{id}`. `name` is the alternative text stored with the note. `content` does not embed the image. A note with no image omits `attachment`. An article or a bookmark adds one Image for each stored image, in stored order. `name` is the stored alternative text and is empty when none was saved. `content` does not embed that gallery. An entry with no image omits `attachment`. [Mastodon's ActivityPub document](https://docs.joinmastodon.org/spec/activitypub/) shows a Note attachment of type Image with `mediaType` and `url`.
+An article or a bookmark adds one Image for each stored image, in stored order. For each, `url` is `https://weblog.yamanoku.net/note-images/{id}`. `name` is the stored alternative text and is empty when none was saved. `content` does not embed that gallery. An entry with no image omits `attachment`. [Mastodon's ActivityPub document](https://docs.joinmastodon.org/spec/activitypub/) shows a Note attachment of type Image with `mediaType` and `url`.
 
 ### Queue and cron
 

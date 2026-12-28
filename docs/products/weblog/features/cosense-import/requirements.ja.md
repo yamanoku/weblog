@@ -20,7 +20,7 @@
 ### スコープ外
 
 - 所有者の手作業による作成、更新、削除、ブラウザ認証、CLI トークンの規則。この機能は、所有者の書き込みが発行済みの CLI トークンを使う
-- 取り込んだページを article、note、bookmark に振り分けること。種類を変えるのは、その後の所有者の書き込みである
+- 取り込んだページを article、diary、bookmark に振り分けること。種類を変えるのは、その後の所有者の書き込みである
 - 活動の送信、ActivityPub のアクター、Follow、署名
 - 人間向けフィード、空ページの HTML、Gyazo 画像のバイト列。これらは [公開閲覧](../public-reading/requirements.ja.md) が決める
 - 取り込みの中での画像やファイルのバイナリの複製と、バケット `gyazo-archives` へのアップロード。保持している `scrapbox.io/files` の後からの複製は、この取り込みではなく [Scrapbox のファイル](../scrapbox-files/requirements.ja.md) である

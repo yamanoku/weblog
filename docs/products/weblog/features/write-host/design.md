@@ -17,7 +17,7 @@ People and agents implementing or changing the host split.
 ### Outside this document
 
 - Entry validation and the stored fields. Those stay in owner writing.
-- Public HTML other than the host, the edit link, and the reply field.
+- Public HTML other than the host and the edit link.
 - Browser login after Access is removed.
 
 ## Implementation approach
@@ -26,7 +26,7 @@ The deliverable is still one Void application and one Cloudflare Worker. A secon
 
 The Worker reads the request host from `x-forwarded-host`, then `Host`. `weblog.yamanoku.app` is the write role. `localhost`, `127.0.0.1`, and `::1` are the local role. Every other name, including `weblog.yamanoku.net` and `workers.dev`, is the public role.
 
-A middleware decides before the owner check. On the public role, GET and HEAD of `/login`, `/edit`, `/new`, `/mypage`, and their subpaths redirect with 302 to the same path and query on `https://weblog.yamanoku.app`. Other methods on those paths, and every method of `/entries` and `/tokens`, return 404 and do not call the store. On the write role, those paths continue. GET and HEAD of a public document redirect to `https://weblog.yamanoku.net`, except `GET /e/{id}`, static assets, and `/cdn-cgi/`. `GET /e/{id}` on the write role requires the same owner check as `/edit`. A missing or invalid JWT is 404. A public note stays so the owner can reply. A public article, diary, bookmark, or page redirects to its public absolute URL. A draft is rendered only for that verified owner.
+A middleware decides before the owner check. On the public role, GET and HEAD of `/login`, `/edit`, `/new`, `/mypage`, and their subpaths redirect with 302 to the same path and query on `https://weblog.yamanoku.app`. Other methods on those paths, and every method of `/entries` and `/tokens`, return 404 and do not call the store. On the write role, those paths continue. GET and HEAD of a public document redirect to `https://weblog.yamanoku.net`, except `GET /e/{id}`, static assets, and `/cdn-cgi/`. `GET /e/{id}` on the write role requires the same owner check as `/edit`. A missing or invalid JWT is 404. A public article, diary, bookmark, or page redirects to its public absolute URL. A draft is rendered only for that verified owner.
 
 `crossSiteWrite` still compares `Origin` with the request host. A browser POST on the write host is same-origin. A POST on the public host never reaches that check, because the host gate already returned 404.
 

@@ -33,7 +33,7 @@ test("an edit list page is ten rows and keeps the first page free of a query", (
   assert.deepEqual(past.items, []);
   assert.equal(past.firstHref, "/edit/diaries");
 
-  const short = editListView("/edit/notes", items.slice(0, 10), "1");
+  const short = editListView("/edit/bookmarks", items.slice(0, 10), "1");
   assert.equal(short.pages, 1);
   assert.equal(short.nextHref, null);
   assert.equal(short.previousHref, null);

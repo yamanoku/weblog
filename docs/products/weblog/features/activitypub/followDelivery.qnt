@@ -2,8 +2,8 @@
 //
 // Source: requirements.md in this directory, plus the activity planner and
 // send-time skip in design.md ("Which change plans an activity", "Who receives
-// the POST"). Owner writing defines deliverable: a public article, diary, note,
-// or bookmark that is not a reply. This file is the executable model. The
+// the POST"). Owner writing defines deliverable: a public article, diary,
+// or bookmark. This file is the executable model. The
 // requirements prose stays the product source.
 //
 // Scope: one host. Remote instances are ids. A verified Follow stores one
@@ -23,7 +23,7 @@
 // skipped. failSend covers both a failed POST and a free-allowance deferral:
 // the activity id, the follower list, and the entry stay as they are.
 //
-// A kind change among article, diary, note, and bookmark that keeps the entry
+// A kind change among article, diary, and bookmark that keeps the entry
 // deliverable and does not change the body emits nothing. design.md lists
 // Update only for a body change.
 //
@@ -53,7 +53,7 @@ module followDelivery {
   type RemoteId = int
   type EntryId = int
 
-  type Kind = Article | Diary | Note | Bookmark | Page
+  type Kind = Article | Diary | Bookmark | Page
   type Visibility = Public | Draft
   type ActivityKind = Create | Update | Delete
 
@@ -63,7 +63,6 @@ module followDelivery {
     bodyRev: int,
     nonBodyRev: int,
     deleted: bool,
-    reply: bool,
     delivered: bool,
     open: bool,
   }
@@ -111,7 +110,6 @@ module followDelivery {
     bodyRev: 0,
     nonBodyRev: 0,
     deleted: false,
-    reply: false,
     delivered: false,
     open: false,
   }
@@ -136,8 +134,8 @@ module followDelivery {
   var trace: Trace
 
   pure def deliverable(e: Entry): bool =
-    (not(e.deleted)) and (not(e.reply)) and e.visibility == Public
-      and (e.kind == Article or e.kind == Diary or e.kind == Note or e.kind == Bookmark)
+    (not(e.deleted)) and e.visibility == Public
+      and (e.kind == Article or e.kind == Diary or e.kind == Bookmark)
 
   pure def storedEntry(before: Entry, after: Entry): Entry =
     if (deliverable(after) and not(before.open))
@@ -147,8 +145,8 @@ module followDelivery {
     else
       { ...after, delivered: before.delivered, open: before.open }
 
-  pure def markPublicOnly(note: Trace, creating: bool, noFollowers: bool): Trace =
-    if (creating and noFollowers) { ...note, didPublicOnly: true } else note
+  pure def markPublicOnly(tr: Trace, creating: bool, noFollowers: bool): Trace =
+    if (creating and noFollowers) { ...tr, didPublicOnly: true } else tr
 
   action init: bool = all {
     followers' = Set(),
@@ -162,7 +160,7 @@ module followDelivery {
   }
 
   // Owner fields change together. The planner emits at most one activity.
-  action commitEntry(id: EntryId, after: Entry, note: Trace): bool = {
+  action commitEntry(id: EntryId, after: Entry, tr: Trace): bool = {
     val before = entries.get(id)
     val creating = deliverable(after) and not(before.open)
     val updating = before.open and deliverable(after) and (after.bodyRev != before.bodyRev)
@@ -188,7 +186,7 @@ module followDelivery {
         else
           jobs,
       nextActivityId' = if (emit) nextActivityId + 1 else nextActivityId,
-      trace' = markPublicOnly(note, creating, followers.size() == 0),
+      trace' = markPublicOnly(tr, creating, followers.size() == 0),
       followers' = followers,
       acceptJobs' = acceptJobs,
       posts' = posts,
@@ -197,27 +195,22 @@ module followDelivery {
 
   action publishDiary(id: EntryId): bool = {
     val before = entries.get(id)
-    commitEntry(id, { ...before, kind: Diary, visibility: Public, reply: false, deleted: false }, trace)
+    commitEntry(id, { ...before, kind: Diary, visibility: Public, deleted: false }, trace)
   }
 
   action publishArticle(id: EntryId): bool = {
     val before = entries.get(id)
-    commitEntry(id, { ...before, kind: Article, visibility: Public, reply: false, deleted: false }, trace)
-  }
-
-  action publishNote(id: EntryId): bool = {
-    val before = entries.get(id)
-    commitEntry(id, { ...before, kind: Note, visibility: Public, reply: false, deleted: false }, trace)
+    commitEntry(id, { ...before, kind: Article, visibility: Public, deleted: false }, trace)
   }
 
   action publishBookmark(id: EntryId): bool = {
     val before = entries.get(id)
-    commitEntry(id, { ...before, kind: Bookmark, visibility: Public, reply: false, deleted: false }, trace)
+    commitEntry(id, { ...before, kind: Bookmark, visibility: Public, deleted: false }, trace)
   }
 
   action publishPage(id: EntryId): bool = {
     val before = entries.get(id)
-    commitEntry(id, { ...before, kind: Page, visibility: Public, reply: false, deleted: false }, { ...trace, didSavePage: true })
+    commitEntry(id, { ...before, kind: Page, visibility: Public, deleted: false }, { ...trace, didSavePage: true })
   }
 
   action saveDraft(id: EntryId): bool = {
@@ -244,11 +237,6 @@ module followDelivery {
       before.nonBodyRev < MAX_REV,
       commitEntry(id, { ...before, nonBodyRev: before.nonBodyRev + 1 }, { ...trace, didQuiet: true }),
     }
-  }
-
-  action makeReply(id: EntryId): bool = {
-    val before = entries.get(id)
-    commitEntry(id, { ...before, kind: Note, visibility: Public, reply: true, deleted: false }, trace)
   }
 
   action follow(remote: RemoteId): bool = all {
@@ -385,14 +373,12 @@ module followDelivery {
       undo(remote),
       publishArticle(id),
       publishDiary(id),
-      publishNote(id),
       publishBookmark(id),
       publishPage(id),
       saveDraft(id),
       deleteEntry(id),
       editBody(id),
       editNonBody(id),
-      makeReply(id),
       failSend,
       sendOne,
       skipOne,

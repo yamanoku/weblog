@@ -226,15 +226,12 @@ test("the create form posts the markdown body to the article submit", () => {
   assert.equal(server.includes("listArticlesForEdit("), false);
   const list = readRoot("pages/edit/index.svelte");
   assert.equal(list.includes("useForm"), false);
-  for (const category of ["diaries", "entries", "bookmarks", "notes"]) {
+  for (const category of ["diaries", "entries", "bookmarks"]) {
     assert.match(list, new RegExp(`/edit/${category}`));
     assert.match(readRoot(`pages/edit/${category}.server.ts`), /list.*ForEdit/);
   }
   const category = readRoot("ui/edit-category.svelte");
-  assert.match(
-    category,
-    /category === "notes" \? `\/e\/\$\{item\.id\}` : `\/edit\/\$\{item\.id\}`/,
-  );
+  assert.match(category, /return `\/edit\/\$\{item\.id\}`;/);
   assert.match(category, /deleteAction: "\/edit\?deleteDiary"/);
   assert.match(category, /deleteAction: "\/edit\?deleteArticle"/);
   const table = readRoot("ui/edit-list.svelte");
@@ -270,9 +267,9 @@ test("the edit screen lists draft and public articles, newest first", async () =
   });
   await commitEntry(database, {
     id: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbb2",
-    kind: "note",
-    title: "A note",
-    body: "note body",
+    kind: "bookmark",
+    title: "A bookmark",
+    body: "bookmark body",
     visibility: "draft",
     createdAt: "2026-11-07T03:00:00.000Z",
     updatedAt: "2026-11-07T03:00:00.000Z",
@@ -412,7 +409,10 @@ test("public articles are listed for the home page and matched by the title path
     savedEntryHref({ id: "pub-1", visibility: "public", viewPath: "Spaced_title" }),
     "/Spaced_title",
   );
-  assert.equal(savedEntryHref({ id: "note-1", visibility: "public", viewPath: null }), "/e/note-1");
+  assert.equal(
+    savedEntryHref({ id: "pathless", visibility: "public", viewPath: null }),
+    "/e/pathless",
+  );
   assert.equal(
     savedEntryHref({ id: "ja-1", visibility: "public", viewPath: "ぼくのなつやすみ" }),
     "/%E3%81%BC%E3%81%8F%E3%81%AE%E3%81%AA%E3%81%A4%E3%82%84%E3%81%99%E3%81%BF",
@@ -468,7 +468,7 @@ test("public articles are listed for the home page and matched by the title path
   sqlite.close();
 });
 
-test("a missing title page and a note page keep a document title", () => {
+test("a missing title page keeps a document title", () => {
   assert.equal(
     publicDocumentTitle({ title: "朝のメモ", id: "entry-1" }),
     "朝のメモ - weblog.yamanoku.net",
@@ -650,14 +650,15 @@ test("deployed public reads use D1 rows and skip drafts and pages", async () => 
     viewPath: "Spaced_title",
   });
   await commitEntry(database, {
-    id: "note-1",
-    kind: "note",
-    title: "short-post",
-    body: "Public note",
+    id: "diary-1",
+    kind: "diary",
+    title: "2026-11-07",
+    body: "Public diary",
     visibility: "public",
     publishedAt: "2026-11-07T03:00:00.000Z",
     createdAt: now,
     updatedAt: "2026-11-07T03:00:00.000Z",
+    viewPath: "2026-11-07",
   });
   await commitEntry(database, {
     id: "page-1",
@@ -671,7 +672,7 @@ test("deployed public reads use D1 rows and skip drafts and pages", async () => 
   });
   await commitEntry(database, {
     id: "draft-1",
-    kind: "note",
+    kind: "article",
     title: "draft-thought",
     body: "Draft",
     visibility: "draft",
@@ -683,7 +684,7 @@ test("deployed public reads use D1 rows and skip drafts and pages", async () => 
   const deliverable = await listDeliverableEntries(database);
   assert.deepEqual(
     deliverable.map((entry) => entry.id),
-    ["article-1", "note-1"],
+    ["article-1", "diary-1"],
   );
   const byPath = await readPublicEntryByPath(database, "Spaced_title");
   assert.equal(byPath?.id, "article-1");
@@ -703,7 +704,7 @@ test("the home list orders a later update before a later publish", async () => {
   const database = drizzle(sqlite);
   await commitEntry(database, {
     id: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbb2",
-    kind: "note",
+    kind: "diary",
     title: "",
     body: "earlier update",
     visibility: "public",
@@ -1314,11 +1315,12 @@ test("deleting a diary or an article removes only that kind", async () => {
     updatedAt: now,
   });
   await commitEntry(database, {
-    id: "note-1",
-    kind: "note",
-    title: "",
-    body: "note",
+    id: "bookmark-1",
+    kind: "bookmark",
+    title: "Other",
+    body: "bookmark",
     visibility: "public",
+    bookmarkUrl: "https://example.com/other",
     createdAt: now,
     updatedAt: now,
   });
@@ -1355,10 +1357,10 @@ test("deleting a diary or an article removes only that kind", async () => {
   saved.set("article-image", { mediaType: "image/png", bytes: new Uint8Array([2]) });
 
   assert.deepEqual(await deleteDiaryFromEdit(database, "article-1"), { error: "not_found" });
-  assert.deepEqual(await deleteDiaryFromEdit(database, "note-1"), { error: "not_found" });
+  assert.deepEqual(await deleteDiaryFromEdit(database, "bookmark-1"), { error: "not_found" });
   assert.deepEqual(await deleteArticleFromEdit(database, "diary-old"), { error: "not_found" });
   assert.equal((await readStoredEntry(database, "article-1"))?.kind, "article");
-  assert.equal((await readStoredEntry(database, "note-1"))?.kind, "note");
+  assert.equal((await readStoredEntry(database, "bookmark-1"))?.kind, "bookmark");
   assert.equal((await readStoredEntry(database, "diary-old"))?.kind, "diary");
 
   assert.deepEqual(await deleteDiaryFromEdit(database, "diary-old"), { ok: true });
@@ -1408,6 +1410,6 @@ test("deleting a diary or an article removes only that kind", async () => {
     1,
   );
   assert.equal((await listArticlesForEdit(database)).length, 0);
-  assert.equal((await readStoredEntry(database, "note-1"))?.kind, "note");
+  assert.equal((await readStoredEntry(database, "bookmark-1"))?.kind, "bookmark");
   sqlite.close();
 });

@@ -31,12 +31,6 @@
       deleteAction: "/edit?deleteBookmark",
       deleteName: "bookmarkId",
     },
-    notes: {
-      heading: "Notes",
-      empty: "No notes yet.",
-      deleteAction: "/edit?deleteNote",
-      deleteName: "noteId",
-    },
   } as const;
   const current = $derived(settings[category as keyof typeof settings]);
   const optionLimit = 80;
@@ -45,24 +39,17 @@
     return chars.length <= optionLimit ? text : `${chars.slice(0, optionLimit).join("")}…`;
   }
   function label(item: any) {
-    if (category === "notes") {
-      const body = item.body.replace(/\s+/g, " ").trim() || (item.imageHref ? "画像" : item.id);
-      return `${clip(body)} (${item.visibility})`;
-    }
     const name = item.title.trim() || item.id;
     if (category === "bookmarks")
       return `${clip(name)} ${clip(item.bookmarkUrl)} (${item.visibility})`;
     return `${clip(name)} (${item.visibility})`;
   }
   function editHref(item: any) {
-    return category === "notes" ? `/e/${item.id}` : `/edit/${item.id}`;
+    return `/edit/${item.id}`;
   }
   function publicHref(item: any) {
     if (item.visibility !== "public") return null;
-    const path =
-      category === "notes" || !item.viewPath
-        ? `/e/${item.id}`
-        : `/${encodeURIComponent(item.viewPath)}`;
+    const path = !item.viewPath ? `/e/${item.id}` : `/${encodeURIComponent(item.viewPath)}`;
     return `${publicBase}${path}`;
   }
 </script>
@@ -89,7 +76,6 @@
   }))}
   deleteAction={current.deleteAction}
   deleteName={current.deleteName}
-  showEdit={category !== "notes"}
   {page}
   {pages}
   {previousHref}

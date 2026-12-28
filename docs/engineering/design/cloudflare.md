@@ -37,7 +37,7 @@ Queues binding `DELIVERY_QUEUE` carries delivery jobs.
 
 The existing R2 bucket `gyazo-archives` is read and is not copied to another bucket. The owner command for held Scrapbox files writes objects under the prefix `scrapbox-files/`. A public request does not write that bucket. Storage past 10 GB a month stays outside the zero-yen target. The bucket stays in use.
 
-Entry images use the R2 binding `STORAGE`. That binding is not the bucket `gyazo-archives`. Each stored image is one object at the key `notes/{id}`. For a note, that id is the entry id, so an existing object stays at `notes/{entryId}`. An article or a bookmark may store many objects. Storage beyond the free allowance stays outside the zero-yen target. This app does not contract a new paid plan for that binding.
+Entry images use the R2 binding `STORAGE`. That binding is not the bucket `gyazo-archives`. Each stored image is one object at the key `notes/{id}`. An article or a bookmark may store many objects. Storage beyond the free allowance stays outside the zero-yen target. This app does not contract a new paid plan for that binding.
 
 Cloudflare Access on the Zero Trust Free plan covers `/login` on `weblog.yamanoku.app`. Paid Access add-ons stay off. The cookie path attribute stays off, so the session cookie is sent to `/edit` and `/new` on that host and is not sent to the public host.
 
@@ -63,7 +63,7 @@ The used services are the ones in the implementation approach. Quotas stay in th
 
 ## Data handling
 
-D1 holds the store. KV holds only the short-lived remote key. The queue carries job identifiers. The R2 bucket `gyazo-archives` holds the existing archive. The R2 binding `STORAGE` holds new note-image objects. The actor private key is a Worker secret, not a new product.
+D1 holds the store. KV holds only the short-lived remote key. The queue carries job identifiers. The R2 bucket `gyazo-archives` holds the existing archive. The R2 binding `STORAGE` holds new entry-image objects. The actor private key is a Worker secret, not a new product.
 
 ## Authentication and authorization notes
 

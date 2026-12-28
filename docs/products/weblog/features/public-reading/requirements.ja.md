@@ -51,7 +51,7 @@ Scenario: このホストの別の公開 HTML ページへのリンクをたど�
 
 ### 公開エントリを読む
 
-未認証の閲覧者として、ログインせずに公開エントリを開きたい。それによって、このホストの記事、ミニブログ、ブックマーク、ページを読める。
+未認証の閲覧者として、ログインせずに公開エントリを開きたい。それによって、このホストの記事、日記、ブックマーク、ページを読める。
 
 **受け入れ条件:**
 
@@ -69,8 +69,8 @@ Scenario: 正規 URL を開いた場合、同じ公開エントリを返す
 
 Scenario: 所有者として確認できていない場合、公開ページは edit リンクを出さない
 
-- Given: 公開の article、公開の bookmark、公開の page に、それぞれ閲覧用パスがある。公開の note がある。ブラウザは所有者として確認できていない。
-- When: 呼び出し手が、公開ホストで article、bookmark、page の閲覧用パスと正規 URL、および note の正規 URL を開く。
+- Given: 公開の article、公開の bookmark、公開の page に、それぞれ閲覧用パスがある。ブラウザは所有者として確認できていない。
+- When: 呼び出し手が、公開ホストで article、bookmark、page の閲覧用パスと正規 URL を開く。
 - Then: 各応答は 200 であり、本文を含む。最初の HTML には edit リンクが無く、ログイン状態を確認したあとも出さない。状態の確認が失敗したとき、スクリプトが動かないとき、書き込みホストの Cookie を送れないときも出さない。管理の Cookie を足しても公開ホストの最初の HTML は変わらず、公開ホストは管理のセッションを読まない。保存された本文は変えない。
 
 Scenario: ログイン済みの所有者の場合、状態確認後に公開ページへ edit リンクを出す
@@ -87,9 +87,9 @@ Scenario: 本文の行がハイフンだけである場合、罫線を出す
 
 Scenario: ハイフンだけの行でない場合、罫線を出さない
 
-- Given: 公開の article の本文は、同じ行にほかの文字がある `see --- this`、ハイフン二つの行、`***` だけの行、項目のテキストが `---` である箇条書き、パイプ表の区切りとして使われる `---`、フェンスの中の `---`、インラインコードの `` `---` `` を含む。公開の note の本文は、ハイフンだけが三つ続く行である。
-- When: 未認証のクライアントが、article の閲覧用パスと note の正規 URL を開く。
-- Then: article の応答に `hr` は無い。`see --- this`、ハイフン二つ、`***` は文字のままである。箇条書きの項目の文字は `---` である。パイプ表は表のままである。フェンスとインラインコードはハイフンの文字のままである。note は、ハイフンの行をテキストのまま出す。保存された本文は変えない。
+- Given: 公開の article の本文は、同じ行にほかの文字がある `see --- this`、ハイフン二つの行、`***` だけの行、項目のテキストが `---` である箇条書き、パイプ表の区切りとして使われる `---`、フェンスの中の `---`、インラインコードの `` `---` `` を含む。
+- When: 未認証のクライアントが、article の閲覧用パスを開く。
+- Then: article の応答に `hr` は無い。`see --- this`、ハイフン二つ、`***` は文字のままである。箇条書きの項目の文字は `---` である。パイプ表は表のままである。フェンスとインラインコードはハイフンの文字のままである。保存された本文は変えない。
 
 Scenario: 順序付きの行が続く場合、一つの順序付きリストを出す
 
@@ -115,11 +115,89 @@ Scenario: 空行または箇条書きが順序付きリストを終える場合�
 - When: 未認証のクライアントが、その閲覧用パスを開く。
 - Then: リストは分かれる。最初の `ol` は項目が一つで、`start` は無い。次の `ol` の `start` は `5` で、項目は一つである。次は `ul` で、項目の文字は `bullet` である。次の `ol` の `start` は `2` で、項目は一つである。最後のリストは `ul` であり、項目の文字は `parent` である。その項目は、項目の文字が `child` である `ol` を含む。その入れ子の `ol` に `start` は無い。これらは一つのリストではない。保存された本文は変えない。
 
-Scenario: note の場合、順序付きの行は文字のまま出す
+Scenario: エントリが draft の場合、無いエントリと同じ応答にする
 
-- Given: 公開 note の本文は `1. first` と `2. second` である。
-- When: 未認証のクライアントが、その note の正規 URL を開く。
-- Then: 応答は、それらの行を文字のまま出す。`ol` は無い。保存された本文は変えない。
+- Given: エントリは draft である。閲覧用パスを持っていてもよい。
+- When: 未認証のクライアントが、正規 URL または閲覧用パスを要求する。
+- Then: 応答は、無いエントリと同じである。draft の本文は含めない。draft であるとは出さない。
+
+Scenario: 所有者が draft の正規 URL を開いた場合、その draft を出す
+
+- Given: 所有者として確認できている。エントリは draft である。
+- When: 所有者が、Activity Streams を求めずに正規 URL を要求する。確認できていないクライアントが、同じ URL と閲覧用パスを要求する。
+- Then: 所有者の応答は 200 の HTML である。本文を含み、そのエントリが draft だと示す。確認できていない応答は、無いエントリと同じであり、draft であるとは出さない。閲覧用パスは draft の本文を含めない。
+
+Scenario: 配送済みのエントリを削除した場合、HTML に削除前の本文を含めない
+
+- Given: エントリは配送されたあと削除されている。410 の定義は所有者の書き込みにある。
+- When: 未認証のクライアントが、Activity Streams を求めずに正規 URL を要求する。
+- Then: 応答は 410 である。削除前の本文は含めない。
+
+Scenario: 公開ブックマークの場合、HTML はタイトルの横に外部 URL を含める
+
+- Given: 公開の bookmark に外部 URL がある。その URL は、後の規則にある YouTube、Spotify、または Speaker Deck のメディア URL ではない。本文が他の URL に触れていてもよい。公開の article もある。
+- When: 未認証のクライアントが、Activity Streams を求めずに、その bookmark の閲覧用パスと正規 URL を要求する。article の閲覧用パスも要求する。
+- Then: bookmark の閲覧用パスと正規 URL では、HTML がその URL をタイトルの横に出す。URL が `http://` または `https://` で始まるときは、テキストをその URL とした外部リンクである。それ以外の空でない値は、リンクではないテキストである。タイトルの文字は、保存されたタイトルのままである。保存された本文は変えない。article のページは、bookmark の URL を出さない。
+
+Scenario: 本文のリンクが YouTube または Spotify の URL である場合、ページは埋め込みを出す
+
+- Given: 公開の article、bookmark、または page が、YouTube の動画、ショート、ライブ、プレイリスト、または Spotify のトラック、アルバム、プレイリスト、エピソード、番組、アーティストへの Markdown リンクか、裸の `http` または `https` の URL を含む。同じ URL がコードブロックの中にもある。
+- When: 未認証のクライアントが、それぞれのエントリの HTML を要求する。
+- Then: article、bookmark、page は、そのメディアの iframe を出す。YouTube のフレームは `https://www.youtube-nocookie.com` を使う。Spotify のフレームは `https://open.spotify.com` を使う。保存された本文は変えない。コードブロックはテキストのままである。
+
+Scenario: bookmark の URL が YouTube または Spotify の URL である場合、記事の中にその埋め込みを出す
+
+- Given: 公開の bookmark の外部 URL が、それらのメディア URL の一つである。閲覧用パスもある。
+- When: 未認証のクライアントが、その bookmark の閲覧用パスと正規 URL を要求する。
+- Then: 記事は、見出しのあとにその埋め込みを出す。見出しは iframe を含まない。テキストをその URL としたアンカーは出さない。保存された bookmark の URL は変えない。
+
+Scenario: 本文のリンクが Speaker Deck の URL である場合、ページは埋め込みを出す
+
+- Given: 公開の article、bookmark、または page が、`https://speakerdeck.com/{user}/{slug}` への Markdown リンクか、裸の `http` または `https` の URL を含む。その一つは `?slide=` と正の整数を持つ。同じ URL がコードブロックの中にもある。Speaker Deck がそのデッキのプレーヤーを名指しする。
+- When: 未認証のクライアントが、それぞれのエントリの HTML を要求する。
+- Then: article、bookmark、page は、src が `https://speakerdeck.com/player/` に Speaker Deck が名指ししたプレーヤー id を足した iframe を出す。その src には、正の `slide` が付く。保存された本文は変えない。コードブロックはテキストのままである。iframe の title は、リンクの文字が URL そのものでないときはその文字であり、それ以外は `Speaker Deck` である。
+
+Scenario: Speaker Deck がプレーヤーを名指ししない場合、デッキの URL はリンクのままである
+
+- Given: 公開の page が Speaker Deck のデッキ URL を含む。Speaker Deck は、そのプレーヤーを名指ししない。
+- When: 未認証のクライアントが、その page の HTML を要求する。
+- Then: 応答は 200 である。その URL はアンカーである。その iframe は出さない。保存された本文は変えない。
+
+Scenario: bookmark の URL が Speaker Deck の URL である場合、記事の中にその埋め込みを出す
+
+- Given: 公開の bookmark の外部 URL が Speaker Deck のデッキ URL である。Speaker Deck がそのプレーヤーを名指しする。閲覧用パスもある。
+- When: 未認証のクライアントが、その bookmark の閲覧用パスと正規 URL を要求する。
+- Then: 記事は、見出しのあとにその埋め込みを出す。見出しは iframe を含まない。テキストをその URL としたアンカーは出さない。保存された bookmark の URL は変えない。
+
+Scenario: 本文の裸の URL が X の投稿であり、エントリの東京の作成日が 2026-11-27 以降である場合、ページは埋め込みを出す
+
+- Given: 公開の article、diary、bookmark、または page の `created_at` は `2026-11-26T15:00:00.000Z` である。これは東京の 2026-11-27 00:00 である。本文は、`https://x.com/{user}/status/{id}`、`https://twitter.com/{user}/status/{id}`、`https://twitter.com/{user}/statuses/{id}`、または `https://x.com/i/web/status/{id}` の一つの投稿への Markdown リンクと、裸の `http` または `https` の URL を含む。`www` と `mobile` のホストも含む。一つのリンクの表示は URL そのものではない。同じ投稿 URL が、コードブロックとインラインコードの中にもある。`created_at` が `2026-11-26T14:59:59.999Z` の公開 page もある。これは東京ではまだ 2026-11-26 である。その本文は、同じ投稿 URL を Markdown リンクと裸の URL で含む。これらのタイトルは、どれも `2026-12-01` 以降の暦日ではない。
+- When: 未認証のクライアントが、各エントリの HTML を要求する。
+- Then: 2026-11-27 に作成された article、diary、bookmark、page は、裸の URL について class が `twitter-embed` の `iframe` を出す。その `src` は `https://platform.twitter.com/embed/Tweet.html?id={id}&dnt=true&lang=ja&theme=light` である。フレームは `srcdoc` も `sandbox` も持たない。ページは `https://platform.x.com/widgets.js` を読まず、class が `twitter-tweet` の `blockquote` も出さない。その iframe は `p` の中に置かない。前後に空の段落は出さない。フレームの中の X のページが投稿を出す。そのページは高さを親へ伝え、親がその高さを付ける。書いた URL と、ユーザー名と、クエリは、フレームの `src` へコピーしない。Markdown リンクはアンカーのままである。iframe の title は `X` である。保存された本文は変えない。コードブロックとインラインコードはテキストのままである。2026-11-26 に作成された page は、Markdown リンクをアンカーのままにし、裸の URL をテキストのままにする。その page は iframe を出さない。
+
+Scenario: X の URL が投稿でない場合、リンクのままである
+
+- Given: 公開の page は、東京の 2026-11-27 に作成された。本文は `https://x.com/yamanoku` への Markdown リンクと、`https://twitter.com/intent/tweet` への Markdown リンクを含む。
+- When: 未認証のクライアントが、その page の HTML を要求する。
+- Then: どちらの URL もアンカーである。その iframe は出さない。保存された本文は変えない。
+
+Scenario: bookmark の URL が X の投稿である場合、埋め込みはエントリの作成日に従う
+
+- Given: 一つの公開 bookmark の作成時刻は `2026-11-26T15:00:00.000Z` である。外部 URL は `https://twitter.com/yamanoku/status/20` である。もう一つの公開 bookmark の作成時刻は `2026-11-26T14:59:59.999Z` であり、同じ外部 URL を持つ。どちらにも閲覧用パスがある。どちらのタイトルも、`2026-12-01` 以降の暦日ではない。
+- When: 未認証のクライアントが、各 bookmark の閲覧用パスと正規 URL を要求する。
+- Then: 後から作成された bookmark は、見出しのあとにその埋め込みを出す。見出しは iframe を含まない。テキストをその URL としたアンカーは出さない。先に作成された bookmark は、タイトルの横にその URL のアンカーを出し、iframe は出さない。保存された bookmark の URL は、どちらも変えない。
+
+Scenario: タイトルが 2026-12-01 以降の暦日である場合、以前に作成されたエントリでも X の投稿を埋め込む
+
+- Given: 公開 diary のタイトルは `2026-12-05` である。`created_at` は `2026-11-26T01:11:42.334Z` であり、東京では 2026-11-26 である。本文は裸の `https://x.com/{user}/status/{id}` を含む。タイトルが `2026-12-01` の公開 diary は `created_at` が無く、同じ裸の URL を含む。タイトルが `2026-11-30` の公開 page は同じ `created_at` を持ち、その URL を Markdown リンクと裸の URL で含む。タイトルが `2026-12-32` の公開 page は同じ `created_at` と、同じ裸の URL を持つ。タイトルが `2026-12-05` の公開 bookmark は同じ時刻に作成された。外部 URL は `https://twitter.com/yamanoku/status/20` であり、閲覧用パスがある。タイトルが `2026-11-30` の公開 bookmark は、同じ `created_at`、同じ外部 URL、閲覧用パスを持つ。
+- When: 未認証のクライアントが、各エントリの HTML を要求する。
+- Then: タイトルが `2026-12-05` と `2026-12-01` の diary は、2026-11-27 に作成されたエントリと同じ `twitter-embed` の iframe を出す。タイトルが `2026-12-05` の bookmark は、見出しのあとにその埋め込みを出す。見出しは iframe を含まない。タイトルが `2026-11-30` の page は、Markdown リンクをアンカーのままにし、裸の URL をテキストのままにする。その page は iframe を出さない。タイトルが `2026-12-32` の page も同じである。そのタイトルは暦日ではない。タイトルが `2026-11-30` の bookmark は、タイトルの横にその URL のアンカーを出し、iframe は出さない。保存された本文と bookmark の URL は変えない。
+
+Scenario: リンクの href が http または https の場合、下線を点線にし、背景を黄色にする
+
+- Given: 公開 HTML に、href が `https://example.com/a` のアンカーと、href がこのホストのパスであるアンカーがある。別のアンカーの href は `HTTPS://example.com/b` であり、画像を含む。別のアンカーの href は `https://weblog.yamanoku.app/edit/a` である。もう一つの href は `https://weblog.yamanoku.app.example/a` である。
+- When: 未認証のクライアントが、その公開 HTML を開く。
+- Then: `https://example.com/a` の下線は点線であり、背景は黄色である。パスのアンカーの下線は実線であり、黄色の背景は無い。文字の色は、これまでと同じリンクの色である。`https://example.com/a` は、新しい閲覧コンテキストを開かない。href と表示の文字は変えない。`HTTPS://example.com/b` は下線を持たず、背景は黄色であり、その画像の周りが点線である。動画を含むアンカーも同じである。音声要素を含むアンカーも同じである。`https://weblog.yamanoku.app/edit/a` の下線は実線であり、黄色の背景は無い。フォーカス中も押しているあいだも同じである。`https://weblog.yamanoku.app.example/a` は点線で黄色であり、`https://example.com/a` と同じである。フィードの HTML 断片と保存された本文は変えない。
 
 ### エントリのページを共有する
 
@@ -141,7 +219,7 @@ Scenario: Web Share API が使えない場合、正規 URL をコピーする
 
 Scenario: 共有セクションはエントリのページだけに表示する
 
-- Given: 公開の article、diary、note、bookmark、page、ホーム、空のタイトルページがある。
+- Given: 公開の article、diary、bookmark、page、ホーム、空のタイトルページがある。
 - When: 閲覧者がそれぞれのページを開く。
 - Then: 公開エントリのページには、エントリ本文の後に共有セクションが一つある。ホームと空のタイトルページには無い。
 
@@ -195,7 +273,7 @@ Scenario: 説明は、見える本文の先頭 200 字である
 
 Scenario: 他の公開ページは共有タグを含まない
 
-- Given: 公開の diary、公開の note、公開の bookmark、公開の page がある。
+- Given: 公開の diary、公開の bookmark、公開の page がある。
 - When: 未認証のクライアントが、それらの HTML を要求する。
 - Then: それらの応答は `twitter:card`、`og:image`、`og:title` を含まない。
 
@@ -220,147 +298,21 @@ Scenario: 既定の共有画像は、同梱した PNG である
 - When: クライアントが `https://weblog.yamanoku.net/default-og-image.png` を要求する。
 - Then: 応答は 200 であり、本文は `public/default-og-image.png` として同梱した PNG である。
 
-### note につながった投稿を読む
+### 保存した画像を読む
 
-未認証の閲覧者として、note の正規 URL で、その note と所有者の返信を古い順にまとめて読みたい。それによって、つながった投稿を一つのページで読める。
-
-**受け入れ条件:**
-
-Scenario: 返信が無い note の場合、正規 URL はその note を出す
-
-- Given: 公開の note は、他の note への返信ではない。そのスレッドに返信する公開 note は無い。公開の article が一つある。
-- When: 未認証のクライアントが、Activity Streams を求めずに、その note の正規 URL を要求する。
-- Then: 応答は 200 の HTML であり、その note の本文を含む。article の本文は含めない。返信欄は含めない。
-
-Scenario: スレッドのどの note を開いても、同じ投稿が古い順に出る
-
-- Given: 公開の note A は、他の note への返信ではない。公開の note B は A への返信である。公開の note C は B への返信である。公開の article が一つある。
-- When: 未認証のクライアントが、Activity Streams を求めずに、A、B、C の正規 URL を要求する。
-- Then: 各応答は 200 の HTML である。各応答は A、B、C の本文を含む。順序は作成時刻の古い順で、同じ時刻は不変 ID の昇順である。B は A への返信であると示す。C は B への返信であると示す。A は返信先を示さない。article の本文は無い。B と C は、GET `/` と note のフィードに無い。
-
-Scenario: スレッドの一つの note を削除した場合、残った note は同じスレッドに残る
-
-- Given: 公開の note A は、他の note への返信ではない。公開の note B は A への返信である。公開の note C は B への返信である。B は削除され、配送済みの記録は無い。
-- When: 未認証のクライアントが、Activity Streams を求めずに、C の正規 URL を要求する。
-- Then: 応答は 200 の HTML である。A と C の本文を含む。B の本文は含めない。C は返信先を示さない。B の正規 URL は 404 である。
-
-Scenario: 最初の note を削除した場合、残った返信は自分の正規 URL に残る
-
-- Given: 公開の note A は、他の note への返信ではない。公開の note B は A への返信である。A は削除され、配送済みの記録は無い。
-- When: 未認証のクライアントが、Activity Streams を求めずに、B の正規 URL を要求する。
-- Then: 応答は 200 の HTML であり、B の本文を含む。A の本文は含めない。B は返信先を示さない。A の正規 URL は 404 である。
-
-Scenario: note でないエントリの場合、note のスレッドを並べない
-
-- Given: 公開の article がある。公開の note が、別の公開 note へ返信している。
-- When: 未認証のクライアントが、Activity Streams を求めずに、その article の正規 URL を要求する。
-- Then: 応答は、その article の 200 の HTML である。note の本文は含めない。
-
-Scenario: エントリが draft の場合、無いエントリと同じ応答にする
-
-- Given: エントリは draft である。閲覧用パスを持っていてもよい。
-- When: 未認証のクライアントが、正規 URL または閲覧用パスを要求する。
-- Then: 応答は、無いエントリと同じである。draft の本文は含めない。draft であるとは出さない。
-
-Scenario: 所有者が draft の正規 URL を開いた場合、その draft を出す
-
-- Given: 所有者として確認できている。エントリは draft である。
-- When: 所有者が、Activity Streams を求めずに正規 URL を要求する。確認できていないクライアントが、同じ URL と閲覧用パスを要求する。
-- Then: 所有者の応答は 200 の HTML である。本文を含み、そのエントリが draft だと示す。確認できていない応答は、無いエントリと同じであり、draft であるとは出さない。閲覧用パスは draft の本文を含めない。
-
-Scenario: 配送済みのエントリを削除した場合、HTML に削除前の本文を含めない
-
-- Given: エントリは配送されたあと削除されている。410 の定義は所有者の書き込みにある。
-- When: 未認証のクライアントが、Activity Streams を求めずに正規 URL を要求する。
-- Then: 応答は 410 である。削除前の本文は含めない。
-
-Scenario: 公開ブックマークの場合、HTML はタイトルの横に外部 URL を含める
-
-- Given: 公開の bookmark に外部 URL がある。その URL は、後の規則にある YouTube、Spotify、または Speaker Deck のメディア URL ではない。本文が他の URL に触れていてもよい。公開の article もある。
-- When: 未認証のクライアントが、Activity Streams を求めずに、その bookmark の閲覧用パスと正規 URL を要求する。article の閲覧用パスも要求する。
-- Then: bookmark の閲覧用パスと正規 URL では、HTML がその URL をタイトルの横に出す。URL が `http://` または `https://` で始まるときは、テキストをその URL とした外部リンクである。それ以外の空でない値は、リンクではないテキストである。タイトルの文字は、保存されたタイトルのままである。保存された本文は変えない。article のページは、bookmark の URL を出さない。
-
-Scenario: 本文のリンクが YouTube または Spotify の URL である場合、ページは埋め込みを出す
-
-- Given: 公開の article、bookmark、または page が、YouTube の動画、ショート、ライブ、プレイリスト、または Spotify のトラック、アルバム、プレイリスト、エピソード、番組、アーティストへの Markdown リンクか、裸の `http` または `https` の URL を含む。同じ URL がコードブロックの中にもある。公開の note の本文にも、その URL がある。
-- When: 未認証のクライアントが、それぞれのエントリの HTML を要求する。
-- Then: article、bookmark、page は、そのメディアの iframe を出す。YouTube のフレームは `https://www.youtube-nocookie.com` を使う。Spotify のフレームは `https://open.spotify.com` を使う。保存された本文は変えない。コードブロックはテキストのままである。note は保存されたテキストを出し、iframe は出さない。
-
-Scenario: bookmark の URL が YouTube または Spotify の URL である場合、記事の中にその埋め込みを出す
-
-- Given: 公開の bookmark の外部 URL が、それらのメディア URL の一つである。閲覧用パスもある。
-- When: 未認証のクライアントが、その bookmark の閲覧用パスと正規 URL を要求する。
-- Then: 記事は、見出しのあとにその埋め込みを出す。見出しは iframe を含まない。テキストをその URL としたアンカーは出さない。保存された bookmark の URL は変えない。
-
-Scenario: 本文のリンクが Speaker Deck の URL である場合、ページは埋め込みを出す
-
-- Given: 公開の article、bookmark、または page が、`https://speakerdeck.com/{user}/{slug}` への Markdown リンクか、裸の `http` または `https` の URL を含む。その一つは `?slide=` と正の整数を持つ。同じ URL がコードブロックの中にもある。公開の note の本文にも、その URL がある。Speaker Deck がそのデッキのプレーヤーを名指しする。
-- When: 未認証のクライアントが、それぞれのエントリの HTML を要求する。
-- Then: article、bookmark、page は、src が `https://speakerdeck.com/player/` に Speaker Deck が名指ししたプレーヤー id を足した iframe を出す。その src には、正の `slide` が付く。保存された本文は変えない。コードブロックはテキストのままである。note は保存されたテキストを出し、iframe は出さない。iframe の title は、リンクの文字が URL そのものでないときはその文字であり、それ以外は `Speaker Deck` である。
-
-Scenario: Speaker Deck がプレーヤーを名指ししない場合、デッキの URL はリンクのままである
-
-- Given: 公開の page が Speaker Deck のデッキ URL を含む。Speaker Deck は、そのプレーヤーを名指ししない。
-- When: 未認証のクライアントが、その page の HTML を要求する。
-- Then: 応答は 200 である。その URL はアンカーである。その iframe は出さない。保存された本文は変えない。
-
-Scenario: bookmark の URL が Speaker Deck の URL である場合、記事の中にその埋め込みを出す
-
-- Given: 公開の bookmark の外部 URL が Speaker Deck のデッキ URL である。Speaker Deck がそのプレーヤーを名指しする。閲覧用パスもある。
-- When: 未認証のクライアントが、その bookmark の閲覧用パスと正規 URL を要求する。
-- Then: 記事は、見出しのあとにその埋め込みを出す。見出しは iframe を含まない。テキストをその URL としたアンカーは出さない。保存された bookmark の URL は変えない。
-
-Scenario: 本文の裸の URL が X の投稿であり、エントリの東京の作成日が 2026-11-27 以降である場合、ページは埋め込みを出す
-
-- Given: 公開の article、diary、bookmark、または page の `created_at` は `2026-11-26T15:00:00.000Z` である。これは東京の 2026-11-27 00:00 である。本文は、`https://x.com/{user}/status/{id}`、`https://twitter.com/{user}/status/{id}`、`https://twitter.com/{user}/statuses/{id}`、または `https://x.com/i/web/status/{id}` の一つの投稿への Markdown リンクと、裸の `http` または `https` の URL を含む。`www` と `mobile` のホストも含む。一つのリンクの表示は URL そのものではない。同じ投稿 URL が、コードブロックとインラインコードの中にもある。同じ時刻に作成された公開の note の本文にも、その URL がある。`created_at` が `2026-11-26T14:59:59.999Z` の公開 page もある。これは東京ではまだ 2026-11-26 である。その本文は、同じ投稿 URL を Markdown リンクと裸の URL で含む。これらのタイトルは、どれも `2026-12-01` 以降の暦日ではない。
-- When: 未認証のクライアントが、各エントリの HTML を要求する。
-- Then: 2026-11-27 に作成された article、diary、bookmark、page は、裸の URL について class が `twitter-embed` の `iframe` を出す。その `src` は `https://platform.twitter.com/embed/Tweet.html?id={id}&dnt=true&lang=ja&theme=light` である。フレームは `srcdoc` も `sandbox` も持たない。ページは `https://platform.x.com/widgets.js` を読まず、class が `twitter-tweet` の `blockquote` も出さない。その iframe は `p` の中に置かない。前後に空の段落は出さない。フレームの中の X のページが投稿を出す。そのページは高さを親へ伝え、親がその高さを付ける。書いた URL と、ユーザー名と、クエリは、フレームの `src` へコピーしない。Markdown リンクはアンカーのままである。iframe の title は `X` である。保存された本文は変えない。コードブロックとインラインコードはテキストのままである。note は保存されたテキストを出し、iframe は出さない。2026-11-26 に作成された page は、Markdown リンクをアンカーのままにし、裸の URL をテキストのままにする。その page は iframe を出さない。
-
-Scenario: X の URL が投稿でない場合、リンクのままである
-
-- Given: 公開の page は、東京の 2026-11-27 に作成された。本文は `https://x.com/yamanoku` への Markdown リンクと、`https://twitter.com/intent/tweet` への Markdown リンクを含む。
-- When: 未認証のクライアントが、その page の HTML を要求する。
-- Then: どちらの URL もアンカーである。その iframe は出さない。保存された本文は変えない。
-
-Scenario: bookmark の URL が X の投稿である場合、埋め込みはエントリの作成日に従う
-
-- Given: 一つの公開 bookmark の作成時刻は `2026-11-26T15:00:00.000Z` である。外部 URL は `https://twitter.com/yamanoku/status/20` である。もう一つの公開 bookmark の作成時刻は `2026-11-26T14:59:59.999Z` であり、同じ外部 URL を持つ。どちらにも閲覧用パスがある。どちらのタイトルも、`2026-12-01` 以降の暦日ではない。
-- When: 未認証のクライアントが、各 bookmark の閲覧用パスと正規 URL を要求する。
-- Then: 後から作成された bookmark は、見出しのあとにその埋め込みを出す。見出しは iframe を含まない。テキストをその URL としたアンカーは出さない。先に作成された bookmark は、タイトルの横にその URL のアンカーを出し、iframe は出さない。保存された bookmark の URL は、どちらも変えない。
-
-Scenario: タイトルが 2026-12-01 以降の暦日である場合、以前に作成されたエントリでも X の投稿を埋め込む
-
-- Given: 公開 diary のタイトルは `2026-12-05` である。`created_at` は `2026-11-26T01:11:42.334Z` であり、東京では 2026-11-26 である。本文は裸の `https://x.com/{user}/status/{id}` を含む。タイトルが `2026-12-01` の公開 diary は `created_at` が無く、同じ裸の URL を含む。タイトルが `2026-11-30` の公開 page は同じ `created_at` を持ち、その URL を Markdown リンクと裸の URL で含む。タイトルが `2026-12-32` の公開 page は同じ `created_at` と、同じ裸の URL を持つ。タイトルが `2026-12-05` の公開 note は同じ `created_at` を持ち、その URL を含む。タイトルが `2026-12-05` の公開 bookmark は同じ時刻に作成された。外部 URL は `https://twitter.com/yamanoku/status/20` であり、閲覧用パスがある。タイトルが `2026-11-30` の公開 bookmark は、同じ `created_at`、同じ外部 URL、閲覧用パスを持つ。
-- When: 未認証のクライアントが、各エントリの HTML を要求する。
-- Then: タイトルが `2026-12-05` と `2026-12-01` の diary は、2026-11-27 に作成されたエントリと同じ `twitter-embed` の iframe を出す。タイトルが `2026-12-05` の bookmark は、見出しのあとにその埋め込みを出す。見出しは iframe を含まない。タイトルが `2026-11-30` の page は、Markdown リンクをアンカーのままにし、裸の URL をテキストのままにする。その page は iframe を出さない。タイトルが `2026-12-32` の page も同じである。そのタイトルは暦日ではない。タイトルが `2026-11-30` の bookmark は、タイトルの横にその URL のアンカーを出し、iframe は出さない。note は保存されたテキストを出し、iframe は出さない。保存された本文と bookmark の URL は変えない。
-
-Scenario: リンクの href が http または https の場合、下線を点線にし、背景を黄色にする
-
-- Given: 公開 HTML に、href が `https://example.com/a` のアンカーと、href がこのホストのパスであるアンカーがある。別のアンカーの href は `HTTPS://example.com/b` であり、画像を含む。別のアンカーの href は `https://weblog.yamanoku.app/edit/a` である。もう一つの href は `https://weblog.yamanoku.app.example/a` である。
-- When: 未認証のクライアントが、その公開 HTML を開く。
-- Then: `https://example.com/a` の下線は点線であり、背景は黄色である。パスのアンカーの下線は実線であり、黄色の背景は無い。文字の色は、これまでと同じリンクの色である。`https://example.com/a` は、新しい閲覧コンテキストを開かない。href と表示の文字は変えない。`HTTPS://example.com/b` は下線を持たず、背景は黄色であり、その画像の周りが点線である。動画を含むアンカーも同じである。音声要素を含むアンカーも同じである。`https://weblog.yamanoku.app/edit/a` の下線は実線であり、黄色の背景は無い。フォーカス中も押しているあいだも同じである。`https://weblog.yamanoku.app.example/a` は点線で黄色であり、`https://example.com/a` と同じである。フィードの HTML 断片と保存された本文は変えない。
-
-### note の画像を読む
-
-未認証の閲覧者として、公開の note に付いた画像を 1 枚見たい。それによって、その note と一緒に画像を見られる。この画像は Gyazo のアーカイブではない。note が画像を持つかは、所有者の書き込みが決める。
+未認証の閲覧者として、公開エントリに保存した画像のバイト列が欲しい。それによって、HTML がその画像を出せる。この画像は Gyazo のアーカイブではない。エントリが画像を持つかは、所有者の書き込みが決める。
 
 **受け入れ条件:**
-
-Scenario: 公開の note に画像がある場合、ページは本文の下にその画像を出す
-
-- Given: 公開の note が一つ、本文と画像を 1 枚持つ。別の公開の note は本文だけを持つ。
-- When: 未認証のクライアントが、Activity Streams を求めずに、GET `/` と各 note の正規 URL を開く。
-- Then: 画像のある note は、本文と、その下の画像 1 枚を含む。画像はこのホストの `/note-images/{id}` を指す。画像の alt は、その note と一緒に保存した代替テキストである。画像の無い note は、その画像を含まない。保存された本文に、その URL もその文も無い。
 
 Scenario: 画像の URL を要求した場合、ホストはバイト列を返す
 
-- Given: その note は公開であり、バイト列が保存されている。
+- Given: そのエントリは公開であり、バイト列が保存されている。
 - When: 未認証のクライアントが `GET /note-images/{id}` を要求する。
-- Then: 応答はそのバイト列である。コンテンツ型は `image/jpeg`、`image/png`、`image/gif`、`image/webp` のいずれかである。ホストはバケットを一覧しない。
+- Then: 応答はそのバイト列である。content type は `image/jpeg`、`image/png`、`image/gif`、`image/webp` のいずれかである。ホストはバケットを一覧しない。
 
 Scenario: エントリが無い、または公開でない場合、画像の URL はバイト列を返さない
 
-- Given: ID が無い、エントリが無い、公開でない、またはそのエントリに画像が無い。画像を保存した公開の note、article、bookmark、page は、この場合ではない。
+- Given: ID が無い、エントリが無い、公開でない、またはそのエントリに画像が無い。画像を保存した公開の article、diary、bookmark、page は、この場合ではない。
 - When: 未認証のクライアントがその画像 URL を要求する。
 - Then: 応答は 404 であり、画像のバイト列を含まない。
 
@@ -368,7 +320,7 @@ Scenario: 公開の page が画像を保存している場合、画像の URL �
 
 - Given: 公開の page が画像を 1 枚保存している。
 - When: 未認証のクライアントが、その画像の `GET /note-images/{id}` を要求する。
-- Then: 応答はそのバイト列である。page の HTML は、その画像を本文の下に並べない。画像は、保存された Markdown が置いた位置にだけ出る。
+- Then: 応答はそのバイト列である。page の HTML は、本文の下にその画像を並べない。画像は、保存された Markdown が置いた位置に出るだけである。
 
 ### 月のカレンダーから日付の日記を開く
 
@@ -378,9 +330,9 @@ Scenario: 公開の page が画像を保存している場合、画像の URL �
 
 Scenario: クエリが無い場合、東京の今月を出す
 
-- Given: 今日の東京の日付は 2026-11-26 である。公開 diary のタイトルは `2026-11-26` であり、閲覧用パスがある。別の公開 diary のタイトルは `2026-11-01` であり、閲覧用パスがある。公開の article、返信ではない公開の note、公開の bookmark、タイトルが日付でない公開 diary、公開の page がある。タイトルが `2026-11-20` の draft diary がある。タイトルが `2026-11-21` の公開 article がある。タイトルが `2026-11-22` の公開 diary に、閲覧用パスは無い。
+- Given: 今日の東京の日付は 2026-11-26 である。公開 diary のタイトルは `2026-11-26` であり、閲覧用パスがある。別の公開 diary のタイトルは `2026-11-01` であり、閲覧用パスがある。公開の article、公開の bookmark、タイトルが日付でない公開 diary、公開の page がある。タイトルが `2026-11-20` の draft diary がある。タイトルが `2026-11-21` の公開 article がある。タイトルが `2026-11-22` の公開 diary に、閲覧用パスは無い。
 - When: 未認証のクライアントが `GET /` を要求する。
-- Then: 応答は 200 の HTML である。示す月は 2026 年 11 月であり、その月の 1 日から末日までを出す。今日は 26 日だと示す。`2026-11-26` と `2026-11-01` の日付は、それぞれの diary の閲覧用パスへのリンクである。22 日を含むそれ以外の日付は、リンクではない。article、note、bookmark、日付タイトルでない diary、page、draft の本文とタイトルは出さない。カードのグリッドは出さない。前後の月の日付はリンクにしない。
+- Then: 応答は 200 の HTML である。示す月は 2026 年 11 月であり、その月の 1 日から末日までを出す。今日は 26 日だと示す。`2026-11-26` と `2026-11-01` の日付は、それぞれの diary の閲覧用パスへのリンクである。22 日を含むそれ以外の日付は、リンクではない。article、bookmark、日付タイトルでない diary、page、draft の本文とタイトルは出さない。カードのグリッドは出さない。前後の月の日付はリンクにしない。
 
 Scenario: 前後の月へ移動する場合、日記が無い月も出す
 
@@ -468,9 +420,9 @@ Scenario: 年と始まりの年が両方ある項目は出さない
 
 Scenario: タイトルの日付と作成日が東京で一致する公開エントリを、日記の下に出す
 
-- Given: 公開 diary のタイトルは `2026-11-26` であり、閲覧用パスがある。公開 article A の `created_at` は `2026-11-25T15:00:00.000Z` であり、これは東京の 2026-11-26 00:00 である。公開 bookmark C は空でないタイトルと閲覧用パスを持ち、`created_at` は `2026-11-26T03:00:00.000Z` である。公開 note B は他の note への返信ではない。閲覧用パスは無い。`created_at` は `2026-11-26T14:59:59.999Z` であり、東京の 2026-11-26 23:59:59.999 である。公開 article D の `created_at` は `2026-11-26T15:00:00.000Z` であり、これは東京の 2026-11-27 00:00 である。
+- Given: 公開 diary のタイトルは `2026-11-26` であり、閲覧用パスがある。公開 article A の `created_at` は `2026-11-25T15:00:00.000Z` であり、これは東京の 2026-11-26 00:00 である。公開 bookmark C は空でないタイトルと閲覧用パスを持ち、`created_at` は `2026-11-26T03:00:00.000Z` である。公開 article D の `created_at` は `2026-11-26T15:00:00.000Z` であり、これは東京の 2026-11-27 00:00 である。
 - When: 未認証のクライアントが、その diary の閲覧用パスと正規 URL を要求する。
-- Then: 両方の応答は 200 である。日記の本文のあとに、見出し `当日書いたコンテンツ` がある。その下のリンクは A、C の順である。同じ作成時刻は、不変 ID の昇順で分ける。A と C のリンク先は、それぞれの閲覧用パスである。リンクの文字は、それぞれの空でないタイトルである。B と D は出さない。C のリンク先は、bookmark の外部 URL ではない。
+- Then: 両方の応答は 200 である。日記の本文のあとに、見出し `当日書いたコンテンツ` がある。その下のリンクは A、C の順である。同じ作成時刻は、不変 ID の昇順で分ける。A と C のリンク先は、それぞれの閲覧用パスである。リンクの文字は、それぞれの空でないタイトルである。D は出さない。C のリンク先は、bookmark の外部 URL ではない。
 
 Scenario: タイトルが空の当日分は、正規 URL をリンクの文字にする
 
@@ -478,23 +430,17 @@ Scenario: タイトルが空の当日分は、正規 URL をリンクの文字�
 - When: 未認証のクライアントが、その diary の閲覧用パスを要求する。
 - Then: 当日分のリンクの文字は、その article の正規 URL である。リンク先は、その正規 URL のパスである。
 
-Scenario: その日に作った公開 note は、当日分に出さない
-
-- Given: 公開 diary のタイトルは `2026-11-26` である。公開 note は他の note への返信ではない。その `created_at` の東京の日付は 2026-11-26 である。その日に作った公開 article と bookmark は無い。
-- When: 未認証のクライアントが、その diary の閲覧用パスを要求する。
-- Then: 応答は 200 であり、日記の本文を含む。見出し `当日書いたコンテンツ` は出さない。その note は出さない。
-
 Scenario: Cosense から取り込んだ article は当日分に出さない
 
 - Given: 公開 diary のタイトルは `2026-11-26` であり、閲覧用パスがある。公開 article A は Cosense のページ ID を保存し、その `created_at` の東京の日付は 2026-11-26 である。公開 article B は Cosense のページ ID を保存せず、その `created_at` の東京の日付は 2026-11-26 である。
 - When: 未認証のクライアントが、その diary の閲覧用パスと正規 URL を要求する。
 - Then: 両方の応答は 200 である。見出し `当日書いたコンテンツ` は B を出し、A は出さない。
 
-Scenario: 返信、下書き、別の diary、page は当日分に出さない
+Scenario: 下書き、別の diary、page は当日分に出さない
 
-- Given: 公開 diary のタイトルは `2026-11-26` である。次の各エントリの `created_at` の東京の日付は 2026-11-26 である。他の note への返信である公開 note、draft の article、タイトルが日付でない公開 diary、公開の page。その日に作った公開 article と bookmark は無い。
+- Given: 公開 diary のタイトルは `2026-11-26` である。次の各エントリの `created_at` の東京の日付は 2026-11-26 である。draft の article、タイトルが日付でない公開 diary、公開の page。その日に作った公開 article と bookmark は無い。
 - When: 未認証のクライアントが、その日付 diary の閲覧用パスを要求する。
-- Then: 応答は 200 であり、日記の本文を含む。見出し `当日書いたコンテンツ` は出さない。返信、draft、別の diary、page は出さない。
+- Then: 応答は 200 であり、日記の本文を含む。見出し `当日書いたコンテンツ` は出さない。draft、別の diary、page は出さない。
 
 Scenario: タイトルが日付でない diary は当日分を出さない
 
@@ -510,7 +456,7 @@ Scenario: 所有者が日付タイトルの draft diary を開いた場合、公
 
 ### 人間向けフィードを読む
 
-未認証の閲覧者として、配送対象のフィードを読みたい。それによって、新しい記事、ミニブログ、ブックマークを追える。
+未認証の閲覧者として、配送対象のフィードを読みたい。それによって、新しい記事、日記、ブックマークを追える。
 
 **受け入れ条件:**
 
@@ -534,8 +480,8 @@ Scenario: 配送対象が無い場合、空の成功応答にする
 
 Scenario: 種類を指定した場合、その種類だけの Atom を返す
 
-- Given: 配送対象の article、note、bookmark がある。
-- When: 未認証のクライアントが `GET /feed/articles.xml`、`GET /feed/notes.xml`、`GET /feed/bookmarks.xml` のいずれかを要求する。
+- Given: 配送対象の article と bookmark がある。
+- When: 未認証のクライアントが `GET /feed/articles.xml` または `GET /feed/bookmarks.xml` を要求する。
 - Then: 各フィードはその種類だけを含む。件数と順序は `GET /feed.xml` と同じである。
 
 Scenario: HTML フィードからパンくずでトップへ移動できる
@@ -546,9 +492,9 @@ Scenario: HTML フィードからパンくずでトップへ移動できる
 
 Scenario: HTML フィードは更新日時順にカードを最大 10 件表示する
 
-- Given: 公開済みの配送対象が 11 件以上あり、公開 page と返信もある。
+- Given: 公開済みの配送対象が 11 件以上あり、公開 page もある。
 - When: 未認証の閲覧者が `GET /feed` を開く。
-- Then: 200 の HTML に、配送対象の先頭 10 件だけをカードとして表示する。順序は `updated_at` の降順、同時刻は ID の降順である。公開 page、返信、draft は含めない。各カード全体がエントリへの単一リンクであり、タイトルと本文の 100 文字以内の抜粋を含む。ブックマークの保存先 URL は、別リンクではなくテキストで示す。カードにポインターを重ねると、枠線をアクティブなキーカラーにする。続きがある場合は次ページへのリンクを含む。最初のページには前ページへのリンクを出さない。
+- Then: 200 の HTML に、配送対象の先頭 10 件だけをカードとして表示する。順序は `updated_at` の降順、同時刻は ID の降順である。公開 page と draft は含めない。各カード全体がエントリへの単一リンクであり、タイトルと本文の 100 文字以内の抜粋を含む。ブックマークの保存先 URL は、別リンクではなくテキストで示す。カードにポインターを重ねると、枠線をアクティブなキーカラーにする。続きがある場合は次ページへのリンクを含む。最初のページには前ページへのリンクを出さない。
 
 Scenario: HTML フィードはカーソルで次の 10 件を表示する
 
@@ -572,13 +518,13 @@ Scenario: 種類クエリが無い場合、HTML フィードは種類ごとの�
 
 - Given: 公開の配送対象があり、公開 page もある。
 - When: 未認証の閲覧者が、`kind` クエリの無い `GET /feed` を開く。
-- Then: 応答は 200 の HTML である。一覧は公開 page を出さない。操作は `すべて`、`日報`、`記事`、`ブックマーク`、`ノート` の順である。`すべて` が現在であり、そのリンク先は `kind` クエリの無い `/feed` である。他の操作のリンク先は、`kind` の値が `diary`、`article`、`bookmark`、`note` のいずれか一つである `/feed` である。それらのリンク先はカーソルを含まない。page の操作は無い。
+- Then: 応答は 200 の HTML である。一覧は公開 page を出さない。操作は `すべて`、`日報`、`記事`、`ブックマーク` の順である。`すべて` が現在であり、そのリンク先は `kind` クエリの無い `/feed` である。他の操作のリンク先は、`kind` の値が `diary`、`article`、`bookmark` のいずれか一つである `/feed` である。それらのリンク先はカーソルを含まない。page の操作は無い。
 
 Scenario: 配送対象の一種類を選んだ場合、HTML フィードはその種類だけを出す
 
-- Given: 公開の配送対象である diary、article、note、bookmark があり、公開 page と返信もある。
-- When: 未認証の閲覧者が `GET /feed?kind=diary`、`GET /feed?kind=article`、`GET /feed?kind=note`、`GET /feed?kind=bookmark` のいずれかを開く。
-- Then: 各応答は 200 の HTML である。その種類だけを、最大 10 件のカードで出す。順序は `updated_at` の降順、同時刻は ID の降順である。note の一覧に返信は出さない。この四つの一覧に公開 page は出さない。各カードは、絞り込み無しの HTML フィードと同じカード規則に従う。選んだ操作が現在である。他の操作は出ていて、現在ではない。ページ送りのリンクがあるときは、その `kind` の値を保つ。最初のページには前ページへのリンクを出さない。
+- Given: 公開の配送対象である diary、article、bookmark があり、公開 page もある。
+- When: 未認証の閲覧者が `GET /feed?kind=diary`、`GET /feed?kind=article`、`GET /feed?kind=bookmark` のいずれかを開く。
+- Then: 各応答は 200 の HTML である。その種類だけを、最大 10 件のカードで出す。順序は `updated_at` の降順、同時刻は ID の降順である。この三つの一覧に公開 page は出さない。各カードは、絞り込み無しの HTML フィードと同じカード規則に従う。選んだ操作が現在である。他の操作は出ていて、現在ではない。ページ送りのリンクがあるときは、その `kind` の値を保つ。最初のページには前ページへのリンクを出さない。
 
 Scenario: すべてを選んだ場合、HTML フィードは絞り込み無しの一覧に戻る
 
@@ -607,7 +553,7 @@ Scenario: 選んだ種類に対象が無い場合、HTML フィードは空の�
 Scenario: kind が許された値でない場合、HTML フィードは同じ空の一覧を出す
 
 - Given: 公開の配送対象がある。
-- When: 未認証の閲覧者が、`kind` の値が `diary`、`article`、`bookmark`、`note` のちょうど一つではない `GET /feed` を要求する。`page`、空の値、別の綴り、`kind` の値が複数ある場合を含む。
+- When: 未認証の閲覧者が、`kind` の値が `diary`、`article`、`bookmark` のちょうど一つではない `GET /feed` を要求する。`page`、空の値、別の綴り、`kind` の値が複数ある場合を含む。
 - Then: 応答は 200 の HTML である。カード、前ページリンク、次ページリンクは出さない。`公開エントリはありません。` を出す。種類の操作は残り、どれも現在ではない。400 にはしない。
 
 Scenario: kind があっても、HTML フィードの不正なカーソルは拒否する
@@ -619,7 +565,7 @@ Scenario: kind があっても、HTML フィードの不正なカーソルは拒
 Scenario: Atom と JSON Feed は HTML の種類クエリを無視する
 
 - Given: 複数の種類の配送対象があり、公開 page もある。
-- When: 未認証のクライアントが `GET /feed.xml`、`GET /feed.json`、`GET /feed/articles.xml`、`GET /feed/notes.xml`、`GET /feed/bookmarks.xml` を要求する。`kind` がある場合も含む。
+- When: 未認証のクライアントが `GET /feed.xml`、`GET /feed.json`、`GET /feed/articles.xml`、`GET /feed/bookmarks.xml` を要求する。`kind` がある場合も含む。
 - Then: 各応答は、その経路の既存のフィードと一致する。公開 page は出さない。HTML の種類の操作は出さない。
 
 ### 関連ページを見る
@@ -738,13 +684,13 @@ Scenario: 本文中の URL からオブジェクトが一つに決まらない�
 
 Scenario: 索引から拡張子を一つ選べる場合、公開 HTML はこのホストを指す
 
-- Given: 公開の本文に、インラインコードとフェンスの外で `scrapbox.io/files` の URL がある。索引から、そのファイル id の拡張子を一つ選べる。エントリは note ではない。
+- Given: 公開の本文に、インラインコードとフェンスの外で `scrapbox.io/files` の URL がある。索引から、そのファイル id の拡張子を一つ選べる。
 - When: 未認証のクライアントが、そのエントリの HTML を要求する。
 - Then: 画像の拡張子または `mp4` は、参照先が `https://weblog.yamanoku.net/files/{fileId}.{拡張子}` の画像または動画である。音声の拡張子は、同じ参照先の `audio` 要素である。それ以外の選べた拡張子は、その URL へのリンクである。保存された本文は、元の URL を含んだままである。
 
 Scenario: 選べた拡張子が音声である場合、ページはブラウザの操作を出し、自分からは再生しない
 
-- Given: 公開の本文に、インラインコードとフェンスの外で `scrapbox.io/files` の URL がある。索引は、そのファイル id の音声の拡張子を一つ選ぶ。音声の拡張子は `aac`、`aif`、`aiff`、`flac`、`m4a`、`mp3`、`oga`、`ogg`、`opus`、`wav`、`wave` である。エントリは note ではない。同じ URL がフェンスの中にもある。その URL と、もう一つの `http` または `https` の URL だけを書いたブラケットもある。
+- Given: 公開の本文に、インラインコードとフェンスの外で `scrapbox.io/files` の URL がある。索引は、そのファイル id の音声の拡張子を一つ選ぶ。音声の拡張子は `aac`、`aif`、`aiff`、`flac`、`m4a`、`mp3`、`oga`、`ogg`、`opus`、`wav`、`wave` である。同じ URL がフェンスの中にもある。その URL と、もう一つの `http` または `https` の URL だけを書いたブラケットもある。
 - When: 未認証のクライアントが、そのエントリの HTML を要求する。
 - Then: コードブロックの外では、HTML は `controls`、`preload="none"`、`loading="lazy"` を持つ `audio` 要素を出す。参照先は `https://weblog.yamanoku.net/files/{fileId}.{拡張子}` である。自動再生はしない。画像でも動画でも、元の URL へのリンクでもない。フェンスは、元の URL 文字列を残す。ブラケットは、その `audio` 要素を、もう一つの URL へのリンクの中に出す。保存された本文は、元の URL を含んだままである。
 
@@ -802,12 +748,6 @@ Scenario: アイコンを一つに決められない場合、ソースの文字�
 - When: 未認証のクライアントが、そのエントリの HTML を要求する。
 - Then: HTML は、ソースの文字 `[Copilot.icon]` を出す。そのブラケットの画像は出さない。保存された本文は、そのブラケットのままである。
 
-Scenario: コードの中、または note の場合、ソースの文字を残す
-
-- Given: `[Copilot.icon]` がインラインコードかフェンスの中にある。または、公開エントリが note である。
-- When: 未認証のクライアントが、そのエントリの HTML を要求する。
-- Then: HTML は、そのブラケットをソースの文字として出す。note は、保存された行を残す。
-
 ## KPI
 
 ### 数値目標は置かない
@@ -835,7 +775,7 @@ Scenario: コードの中、または note の場合、ソースの文字を残�
 
 公開エントリの公開状態は public である。未認証の応答、ホームのカレンダー、フィード、閲覧用パスには draft の本文を出さない。所有者の GET `/e/{id}` は、その draft の本文を含み、エントリが draft だと示す。未認証のクライアントにとって、draft は無いエントリと同じである。閲覧だけではエントリを作らない。
 
-種類は article、diary、note、bookmark、page である。公開の page と公開の diary は、その URL で読める。配送対象、フィードへ載せる条件、`publishedAt` は [所有者の書き込み](../owner-writing/requirements.ja.md) が定義する。この機能は活動を送らない。
+種類は article、diary、bookmark、page である。公開の page と公開の diary は、その URL で読める。配送対象、フィードへ載せる条件、`publishedAt` は [所有者の書き込み](../owner-writing/requirements.ja.md) が定義する。この機能は活動を送らない。
 
 正規 URL は `https://weblog.yamanoku.net/e/{id}` である。タイトルを変えても、この URL は変えない。生きているエントリの Activity Streams は、ActivityPub の機能が決める。この機能は、Activity Streams を求めない要求へ HTML を返す。
 
@@ -843,7 +783,7 @@ Scenario: コードの中、または note の場合、ソースの文字を残�
 
 ##### 閲覧用パスと移転
 
-閲覧用パスは、所有者の書き込みにあるタイトル規則のあとの `/{タイトル}` である。空白は `_` にしてから百分率符号化する。タイトルが空の note に閲覧用パスは無く、公開 URL は正規 URL だけである。この note は、タイトル参照の解決先にしない。
+閲覧用パスは、所有者の書き込みにあるタイトル規則のあとの `/{タイトル}` である。空白は `_` にしてから百分率符号化する。
 
 空白を `_` にしたあとでパスを共有するタイトルには、閲覧用パスを作らない。両方とも正規 URL だけで公開する。比較キーが `gyazo` または `files` のタイトルにも、閲覧用パスを作らない。
 
@@ -853,31 +793,29 @@ Scenario: コードの中、または note の場合、ソースの文字を残�
 
 保存された本文はプレーンテキストのままである。公開 HTML は、その文字列を置き換えない。
 
-article、bookmark、page の公開 HTML は、保存された本文を Markdown として描く。空行で区切った段落、`#` から `######` の直後に空白がある見出し、`-` または `*` で始まる順序なしリスト、数字とピリオドと空白で始まる順序付きリストを HTML にする。順序付きリストの数字は一桁から九桁までである。リストの行頭の空白二つが一段である。`>` で始まる行は引用である。テキストが `>` で始まる箇条書きの項目も引用であり、同じ段で続くその項目は一つの引用にする。`*` と `**` の強調、`***` の太字かつ斜体、`~~` の打ち消し、バッククォートのインラインコード、フェンスのコード、`[表示](URL)` のリンク、`![文](URL)` の画像も HTML にする。ハイフン `-` だけが三つ以上続く行は、article、diary、bookmark、page で `hr` にする。行頭と行末の空白とタブは、この数に入れない。`hr` は `p` の外に置く。空行は要らない。パイプ表の区切り行、フェンス、インラインコード、note の行は、書いた文字のままである。パイプの表は、見出しと本文を持つ表にする。直前の `Table: 名前` は、その表のキャプションである。リンクと画像の URL は `http`、`https`、またはこのホストのパスだけである。画像の alt は括弧の間の文であり、空でもよい。本文中の生の HTML はエスケープし、実行しない。bookmark は、Markdown が既に含んでいても、保存した画像を保存した順で本文の下にも並べる。article と page はその一覧を足さない。article と page の画像は、Markdown が置いた位置にだけ出る。画像の参照先は、その画像の `/note-images/{id}` である。note では、その id は note の ID である。page のリンクは、保存された Markdown のリンクである。描画時に、Cosense のブラケットをもう一度は辿らない。例外は、Gyazo の URL と、もう一つの `http` または `https` の URL だけを書いたブラケットと、`/プロジェクト` または `/プロジェクト/ページ` のブラケットである。`[表示](URL)` の表示は、`[` と `]` を含んでよい。URL は、開きの `[` と対応する `]` のあとの URL である。その表示の中にある `[文字](URL)` は、その文字として出す。二つ目のアンカーにはしない。生の `](URL)` は出さない。
+article、bookmark、page の公開 HTML は、保存された本文を Markdown として描く。空行で区切った段落、`#` から `######` の直後に空白がある見出し、`-` または `*` で始まる順序なしリスト、数字とピリオドと空白で始まる順序付きリストを HTML にする。順序付きリストの数字は一桁から九桁までである。リストの行頭の空白二つが一段である。`>` で始まる行は引用である。テキストが `>` で始まる箇条書きの項目も引用であり、同じ段で続くその項目は一つの引用にする。`*` と `**` の強調、`***` の太字かつ斜体、`~~` の打ち消し、バッククォートのインラインコード、フェンスのコード、`[表示](URL)` のリンク、`![文](URL)` の画像も HTML にする。ハイフン `-` だけが三つ以上続く行は、article、diary、bookmark、page で `hr` にする。行頭と行末の空白とタブは、この数に入れない。`hr` は `p` の外に置く。空行は要らない。パイプ表の区切り行、フェンス、インラインコードは、書いた文字のままである。パイプの表は、見出しと本文を持つ表にする。直前の `Table: 名前` は、その表のキャプションである。リンクと画像の URL は `http`、`https`、またはこのホストのパスだけである。画像の alt は括弧の間の文であり、空でもよい。本文中の生の HTML はエスケープし、実行しない。bookmark は、Markdown が既に含んでいても、保存した画像を保存した順で本文の下にも並べる。article と page はその一覧を足さない。article と page の画像は、Markdown が置いた位置にだけ出る。画像の参照先は、その画像の `/note-images/{id}` である。page のリンクは、保存された Markdown のリンクである。描画時に、Cosense のブラケットをもう一度は辿らない。例外は、Gyazo の URL と、もう一つの `http` または `https` の URL だけを書いたブラケットと、`/プロジェクト` または `/プロジェクト/ページ` のブラケットである。`[表示](URL)` の表示は、`[` と `]` を含んでよい。URL は、開きの `[` と対応する `]` のあとの URL である。その表示の中にある `[文字](URL)` は、その文字として出す。二つ目のアンカーにはしない。生の `](URL)` は出さない。
 
-順序付きリストは、数字、ピリオド、空白で始まる行の連なりである。数字は一桁から九桁までである。行頭の空白二つが一段である。行頭の空白の数は偶数であり、順序なしリストと同じである。タブは、このインデントではない。同じ段で、空行を挟まずに続く順序付きの項目は、一つの `ol` である。先頭の項目の数字の整数値が、そのリストの開始番号である。その値が 1 でないとき、`ol` は `start` 属性にその値を持つ。`01` を含め、値が 1 のときは `start` を持たない。値が 0 のときは持つ。同じリストのあとの番号は属性にしない。`li` は `value` を持たない。入れ子のリストは、その先頭の項目の種類と開始番号を使う。同じ段の `-` または `*` の項目は、順序付きリストを終える。同じ段の順序付きの項目は、順序なしリストを終える。空行も、どちらのリストも終える。次のリストは、その先頭の項目から再び始まる。`1)`、ピリオドのあとに空白が無い行、数字が十桁以上の行、行頭の空白が奇数の行は、順序付きリストではない。それらの行は文字のままである。順序付きの項目は、引用とコードの項目を含め、順序なしの項目と同じ規則に従う。公開の diary もこの描画を使うので、同じ `ol` を出す。note は書いた行のままであり、`ol` を出さない。保存された本文は変えない。
+順序付きリストは、数字、ピリオド、空白で始まる行の連なりである。数字は一桁から九桁までである。行頭の空白二つが一段である。行頭の空白の数は偶数であり、順序なしリストと同じである。タブは、このインデントではない。同じ段で、空行を挟まずに続く順序付きの項目は、一つの `ol` である。先頭の項目の数字の整数値が、そのリストの開始番号である。その値が 1 でないとき、`ol` は `start` 属性にその値を持つ。`01` を含め、値が 1 のときは `start` を持たない。値が 0 のときは持つ。同じリストのあとの番号は属性にしない。`li` は `value` を持たない。入れ子のリストは、その先頭の項目の種類と開始番号を使う。同じ段の `-` または `*` の項目は、順序付きリストを終える。同じ段の順序付きの項目は、順序なしリストを終える。空行も、どちらのリストも終える。次のリストは、その先頭の項目から再び始まる。`1)`、ピリオドのあとに空白が無い行、数字が十桁以上の行、行頭の空白が奇数の行は、順序付きリストではない。それらの行は文字のままである。順序付きの項目は、引用とコードの項目を含め、順序なしの項目と同じ規則に従う。公開の diary もこの描画を使うので、同じ `ol` を出す。保存された本文は変えない。
 
 箇条書きの項目そのものであるフェンスのコードブロックは、その `li` の中の `pre` の中の `code` として描く。情報文字列は出さない。コードの文字はエスケープし、その中のリンクと強調は文字のままである。項目の全文が `code:` と情報文字列であり、同じ段の次の項目より前にネストした項目が続くときも、同じ要素にする。情報文字列は空白を含んでよい。例は `code:css`、`code:js`、`code:html`、`code:template strings.js` である。コロンの直後が空白のときは、この形ではない。インデントのある `code:` を箇条書きの項目のまま保存したページは、コードの各行を、それぞれのネストした項目として持っている。それらの項目が、順にコードの行である。行頭の空白の数は、その項目の段から `code:` の項目の段を引き、さらに 1 を引いた数である。
 
-article、bookmark、page にある YouTube または Spotify のリンクは、埋め込みになる。保存された文字は、リンクのままである。YouTube の形は、`/watch`、`/shorts`、`/live`、`/embed`、`youtu.be` の動画と、プレイリストである。フレームのオリジンは `https://www.youtube-nocookie.com` である。`t` または `start` の再生開始は残す。Spotify の形は、トラック、アルバム、プレイリスト、エピソード、番組、アーティストであり、`intl-` の接頭辞を含んでよい。フレームのオリジンは `https://open.spotify.com` である。共有用のパラメータは、フレームへコピーしない。iframe の title は、リンクの文字が URL そのものでないときはその文字であり、それ以外は `YouTube` または `Spotify` である。インラインコードとコードブロックの中の URL は、テキストのままである。それ以外のリンクはアンカーのままである。note は埋め込まない。
+article、bookmark、page にある YouTube または Spotify のリンクは、埋め込みになる。保存された文字は、リンクのままである。YouTube の形は、`/watch`、`/shorts`、`/live`、`/embed`、`youtu.be` の動画と、プレイリストである。フレームのオリジンは `https://www.youtube-nocookie.com` である。`t` または `start` の再生開始は残す。Spotify の形は、トラック、アルバム、プレイリスト、エピソード、番組、アーティストであり、`intl-` の接頭辞を含んでよい。フレームのオリジンは `https://open.spotify.com` である。共有用のパラメータは、フレームへコピーしない。iframe の title は、リンクの文字が URL そのものでないときはその文字であり、それ以外は `YouTube` または `Spotify` である。インラインコードとコードブロックの中の URL は、テキストのままである。それ以外のリンクはアンカーのままである。
 
-article、bookmark、page にある Speaker Deck のリンクは、Speaker Deck がプレーヤーを名指ししたときに埋め込みになる。公開の形は `https://speakerdeck.com/{user}/{slug}` である。フレームのオリジンは `https://speakerdeck.com` である。src は `https://speakerdeck.com/player/` にプレーヤー id を足したものである。`slide` が正の整数で、桁は四つまでなら残す。それ以外のクエリはコピーしない。既にそのプレーヤーの URL であるものも、同じ埋め込みである。パスが一段のプロフィール URL は、アンカーのままである。Speaker Deck がプレーヤーを名指ししないとき、その URL はアンカーのままで、ページは 200 のままである。iframe の title は、リンクの文字が URL そのものでないときはその文字であり、それ以外は `Speaker Deck` である。インラインコードとコードブロックの中の URL は、テキストのままである。note は埋め込まない。保存された文字は、リンクのままである。1 ページで尋ねるデッキは、別々のもの 20 件までである。それを超えたデッキの URL は、アンカーのままである。
+article、bookmark、page にある Speaker Deck のリンクは、Speaker Deck がプレーヤーを名指ししたときに埋め込みになる。公開の形は `https://speakerdeck.com/{user}/{slug}` である。フレームのオリジンは `https://speakerdeck.com` である。src は `https://speakerdeck.com/player/` にプレーヤー id を足したものである。`slide` が正の整数で、桁は四つまでなら残す。それ以外のクエリはコピーしない。既にそのプレーヤーの URL であるものも、同じ埋め込みである。パスが一段のプロフィール URL は、アンカーのままである。Speaker Deck がプレーヤーを名指ししないとき、その URL はアンカーのままで、ページは 200 のままである。iframe の title は、リンクの文字が URL そのものでないときはその文字であり、それ以外は `Speaker Deck` である。インラインコードとコードブロックの中の URL は、テキストのままである。保存された文字は、リンクのままである。1 ページで尋ねるデッキは、別々のもの 20 件までである。それを超えたデッキの URL は、アンカーのままである。
 
-article、diary、bookmark、page にある、X または Twitter の投稿の裸の `http` または `https` の URL は、そのエントリの `created_at` の東京の暦日が `2026-11-27` 以降であるとき、またはタイトルが `YYYY-MM-DD` と書いた `2026-12-01` 以降の暦日であるときに、埋め込みになる。保存された文字は、リンクのままである。後からの編集は `created_at` を動かさない。その東京の日付より前に作成されたエントリも、タイトルがそのような日付なら埋め込む。それ以外の、より前に作成されたエントリは、これまでどおりである。投稿の形は、`x.com` または `twitter.com` の `/{user}/status/{id}`、`/{user}/statuses/{id}`、`/i/web/status/{id}` である。`www` と `mobile` のホストも含む。`{id}` は、桁が 20 までの十進文字列である。ページは、投稿を class が `twitter-embed` の `iframe` で出す。その `src` は X の埋め込みページ `https://platform.twitter.com/embed/Tweet.html?id={id}&dnt=true&lang=ja&theme=light` である。フレームは `srcdoc` も `sandbox` も持たない。ページは `https://platform.x.com/widgets.js` を読まない。そのため、X のスクリプトはページ自身の文書では動かない。フレームの中の X のページが投稿を出し、高さを伝える。親がその高さを付ける。アプリ内の移動は、新しいフレームを入れ、そのフレームが X のページを読み直す。書いた URL と、ユーザー名と、クエリは、フレームの `src` へコピーしない。その投稿への Markdown リンクはアンカーのままであり、iframe にはしない。iframe の title は `X` である。プロフィール URL、intent の URL、それ以外のパスは、Markdown リンクならアンカーのままであり、裸の URL ならテキストのままである。インラインコードとコードブロックの中の URL は、テキストのままである。note は埋め込まない。`created_at` が無い、またはその東京の日付より前のエントリは、タイトルが `2026-12-01` 以降の暦日でない限り、投稿を埋め込まない。`2026-12-32` のように暦日でないタイトルは、数えない。そのエントリでは、Markdown リンクはアンカーのままであり、裸の URL はテキストのままである。
+article、diary、bookmark、page にある、X または Twitter の投稿の裸の `http` または `https` の URL は、そのエントリの `created_at` の東京の暦日が `2026-11-27` 以降であるとき、またはタイトルが `YYYY-MM-DD` と書いた `2026-12-01` 以降の暦日であるときに、埋め込みになる。保存された文字は、リンクのままである。後からの編集は `created_at` を動かさない。その東京の日付より前に作成されたエントリも、タイトルがそのような日付なら埋め込む。それ以外の、より前に作成されたエントリは、これまでどおりである。投稿の形は、`x.com` または `twitter.com` の `/{user}/status/{id}`、`/{user}/statuses/{id}`、`/i/web/status/{id}` である。`www` と `mobile` のホストも含む。`{id}` は、桁が 20 までの十進文字列である。ページは、投稿を class が `twitter-embed` の `iframe` で出す。その `src` は X の埋め込みページ `https://platform.twitter.com/embed/Tweet.html?id={id}&dnt=true&lang=ja&theme=light` である。フレームは `srcdoc` も `sandbox` も持たない。ページは `https://platform.x.com/widgets.js` を読まない。そのため、X のスクリプトはページ自身の文書では動かない。フレームの中の X のページが投稿を出し、高さを伝える。親がその高さを付ける。アプリ内の移動は、新しいフレームを入れ、そのフレームが X のページを読み直す。書いた URL と、ユーザー名と、クエリは、フレームの `src` へコピーしない。その投稿への Markdown リンクはアンカーのままであり、iframe にはしない。iframe の title は `X` である。プロフィール URL、intent の URL、それ以外のパスは、Markdown リンクならアンカーのままであり、裸の URL ならテキストのままである。インラインコードとコードブロックの中の URL は、テキストのままである。`created_at` が無い、またはその東京の日付より前のエントリは、タイトルが `2026-12-01` 以降の暦日でない限り、投稿を埋め込まない。`2026-12-32` のように暦日でないタイトルは、数えない。そのエントリでは、Markdown リンクはアンカーのままであり、裸の URL はテキストのままである。
 
 公開 HTML のページでは、href が `http://` または `https://` で始まるアンカーの下線を点線にし、背景を黄色にする。比較は大小文字を無視する。このホストの絶対 URL も、そのスキームなら点線で、背景は黄色である。href がこのホストのパスであるアンカーの下線は実線のままである。背景は付けない。href がオリジン `https://weblog.yamanoku.app` であるアンカー、またはそのオリジンのあとが `/`、`?`、`#` のいずれかであるアンカーも、下線は実線のままで、この印の黄色の背景は無い。フォーカス中も押しているあいだも同じである。比較は大小文字を無視する。ホストが `weblog.yamanoku.app` で始まるだけの別の名前は、点線と黄色の背景のままである。その名前の `http://` も、点線と黄色の背景のままである。文字の色は変えない。新しい閲覧コンテキストは開かない。href と表示の文字は変えない。アンカーが画像、動画、または音声要素を含むときは、下線を付けず、その画像、動画、または音声要素の周りを点線で囲む。そのアンカーの背景も黄色である。フィードの HTML 断片はクラスを足さない。保存された本文も変えない。
-
-note の公開 HTML は、保存された行を残す。
 
 公開 bookmark の閲覧用パスと正規 URL は、document head に内容 `noindex, follow` の `meta name="robots"` を含む。ほかの種類のエントリにはこの指定を付けない。引用が中心の bookmark を検索インデックスから除外しつつ、クローラーによるリンクの追跡は妨げない。
 
 bookmark の閲覧用パスと正規 URL では、メディアの埋め込みでない外部 URL をタイトルの横に出す。値が上の規則の YouTube または Spotify のメディア URL である `http` または `https`、またはプレーヤーが分かっている Speaker Deck の URL、または bookmark の東京の作成日が `2026-11-27` 以降であるとき、もしくは bookmark のタイトルが `2026-12-01` 以降の暦日であるときの上の規則の X の投稿 URL なら、その埋め込みであり、アンカーではない。記事は、その埋め込みを見出しのあとに含み、見出しは iframe を含まない。それ以外の `http` または `https` は、テキストをその URL とした外部リンクであり、タイトルの横に出す。それ以外の空でない値は、リンクではないテキストである。この URL を、保存された本文へは挿入しない。
 
-公開 article、公開 diary、公開 bookmark、公開 page の閲覧用パスと正規 URL は、見出しの中でタイトルの横にリンクを出す。表示は `edit` である。行き先は `https://weblog.yamanoku.app/edit/{id}` である。公開ホストは、セッションでそのリンクを省かない。管理のセッションも読まない。公開の note は出さない。保存された本文は変えない。画面の置き場所は [書き込みホスト](../write-host/requirements.ja.md) にある。リンク先の編集画面は、所有者の書き込みが定める。
+公開 article、公開 diary、公開 bookmark、公開 page の閲覧用パスと正規 URL は、見出しの中でタイトルの横にリンクを出す。表示は `edit` である。行き先は `https://weblog.yamanoku.app/edit/{id}` である。公開ホストは、セッションでそのリンクを省かない。管理のセッションも読まない。保存された本文は変えない。画面の置き場所は [書き込みホスト](../write-host/requirements.ja.md) にある。リンク先の編集画面は、所有者の書き込みが定める。
 
 ##### article の共有タグ
 
-公開 article の閲覧用パスと正規 URL、および下書き article の所有者向け正規 URL は、文書の head に共有タグを含む。diary、note、bookmark、page、フィード、エントリの無いタイトルは含まない。下書きへの未認証の応答も含まない。
+公開 article の閲覧用パスと正規 URL、および下書き article の所有者向け正規 URL は、文書の head に共有タグを含む。diary、bookmark、page、フィード、エントリの無いタイトルは含まない。下書きへの未認証の応答も含まない。
 
 それらの先頭は `meta name="twitter:card"` である。共有画像があるとき、内容は `summary_large_image` である。無いとき、内容は `summary` である。
 
@@ -894,10 +832,6 @@ bookmark の閲覧用パスと正規 URL では、メディアの埋め込みで
 保存された `[/プロジェクト]` または `[/プロジェクト/ページ]` は、`https://scrapbox.io/プロジェクト` または `https://scrapbox.io/プロジェクト/` に百分率符号化したページ名を足した URL へのリンクである。表示はページ名であり、ページが無いときはプロジェクト名である。プロジェクト名は、最初のパス要素である。このリンクは、このホストの辺にしない。インラインコードとフェンスの外にある `[タイトル.icon]` は、ページアイコンのストーリーにある、そのページのアイコンである。本文に残った数式と、行頭の `$` と `%` は、ソースのテキストのまま見せる。それらを HTML にする順序は、その描画の Requirements を書くときに所有者が決める。
 
 `i.gyazo.com` と `gyazo.com` の URL は、下の画像の規則に従う。その URL と、もう一つの `http` または `https` の URL だけを書いたブラケットは、画像または動画を、もう一つの URL へのリンクの中に出す。Gyazo の URL から画像も動画も一つに決まらないときは、そのブラケットは両方の URL をリンクにし、画像は出さない。`scrapbox.io/files` の URL は、Scrapbox ファイルの索引から拡張子を一つ選べるとき、同じ画像の規則に従う。画像の拡張子または `mp4` は、このホストの画像または動画である。音声の拡張子は、このホストの `audio` 要素である。ブラウザの操作が付き、自分からは再生しない。音声の拡張子は `aac`、`aif`、`aiff`、`flac`、`m4a`、`mp3`、`oga`、`ogg`、`opus`、`wav`、`wave` である。それ以外の選べた拡張子は、このホストへのリンクである。索引から拡張子を一つ選べないとき、HTML は元の URL 文字列のままであり、リンクにはしない。そのファイル URL だけを含む `[[URL]]` も同じ規則である。この機能では、そのファイルを複製しない。保持しているファイルの複製は [Scrapbox のファイル](../scrapbox-files/requirements.ja.md) が行う。
-
-##### note のスレッド
-
-公開 note の正規 URL は、そのスレッドにある公開 note をすべて並べる。順序は作成時刻の古い順で、同じ時刻は不変 ID の昇順である。最初の note は返信先を示さない。後の note は、返信先がまだスレッドにあれば、その note を示す。返信先が無いときも、後の note はスレッドに残り、返信先は示さない。残っているどの note を開いても、同じ一覧が返る。削除済み ID は所有者の書き込みに従い、削除前の本文を返さない。article、bookmark、page は、これまでどおり一件である。それらのページは note のスレッドを並べない。所有者として確認できていない要求は、返信欄を含めない。返信欄の定義は、所有者の書き込みにある。
 
 ##### 空ページ
 
@@ -929,7 +863,7 @@ bookmark の閲覧用パスと正規 URL では、メディアの埋め込みで
 
 応答は、その月の 1 日から末日までを出す。年と月が分かる。月の表示は、前月と次月のリンクの中央に置く。今日がその月にあるとき、その日を今日だと示す。前後の月の日付はリンクにしない。
 
-リンクになる日は、次をすべて満たす公開 diary がある日である。公開状態は public である。種類は diary である。タイトルは、その日を `YYYY-MM-DD` と書いた文字列と一致する。閲覧用パスがある。リンク先はその閲覧用パスである。draft、article、note、bookmark、page、タイトルが日付でない diary、閲覧用パスの無い diary は、リンクにしない。ホームは、それらの本文とタイトルを出さない。カードのグリッドにはしない。
+リンクになる日は、次をすべて満たす公開 diary がある日である。公開状態は public である。種類は diary である。タイトルは、その日を `YYYY-MM-DD` と書いた文字列と一致する。閲覧用パスがある。リンク先はその閲覧用パスである。draft、article、bookmark、page、タイトルが日付でない diary、閲覧用パスの無い diary は、リンクにしない。ホームは、それらの本文とタイトルを出さない。カードのグリッドにはしない。
 
 前の月と次の月へのリンクを出す。文言は `前の月` と `次の月` である。リンク先の月が、東京の今日の月であるときは、href は `/` である。それ以外の href は `/?month=` に `YYYY-MM` を付けたものである。日記が無い月も 200 であり、その月の日付はリンクではない。カレンダーの下に `フィードに切り替える` リンクを置き、`/feed` を開く。
 
@@ -949,9 +883,9 @@ bookmark の閲覧用パスと正規 URL では、メディアの埋め込みで
 
 対象は、タイトルの全文が実在する暦日の `YYYY-MM-DD` である diary である。公開の diary では、閲覧用パスと正規 URL の両方が、この一覧を出す。draft の diary では、所有者の正規 URL だけがこの一覧を出す。確認できていない要求は、その draft を無いエントリとして扱う。タイトルがこの形でない diary は、この一覧を出さない。
 
-一覧に入るのは、公開状態が public の article と bookmark である。作成時刻 `created_at` を `Asia/Tokyo` の日付にした値が、diary のタイトルの日付と一致する。Cosense のページ ID は保存していない。note、draft、返信、別の diary、page、Cosense のページ ID を保存したエントリは入れない。diary 自身は入れない。
+一覧に入るのは、公開状態が public の article と bookmark である。作成時刻 `created_at` を `Asia/Tokyo` の日付にした値が、diary のタイトルの日付と一致する。Cosense のページ ID は保存していない。draft、別の diary、page、Cosense のページ ID を保存したエントリは入れない。diary 自身は入れない。
 
-順序は `created_at` の古い順である。同じ時刻は不変 ID の昇順である。リンク先は、閲覧用パスがあればそれであり、無ければ正規 URL である。bookmark の外部 URL にはしない。リンクの文字は、空でないタイトルである。タイトルが空のときは、正規 URL である。本文は出さない。該当するエントリが無いときは、見出し `当日書いたコンテンツ` を出さない。所有者の書き込みは、公開の article または bookmark を保存し、その日付をタイトルとする diary が無いときに、この diary を保存する。その diary の本文は、これらのリンクである。note はこの diary を作らず、リンクにも入らない。この機能は一覧を描き、diary は作らない。
+順序は `created_at` の古い順である。同じ時刻は不変 ID の昇順である。リンク先は、閲覧用パスがあればそれであり、無ければ正規 URL である。bookmark の外部 URL にはしない。リンクの文字は、空でないタイトルである。タイトルが空のときは、正規 URL である。本文は出さない。該当するエントリが無いときは、見出し `当日書いたコンテンツ` を出さない。所有者の書き込みは、公開の article または bookmark を保存し、その日付をタイトルとする diary が無いときに、この diary を保存する。その diary の本文は、これらのリンクである。この機能は一覧を描き、diary は作らない。
 
 この一覧は、フィードには出さない。ホームのカレンダーにも出さない。
 
@@ -965,7 +899,6 @@ bookmark の閲覧用パスと正規 URL では、メディアの埋め込みで
 - `GET /feed.xml`
 - `GET /feed.json`
 - `GET /feed/articles.xml`
-- `GET /feed/notes.xml`
 - `GET /feed/bookmarks.xml`
 
 **出力:** フィードは 10 件のページである。最後のページはそれより少なくてよい。続きがあるとき、応答は次のページの URL を含む。
@@ -976,9 +909,9 @@ bookmark の閲覧用パスと正規 URL では、メディアの埋め込みで
 
 `GET /feed.xml` は Atom である。`GET /feed.json` は JSON Feed である。二つのフィードは同じ配送対象を並べる。必須の形式は Atom である。JSON Feed は、同じ項目の追加の表現である。公開の diary は、はじめから配送対象である。
 
-`GET /feed/articles.xml`、`GET /feed/notes.xml`、`GET /feed/bookmarks.xml` は、その種類だけの Atom である。種類別の JSON Feed は無い。
+`GET /feed/articles.xml` と `GET /feed/bookmarks.xml` は、その種類だけの Atom である。種類別の JSON Feed は無い。
 
-フィードに載せるのは配送対象だけである。順序は `updatedAt` の新しい順である。`updatedAt` が同じときは、不変 ID の降順で分ける。公開の diary はフィードに含める。種類が page のままのものは、Atom、JSON Feed、HTML フィードには含めない。他の note への返信である note は配送対象ではないので、これらのフィードには出さない。各項目は本文を含み、項目の ID に正規 URL を使う。外部 URL が `http://` または `https://` で始まる bookmark では、エントリへのリンクはその URL である。それ以外のエントリでは、閲覧用パスがあればそれを使う。無ければ正規 URL を使う。
+フィードに載せるのは配送対象だけである。順序は `updatedAt` の新しい順である。`updatedAt` が同じときは、不変 ID の降順で分ける。公開の diary はフィードに含める。種類が page のままのものは、Atom、JSON Feed、HTML フィードには含めない。各項目は本文を含み、項目の ID に正規 URL を使う。外部 URL が `http://` または `https://` で始まる bookmark では、エントリへのリンクはその URL である。それ以外のエントリでは、閲覧用パスがあればそれを使う。無ければ正規 URL を使う。
 
 所有者向け API の 50 件は、別の一覧である。フィードの 10 件と件数を共有しない。
 
@@ -990,11 +923,11 @@ HTML フィードには `前へ` と `次へ` のページネーションを表�
 
 ##### HTML の種類選択
 
-`GET /feed` は、`kind` クエリを一つ受け付ける。許される値は `diary`、`article`、`bookmark`、`note` である。`kind` が無いとき、一覧は絞り込み無しの HTML フィードである。`kind` が許された値の一つであるとき、一覧はその種類の公開の配送対象だけを含む。返信と draft は出さない。page は出さない。
+`GET /feed` は、`kind` クエリを一つ受け付ける。許される値は `diary`、`article`、`bookmark` である。`kind` が無いとき、一覧は絞り込み無しの HTML フィードである。`kind` が許された値の一つであるとき、一覧はその種類の公開の配送対象だけを含む。draft と page は出さない。
 
 順序、件数、カードの中身は、絞り込み無しの HTML フィードと一致する。ページ送りのリンクは、選んだ `kind` を保つ。種類の最初のページには、前ページへのリンクは無い。種類を選ぶ操作、または `すべて` は、その一覧の最初のページを開く。別の一覧のカーソルは保たない。
 
-ページは、次の順で操作を出す。`すべて`、`日報`、`記事`、`ブックマーク`、`ノート`。`すべて` は、`kind` クエリの無い `/feed` を開く。他の操作は、`kind` が `diary`、`article`、`bookmark`、`note` である `/feed?kind=` を開く。現在の一覧と一致する操作が現在である。他は現在ではない。一覧が空でも、操作は出る。応答が 400 の `invalid_cursor` であるときは、操作は出さない。page の操作は無い。
+ページは、次の順で操作を出す。`すべて`、`日報`、`記事`、`ブックマーク`。`すべて` は、`kind` クエリの無い `/feed` を開く。他の操作は、`kind` が `diary`、`article`、`bookmark` である `/feed?kind=` を開く。現在の一覧と一致する操作が現在である。他は現在ではない。一覧が空でも、操作は出る。応答が 400 の `invalid_cursor` であるときは、操作は出さない。page の操作は無い。
 
 `kind` があり、その値がこの四つのちょうど一つではないとき、応答は 200 の HTML である。カード、前ページリンク、次ページリンクは出さない。`公開エントリはありません。` を出す。操作は残り、どれも現在ではない。400 にはしない。`page`、空の値、別の綴り、`kind` の値が複数ある場合は、この場合である。
 

@@ -5,9 +5,7 @@ import { articleDeleteId, diaryDeleteId } from "../../domain/edit-article.ts";
 import { bookmarkDeleteId } from "../../domain/edit-bookmark.ts";
 import { requestHostRole, saveLocation } from "../../domain/hosts.ts";
 import { savedEntryHref } from "../../domain/public-article.ts";
-import { noteBodyField, noteDeleteId, replyToField } from "../../domain/edit-note.ts";
 import { entryImagesFromField } from "../../domain/entry-image.ts";
-import { noteImageAlt, noteImageFromField } from "../../domain/note-image.ts";
 import { noteImageObjects } from "../../store/note-image-object.ts";
 import { deleteBookmarkFromEdit, submitBookmarkFromEdit } from "../../store/edit-bookmark.ts";
 import {
@@ -17,11 +15,6 @@ import {
   submitArticleFromEdit,
   submitDiaryFromEdit,
 } from "../../store/edit-article.ts";
-import {
-  deleteNoteFromEdit,
-  submitNoteFromEdit,
-  submitReplyFromEdit,
-} from "../../store/edit-note.ts";
 
 function saveTarget(
   c: { req: { header: (name: string) => string | undefined } },
@@ -110,55 +103,6 @@ export const actions = {
     }
     return c.redirect(saveTarget(c, result));
   }),
-  note: defineHandler(async (c) => {
-    const type = (c.req.header("content-type") ?? "").toLowerCase();
-    // parseBody reads form posts only. The note form sends JSON, which parseBody turns into {}.
-    const payload = type.includes("application/json")
-      ? await c.req.json().catch(() => null)
-      : await c.req.parseBody();
-    const image = await noteImageFromField(
-      payload && typeof payload === "object" && !Array.isArray(payload)
-        ? (payload as { noteImage?: unknown }).noteImage
-        : undefined,
-    );
-    if ("error" in image) throw new ValidationError({ noteBody: image.error });
-    const posted = payload && typeof payload === "object" && !Array.isArray(payload) ? payload : {};
-    const alt = noteImageAlt(
-      (posted as { noteImageAlt?: unknown }).noteImageAlt,
-      image.image !== null,
-    );
-    if ("error" in alt) throw new ValidationError({ noteImageAlt: alt.error });
-    const result = await submitNoteFromEdit(
-      editArticleDatabase(),
-      noteBodyField(payload),
-      image.image,
-      image.image ? noteImageObjects : null,
-      alt.alt,
-    );
-    if ("error" in result) {
-      if (result.error === "image_store") {
-        throw new HTTPException(503, { message: "store_unavailable" });
-      }
-      throw new ValidationError({ noteBody: result.error });
-    }
-    return c.redirect(saveTarget(c, { id: result.id, visibility: "public", viewPath: null }));
-  }),
-  reply: defineHandler(async (c) => {
-    const type = (c.req.header("content-type") ?? "").toLowerCase();
-    const payload = type.includes("application/json")
-      ? await c.req.json().catch(() => null)
-      : await c.req.parseBody();
-    const result = await submitReplyFromEdit(
-      editArticleDatabase(),
-      noteBodyField(payload),
-      replyToField(payload),
-    );
-    if ("error" in result) {
-      if (result.error === "empty_body") return c.redirect(`/e/${result.id}?refused=empty_body`);
-      throw new HTTPException(404, { message: "not_found" });
-    }
-    return c.redirect(saveTarget(c, { id: result.id, visibility: "public", viewPath: null }));
-  }),
   deleteDiary: defineHandler(async (c) => {
     const posted = await c.req.parseBody();
     const target = diaryDeleteId(posted);
@@ -179,18 +123,6 @@ export const actions = {
       editArticleDatabase(),
       target.id,
       new Date().toISOString(),
-      noteImageObjects,
-    );
-    if ("error" in result) throw new HTTPException(404, { message: "not_found" });
-  }),
-  deleteNote: defineHandler(async (c) => {
-    const posted = await c.req.parseBody();
-    const target = noteDeleteId(posted);
-    if ("error" in target) throw new HTTPException(404, { message: "not_found" });
-    const result = await deleteNoteFromEdit(
-      editArticleDatabase(),
-      target.id,
-      undefined,
       noteImageObjects,
     );
     if ("error" in result) throw new HTTPException(404, { message: "not_found" });

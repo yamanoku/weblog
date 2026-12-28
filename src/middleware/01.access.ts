@@ -79,7 +79,7 @@ function presentedAssertion(context: AccessContext): string {
   );
 }
 
-// Home-page note field. A missing or invalid JWT is not the owner. This does not reject the request.
+// Owner write screens. A missing or invalid JWT is not the owner. This does not reject the request.
 export async function verifiedOwner(context: AccessContext): Promise<boolean> {
   const assertion = presentedAssertion(context);
   const decision = await decideEditAccess({

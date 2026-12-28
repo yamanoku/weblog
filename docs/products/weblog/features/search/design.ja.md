@@ -50,7 +50,7 @@ sequenceDiagram
 
 ## データモデル・ER 図
 
-新しいテーブルと新しい列は無い。読み取り用の索引は `entries_search_title` であり、列は `(visibility, kind, updated_at, id, title, view_path)` である。条件は、`visibility = 'public'`、`in_reply_to_id` が NULL、`kind` が `article`、`diary`、`note`、`bookmark` のいずれかである。索引の一行は、一致しうるエントリの一行である。クエリが選ぶのは、これらの列だけである。`instr(title, ?)` は B-tree の範囲を探せないので、実行計画はこの索引を走査し、`body` を読まない。
+新しいテーブルと新しい列は無い。読み取り用の索引は `entries_search_title` であり、列は `(visibility, kind, updated_at, id, title, view_path)` である。条件は、`visibility = 'public'` と、`kind` が `article`、`diary`、`bookmark` のいずれかである。索引の一行は、一致しうるエントリの一行である。クエリが選ぶのは、これらの列だけである。`instr(title, ?)` は B-tree の範囲を探せないので、実行計画はこの索引を走査し、`body` を読まない。
 
 比べる一部は、前後の空白を除いた欄であり、Unicode スカラー値 200 個で切る。`page` は正の整数であり、それ以外は 1 ページである。オフセットは `(page - 1) * 50` である。
 
@@ -92,7 +92,7 @@ sequenceDiagram
 
 ## セキュリティ上の留意事項
 
-JSON と HTML は、タイトルをテキストとして逃す。クエリパラメータは束縛し、SQL へ連結しない。述語は下書きと返信を除くので、推測では下書きのタイトルの有無を確認できない。
+JSON と HTML は、タイトルをテキストとして逃す。クエリパラメータは束縛し、SQL へ連結しない。述語は下書きを除くので、推測では下書きのタイトルの有無を確認できない。
 
 一つの Worker アイソレートは、同じ `CF-Connecting-IP` からの `GET /search` と `GET /search/suggest` を、60 秒のあいだ 30 回まで読む。次の読み取りは 429 `too_many_requests` になる。`Retry-After` は 60 である。`Cache-Control` は `no-store` である。この応答は D1 を読まない。空の `q` は数えない。アイソレートのあいだで、この回数は共有しない。アドレスが無い要求は、キー `missing` を共有する。
 

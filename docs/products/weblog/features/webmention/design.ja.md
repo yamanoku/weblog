@@ -18,7 +18,6 @@
 
 - 他のサイトへの WebMention の送信
 - webhook、サーバ側での API 取得、mention の保存
-- 所有者が note へ足した返信の表示。それは [公開閲覧](../public-reading/requirements.ja.md) のままである
 - ActivityPub の返信、Boost、お気に入り
 - mention の削除と拒否の操作。それは webmention.io のダッシュボードにある
 
@@ -26,7 +25,7 @@
 
 成果物は Svelte コンポーネント `src/ui/webmentions.svelte` 一つである。このコンポーネントは、head に WebMention の endpoint とレンダリングの読み込みを出し、本文のあとに表示の場所を一つ出る。公開ホストの Worker は WebMention を受け取らず、webmention.io をも呼ばない。新しい表、新しい列、新しいファイルは作らない。
 
-マウントするのは二つの文書だけである。`src/pages/[title].svelte` は閲覧用パスの文書、`src/pages/e/[id].svelte` は正規 URL と note スレッドの文書である。どちらも、エントリが在り、公開状態が public で、読み物の面であるときにマウントする。読み物の面の判定は `useReading()` のままである。書き込みホストの下書きプレビューは読み物の面ではないので出ない。エントリが無い未作成タイトルのページはマウントしない。ホームと三つのフィードもマウントしない。`src/pages/layout.svelte` は変えない。
+マウントするのは二つの文書だけである。`src/pages/[title].svelte` は閲覧用パスの文書、`src/pages/e/[id].svelte` は正規 URL の文書である。どちらも、エントリが在り、公開状態が public で、読み物の面であるときにマウントする。読み物の面の判定は `useReading()` のままである。書き込みホストの下書きプレビューは読み物の面ではないので出ない。エントリが無い未作成タイトルのページはマウントしない。ホームと三つのフィードもマウントしない。`src/pages/layout.svelte` は変えない。
 
 endpoint の href は `src/domain/hosts.ts` の `publicOrigin` を基に組み立てる。文字列をハードコードしない。表示対象の URL も同じ `publicOrigin` に `/e/{id}` を足した正規 URL である。閲覧用パスの文字列は表示対象にしない。
 
@@ -74,7 +73,6 @@ mention は webmention.io 側の所有であり、このホストの D1 にも R
 div は一つだけで、次の位置に置く。
 
 - `src/pages/[title].svelte`: `<article class="entry-article">` の中で、本文ブロックの直後、`SameDay` より前である。
-- `src/pages/e/[id].svelte` のスレッド分岐: `{#each thread}` の直後、`RelatedPages` より前である。note を何個開いても、その文書の div は一つである。
 - `src/pages/e/[id].svelte` のエントリ分岐: 本文ブロックの直後である。`draft` が true のときはマウントしない。
 
 ### div の値
@@ -83,7 +81,7 @@ div は一つだけで、次の位置に置く。
 <div data-webmention-target={`${publicOrigin}/e/${entry.id}`}></div>
 ```
 
-`data-webmention-target` に正規 URL を明示する。現在の URL 任せにしない。このホストは閲覧用パスと正規 URL の二形を持ち、webmention.io は target の `rel="canonical"` を読んで正規 URL にまとめる。表示側も同じ正規 URL を指定して、二つの文書が同じ mention を引く。note スレッドのときは、開いた note 自身の `/e/{id}` である。スレッド内に並ぶ他の note の id にはしない。
+`data-webmention-target` に正規 URL を明示する。現在の URL 任せにしない。このホストは閲覧用パスと正規 URL の二形を持ち、webmention.io は target の `rel="canonical"` を読んで正規 URL にまとめる。表示側も同じ正規 URL を指定して、二つの文書が同じ mention を引く。
 
 `data-webmention-html` は付けない。mention の本文は webmention.io のレンダリングがプレーンテキストとして描く。
 
@@ -94,9 +92,8 @@ source の検証は [XRay](https://github.com/aaronpk/XRay) が行う。その P
 このホストが source になるとき、つまりサイト内の記事どうしが link するときも同じ判定を通る。そこで、記事の文書は microformats を出す。
 
 - `<article>` に `h-entry`
-- 本文に `e-content`。note の本文はプレーンテキストなので `p-content`
+- 本文に `e-content`
 - 見出しの `<h1>` に `p-name`
-- note の permalink の `<a>` に `u-url`
 - 正規 URL は上の `rel="canonical"` が持つ。h-entry の url 決定はそれを読む
 
 未作成タイトルのページは `h-entry` を出さない。entry が無く、microformats の対象が無いからである。書き込みホストの下書きも `h-entry` を出すが、`noindex` のままで、外部から検証される source にはならない。
@@ -115,7 +112,7 @@ default-src 'none'; script-src 'self' https://webmention.io; style-src 'self' ht
 
 2026-12-25 の調査で、文書応答にこのヘッダを付けるコードは `src` にも `packages` のどちらにも無かった。値は公開閲覧の設計が記すだけで、実装されているのは画像経路の `default-src 'none'` である。この機能の実装は、上の値を文書応答に実際に付けるところまで含める。同じ変更で、公開閲覧の設計が記す CSP の値もこの値へ更新する。画像経路の `default-src 'none'` は変えない。
 
-`GET /e/{id}` が返信欄を含むときの `form-action` は、公開閲覧が定めるこのホストの `/edit` である。この機能は `form-action` を変えない。
+この機能は `form-action` を変えない。
 
 ## 外部サービスとの連携方式
 

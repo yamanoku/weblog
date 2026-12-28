@@ -27,7 +27,6 @@ export type CatalogEntry = {
   bookmarkUrl?: string;
   createdAt?: string | null;
   viewPath?: string | null;
-  inReplyToId?: string | null;
 };
 
 export const reservedTitles = [
@@ -55,8 +54,8 @@ const reserved = new Set<string>(reservedTitles);
 
 // Local `vp dev` sample. Newest updatedAt first. These rows set no separate updatedAt,
 // so the order follows publishedAt. Tokyo noon is 03:00Z, so a day holds
-// an article at 15:00 JST (06:00Z), a note at 12:00 JST (03:00Z), and a bookmark at 09:00 JST (00:00Z).
-// The article and the bookmark set createdAt so the 2026-11-21 diary lists them. The note does not.
+// an article at 15:00 JST (06:00Z) and a bookmark at 09:00 JST (00:00Z).
+// The article and the bookmark set createdAt so the 2026-11-21 diary lists them.
 const sourceEntries: CatalogEntry[] = [
   {
     id: "entry-diary-20261121",
@@ -92,16 +91,6 @@ const sourceEntries: CatalogEntry[] = [
     createdAt: "2026-11-21T06:00:00.000Z",
   },
   {
-    id: "entry-note-20261121",
-    title: "短いメモ",
-    kind: "note",
-    body: "ローカルのタイムラインを、英語のプレースホルダではなく日本語の本文で眺めたい。ノートはタイトルより本文の方が本体だと思っています。",
-    visibility: "public",
-    deliverable: true,
-    publishedAt: "2026-11-21T03:00:00.000Z",
-    createdAt: "2026-11-21T03:00:00.000Z",
-  },
-  {
     id: "entry-bookmark-20261121",
     title: "HTML Standard",
     kind: "bookmark",
@@ -134,15 +123,6 @@ const sourceEntries: CatalogEntry[] = [
     publishedAt: "2026-11-20T06:00:00.000Z",
   },
   {
-    id: "entry-short-post",
-    title: "short-post",
-    kind: "note",
-    body: "下書きのノートは公開面に出さない。本文が空の公開ノートは拒否する。空白だけの本文は、空とは別です。",
-    visibility: "public",
-    deliverable: true,
-    publishedAt: "2026-11-20T03:00:00.000Z",
-  },
-  {
     id: "entry-saved-page",
     title: "saved-page",
     kind: "bookmark",
@@ -156,11 +136,11 @@ const sourceEntries: CatalogEntry[] = [
     id: "entry-article-20261119",
     title: "代替テキストは画像の代わりに読む",
     kind: "article",
-    body: `ノートに画像を付けるときは、代替テキストを必須にしています。空の文字列や、全角スペースだけは保存しません。
+    body: `エントリに画像を付けるときは、代替テキストを空でも保存できます。空の文字列や、全角スペースだけの文字も、同じく空として扱います。
 
 ## 長さ
 
-上限は 1500 字です。超えたら \`image_alt_length\` で戻します。未入力は \`image_alt\` です。
+上限は 1500 字です。超えたら \`image_alt_length\` で戻します。
 
 公開ページの \`img\` の \`alt\` と、ActivityPub の Image の name は、保存したその文を使います。
 
@@ -170,15 +150,6 @@ const sourceEntries: CatalogEntry[] = [
     visibility: "public",
     deliverable: true,
     publishedAt: "2026-11-19T06:00:00.000Z",
-  },
-  {
-    id: "entry-note-20261119",
-    title: "スクリーンショットの前に",
-    kind: "note",
-    body: "スクリーンショットを貼る前に、何が写っているかを一文で書けるかを見ています。書けない画像は、まだ説明が足りていない気がします。",
-    visibility: "public",
-    deliverable: true,
-    publishedAt: "2026-11-19T03:00:00.000Z",
   },
   {
     id: "entry-bookmark-20261119",
@@ -219,15 +190,6 @@ const sourceEntries: CatalogEntry[] = [
     publishedAt: "2026-11-18T06:00:00.000Z",
   },
   {
-    id: "entry-note-20261118",
-    title: "コードはプレーンテキスト",
-    kind: "note",
-    body: "ノートは Markdown にせず、改行をそのまま出します。記事との差を、ローカルの一覧で見比べられるようにしておきたいです。",
-    visibility: "public",
-    deliverable: true,
-    publishedAt: "2026-11-18T03:00:00.000Z",
-  },
-  {
     id: "entry-bookmark-20261118",
     title: "デジタル庁デザインシステム",
     kind: "bookmark",
@@ -255,15 +217,6 @@ const sourceEntries: CatalogEntry[] = [
     publishedAt: "2026-11-17T06:00:00.000Z",
   },
   {
-    id: "entry-note-20261117",
-    title: "開発サーバを開いた",
-    kind: "note",
-    body: "vp dev を開くと、カタログの分だけタイムラインが埋まる想定です。保存した下書きはここには混ざりません。",
-    visibility: "public",
-    deliverable: true,
-    publishedAt: "2026-11-17T03:00:00.000Z",
-  },
-  {
     id: "entry-bookmark-20261117",
     title: "Svelte",
     kind: "bookmark",
@@ -283,19 +236,10 @@ const sourceEntries: CatalogEntry[] = [
 
 ## ローカル
 
-開発中の \`/e/{id}\` はカタログの1件を HTML で返します。返信のスレッドは結びません。`,
+開発中の \`/e/{id}\` はカタログの1件を HTML で返します。`,
     visibility: "public",
     deliverable: true,
     publishedAt: "2026-11-16T06:00:00.000Z",
-  },
-  {
-    id: "entry-note-20261116",
-    title: "配信はまだ送らない",
-    kind: "note",
-    body: "公開の article、note、bookmark は配信対象です。この画面で状態を保存しても、ActivityPub の配送そのものはまだ別の仕事です。",
-    visibility: "public",
-    deliverable: true,
-    publishedAt: "2026-11-16T03:00:00.000Z",
   },
   {
     id: "entry-bookmark-20261116",
@@ -311,7 +255,7 @@ const sourceEntries: CatalogEntry[] = [
     id: "entry-article-20261115",
     title: "編集一覧は作成時刻で並べる",
     kind: "article",
-    body: `公開のホームは \`publishedAt\` の新しい順です。編集画面の記事、ノート、ブックマークは、作成時刻の新しい順で、同じ時刻なら id の降順です。
+    body: `公開のホームは \`publishedAt\` の新しい順です。編集画面の記事とブックマークは、作成時刻の新しい順で、同じ時刻なら id の降順です。
 
 あとから本文を直しても、編集一覧の先頭には戻りません。
 
@@ -321,15 +265,6 @@ const sourceEntries: CatalogEntry[] = [
     visibility: "public",
     deliverable: true,
     publishedAt: "2026-11-15T06:00:00.000Z",
-  },
-  {
-    id: "entry-note-20261115",
-    title: "作成が先",
-    kind: "note",
-    body: "更新で並べると、直したメモばかり上に来ます。作った順の方が、あとから読み返すときに迷わないと思っています。",
-    visibility: "public",
-    deliverable: true,
-    publishedAt: "2026-11-15T03:00:00.000Z",
   },
   {
     id: "entry-bookmark-20261115",
@@ -347,7 +282,7 @@ const sourceEntries: CatalogEntry[] = [
     kind: "article",
     body: `ブックマークはタイトルと外部 URL が必須です。コメントは空でも公開できます。
 
-記事、ノート、ページは、公開時に本文が空だと \`422 empty_body\` です。
+記事とページは、公開時に本文が空だと \`422 empty_body\` です。
 
 URL は本文とは別の列です。本文に URL を書き写して代わりにはしません。
 
@@ -357,15 +292,6 @@ URL は本文とは別の列です。本文に URL を書き写して代わり�
     visibility: "public",
     deliverable: true,
     publishedAt: "2026-11-14T06:00:00.000Z",
-  },
-  {
-    id: "entry-note-20261114",
-    title: "URLは本文に混ぜない",
-    kind: "note",
-    body: "クリップしたページの URL は、コメントの末尾に足さない。タイトルのリンク先と二重になるので、コメントは感想だけにしています。",
-    visibility: "public",
-    deliverable: true,
-    publishedAt: "2026-11-14T03:00:00.000Z",
   },
   {
     id: "entry-bookmark-20261114",
@@ -391,15 +317,6 @@ URL は本文とは別の列です。本文に URL を書き写して代わり�
     publishedAt: "2026-11-13T06:00:00.000Z",
   },
   {
-    id: "entry-note-20261113",
-    title: "パスにしないタイトル",
-    kind: "note",
-    body: "edit や feed というタイトルは、パスにすると画面やフィードと重なります。そのときは正規 URL だけにしています。",
-    visibility: "public",
-    deliverable: true,
-    publishedAt: "2026-11-13T03:00:00.000Z",
-  },
-  {
     id: "entry-bookmark-20261113",
     title: "Cosense yamanoku",
     kind: "bookmark",
@@ -408,30 +325,6 @@ URL は本文とは別の列です。本文に URL を書き写して代わり�
     deliverable: true,
     publishedAt: "2026-11-13T00:00:00.000Z",
     bookmarkUrl: "https://scrapbox.io/yamanoku",
-  },
-  {
-    id: "entry-article-20261112",
-    title: "返信はホームに出さない",
-    kind: "article",
-    body: `返信は公開のノートです。\`publishedAt\` を持たないので、配信対象にはなりません。
-
-出る場所は、そのノートの正規 URL のスレッドだけです。ホーム、人間向けフィード、ActivityPub には出しません。
-
-## 削除
-
-ノートを消しても、他のノートの \`in_reply_to_id\` は書き換えません。消えるのはその1件です。`,
-    visibility: "public",
-    deliverable: true,
-    publishedAt: "2026-11-12T06:00:00.000Z",
-  },
-  {
-    id: "entry-note-20261112",
-    title: "スレッドは詳細だけ",
-    kind: "note",
-    body: "返信をホームに混ぜると、日付のまとまりが会話で埋まります。会話は正規 URL に置いたままにしています。",
-    visibility: "public",
-    deliverable: true,
-    publishedAt: "2026-11-12T03:00:00.000Z",
   },
   {
     id: "entry-bookmark-20261112",
@@ -459,15 +352,6 @@ D1 の1日の書き込み上限に当たったら、その仕事は 00:00 UTC �
     publishedAt: "2026-11-11T06:00:00.000Z",
   },
   {
-    id: "entry-note-20261111",
-    title: "件数は画面のため",
-    kind: "note",
-    body: "10件を超えると、1日の見出しが縦に積まれます。日付の区切りが機能しているかを、この量で見ています。",
-    visibility: "public",
-    deliverable: true,
-    publishedAt: "2026-11-11T03:00:00.000Z",
-  },
-  {
     id: "entry-bookmark-20261111",
     title: "Cloudflare Workers",
     kind: "bookmark",
@@ -481,26 +365,17 @@ D1 の1日の書き込み上限に当たったら、その仕事は 00:00 UTC �
     id: "entry-article-20261110",
     title: "ページは配信しない",
     kind: "article",
-    body: `kind が page の公開エントリは、ホームのカレンダーには出ません。フィードと配送には出しません。配信対象は article、note、bookmark で、\`publishedAt\` があるものだけです。
+    body: `kind が page の公開エントリは、ホームのカレンダーには出ません。フィードと配送には出しません。配信対象は article、diary、bookmark で、\`publishedAt\` があるものだけです。
 
 下書きも公開面には出ません。オーナーは \`/edit\` で読みます。
 
 ## サンプルに残しているもの
 
 - \`index-only\` は公開の page で、ホームのカレンダーには出ず、配信はしません
-- \`draft-thought\` は下書きの note で、公開一覧に入りません`,
+- \`draft-thought\` は下書きの article で、公開一覧に入りません`,
     visibility: "public",
     deliverable: true,
     publishedAt: "2026-11-10T06:00:00.000Z",
-  },
-  {
-    id: "entry-note-20261110",
-    title: "下書きは別",
-    kind: "note",
-    body: "下書きの本文はオーナーだけが読みます。公開のサンプルと並べて保存して、漏れていないかをテストで見ています。",
-    visibility: "public",
-    deliverable: true,
-    publishedAt: "2026-11-10T03:00:00.000Z",
   },
   {
     id: "entry-bookmark-20261110",
@@ -524,7 +399,7 @@ D1 の1日の書き込み上限に当たったら、その仕事は 00:00 UTC �
   {
     id: "entry-draft-thought",
     title: "draft-thought",
-    kind: "note",
+    kind: "article",
     body: "A draft that stays off the public pages.",
     visibility: "draft",
     deliverable: false,
@@ -574,7 +449,6 @@ function calendarSource(entry: CatalogEntry): CalendarSource {
     visibility: entry.visibility,
     viewPath: entry.viewPath ?? null,
     createdAt: entry.createdAt ?? null,
-    inReplyToId: entry.inReplyToId ?? null,
   };
 }
 

@@ -45,7 +45,7 @@ module followDeliveryTest {
 
   run createWithNoFollowerTest =
     init
-      .then(publishNote(1))
+      .then(publishArticle(1))
       .expect(activities.size() == 1 and jobs.size() == 0 and entries.get(1).delivered and trace.didPublicOnly)
 
   run diarySendsCreateTest =
@@ -123,18 +123,10 @@ module followDeliveryTest {
       .then(follow(2))
       .expect(activities.size() == 1 and jobs.size() == 0 and acceptJobs.size() == 1)
 
-  run replyIsNotDeliverableTest =
-    init
-      .then(makeReply(1))
-      .expect(activities.size() == 0 and entries.get(1).reply)
-      .then(publishNote(1))
-      .then(makeReply(1))
-      .expect(not(deliverable(entries.get(1))) and activities.exists(a => a.kind == Delete))
-
   run articleIsOneCreateTest =
     init
       .then(publishArticle(1))
       .expect(activities.size() == 1 and entries.get(1).kind == Article)
-      .then(publishNote(1))
-      .expect(activities.size() == 1 and entries.get(1).kind == Note and not(activities.exists(a => a.kind == Update)))
+      .then(publishBookmark(1))
+      .expect(activities.size() == 1 and entries.get(1).kind == Bookmark and not(activities.exists(a => a.kind == Update)))
 }

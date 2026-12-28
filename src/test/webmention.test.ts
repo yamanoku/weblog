@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { URL } from "node:url";
 import { test } from "vitest";
-import { documentCsp, documentCspWithReply } from "../domain/document-csp.ts";
+import { documentCsp } from "../domain/document-csp.ts";
 import { publicHost, publicOrigin, writeOrigin } from "../domain/hosts.ts";
 
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), "utf8");
@@ -48,18 +48,14 @@ test("the title document mounts the showing after its body with the canonical UR
   assert.doesNotMatch(page, /data-webmention-target/);
 });
 
-test("the canonical document mounts the showing once for the thread and skips drafts", () => {
+test("the canonical document mounts the showing once and skips drafts", () => {
   const page = read("../pages/e/[id].svelte");
   assert.match(page, /import Webmentions from "\.\.\/\.\.\/ui\/webmentions\.svelte"/);
-  assert.ok(page.includes("<Webmentions target={threadShare?.url ?? null} />"));
   assert.ok(
     page.includes("<Webmentions target={draft ? null : `${publicOrigin}/e/${entry.id}`} />"),
     "a draft never mounts the showing",
   );
-  assert.equal(page.match(/<Webmentions/g)?.length, 2);
-  const each = page.indexOf("{/each}");
-  const threadShowing = page.indexOf("<Webmentions");
-  assert.ok(threadShowing > each, "the thread shows after the notes");
+  assert.equal(page.match(/<Webmentions/g)?.length, 1);
 });
 
 test("faces without showing never mount it", () => {
@@ -80,11 +76,6 @@ test("the document CSP grants webmention.io, login status, and author avatars", 
   assert.ok(documentCsp.includes("base-uri 'none'"));
   assert.ok(documentCsp.endsWith("form-action 'none'"));
   assert.ok(documentCsp.includes("avatars.webmention.io") === false);
-  assert.ok(documentCspWithReply.endsWith("form-action /edit"));
-  assert.equal(
-    documentCspWithReply.replace("form-action /edit", "form-action 'none'"),
-    documentCsp,
-  );
 });
 
 test("the document responses of public entries carry the CSP", () => {
@@ -107,7 +98,7 @@ test("the document responses of public entries carry the CSP", () => {
     canonical,
     /import \{ setDocumentCsp \} from "\.\.\/\.\.\/domain\/document-csp\.ts"/,
   );
-  assert.equal(canonical.match(/setDocumentCsp\(c/g)?.length, 4);
+  assert.equal(canonical.match(/setDocumentCsp\(c/g)?.length, 2);
   assert.ok(
     canonical.includes(
       'if (entry?.visibility === "public" && hostRole !== "write") setDocumentCsp(c)',
@@ -118,11 +109,7 @@ test("the document responses of public entries carry the CSP", () => {
       'if (stored.visibility === "public" && hostRole !== "write") setDocumentCsp(c)',
     ),
   );
-  assert.ok(
-    canonical.includes('setDocumentCsp(c, hostRole !== "public" && owner)'),
-    "a reply field widens form-action to /edit",
-  );
-  assert.ok(canonical.includes('setDocumentCsp(c, hostRole !== "public")'));
+  assert.ok(canonical.includes("setDocumentCsp(c);"));
 });
 
 test("the image routes keep their own default-src none", () => {
@@ -140,12 +127,9 @@ test("entry markup carries the microformats a sender's link is verified against"
   const title = read("../pages/[title].svelte");
   assert.ok(title.includes('entryClass("entry-article", entry.kind)} h-entry'));
   assert.ok(title.includes('class="entry-body e-content"'));
-  assert.ok(title.includes('class="entry-body p-content"'));
   const canonical = read("../pages/e/[id].svelte");
-  assert.ok(canonical.includes('class="entry-article h-entry"'));
+  assert.ok(canonical.includes('entryClass("entry-article", entry.kind)} h-entry'));
   assert.equal(canonical.match(/entry-body e-content/g)?.length, 1);
-  assert.ok(canonical.includes('class="entry-body p-content"'));
-  assert.ok(canonical.includes('reading ? "u-url" : "dads-link u-url"'));
   assert.doesNotMatch(title, /<article class="entry-article">[\s\S]{0,40}h-entry/);
   const heading = read("../ui/entry-heading.svelte");
   assert.ok(heading.includes('reading ? "p-name" : "dads-heading__heading p-name"'));
@@ -165,16 +149,15 @@ test("the page carries an h-card so a received mention gets an author", () => {
   const title = read("../pages/[title].svelte");
   assert.ok(title.includes('<span class="p-author h-card" hidden><AuthorCard /></span>'));
   const canonical = read("../pages/e/[id].svelte");
-  assert.equal(canonical.match(/p-author h-card/g)?.length, 2, "both entry and note carry it");
+  assert.equal(canonical.match(/p-author h-card/g)?.length, 1, "the entry carries it");
 });
 
 test("entry documents name their canonical URL so a mention files under it", () => {
   const title = read("../pages/[title].svelte");
   assert.ok(title.includes('<link rel="canonical" href={`${publicOrigin}/e/${entry.id}`} />'));
   const canonical = read("../pages/e/[id].svelte");
-  assert.ok(canonical.includes('<link rel="canonical" href={threadShare.url} />'));
   assert.ok(
-    canonical.includes("{:else if entry && !draft}") &&
+    canonical.includes("{#if entry && !draft}") &&
       canonical.includes('<link rel="canonical" href={`${publicOrigin}/e/${entry.id}`} />'),
     "a draft names no canonical URL",
   );

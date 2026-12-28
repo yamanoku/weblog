@@ -50,7 +50,7 @@ An empty fragment stops before the read. `vp dev` uses the same match on the loc
 
 ## Data model
 
-No new table and no new column. The read index is `entries_search_title` on `(visibility, kind, updated_at, id, title, view_path)`. Its condition is `visibility = 'public'`, `in_reply_to_id` is null, and `kind` is `article`, `diary`, `note`, or `bookmark`. One index row is one matching entry. The query selects those columns only. `instr(title, ?)` cannot seek a b-tree range, so the plan scans this index and skips `body`.
+No new table and no new column. The read index is `entries_search_title` on `(visibility, kind, updated_at, id, title, view_path)`. Its condition is `visibility = 'public'` and `kind` is `article`, `diary`, or `bookmark`. One index row is one matching entry. The query selects those columns only. `instr(title, ?)` cannot seek a b-tree range, so the plan scans this index and skips `body`.
 
 The compared fragment is the trimmed field, cut at 200 Unicode scalar values. `page` is a positive integer, and any other value is page 1. Offset is `(page - 1) * 50`.
 
@@ -90,7 +90,7 @@ No credential. A verified owner receives the same public titles as everyone else
 
 ## Security considerations
 
-The JSON and the HTML escape the title as text. The query parameter is bound, not concatenated into SQL. The predicate excludes drafts and replies, so a guess cannot confirm that a draft title exists.
+The JSON and the HTML escape the title as text. The query parameter is bound, not concatenated into SQL. The predicate excludes drafts, so a guess cannot confirm that a draft title exists.
 
 One Worker isolate allows 30 reads of `GET /search` or `GET /search/suggest` for one `CF-Connecting-IP` in 60 seconds. The next read returns 429 `too_many_requests` with `Retry-After: 60` and `Cache-Control: no-store`, and does not read D1. An empty `q` does not count. Isolates do not share this counter. A missing address shares the key `missing`.
 

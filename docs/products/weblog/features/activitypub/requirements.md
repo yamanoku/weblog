@@ -19,7 +19,7 @@ The parent product is [weblog.yamanoku.net](../../product.md). Which entries are
 ### Out of scope
 
 - Following other actors from this host
-- ActivityPub Reply activities, boosts, likes, and WebMention. A note the owner adds as a reply stays in owner writing. It is not deliverable, and this feature does not send it
+- ActivityPub Reply activities, boosts, likes, and WebMention. This feature does not send them
 - More than one user on this host
 - A client posting API. Owner writes stay in owner writing
 - Human-readable HTML, Atom, JSON Feed, empty pages, and Gyazo bytes
@@ -87,21 +87,15 @@ Scenario: When the activity is not Follow or Undo, the host accepts it and store
 
 ### Receive a delivered entry
 
-As a follower, I want a new public article, diary, short post, or bookmark so that I receive it after I follow. A reclassification of an already stored page does not send that page.
+As a follower, I want a new public article, diary, or bookmark so that I receive it after I follow. A reclassification of an already stored page does not send that page.
 
 **Acceptance criteria:**
 
 Scenario: When an entry becomes deliverable, followers are sent one Create
 
-- Given: The entry was not deliverable and had not been delivered. The owner makes it a public article, diary, note, or bookmark. At least one follower exists.
+- Given: The entry was not deliverable and had not been delivered. The owner makes it a public article, diary, or bookmark. At least one follower exists.
 - When: The owner save succeeds.
-- Then: The save response does not wait for the follower POST. One Create addresses the Public audience and the followers collection. An article object has type Article. A diary object has type Article. A note or bookmark object has type Note. The object id is `https://weblog.yamanoku.net/e/{id}`. The host does not also send the article as a Note. The entry is recorded as delivered.
-
-Scenario: When a deliverable note has an image, the Note has one image attachment
-
-- Given: The owner stores a public note with one image from the note create form. The entry becomes deliverable.
-- When: The host addresses the Create.
-- Then: The Note `attachment` has one item. Its type is Image. Its mediaType is the stored image type. Its url is the public image URL for that note. Its name is the alternative text stored with that note. `content` is HTML from the stored body and does not embed the image. A note with no image has no attachment. An article or a bookmark with images adds one Image for each, in stored order. `name` is the stored alternative text and is empty when the owner saved none. `content` does not embed that gallery. [Public reading](../public-reading/requirements.md) names that image URL.
+- Then: The save response does not wait for the follower POST. One Create addresses the Public audience and the followers collection. An article object has type Article. A diary object has type Article. A bookmark object has type Note. The object id is `https://weblog.yamanoku.net/e/{id}`. The host does not also send the article as a Note. The entry is recorded as delivered.
 
 Scenario: When nobody follows yet, the Create is still public
 
@@ -292,9 +286,9 @@ The response is an authentication failure and not a 5xx response. This includes 
 
 An entry that becomes deliverable produces one Create. The audiences are the Public collection and the followers collection. `to` includes Public. `cc` includes the followers collection.
 
-The object id is the canonical URL and does not change when the title changes. The id is not the title string. A title string would break remote references when the owner renames the entry. An article object has type Article and is not also sent as a Note. A note or bookmark object has type Note. Mastodon-family clients may display an Article more weakly than a Note. This version accepts that difference. Whether the display is insufficient is checked on a real client after publication. Changing the article object to a Note before that check is not decided.
+The object id is the canonical URL and does not change when the title changes. The id is not the title string. A title string would break remote references when the owner renames the entry. An article object has type Article and is not also sent as a Note. A bookmark object has type Note. Mastodon-family clients may display an Article more weakly than a Note. This version accepts that difference. Whether the display is insufficient is checked on a real client after publication. Changing the article object to a Note before that check is not decided.
 
-The object `content` is HTML made from the stored plain-text body. Page links in that HTML are anchors. The stored body is not rewritten. A note with one image adds `attachment` with one Image. Its url is the public image URL. Its name is the alternative text stored with that note. `content` does not embed that image. A note with no image omits `attachment`. An article or a bookmark adds one Image for each stored image, in stored order. `name` is the stored alternative text and is empty when none was saved. `content` does not embed that gallery. An entry with no image omits `attachment`. A bookmark's Note also includes a link to the stored external URL. The receiver's link preview for that bookmark is left to the external URL. Article `summary` is the first 100 characters of the plain-text body. A shorter body uses the whole body. The summary does not add an ellipsis. A Note does not get that summary. `published` is the entry's publishedAt. `attributedTo` is the actor id.
+The object `content` is HTML made from the stored plain-text body. Page links in that HTML are anchors. The stored body is not rewritten. An article or a bookmark adds one Image for each stored image, in stored order. `name` is the stored alternative text and is empty when none was saved. `content` does not embed that gallery. An entry with no image omits `attachment`. A bookmark's Note also includes a link to the stored external URL. The receiver's link preview for that bookmark is left to the external URL. Article `summary` is the first 100 characters of the plain-text body. A shorter body uses the whole body. The summary does not add an ellipsis. A Note does not get that summary. `published` is the entry's publishedAt. `attributedTo` is the actor id.
 
 A body change that leaves the entry deliverable produces one Update for the same object id. A title-only change does not produce Update. A change that only edits the bookmark URL does not produce Update.
 

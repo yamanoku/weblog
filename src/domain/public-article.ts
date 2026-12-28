@@ -57,7 +57,7 @@ export function publicArticleMatchesPath(title: string, pathTitle: string): bool
 }
 
 // After a successful save, a public entry with a view path opens that path.
-// A draft, a note, and a public entry with no view path open the canonical URL.
+// A draft and a public entry with no view path open the canonical URL.
 export function savedEntryHref(entry: {
   id: string;
   visibility: string;

@@ -147,7 +147,7 @@ test("pages render the shipped mock and leave reserved keys off the title entry"
   assert.equal(titles.includes("index-only"), true);
   assert.equal(titles.includes("draft-thought"), false);
   const articles = publicArticles();
-  assert.equal(articles.length >= 12, true);
+  assert.equal(articles.length >= 11, true);
   assert.equal(
     articles.every((entry) => entry.kind === "article" && entry.visibility === "public"),
     true,
@@ -164,9 +164,7 @@ test("pages render the shipped mock and leave reserved keys off the title entry"
       assert.equal(publicEntryByTitle(path.slice(1))?.id, other.id);
     }
   }
-  const notes = publicEntries().filter((entry) => entry.kind === "note");
   const bookmarks = publicEntries().filter((entry) => entry.kind === "bookmark");
-  assert.equal(notes.length >= 12, true);
   assert.equal(bookmarks.length >= 12, true);
   assert.equal(
     bookmarks.every((entry) => entry.bookmarkUrl?.startsWith("https://")),

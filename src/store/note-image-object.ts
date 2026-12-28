@@ -1,13 +1,13 @@
 import { storage } from "void/storage";
 import type { NoteImageBytes } from "../domain/note-image.ts";
-import type { NoteImageObjects } from "./edit-note.ts";
+import type { EntryImageObjects } from "./entry-images.ts";
 
 function noteImageKey(id: string): string {
   return `notes/${id}`;
 }
 
-// Bytes for a home-page note. The key is the entry id, not a name from the upload.
-export const noteImageObjects: NoteImageObjects & {
+// Bytes for a stored entry image. The key is the entry id, not a name from the upload.
+export const noteImageObjects: EntryImageObjects & {
   get(id: string): Promise<{ body: ReadableStream; mediaType: string } | null>;
 } = {
   async put(id, image: NoteImageBytes) {

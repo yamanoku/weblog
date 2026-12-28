@@ -11,7 +11,6 @@ export type DayDiarySubject = {
   visibility: string;
   createdAt: string;
   cosensePageId: string | null;
-  inReplyToId: string | null;
 };
 
 export function tokyoDateOfInstant(iso: string): string | null {
@@ -22,13 +21,12 @@ export function tokyoDateOfInstant(iso: string): string | null {
   return isRealDateTitle(day) ? day : null;
 }
 
-// A note, a diary, a page, a reply, and a Cosense row do not belong to a generated day diary.
+// A diary, a page, and a Cosense row do not belong to a generated day diary.
 export function dayDiaryDate(subject: DayDiarySubject): string | null {
   if (subject.kind !== "article" && subject.kind !== "bookmark") {
     return null;
   }
   if (subject.cosensePageId) return null;
-  if (subject.inReplyToId) return null;
   return tokyoDateOfInstant(subject.createdAt);
 }
 

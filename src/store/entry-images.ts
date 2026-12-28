@@ -136,3 +136,14 @@ export async function replaceEntryImages(
   for (const row of removed) await objects.delete(row.id).catch(() => undefined);
   return { ok: true };
 }
+
+// One stored image row by image id. The public and owner image routes read it.
+export async function readStoredImage(
+  database: BetterSQLite3Database,
+  id: string,
+): Promise<{ entryId: string; mediaType: string } | null> {
+  const found = await database.select().from(noteImages).where(eq(noteImages.id, id));
+  const row = found[0];
+  if (!row) return null;
+  return { entryId: row.entryId, mediaType: row.mediaType };
+}

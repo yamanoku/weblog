@@ -113,7 +113,7 @@ test("saving a page replaces the title and body and leaves the import record", a
   sqlite.close();
 });
 
-test("a page can store an image without listing it as a note image under another kind", async () => {
+test("a page can store an image without listing it under another kind", async () => {
   const sqlite = applyShippedMigrations();
   const database = drizzle(sqlite);
   const now = "2026-11-23T04:00:00.000Z";
