@@ -32,7 +32,7 @@ The walk list is `https://scrapbox.io/api/pages/yamanoku/search/titles`. A non-e
 - Copying Gyazo or `scrapbox.io/files` binaries, and writing the bucket `gyazo-archives`.
 - Rendering Cosense notation other than the edges owner writing extracts.
 - A UI framework and an ORM.
-- A procedure that adopts a newer source body over a local edit. The requirements decide not to have that procedure.
+- Adopting a newer source body over a local edit in any other run. Only the run that carries a reconvert selection and the overwrite mark may do that, and that route is in "One page" below.
 
 ## Implementation approach
 
@@ -44,7 +44,7 @@ The domain and the adapters stay separate. The domain decides the outcome, valid
 
 ### Walk
 
-The owner runs one import subcommand. It reads `WEBLOG_TOKEN` and `WEBLOG_URL` the same way the owner CLI does. The default base URL is `https://weblog.yamanoku.app`. The command also reads an optional reconvert argument shaped `--reconvert KIND:TITLEPREFIX`, as in `--reconvert diary:2025-`. A run without that argument decides pages by the replace rules alone. A value that is not `kind:prefix`, and a kind that is neither `diary` nor `article`, prints one usage line and exits non-zero before any request.
+The owner runs one import subcommand. It reads `WEBLOG_TOKEN` and `WEBLOG_URL` the same way the owner CLI does. The default base URL is `https://weblog.yamanoku.app`. The command also reads an optional reconvert argument shaped `--reconvert KIND:TITLEPREFIX`, as in `--reconvert diary:2025-`. A run without that argument decides pages by the replace rules alone. A value that is not `kind:prefix`, and a kind that is neither `diary` nor `article`, prints one usage line and exits non-zero before any request. The overwrite mark is `--overwrite-local-edits`. That mark is accepted only next to `--reconvert`, and a run that carries the mark without a selection also prints one usage line and exits non-zero before any request.
 
 The command first calls `GET /entries/import`. A 401 stores nothing, does not call Cosense, and does not change the cursor. Any other run starts only after that call succeeds.
 
@@ -66,19 +66,19 @@ For each page in the migration set, the CLI sends the page ID and the list's `up
 
 `skip` means the stored body still equals the last imported body and the list time is not newer. The CLI does not fetch text.
 
-`local_edit` means the stored body differs from the last imported body, including when the snapshot column is NULL. The CLI prints the page ID and does not fetch text. The source body is not written. The requirements decide there is no later procedure that adopts a newer source body over that edit. This design does not add one.
+`local_edit` means the stored body differs from the last imported body, including when the snapshot column is NULL. The CLI prints the page ID and does not fetch text. The source body is not written. Only the run that carries a reconvert selection and the overwrite mark, defined in the next paragraphs, adopts a newer source body over that edit. Any other run does not.
 
 `fetch` means no entry stores the page ID, or the body still matches and the list time is newer. The CLI fetches `https://scrapbox.io/api/pages/yamanoku/{title}/text` and posts that text. The title is one percent-encoded path segment.
 
-When the run carries a reconvert selection, the CLI sends it to `POST /entries/import/plan` as `reconvert: { kind, titlePrefix }` and repeats it on the page post. With a selection, plan answers `fetch` for an entry whose kind and title prefix match, whose body still equals the last imported body, and whose list time is not newer. A local edit is decided first, so a selected edited page answers `local_edit`. An entry outside the selection answers as it does without a selection.
+When the run carries a reconvert selection, the CLI sends it to `POST /entries/import/plan` as `reconvert: { kind, titlePrefix, overwrite }` and repeats it on the page post. `overwrite` is true only for a run that carries the mark. With a selection, plan answers `fetch` for an entry whose kind and title prefix match, whose body still equals the last imported body, and whose list time is not newer. A local edit is decided first, except that `overwrite` true with a matching kind and title prefix answers `fetch`. Every other local edit stays `local_edit`. An entry outside the selection answers as it does without a selection: the mark does not reach outside the selection.
 
-The page route decides again. A stale plan cannot overwrite a local edit. The reconvert selection is judged again against the stored entry, and only an entry that still matches it, with a body that still equals the last imported body, skips the source-time comparison. No other route changes. An omitted body is not an empty body. The empty string is an empty body.
+The page route decides again. A stale plan cannot overwrite a local edit. The reconvert selection and the overwrite mark are judged again against the stored entry. A local edit is written over only when the entry matches the selection and `overwrite` is true, and the outcome is `local_edit_overwritten`. An entry whose body equals the last imported body skips the source-time comparison only when it still matches the selection. No other route changes. An omitted body is not an empty body. The empty string is an empty body.
 
 A create post includes integer `sourceCreatedAt`. The value is the page list's `created` and is not stored. When the value is missing, or when it is greater than 1795149524, the Worker writes nothing. The response is 200 `outside_target`. The CLI does not report that page and does not record it as completed. A non-integer value is 422 `invalid_source_time`, and the CLI stops without moving the cursor. A replace of a page that already has an entry does not use this check.
 
 A create sets kind to diary when the title is a real calendar date written `YYYY-MM-DD`, and to article otherwise. A title `nippo-YYYY-MM` returns 200 `summary_omitted` and writes nothing, except `nippo-2021-04` through `nippo-2021-12`, `nippo-2022-01`, and `nippo-2022-02`. The CLI continues. A stored exception page can still be replaced. Visibility is public. The bookmark URL stays empty. It issues a new lowercase UUID with `crypto.randomUUID()` before the batch, and stores the page ID. The body is the text the CLI converted to Markdown. A first line that equals the page title, and a first line that is only `YYYY-MM-DD`, are omitted, together with one blank line after that line. Any other first line remains. A later line that equals the title remains. `published_at` is the commit time. The batch does not insert `delivery_records` and does not enqueue an activity.
 
-A replace writes the fetched title and body, rebuilds edges, and updates the view path and past titles by the owner-writing rules. It leaves kind, visibility, bookmark URL, page ID, immutable ID, and `published_at` as they are. It does not enqueue an activity. Entry `created_at` and `updated_at` are the commit times. The list's `updated` number is stored separately as `source_updated_at`. A reconvert replace uses this same write. Its only difference is that it skips the source-time comparison, and only for an entry that matches the selection with a body equal to the last imported body. It stores the source time just read as `source_updated_at`.
+A replace writes the fetched title and body, rebuilds edges, and updates the view path and past titles by the owner-writing rules. It leaves kind, visibility, bookmark URL, page ID, immutable ID, and `published_at` as they are. It does not enqueue an activity. Entry `created_at` and `updated_at` are the commit times. The list's `updated` number is stored separately as `source_updated_at`. A reconvert replace uses this same write. Its only difference is that it skips the source-time comparison, and only for an entry that matches the selection with a body equal to the last imported body. It stores the source time just read as `source_updated_at`. An overwrite replace uses this same write as well. Its difference is that it replaces the body of a local edit that matches the selection, and the outcome it returns is `local_edit_overwritten`. Kind, visibility, bookmark URL, page ID, immutable ID, and `published_at` stay unchanged in both.
 
 The last imported body becomes the text just committed. Both that snapshot and the source time change only on a committed create or replace.
 
@@ -101,6 +101,7 @@ On `store_allowance`, the CLI sleeps until the next 00:00 UTC and posts the same
 Stdout receives one line for each page that was not written, and a final line for the run. The lines do not contain a body, a snapshot, or the token.
 
 - `local_edit` and the page ID
+- `local_edit_overwritten` and the page ID
 - `empty_body` and the page ID
 - `unavailable` and the page ID
 - `edges_too_large` and the page ID
@@ -109,7 +110,7 @@ Stdout receives one line for each page that was not written, and a final line fo
 - `finished` when the list walk reached its end
 - `stopped` when the run stopped earlier
 
-`empty_body`, `unavailable`, `edges_too_large`, and `missing_title` do not complete the page. The walk continues with the next page. `unavailable` is a text response other than 429 or 5xx, including a missing page. `cursor_missing` stops the run.
+`empty_body`, `unavailable`, `edges_too_large`, and `missing_title` do not complete the page. The walk continues with the next page. `unavailable` is a text response other than 429 or 5xx, including a missing page. `cursor_missing` stops the run. `local_edit` writes nothing, so that page is not recorded as completed. `local_edit_overwritten` is a committed replace, so that page is recorded as completed.
 
 A list response other than 429 or 5xx stops the run. The CLI completes no new page. An unfinished cursor stays. Exit status is non-zero.
 

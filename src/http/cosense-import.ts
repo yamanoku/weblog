@@ -73,7 +73,12 @@ export async function postImportPlan(request: ImportRequest): Promise<Response> 
         return text(422, "invalid_source_time");
       parsed.push({ cosensePageId: id, sourceUpdatedAt: time });
     }
-    const planned = await planImportPages(editArticleDatabase(), parsed, reconvert.selection);
+    const planned = await planImportPages(
+      editArticleDatabase(),
+      parsed,
+      reconvert.selection,
+      reconvert.overwrite,
+    );
     return json({ pages: planned });
   } catch (error) {
     return storeError(error);
@@ -115,6 +120,7 @@ export async function postImportPage(request: ImportRequest): Promise<Response> 
       sourceCreatedAt,
       advanceCursor,
       reconvert: reconvert.selection,
+      reconvertOverwrite: reconvert.overwrite,
     });
     const status =
       outcome === "empty_body" || outcome === "edges_too_large" || outcome === "missing_title"

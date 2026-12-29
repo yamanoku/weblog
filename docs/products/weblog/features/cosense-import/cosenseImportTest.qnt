@@ -304,4 +304,74 @@ module cosenseImportTest {
         entries.get(1).kind == Article,
         not(trace.didReconvert),
       })
+
+  run overwriteReplacesASelectedLocalEditTest =
+    init
+      .then(beginRun)
+      .then(walkOne)
+      .then(walkOne)
+      .then(walkOne)
+      .then(ownerEditBody(1))
+      .then(setSourceBody(1, 3))
+      .then(enableReconvert)
+      .then(enableOverwrite)
+      .then(beginRun)
+      .expect(overwriteImpliesSelection)
+      .then(walkOne)
+      .expect(and {
+        lastOutcome == Overwrite,
+        lastPage == 1,
+        trace.didOverwrite,
+        entries.get(1).present,
+        entries.get(1).body == 3,
+        entries.get(1).lastImported == 3,
+        entries.get(1).sourceTime == 1,
+        entries.get(1).hostId == 10,
+        entries.get(1).kind == Diary,
+        entries.get(1).visibility == Public,
+        cursor == 2,
+      })
+
+  run overwriteDoesNotReachAnUnselectedEditTest =
+    init
+      .then(beginRun)
+      .then(walkOne)
+      .then(walkOne)
+      .then(walkOne)
+      .then(ownerEditBody(2))
+      .then(setSourceBody(2, 3))
+      .then(enableReconvert)
+      .then(enableOverwrite)
+      .then(beginRun)
+      .then(walkOne)
+      .then(walkOne)
+      .then(walkOne)
+      .expect(and {
+        lastOutcome == LocalEdit,
+        lastPage == 2,
+        entries.get(2).body == 2,
+        entries.get(2).lastImported == 1,
+        not(trace.didOverwrite),
+      })
+
+  run overwriteWithoutSelectionKeepsTheEditTest =
+    init
+      .then(beginRun)
+      .then(walkOne)
+      .then(walkOne)
+      .then(walkOne)
+      .then(ownerEditBody(1))
+      .then(setSourceBody(1, 3))
+      .then(enableReconvert)
+      .then(enableOverwrite)
+      .then(disableReconvert)
+      .expect(not(selecting) and not(overwriting))
+      .then(beginRun)
+      .then(walkOne)
+      .expect(and {
+        lastOutcome == LocalEdit,
+        entries.get(1).body == 2,
+        entries.get(1).lastImported == 1,
+        not(trace.didOverwrite),
+      })
 }

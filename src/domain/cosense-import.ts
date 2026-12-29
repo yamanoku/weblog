@@ -13,6 +13,7 @@ export type PageOutcome =
   | "replaced"
   | "unchanged"
   | "local_edit"
+  | "local_edit_overwritten"
   | "need_body"
   | "empty_body"
   | "edges_too_large"
@@ -34,7 +35,9 @@ export type ReconvertSelection = {
   titlePrefix: string;
 };
 
-export type ReconvertParse = { ok: true; selection: ReconvertSelection | null } | { ok: false };
+export type ReconvertParse =
+  | { ok: true; selection: ReconvertSelection | null; overwrite: boolean }
+  | { ok: false };
 
 // The stored entry the selection names: its kind and its stored title.
 export function reconvertMatches(
@@ -55,32 +58,39 @@ export function parseReconvert(value: string): ReconvertSelection | null {
   return { kind, titlePrefix };
 }
 
-// A request body carries the selection as an object, or carries none.
+// A request body carries the selection as an object, or carries none. The
+// overwrite mark lives inside that object, so it cannot arrive unselected.
 export function reconvertFromPayload(payload: unknown): ReconvertParse {
   if (payload === null || typeof payload !== "object") return { ok: false };
-  if (!("reconvert" in payload)) return { ok: true, selection: null };
+  if (!("reconvert" in payload)) return { ok: true, selection: null, overwrite: false };
   const value = (payload as { reconvert: unknown }).reconvert;
-  if (value === null || value === undefined) return { ok: true, selection: null };
+  if (value === null || value === undefined) return { ok: true, selection: null, overwrite: false };
   if (typeof value !== "object") return { ok: false };
   const kind = "kind" in value ? (value as { kind: unknown }).kind : null;
   const titlePrefix = "titlePrefix" in value ? (value as { titlePrefix: unknown }).titlePrefix : null;
+  const overwrite = "overwrite" in value ? (value as { overwrite: unknown }).overwrite : false;
   if (kind !== "diary" && kind !== "article") return { ok: false };
   if (typeof titlePrefix !== "string" || titlePrefix.length === 0) return { ok: false };
-  return { ok: true, selection: { kind, titlePrefix } };
+  if (typeof overwrite !== "boolean") return { ok: false };
+  return { ok: true, selection: { kind, titlePrefix }, overwrite };
 }
 
 // skip: the snapshot matches and the list time is not newer.
 // local_edit: the snapshot is missing or the body differs. A newer source stays out.
 // fetch: no entry, or the snapshot matches and the list time is newer.
 // A matching reconvert selection fetches even when the list time is not newer.
+// With the overwrite mark, a matching local edit fetches too.
 export function planAction(
   entry: StoredImportPage | null,
   sourceUpdatedAt: number,
   selection: ReconvertSelection | null = null,
+  overwrite = false,
 ): PlanAction {
   if (!entry) return "fetch";
-  if (entry.lastImportedBody === null || entry.body !== entry.lastImportedBody) return "local_edit";
-  if (selection !== null && reconvertMatches(entry, selection)) return "fetch";
+  const selected = selection !== null && reconvertMatches(entry, selection);
+  if (entry.lastImportedBody === null || entry.body !== entry.lastImportedBody)
+    return overwrite && selected ? "fetch" : "local_edit";
+  if (selected) return "fetch";
   if (entry.sourceUpdatedAt === null || sourceUpdatedAt > entry.sourceUpdatedAt) return "fetch";
   return "skip";
 }

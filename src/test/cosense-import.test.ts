@@ -82,6 +82,12 @@ test("a reconvert selection fetches a matching entry even when the source is not
   assert.equal(planAction({ ...entry, kind: "article" }, 10, selection), "skip");
   assert.equal(planAction({ ...entry, title: "2026-01-02" }, 10, selection), "skip");
   assert.equal(planAction({ ...entry, body: "edited" }, 11, selection), "local_edit");
+  const edited = { ...entry, body: "edited" };
+  assert.equal(planAction(edited, 10, selection), "local_edit");
+  assert.equal(planAction(edited, 10, selection, true), "fetch");
+  assert.equal(planAction({ ...edited, kind: "article" }, 10, selection, true), "local_edit");
+  assert.equal(planAction({ ...edited, title: "2026-01-02" }, 10, selection, true), "local_edit");
+  assert.equal(planAction(edited, 10, null, true), "local_edit");
 });
 
 test("the reconvert flag and payload are read or refused as one shape", () => {
@@ -91,18 +97,41 @@ test("the reconvert flag and payload are read or refused as one shape", () => {
   assert.equal(parseReconvert("diary:"), null);
   assert.equal(parseReconvert("note:2025-"), null);
   assert.equal(parseReconvert(":2025-"), null);
-  assert.deepEqual(reconvertFromPayload({ pages: [] }), { ok: true, selection: null });
-  assert.deepEqual(reconvertFromPayload({ reconvert: null }), { ok: true, selection: null });
+  assert.deepEqual(reconvertFromPayload({ pages: [] }), {
+    ok: true,
+    selection: null,
+    overwrite: false,
+  });
+  assert.deepEqual(reconvertFromPayload({ reconvert: null }), {
+    ok: true,
+    selection: null,
+    overwrite: false,
+  });
   assert.deepEqual(reconvertFromPayload({ reconvert: { kind: "diary", titlePrefix: "2025-" } }), {
     ok: true,
     selection: { kind: "diary", titlePrefix: "2025-" },
+    overwrite: false,
   });
+  assert.deepEqual(
+    reconvertFromPayload({
+      reconvert: { kind: "diary", titlePrefix: "2025-", overwrite: true },
+    }),
+    {
+      ok: true,
+      selection: { kind: "diary", titlePrefix: "2025-" },
+      overwrite: true,
+    },
+  );
   assert.deepEqual(reconvertFromPayload({ reconvert: { kind: "note", titlePrefix: "2025-" } }), {
     ok: false,
   });
   assert.deepEqual(reconvertFromPayload({ reconvert: { kind: "diary", titlePrefix: "" } }), {
     ok: false,
   });
+  assert.deepEqual(
+    reconvertFromPayload({ reconvert: { kind: "diary", titlePrefix: "2025-", overwrite: "yes" } }),
+    { ok: false },
+  );
   assert.deepEqual(reconvertFromPayload({ reconvert: "diary:2025-" }), { ok: false });
 });
 
@@ -390,6 +419,116 @@ test("a matching newer source replaces the body and keeps the id", async () => {
   assert.equal(after?.publishedAt, before?.publishedAt);
   const planned = await planImportPages(db, [{ cosensePageId: "page-3", sourceUpdatedAt: 8 }]);
   assert.equal(planned[0]?.action, "skip");
+});
+
+test("the overwrite mark replaces a selected local edit and keeps the identity", async () => {
+  const db = database();
+  await commitImportPage(db, {
+    cosensePageId: "day-edited",
+    title: "2025-02-02",
+    sourceUpdatedAt: 40,
+    sourceCreatedAt: COSENSE_CREATED_CUTOFF,
+    body: "first",
+    advanceCursor: false,
+  });
+  await db
+    .update(entries)
+    .set({ body: "edited" })
+    .where(eq(entries.cosensePageId, "day-edited"));
+  const before = (await db.select().from(entries))[0];
+  const selection = { kind: "diary", titlePrefix: "2025-" } as const;
+  const page = [{ cosensePageId: "day-edited", sourceUpdatedAt: 40 }];
+  assert.equal((await planImportPages(db, page, selection))[0]?.action, "local_edit");
+  assert.equal(
+    await commitImportPage(db, {
+      cosensePageId: "day-edited",
+      title: "2025-02-02",
+      sourceUpdatedAt: 40,
+      body: "second",
+      advanceCursor: false,
+      reconvert: selection,
+    }),
+    "local_edit",
+  );
+  assert.equal((await db.select().from(entries))[0]?.body, "edited");
+  assert.equal((await planImportPages(db, page, selection, true))[0]?.action, "fetch");
+  const outcome = await commitImportPage(db, {
+    cosensePageId: "day-edited",
+    title: "2025-02-02",
+    sourceUpdatedAt: 30,
+    body: "second",
+    advanceCursor: false,
+    reconvert: selection,
+    reconvertOverwrite: true,
+  });
+  assert.equal(outcome, "local_edit_overwritten");
+  const after = (await db.select().from(entries))[0];
+  assert.equal(after?.id, before?.id);
+  assert.equal(after?.kind, "diary");
+  assert.equal(after?.visibility, before?.visibility);
+  assert.equal(after?.publishedAt, before?.publishedAt);
+  assert.equal(after?.body, "second");
+  assert.equal(after?.lastImportedBody, "second");
+  assert.equal(after?.sourceUpdatedAt, 30);
+  assert.equal((await db.select().from(entries)).length, 1);
+});
+
+test("the overwrite mark does not reach another entry, no selection, or an empty body", async () => {
+  const db = database();
+  const selection = { kind: "diary", titlePrefix: "2025-" } as const;
+  for (const page of [
+    { id: "outside", title: "2026-01-09" },
+    { id: "unselected", title: "2025-03-03" },
+    { id: "empty", title: "2025-04-04" },
+  ]) {
+    await commitImportPage(db, {
+      cosensePageId: page.id,
+      title: page.title,
+      sourceUpdatedAt: 40,
+      sourceCreatedAt: COSENSE_CREATED_CUTOFF,
+      body: "first",
+      advanceCursor: false,
+    });
+    await db
+      .update(entries)
+      .set({ body: "edited" })
+      .where(eq(entries.cosensePageId, page.id));
+  }
+  const outside = await commitImportPage(db, {
+    cosensePageId: "outside",
+    title: "2026-01-09",
+    sourceUpdatedAt: 40,
+    body: "second",
+    advanceCursor: false,
+    reconvert: selection,
+    reconvertOverwrite: true,
+  });
+  assert.equal(outside, "local_edit");
+  const unselected = await commitImportPage(db, {
+    cosensePageId: "unselected",
+    title: "2025-03-03",
+    sourceUpdatedAt: 40,
+    body: "second",
+    advanceCursor: false,
+    reconvertOverwrite: true,
+  });
+  assert.equal(unselected, "local_edit");
+  const empty = await commitImportPage(db, {
+    cosensePageId: "empty",
+    title: "2025-04-04",
+    sourceUpdatedAt: 40,
+    body: "",
+    advanceCursor: false,
+    reconvert: selection,
+    reconvertOverwrite: true,
+  });
+  assert.equal(empty, "empty_body");
+  const bodies = new Map(
+    (await db.select().from(entries)).map((row) => [row.cosensePageId, row.body] as const),
+  );
+  assert.equal(bodies.get("outside"), "edited");
+  assert.equal(bodies.get("unselected"), "edited");
+  assert.equal(bodies.get("empty"), "edited");
 });
 
 test("a raw edge insert prepares a statement D1 batch can bind", () => {

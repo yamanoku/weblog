@@ -47,6 +47,7 @@ export type ImportPageInput = {
   sourceCreatedAt?: number;
   advanceCursor: boolean;
   reconvert?: ReconvertSelection | null;
+  reconvertOverwrite?: boolean;
 };
 
 export class ImportStoreError extends Error {
@@ -125,6 +126,7 @@ export async function planImportPages(
   database: ImportDatabase,
   pages: { cosensePageId: string; sourceUpdatedAt: number }[],
   selection: ReconvertSelection | null = null,
+  overwrite = false,
 ): Promise<{ cosensePageId: string; action: PlanAction }[]> {
   const ids = pages.map((page) => page.cosensePageId);
   const rows =
@@ -160,6 +162,7 @@ export async function planImportPages(
           : null,
         page.sourceUpdatedAt,
         selection,
+        overwrite,
       ),
     };
   });
@@ -253,16 +256,23 @@ export async function commitImportPage(
     if (isOmittedNippoSummary(title)) return "summary_omitted";
     return writePage(database, null, input, title, now);
   }
-  if (entry.lastImportedBody === null || entry.body !== entry.lastImportedBody) return "local_edit";
   const reconvert = input.reconvert ?? null;
   const selected = reconvert !== null && reconvertMatches(entry, reconvert);
-  if (!selected && entry.sourceUpdatedAt !== null && input.sourceUpdatedAt <= entry.sourceUpdatedAt)
+  const overwrite = (input.reconvertOverwrite ?? false) && selected;
+  const localEdit = entry.lastImportedBody === null || entry.body !== entry.lastImportedBody;
+  if (localEdit && !overwrite) return "local_edit";
+  if (
+    !localEdit &&
+    !selected &&
+    entry.sourceUpdatedAt !== null &&
+    input.sourceUpdatedAt <= entry.sourceUpdatedAt
+  )
     return "unchanged";
   if (input.body === null) return "need_body";
   if (isEmptyImportBody(input.body)) return "empty_body";
   const title = normalizeImportedTitle(input.title);
   if (title.length === 0) return "missing_title";
-  return writePage(database, entry, input, title, now);
+  return writePage(database, entry, input, title, now, localEdit ? "local_edit_overwritten" : undefined);
 }
 
 async function writePage(
@@ -271,6 +281,7 @@ async function writePage(
   input: ImportPageInput,
   title: string,
   now: Date,
+  replacedOutcome: "replaced" | "local_edit_overwritten" = "replaced",
 ): Promise<PageOutcome> {
   const body = input.body ?? "";
   const id = entry?.id ?? crypto.randomUUID().toLowerCase();
@@ -386,7 +397,7 @@ async function writePage(
     }
     throw new ImportStoreError("store_unavailable");
   }
-  return entry ? "replaced" : "created";
+  return entry ? replacedOutcome : "created";
 }
 
 export async function finishImportWalk(database: ImportDatabase): Promise<void> {

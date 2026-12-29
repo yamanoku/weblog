@@ -2,7 +2,8 @@
 // WEBLOG_TOKEN is the owner CLI token. WEBLOG_URL defaults to the write host.
 // `--reconvert diary:2025-` re-converts the stored pages that selection names,
 // whether or not their source is newer. Without that flag the run decides by
-// the replace rules alone.
+// the replace rules alone. `--overwrite-local-edits` needs that flag too, and
+// lets the run replace a local edit inside the selection.
 
 import { cosenseTextToMarkdown } from "../domain/cosense-markdown.ts";
 import {
@@ -113,16 +114,19 @@ function untilUtcMidnight(): number {
   return Math.max(1000, next.getTime() - Date.now());
 }
 
+const usage = "reconvert_usage --reconvert diary:2025- [--overwrite-local-edits]";
+
 async function plan(
   pages: ListedPage[],
   selection: ReconvertSelection | null,
+  overwrite: boolean,
 ): Promise<Map<string, PlanAction>> {
   for (;;) {
     const response = await hostRequest("/entries/import/plan", {
       method: "POST",
       body: JSON.stringify({
         pages: pages.map((page) => ({ cosensePageId: page.id, sourceUpdatedAt: page.updated })),
-        ...(selection ? { reconvert: selection } : {}),
+        ...(selection ? { reconvert: { ...selection, ...(overwrite ? { overwrite: true } : {}) } } : {}),
       }),
     });
     const text = await response.text();
@@ -142,6 +146,7 @@ async function postPage(
   body: string | null,
   advanceCursor: boolean,
   selection: ReconvertSelection | null,
+  overwrite: boolean,
 ): Promise<string> {
   for (;;) {
     const response = await hostRequest("/entries/import/pages", {
@@ -153,7 +158,7 @@ async function postPage(
         sourceCreatedAt: created,
         body,
         advanceCursor,
-        ...(selection ? { reconvert: selection } : {}),
+        ...(selection ? { reconvert: { ...selection, ...(overwrite ? { overwrite: true } : {}) } } : {}),
       }),
     });
     const text = await response.text();
@@ -180,9 +185,14 @@ async function main(): Promise<number> {
   if (flag !== -1) {
     selection = parseReconvert(flag + 1 < process.argv.length ? process.argv[flag + 1] : "");
     if (!selection) {
-      console.error("reconvert_usage --reconvert diary:2025-");
+      console.error(usage);
       return 1;
     }
+  }
+  const overwrite = process.argv.includes("--overwrite-local-edits");
+  if (overwrite && !selection) {
+    console.error(usage);
+    return 1;
   }
   if (!token) return 1;
   const walkResponse = await hostRequest("/entries/import");
@@ -209,7 +219,7 @@ async function main(): Promise<number> {
       const time = created.get(page.id);
       return time !== undefined && time <= COSENSE_CREATED_CUTOFF;
     });
-    const actions = inSet.length > 0 ? await plan(inSet, selection) : new Map<string, PlanAction>();
+    const actions = inSet.length > 0 ? await plan(inSet, selection, overwrite) : new Map<string, PlanAction>();
     for (const page of chunk) {
       const time = created.get(page.id);
       if (time === undefined || time > COSENSE_CREATED_CUTOFF) continue;
@@ -220,8 +230,9 @@ async function main(): Promise<number> {
         continue;
       }
       const body = await fetchBody(page.title);
-      const outcome = await postPage(page, time, body, advance, selection);
-      if (outcome === "empty_body") console.log(`empty_body ${page.id}`);
+      const outcome = await postPage(page, time, body, advance, selection, overwrite);
+      if (outcome === "local_edit_overwritten") console.log(`local_edit_overwritten ${page.id}`);
+      else if (outcome === "empty_body") console.log(`empty_body ${page.id}`);
       else if (outcome === "missing_title") console.log(`missing_title ${page.id}`);
       else if (outcome === "edges_too_large") console.log(`edges_too_large ${page.id}`);
       else if (

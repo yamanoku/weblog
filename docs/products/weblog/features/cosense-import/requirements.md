@@ -4,7 +4,7 @@
 
 ## About this document
 
-The owner uses the CLI to move the 7663 pages that were in the project on 2026-12-01 onto this host. A target page that is not stored yet is saved as a public diary when its title is a real calendar date written `YYYY-MM-DD`, and as a public article otherwise. `publishedAt` is the commit time. This run does not send an activity. A later run may replace a target page's body only when the local body still matches the last import and the source updated time is newer. A local edit is reported and left in place. A reconvert run the owner selects replaces a stored page of the selected kind whose title starts with the selected prefix when the local body still matches the last import, whether or not the source updated time is newer, and that replace converts the fetched text with the conversion of that run. A page created after that set is not stored. A link target that has no page is not stored either. A page titled `nippo-YYYY-MM` is not stored, except `nippo-2021-04` through `nippo-2021-12`, `nippo-2022-01`, and `nippo-2022-02`, which keep writing other than the day list. After the move, the owner does not update the public project. The replace rules remain.
+The owner uses the CLI to move the 7663 pages that were in the project on 2026-12-01 onto this host. A target page that is not stored yet is saved as a public diary when its title is a real calendar date written `YYYY-MM-DD`, and as a public article otherwise. `publishedAt` is the commit time. This run does not send an activity. A later run may replace a target page's body only when the local body still matches the last import and the source updated time is newer. A local edit is reported and left in place. A reconvert run the owner selects replaces a stored page of the selected kind whose title starts with the selected prefix when the local body still matches the last import, whether or not the source updated time is newer, and that replace converts the fetched text with the conversion of that run. When that run also carries an overwrite mark, a local edit inside the selection is replaced by the same rules and its page ID is reported as overwritten. A run without the mark leaves local edits in place. A page created after that set is not stored. A link target that has no page is not stored either. A page titled `nippo-YYYY-MM` is not stored, except `nippo-2021-04` through `nippo-2021-12`, `nippo-2022-01`, and `nippo-2022-02`, which keep writing other than the day list. After the move, the owner does not update the public project. The replace rules remain.
 
 The parent product is [weblog.yamanoku.net](../../product.md). Writes use the validation and the entry-and-edge update boundary in [Owner writing](../owner-writing/requirements.md).
 
@@ -15,6 +15,7 @@ The parent product is [weblog.yamanoku.net](../../product.md). Writes use the va
 - Continuing an unfinished list walk, and rechecking the list after the walk has finished
 - Replacing a matching body, or reporting the Cosense page ID and leaving a local edit
 - Replacing, with the conversion of that run, a stored page whose body still matches the last import, when the owner selects its kind and title prefix, whether or not the source updated time is newer
+- Replacing, with an explicit overwrite mark on that run, a local edit inside the selection, and reporting that page ID as overwritten
 - Waiting and retrying when the source or the free store allowance does not accept the next page
 - Leaving Gyazo URLs and `scrapbox.io/files` URLs as text in the body
 
@@ -31,7 +32,7 @@ The parent product is [weblog.yamanoku.net](../../product.md). Writes use the va
 - A link target that is not in the page list. The link text stays in the body
 - Formulas, icons, and lines that start with `$` or `%`. Those stay the fetched strings in the body. Edge extraction is defined by owner writing
 - The UI framework and the ORM
-- A procedure that adopts a newer Cosense body over a local edit. The local-edit section records that this feature does not do that
+- Adopting a newer Cosense body over a local edit in any other run. Only the run the reconvert and overwrite sections define may replace an edit
 
 ## User stories
 
@@ -115,14 +116,14 @@ Scenario: When the free write allowance cannot take the next page, the run waits
 
 ### Keep a local edit
 
-As the owner, I want a page I edited locally to stay when Cosense has a newer copy so that this host's body is the canonical text of that edit.
+As the owner, I want a page I edited locally to stay when Cosense has a newer copy so that this host's body is the canonical text of that edit. A run without the reconvert selection and the overwrite mark does not remove that edit.
 
 **Acceptance criteria:**
 
 Scenario: When the local body differs from the last import, the newer source stays out
 
 - Given: An entry stores the Cosense page ID. Its current body differs from the last imported body. The source has another body, and that source updated time may be newer.
-- When: The owner runs the import.
+- When: The owner runs the import without a reconvert selection and without an overwrite mark.
 - Then: The current body, title, edges, kind, and visibility stay. The newer source body is not stored. The last imported body stays the previous snapshot. The command reports that Cosense page ID as a local edit. It does not create a second entry.
 
 Scenario: When the body still matches and the source is newer, the host replaces the text
@@ -139,7 +140,7 @@ Scenario: When a public import has an empty body, that page is refused and the w
 
 ### Reconvert a stored page with the current conversion
 
-As the owner, I want a stored page of the kind and title range I select to be converted again by the conversion of the run I execute, so that a page imported by an earlier conversion shows the text the current conversion produces. A local edit stays.
+As the owner, I want a stored page of the kind and title range I select to be converted again by the conversion of the run I execute, so that a page imported by an earlier conversion shows the text the current conversion produces. A local edit stays unless the run carries the overwrite mark, which the next section defines.
 
 **Acceptance criteria:**
 
@@ -152,8 +153,38 @@ Scenario: A selected stored page whose body still matches is replaced although t
 Scenario: A selected page the owner edited locally stays and is reported
 
 - Given: An entry stores the Cosense page ID, has kind diary, and its title starts with `2025-`. Its current body differs from the last imported body. The source has another body.
-- When: The owner runs the import with that selection.
+- When: The owner runs the import with that selection and without an overwrite mark.
 - Then: The current body, title, edges, kind, and visibility stay. The fetched body is not stored. The command reports that Cosense page ID as a local edit. No second entry is created.
+
+### Replace a local edit with the current conversion
+
+As the owner, I want a local edit inside my selection to become the current conversion when I run with an overwrite mark, so that a page left on an earlier conversion after a hand edit can be brought forward again. The overwrite is limited to the selection, and an edit stays on a run without the mark.
+
+**Acceptance criteria:**
+
+Scenario: A selection plus an overwrite mark replaces a local edit and reports it as overwritten
+
+- Given: An entry stores the Cosense page ID, has kind diary, and its title starts with `2025-`. Its current body differs from the last imported body. The source updated time may be older than the stored time. The fetched body is not empty.
+- When: The owner runs the import with the selection of kind `diary` and title prefix `2025-` and with an overwrite mark.
+- Then: The body and title become the fetched text converted to Markdown by the conversion of that run. The immutable ID, kind, visibility, the bookmark URL, the Cosense page ID, and `publishedAt` stay as they were. Edges are rebuilt from that body in the same update. The last imported body becomes the Markdown just stored. The command reports that Cosense page ID as overwritten. It does not report it as a local edit. No second entry is created.
+
+Scenario: An overwrite mark without a selection sends no request and stops the command
+
+- Given: The CLI token is valid. There is no reconvert selection. Only the overwrite mark is present.
+- When: The owner starts that import.
+- Then: The command prints one usage line and exits with a code other than 0. It sends no request to this host and none to Cosense. The entry, its edges, and the walk record stay unchanged.
+
+Scenario: An overwrite mark does not reach a local edit outside the selection
+
+- Given: Two entries are stored. One has kind diary and the title `2026-01-09`. The other has kind article and the title `2025-01-09`. Both bodies differ from their last imported bodies. The fetched bodies are not empty.
+- When: The owner runs the import with the selection of kind `diary` and title prefix `2025-` and with an overwrite mark.
+- Then: Both bodies stay, and the fetched bodies are not stored. The command reports each Cosense page ID as a local edit. It reports neither as overwritten.
+
+Scenario: A selection plus an overwrite mark does not replace an empty fetched body
+
+- Given: The fetched body is the empty string. The entry stores the Cosense page ID, has kind diary, and its title starts with `2025-`. Its current body differs from the last imported body. The resulting visibility is public.
+- When: The owner runs the import with that selection and with an overwrite mark.
+- Then: The previous body and edges stay. The command reports the Cosense page ID as a refused empty body. It reports it neither as a local edit nor as overwritten. The walk continues with the next page. A body of only whitespace is not empty.
 
 Scenario: A page outside the selection follows the rules that apply without a selection
 
@@ -222,7 +253,7 @@ The migration set is the 7663 pages that were in that project list on 2026-12-01
 
 ##### The public project after the move
 
-After the move, the owner does not update the public project. The replace rules remain. A later run replaces the body when the source updated time is newer and the local body still matches the last import. When the owner selects a reconvert kind and title prefix, a stored page of that kind whose title starts with that prefix is replaced whenever the local body still matches the last import, whether or not the source updated time is newer.
+After the move, the owner does not update the public project. The replace rules remain. A later run replaces the body when the source updated time is newer and the local body still matches the last import. When the owner selects a reconvert kind and title prefix, a stored page of that kind whose title starts with that prefix is replaced whenever the local body still matches the last import, whether or not the source updated time is newer. A run that also carries the overwrite mark replaces a selected local edit by the same rules.
 
 ##### Fields a create sets
 
@@ -275,7 +306,7 @@ When the write does not commit, the entry and its edges stay as they were. The p
 
 **Overview:** The CLI walks the project list. It stores only pages in the migration set. An unfinished walk continues. A finished walk can be run again from the start.
 
-**Input:** The owner starts the import from the CLI, optionally with a reconvert selection of a kind and a title prefix.
+**Input:** The owner starts the import from the CLI, optionally with a reconvert selection of a kind and a title prefix, and, only with that selection, an overwrite mark.
 
 **Output:** Stored pages, a continued or restarted walk, and the reported page IDs described below.
 
@@ -321,7 +352,11 @@ When the list request fails with a status other than 429 or 5xx, the run stops. 
 
 The current body differs from the last imported body. The source body is not written. The report calls the page ID a local edit. While that difference remains, a newer source body does not enter. Kind and visibility stay. A difference in title alone, while the body still equals the last imported body, is not a local edit. The replace rules can still update the title from the source when the source body is newer.
 
-Once a page has moved onto this host, this host's body is canonical after a local edit. There is no procedure that adopts a newer Cosense body over that edit. This decision leaves the create, resume, and matching-body replace rules above unchanged.
+##### Overwritten local edit
+
+The current body differs from the last imported body. The run carries a reconvert selection that this entry matches, and the run carries the overwrite mark. The fetched body is not empty. The report calls the page ID overwritten. This outcome is distinct from a local edit and from a refused empty body. An edit outside the selection, and an edit on a run without the mark, are reported as a local edit instead.
+
+Once a page has moved onto this host, this host's body is canonical after a local edit. A run that carries no reconvert selection and no overwrite mark adopts no newer Cosense body over that edit. Only the run that carries both replaces a selected edit, and it reports that page ID as overwritten. This decision leaves the create, resume, and matching-body replace rules above unchanged.
 
 ##### Refused empty body
 
@@ -341,7 +376,7 @@ The report does not include the entry body, the last imported body, or the CLI t
 - **Cosense page ID:** The external identity of the source page. At most one entry holds a given page ID. The owner’s manual write does not clear it. This feature does not show it as a field the owner types. It remains for as long as that entry exists.
 - **Last imported body:** The line text committed by the last successful import of that page. It is kept so a later local edit can be recognized. It is replaced only when a later import commits. It is not a separate public page.
 - **Source updated time:** The updated time read from Cosense when the last successful import committed. It is compared as the source time, not as the entry's updated time. It is replaced only when a later import commits.
-- **Reconvert selection:** The kind and the title prefix the owner passes to one run. It is stored on no entry and is read for that run only.
+- **Reconvert selection:** The kind, the title prefix, and the overwrite mark the owner passes to one run. They are stored on no entry and are read for that run only.
 - **Walk cursor:** The last Cosense page ID completed in the current unfinished walk, and whether that walk has finished. An unfinished walk uses it to continue. A finished walk starts from the list head on the next run.
 
 ### Relationships
@@ -357,12 +392,12 @@ The report of page IDs is for the owner running the CLI. It is not a public resp
 ## External service dependencies
 
 - **Cosense, public project `https://scrapbox.io/yamanoku/`**
-  - **Related user stories:** Import a new page, Continue the list and recheck it, Keep a local edit, Reconvert a stored page with the current conversion, Leave file URLs in the body
+  - **Related user stories:** Import a new page, Continue the list and recheck it, Keep a local edit, Reconvert a stored page with the current conversion, Replace a local edit with the current conversion, Leave file URLs in the body
   - **Reason for dependency:** The pages and the plain-text bodies come from this project. The list does not include the body lines.
   - **Contractual and usage decisions:** The source is this public project only. This feature does not add a paid Cosense plan. HTTP 429 follows `Retry-After` when that header is present. A 429 without the header, and a 5xx response, wait 60 seconds and retry the same request. The app does not move itself onto a paid plan.
 
 - **Cloudflare D1, through the owner write**
-  - **Related user stories:** Import a new page, Continue the list and recheck it, Reconvert a stored page with the current conversion
+  - **Related user stories:** Import a new page, Continue the list and recheck it, Reconvert a stored page with the current conversion, Replace a local edit with the current conversion
   - **Reason for dependency:** Each stored page is a write of an entry and its edges.
   - **Contractual and usage decisions:** When the next page does not fit in the remaining free daily write allowance, or a write is refused because the allowance is exhausted, the page is not completed and the run waits until 00:00 UTC. Stored rows remain. The app does not move itself onto a paid plan.
 
@@ -370,7 +405,7 @@ The report of page IDs is for the owner running the CLI. It is not a public resp
 
 The import runs with the owner's CLI token. A run that does not verify the token stores nothing and does not advance the walk. HTTP signatures do not authorize the import. Browser authentication is not the credential for this command.
 
-The report lists Cosense page IDs to the owner and does not include entry bodies or the token value. Pages this feature creates are public. A local edit that stays in place keeps the visibility the owner already set.
+The report lists Cosense page IDs to the owner and does not include entry bodies or the token value. Pages this feature creates are public. A local edit that stays in place keeps the visibility the owner already set, and an overwrite run changes no visibility either.
 
 ## Open questions
 
