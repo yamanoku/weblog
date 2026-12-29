@@ -10,7 +10,9 @@ import { test } from "vitest";
 import { edges, entries, importWalk, importWriteTally, ownerToken } from "../db/schema.ts";
 import {
   COSENSE_CREATED_CUTOFF,
+  parseReconvert,
   planAction,
+  reconvertFromPayload,
   titlesFromSearchBody,
   writeWouldExceedAllowance,
 } from "../domain/cosense-import.ts";
@@ -49,15 +51,161 @@ function database(): ImportDatabase {
 
 test("plan skips a matching body and reports a local edit", () => {
   assert.equal(
-    planAction({ body: "same", lastImportedBody: "same", sourceUpdatedAt: 10 }, 10),
+    planAction(
+      { body: "same", lastImportedBody: "same", sourceUpdatedAt: 10, kind: "diary", title: "2025-01-01" },
+      10,
+    ),
     "skip",
   );
   assert.equal(
-    planAction({ body: "edited", lastImportedBody: "same", sourceUpdatedAt: 10 }, 11),
+    planAction(
+      { body: "edited", lastImportedBody: "same", sourceUpdatedAt: 10, kind: "diary", title: "2025-01-01" },
+      11,
+    ),
     "local_edit",
   );
   assert.equal(planAction(null, 11), "fetch");
   assert.equal(writeWouldExceedAllowance(99_000, 1_001), true);
+});
+
+test("a reconvert selection fetches a matching entry even when the source is not newer", () => {
+  const selection = { kind: "diary", titlePrefix: "2025-" } as const;
+  const entry = {
+    body: "same",
+    lastImportedBody: "same",
+    sourceUpdatedAt: 10,
+    kind: "diary",
+    title: "2025-01-02",
+  };
+  assert.equal(planAction(entry, 10, selection), "fetch");
+  assert.equal(planAction(entry, 10), "skip");
+  assert.equal(planAction({ ...entry, kind: "article" }, 10, selection), "skip");
+  assert.equal(planAction({ ...entry, title: "2026-01-02" }, 10, selection), "skip");
+  assert.equal(planAction({ ...entry, body: "edited" }, 11, selection), "local_edit");
+});
+
+test("the reconvert flag and payload are read or refused as one shape", () => {
+  assert.deepEqual(parseReconvert("diary:2025-"), { kind: "diary", titlePrefix: "2025-" });
+  assert.deepEqual(parseReconvert("article:nippo"), { kind: "article", titlePrefix: "nippo" });
+  assert.equal(parseReconvert("diary"), null);
+  assert.equal(parseReconvert("diary:"), null);
+  assert.equal(parseReconvert("note:2025-"), null);
+  assert.equal(parseReconvert(":2025-"), null);
+  assert.deepEqual(reconvertFromPayload({ pages: [] }), { ok: true, selection: null });
+  assert.deepEqual(reconvertFromPayload({ reconvert: null }), { ok: true, selection: null });
+  assert.deepEqual(reconvertFromPayload({ reconvert: { kind: "diary", titlePrefix: "2025-" } }), {
+    ok: true,
+    selection: { kind: "diary", titlePrefix: "2025-" },
+  });
+  assert.deepEqual(reconvertFromPayload({ reconvert: { kind: "note", titlePrefix: "2025-" } }), {
+    ok: false,
+  });
+  assert.deepEqual(reconvertFromPayload({ reconvert: { kind: "diary", titlePrefix: "" } }), {
+    ok: false,
+  });
+  assert.deepEqual(reconvertFromPayload({ reconvert: "diary:2025-" }), { ok: false });
+});
+
+test("a reconvert run replaces the stored diary and keeps its identity", async () => {
+  const db = database();
+  await commitImportPage(db, {
+    cosensePageId: "day-2025",
+    title: "2025-01-02",
+    sourceUpdatedAt: 50,
+    sourceCreatedAt: COSENSE_CREATED_CUTOFF,
+    body: "old conversion",
+    advanceCursor: false,
+  });
+  const before = (await db.select().from(entries))[0];
+  assert.equal(before?.kind, "diary");
+  const selection = { kind: "diary", titlePrefix: "2025-" } as const;
+  const planned = await planImportPages(
+    db,
+    [{ cosensePageId: "day-2025", sourceUpdatedAt: 50 }],
+    selection,
+  );
+  assert.equal(planned[0]?.action, "fetch");
+  const stalePlan = await commitImportPage(db, {
+    cosensePageId: "day-2025",
+    title: "2025-01-02",
+    sourceUpdatedAt: 50,
+    body: "new conversion",
+    advanceCursor: false,
+  });
+  assert.equal(stalePlan, "unchanged");
+  const replaced = await commitImportPage(db, {
+    cosensePageId: "day-2025",
+    title: "2025-01-02",
+    sourceUpdatedAt: 50,
+    body: "new conversion",
+    advanceCursor: false,
+    reconvert: selection,
+  });
+  assert.equal(replaced, "replaced");
+  const after = (await db.select().from(entries))[0];
+  assert.equal(after?.id, before?.id);
+  assert.equal(after?.kind, "diary");
+  assert.equal(after?.visibility, before?.visibility);
+  assert.equal(after?.publishedAt, before?.publishedAt);
+  assert.equal(after?.body, "new conversion");
+  assert.equal(after?.lastImportedBody, "new conversion");
+  assert.equal(after?.sourceUpdatedAt, 50);
+  assert.equal((await db.select().from(entries)).length, 1);
+  const afterPlan = await planImportPages(
+    db,
+    [{ cosensePageId: "day-2025", sourceUpdatedAt: 50 }],
+    selection,
+  );
+  assert.equal(afterPlan[0]?.action, "fetch");
+});
+
+test("a selection that does not match, and a local edit, are not replaced", async () => {
+  const db = database();
+  await commitImportPage(db, {
+    cosensePageId: "day-2026",
+    title: "2026-01-09",
+    sourceUpdatedAt: 50,
+    sourceCreatedAt: COSENSE_CREATED_CUTOFF,
+    body: "first",
+    advanceCursor: false,
+  });
+  const selection = { kind: "diary", titlePrefix: "2025-" } as const;
+  const outside = await commitImportPage(db, {
+    cosensePageId: "day-2026",
+    title: "2026-01-09",
+    sourceUpdatedAt: 50,
+    body: "second",
+    advanceCursor: false,
+    reconvert: selection,
+  });
+  assert.equal(outside, "unchanged");
+  await db
+    .update(entries)
+    .set({ kind: "article" })
+    .where(eq(entries.cosensePageId, "day-2026"));
+  const rekinded = await commitImportPage(db, {
+    cosensePageId: "day-2026",
+    title: "2026-01-09",
+    sourceUpdatedAt: 50,
+    body: "second",
+    advanceCursor: false,
+    reconvert: selection,
+  });
+  assert.equal(rekinded, "unchanged");
+  await db
+    .update(entries)
+    .set({ kind: "diary", body: "local", lastImportedBody: "first" })
+    .where(eq(entries.cosensePageId, "day-2026"));
+  const edited = await commitImportPage(db, {
+    cosensePageId: "day-2026",
+    title: "2026-01-09",
+    sourceUpdatedAt: 51,
+    body: "second",
+    advanceCursor: false,
+    reconvert: { kind: "diary", titlePrefix: "2026-" },
+  });
+  assert.equal(edited, "local_edit");
+  assert.equal((await db.select().from(entries))[0]?.body, "local");
 });
 
 test("a page inside the cutoff is stored once as a public article", async () => {

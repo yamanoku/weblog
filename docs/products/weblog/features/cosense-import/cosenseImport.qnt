@@ -16,14 +16,19 @@
 // no entry (create one public page, host id is not the Cosense id;
 //   a dated source is a diary and any other source is an article); source
 // time newer (replace title and body, keep kind, visibility, and host id);
-// otherwise skip. A title change alone is not a local edit.
+// a run whose reconvert selection names the stored entry (replace by the same
+//   rules even though the source time is not newer); otherwise skip.
+// A title change alone is not a local edit. The selection is a kind plus a
+// title prefix. The model carries it as one on/off run flag and one selected
+// title, because titles are small integers. A title change or a kind change
+// moves the entry out of the selection.
 //
 // An unfinished walk resumes after the last committed page and does not
 // revisit it. Empty, unavailable, and outside do not commit, and the same
 // run continues. A finished walk starts at the first page, applies the same
 // decision, and does not move the cursor. After a delete, the next recheck
 // can create a new host id. There is no action that writes a newer source
-// over a local edit.
+// over a local edit, and a reconvert run does not become one.
 //
 // Coverage:
 //   Create one public page. A later page is not a second entry. Outside the
@@ -32,6 +37,8 @@
 //                                   requirements.md "Continue the list and recheck it"
 //   Local edit stays. A matching newer source replaces. Empty is refused.
 //                                   requirements.md "Keep a local edit"
+//   A selected entry is replaced without a newer source, and only then.
+//                                   requirements.md "Reconvert a stored page with the current conversion"
 //   Deferral does not commit.       requirements.md store allowance and source retry
 
 module cosenseImport {
@@ -40,7 +47,7 @@ module cosenseImport {
   type Kind = Diary | Article
   type Visibility = Public | Draft
   type Phase = Idle | Walking | Rechecking
-  type Outcome = Hold | Skip | LocalEdit | Create | Replace | EmptyBody | Outside | Unavailable | Allowance
+  type Outcome = Hold | Skip | LocalEdit | Create | Replace | Reconvert | EmptyBody | Outside | Unavailable | Allowance
 
   type Entry = {
     present: bool,
@@ -72,6 +79,7 @@ module cosenseImport {
     didDefer: bool,
     didRecreate: bool,
     didSkip: bool,
+    didReconvert: bool,
   }
 
   pure val LENGTH: int = 3
@@ -100,11 +108,18 @@ module cosenseImport {
     didDefer: false,
     didRecreate: false,
     didSkip: false,
+    didReconvert: false,
   }
 
   // Walk order: a migration page, a page outside the set, a migration page.
   pure def pageAt(i: int): PageId =
     if (i == 0) 1 else if (i == 1) 3 else 2
+
+  // The reconvert selection is a kind plus a title prefix. On this host it
+  // names one title of kind diary, and the run flag is the CLI's
+  // `--reconvert diary:PREFIX`.
+  pure def selected(e: Entry): bool =
+    e.kind == Diary and e.title == 1
 
   pure def initialSource(id: PageId): Source = {
     inSet: id != 3,
@@ -122,6 +137,7 @@ module cosenseImport {
   var phase: Phase
   var finished: bool
   var advancing: bool
+  var selecting: bool
   var nextHostId: int
   var sound: bool
   var lastOutcome: Outcome
@@ -129,13 +145,14 @@ module cosenseImport {
   var deleted: Set[PageId]
   var trace: Trace
 
-  pure def plan(e: Entry, src: Source): Outcome =
+  pure def plan(e: Entry, src: Source, selecting: bool): Outcome =
     if (not(src.textAvailable)) Unavailable
     else if (not(src.inSet) and not(e.present)) Outside
     else if (e.present and e.body != e.lastImported) LocalEdit
     else if (src.body == 0) EmptyBody
     else if (not(e.present)) Create
     else if (src.updated > e.sourceTime) Replace
+    else if (selecting and selected(e)) Reconvert
     else Skip
 
   pure def applied(e: Entry, src: Source, outcome: Outcome, hostId: int): Entry =
@@ -150,7 +167,7 @@ module cosenseImport {
         kind: if (src.dated) Diary else Article,
         visibility: Public,
       }
-    else if (outcome == Replace)
+    else if (outcome == Replace or outcome == Reconvert)
       {
         ...e,
         title: src.title,
@@ -176,7 +193,7 @@ module cosenseImport {
     not(before.present and before.body != before.lastImported) or sameEntry(before, after)
 
   pure def replaceKeepsIdentity(before: Entry, after: Entry, outcome: Outcome): bool =
-    outcome != Replace
+    outcome != Replace and outcome != Reconvert
       or (after.present and after.hostId == before.hostId and after.kind == before.kind and after.visibility == before.visibility)
 
   pure def createShape(after: Entry, src: Source, outcome: Outcome, hostId: int): bool =
@@ -216,6 +233,7 @@ module cosenseImport {
     lastOutcome' = Hold,
     lastPage' = 0,
     deleted' = Set(),
+    selecting' = false,
     trace' = NO_TRACE,
   }
 
@@ -224,6 +242,7 @@ module cosenseImport {
     phase' = if (finished) Rechecking else Walking,
     index' = if (finished) 0 else cursor + 1,
     advancing' = not(finished),
+    selecting' = selecting,
     trace' = if (finished) { ...trace, didRecheck: true }
              else if (cursor >= 0) { ...trace, didResume: true }
              else trace,
@@ -242,9 +261,9 @@ module cosenseImport {
     val id = pageAt(index)
     val before = entries.get(id)
     val src = sources.get(id)
-    val outcome = plan(before, src)
+    val outcome = plan(before, src, selecting)
     val after = applied(before, src, outcome, nextHostId)
-    val committed = outcome == Create or outcome == Replace
+    val committed = outcome == Create or outcome == Replace or outcome == Reconvert
     val nextCursor = if (advancing and committed) index else cursor
     all {
       phase != Idle,
@@ -261,6 +280,7 @@ module cosenseImport {
       lastPage' = id,
       sources' = sources,
       deleted' = deleted,
+      selecting' = selecting,
       trace' = {
         didLocal: trace.didLocal or outcome == LocalEdit,
         didReplace: trace.didReplace or outcome == Replace,
@@ -271,6 +291,7 @@ module cosenseImport {
         didDefer: trace.didDefer,
         didRecreate: trace.didRecreate or (outcome == Create and deleted.contains(id)),
         didSkip: trace.didSkip or outcome == Skip,
+        didReconvert: trace.didReconvert or outcome == Reconvert,
       },
     }
   }
@@ -280,6 +301,7 @@ module cosenseImport {
     phase != Idle,
     index < LENGTH,
     lastOutcome' = Allowance,
+    selecting' = selecting,
     trace' = { ...trace, didDefer: true },
     entries' = entries,
     sources' = sources,
@@ -310,6 +332,44 @@ module cosenseImport {
     lastOutcome' = lastOutcome,
     lastPage' = lastPage,
     deleted' = deleted,
+    selecting' = selecting,
+    trace' = trace,
+  }
+
+  // The owner starts, or ends, a run that reconverts the selected entries.
+  action enableReconvert: bool = all {
+    not(selecting),
+    selecting' = true,
+    entries' = entries,
+    sources' = sources,
+    cursor' = cursor,
+    index' = index,
+    phase' = phase,
+    finished' = finished,
+    advancing' = advancing,
+    nextHostId' = nextHostId,
+    sound' = sound,
+    lastOutcome' = lastOutcome,
+    lastPage' = lastPage,
+    deleted' = deleted,
+    trace' = trace,
+  }
+
+  action disableReconvert: bool = all {
+    selecting,
+    selecting' = false,
+    entries' = entries,
+    sources' = sources,
+    cursor' = cursor,
+    index' = index,
+    phase' = phase,
+    finished' = finished,
+    advancing' = advancing,
+    nextHostId' = nextHostId,
+    sound' = sound,
+    lastOutcome' = lastOutcome,
+    lastPage' = lastPage,
+    deleted' = deleted,
     trace' = trace,
   }
 
@@ -328,6 +388,7 @@ module cosenseImport {
     lastOutcome' = lastOutcome,
     lastPage' = lastPage,
     deleted' = deleted,
+    selecting' = selecting,
     trace' = trace,
   }
 
@@ -346,6 +407,7 @@ module cosenseImport {
     lastOutcome' = lastOutcome,
     lastPage' = lastPage,
     deleted' = deleted,
+    selecting' = selecting,
     trace' = trace,
   }
 
@@ -364,6 +426,7 @@ module cosenseImport {
     lastOutcome' = lastOutcome,
     lastPage' = lastPage,
     deleted' = deleted,
+    selecting' = selecting,
     trace' = trace,
   }
 
@@ -381,6 +444,7 @@ module cosenseImport {
     lastOutcome' = lastOutcome,
     lastPage' = lastPage,
     deleted' = deleted,
+    selecting' = selecting,
     trace' = trace,
   }
 
@@ -399,6 +463,7 @@ module cosenseImport {
     lastOutcome' = lastOutcome,
     lastPage' = lastPage,
     deleted' = deleted,
+    selecting' = selecting,
     trace' = trace,
   }
 
@@ -417,6 +482,7 @@ module cosenseImport {
     lastOutcome' = lastOutcome,
     lastPage' = lastPage,
     deleted' = deleted,
+    selecting' = selecting,
     trace' = trace,
   }
 
@@ -435,6 +501,7 @@ module cosenseImport {
     lastOutcome' = lastOutcome,
     lastPage' = lastPage,
     deleted' = deleted,
+    selecting' = selecting,
     trace' = trace,
   }
 
@@ -453,6 +520,7 @@ module cosenseImport {
     lastOutcome' = lastOutcome,
     lastPage' = lastPage,
     deleted' = deleted,
+    selecting' = selecting,
     trace' = trace,
   }
 
@@ -470,6 +538,7 @@ module cosenseImport {
     sound' = sound,
     lastOutcome' = lastOutcome,
     lastPage' = lastPage,
+    selecting' = selecting,
     trace' = trace,
   }
 
@@ -483,6 +552,8 @@ module cosenseImport {
       walkOne,
       deferWalk,
       stopRun,
+      enableReconvert,
+      disableReconvert,
       setSourceBody(id, body),
       setSourceTitle(id, title),
       setSourceTime(id, time),
@@ -505,6 +576,7 @@ module cosenseImport {
   val deferredPage: bool = trace.didDefer
   val recreatedAfterDelete: bool = trace.didRecreate
   val skippedSame: bool = trace.didSkip
+  val reconverted: bool = trace.didReconvert
 
   val outsideStaysOut: bool = not(entries.get(3).present)
 

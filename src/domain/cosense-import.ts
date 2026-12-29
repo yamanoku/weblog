@@ -24,14 +24,63 @@ export type StoredImportPage = {
   body: string;
   lastImportedBody: string | null;
   sourceUpdatedAt: number | null;
+  kind: string;
+  title: string;
 };
+
+// One run of the reconvert selection: a kind and a title prefix.
+export type ReconvertSelection = {
+  kind: "diary" | "article";
+  titlePrefix: string;
+};
+
+export type ReconvertParse = { ok: true; selection: ReconvertSelection | null } | { ok: false };
+
+// The stored entry the selection names: its kind and its stored title.
+export function reconvertMatches(
+  entry: Pick<StoredImportPage, "kind" | "title">,
+  selection: ReconvertSelection,
+): boolean {
+  return entry.kind === selection.kind && entry.title.startsWith(selection.titlePrefix);
+}
+
+// The CLI flag is `--reconvert diary:2025-`, so the first colon splits the two parts.
+export function parseReconvert(value: string): ReconvertSelection | null {
+  const split = value.indexOf(":");
+  if (split < 1) return null;
+  const kind = value.slice(0, split);
+  const titlePrefix = value.slice(split + 1);
+  if (kind !== "diary" && kind !== "article") return null;
+  if (titlePrefix.length === 0) return null;
+  return { kind, titlePrefix };
+}
+
+// A request body carries the selection as an object, or carries none.
+export function reconvertFromPayload(payload: unknown): ReconvertParse {
+  if (payload === null || typeof payload !== "object") return { ok: false };
+  if (!("reconvert" in payload)) return { ok: true, selection: null };
+  const value = (payload as { reconvert: unknown }).reconvert;
+  if (value === null || value === undefined) return { ok: true, selection: null };
+  if (typeof value !== "object") return { ok: false };
+  const kind = "kind" in value ? (value as { kind: unknown }).kind : null;
+  const titlePrefix = "titlePrefix" in value ? (value as { titlePrefix: unknown }).titlePrefix : null;
+  if (kind !== "diary" && kind !== "article") return { ok: false };
+  if (typeof titlePrefix !== "string" || titlePrefix.length === 0) return { ok: false };
+  return { ok: true, selection: { kind, titlePrefix } };
+}
 
 // skip: the snapshot matches and the list time is not newer.
 // local_edit: the snapshot is missing or the body differs. A newer source stays out.
 // fetch: no entry, or the snapshot matches and the list time is newer.
-export function planAction(entry: StoredImportPage | null, sourceUpdatedAt: number): PlanAction {
+// A matching reconvert selection fetches even when the list time is not newer.
+export function planAction(
+  entry: StoredImportPage | null,
+  sourceUpdatedAt: number,
+  selection: ReconvertSelection | null = null,
+): PlanAction {
   if (!entry) return "fetch";
   if (entry.lastImportedBody === null || entry.body !== entry.lastImportedBody) return "local_edit";
+  if (selection !== null && reconvertMatches(entry, selection)) return "fetch";
   if (entry.sourceUpdatedAt === null || sourceUpdatedAt > entry.sourceUpdatedAt) return "fetch";
   return "skip";
 }

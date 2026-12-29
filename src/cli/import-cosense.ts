@@ -1,8 +1,16 @@
 // Walks https://scrapbox.io/yamanoku/ and posts one page at a time.
 // WEBLOG_TOKEN is the owner CLI token. WEBLOG_URL defaults to the write host.
+// `--reconvert diary:2025-` re-converts the stored pages that selection names,
+// whether or not their source is newer. Without that flag the run decides by
+// the replace rules alone.
 
 import { cosenseTextToMarkdown } from "../domain/cosense-markdown.ts";
-import { COSENSE_CREATED_CUTOFF, titlesFromSearchBody } from "../domain/cosense-import.ts";
+import {
+  COSENSE_CREATED_CUTOFF,
+  parseReconvert,
+  titlesFromSearchBody,
+  type ReconvertSelection,
+} from "../domain/cosense-import.ts";
 
 const project = "https://scrapbox.io/api/pages/yamanoku";
 const host = process.env.WEBLOG_URL ?? "https://weblog.yamanoku.app";
@@ -105,12 +113,16 @@ function untilUtcMidnight(): number {
   return Math.max(1000, next.getTime() - Date.now());
 }
 
-async function plan(pages: ListedPage[]): Promise<Map<string, PlanAction>> {
+async function plan(
+  pages: ListedPage[],
+  selection: ReconvertSelection | null,
+): Promise<Map<string, PlanAction>> {
   for (;;) {
     const response = await hostRequest("/entries/import/plan", {
       method: "POST",
       body: JSON.stringify({
         pages: pages.map((page) => ({ cosensePageId: page.id, sourceUpdatedAt: page.updated })),
+        ...(selection ? { reconvert: selection } : {}),
       }),
     });
     const text = await response.text();
@@ -129,6 +141,7 @@ async function postPage(
   created: number,
   body: string | null,
   advanceCursor: boolean,
+  selection: ReconvertSelection | null,
 ): Promise<string> {
   for (;;) {
     const response = await hostRequest("/entries/import/pages", {
@@ -140,6 +153,7 @@ async function postPage(
         sourceCreatedAt: created,
         body,
         advanceCursor,
+        ...(selection ? { reconvert: selection } : {}),
       }),
     });
     const text = await response.text();
@@ -161,6 +175,15 @@ async function fetchBody(title: string): Promise<string> {
 }
 
 async function main(): Promise<number> {
+  const flag = process.argv.indexOf("--reconvert");
+  let selection: ReconvertSelection | null = null;
+  if (flag !== -1) {
+    selection = parseReconvert(flag + 1 < process.argv.length ? process.argv[flag + 1] : "");
+    if (!selection) {
+      console.error("reconvert_usage --reconvert diary:2025-");
+      return 1;
+    }
+  }
   if (!token) return 1;
   const walkResponse = await hostRequest("/entries/import");
   if (!walkResponse.ok) return 1;
@@ -186,7 +209,7 @@ async function main(): Promise<number> {
       const time = created.get(page.id);
       return time !== undefined && time <= COSENSE_CREATED_CUTOFF;
     });
-    const actions = inSet.length > 0 ? await plan(inSet) : new Map<string, PlanAction>();
+    const actions = inSet.length > 0 ? await plan(inSet, selection) : new Map<string, PlanAction>();
     for (const page of chunk) {
       const time = created.get(page.id);
       if (time === undefined || time > COSENSE_CREATED_CUTOFF) continue;
@@ -197,7 +220,7 @@ async function main(): Promise<number> {
         continue;
       }
       const body = await fetchBody(page.title);
-      const outcome = await postPage(page, time, body, advance);
+      const outcome = await postPage(page, time, body, advance, selection);
       if (outcome === "empty_body") console.log(`empty_body ${page.id}`);
       else if (outcome === "missing_title") console.log(`missing_title ${page.id}`);
       else if (outcome === "edges_too_large") console.log(`edges_too_large ${page.id}`);

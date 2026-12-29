@@ -203,4 +203,105 @@ module cosenseImportTest {
       .then(walkOne)
       .then(walkOne)
       .expect(entries.get(1).kind == Diary and entries.get(2).kind == Article and entries.get(2).visibility == Public)
+
+  run reconvertReplacesWithoutNewerSourceTest =
+    init
+      .then(beginRun)
+      .then(walkOne)
+      .then(walkOne)
+      .then(walkOne)
+      .then(setSourceBody(1, 2))
+      .then(enableReconvert)
+      .then(beginRun)
+      .expect(phase == Rechecking)
+      .then(walkOne)
+      .expect(and {
+        lastOutcome == Reconvert,
+        lastPage == 1,
+        trace.didReconvert,
+        entries.get(1).present,
+        entries.get(1).body == 2,
+        entries.get(1).lastImported == 2,
+        entries.get(1).sourceTime == 1,
+        entries.get(1).hostId == 10,
+        entries.get(1).kind == Diary,
+        entries.get(1).visibility == Public,
+        cursor == 2,
+      })
+
+  run reconvertLeavesAnUnselectedEntryTest =
+    init
+      .then(beginRun)
+      .then(walkOne)
+      .then(walkOne)
+      .then(walkOne)
+      .then(setSourceBody(2, 2))
+      .then(enableReconvert)
+      .then(beginRun)
+      .then(walkOne)
+      .then(walkOne)
+      .then(walkOne)
+      .expect(and {
+        lastOutcome == Skip,
+        lastPage == 2,
+        entries.get(2).present,
+        entries.get(2).body == 1,
+        entries.get(2).lastImported == 1,
+        entries.get(2).kind == Article,
+      })
+
+  run reconvertKeepsLocalEditTest =
+    init
+      .then(beginRun)
+      .then(walkOne)
+      .then(walkOne)
+      .then(walkOne)
+      .then(ownerEditBody(1))
+      .then(setSourceBody(1, 3))
+      .then(enableReconvert)
+      .then(beginRun)
+      .then(walkOne)
+      .expect(and {
+        lastOutcome == LocalEdit,
+        entries.get(1).body == 2,
+        entries.get(1).lastImported == 1,
+        entries.get(1).kind == Diary,
+        not(trace.didReconvert),
+      })
+
+  run reconvertDoesNotReplaceAnEmptyBodyTest =
+    init
+      .then(beginRun)
+      .then(walkOne)
+      .then(walkOne)
+      .then(walkOne)
+      .then(setSourceBody(1, 0))
+      .then(enableReconvert)
+      .then(beginRun)
+      .then(walkOne)
+      .expect(and {
+        lastOutcome == EmptyBody,
+        entries.get(1).present,
+        entries.get(1).body == 1,
+        entries.get(1).lastImported == 1,
+        not(trace.didReconvert),
+      })
+
+  run reconvertSkipsAnEntryThatLeftTheSelectionTest =
+    init
+      .then(beginRun)
+      .then(walkOne)
+      .then(walkOne)
+      .then(walkOne)
+      .then(ownerSetArticle(1))
+      .then(setSourceBody(1, 2))
+      .then(enableReconvert)
+      .then(beginRun)
+      .then(walkOne)
+      .expect(and {
+        lastOutcome == Skip,
+        entries.get(1).body == 1,
+        entries.get(1).kind == Article,
+        not(trace.didReconvert),
+      })
 }

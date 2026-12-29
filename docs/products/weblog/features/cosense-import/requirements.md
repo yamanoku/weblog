@@ -4,7 +4,7 @@
 
 ## About this document
 
-The owner uses the CLI to move the 7663 pages that were in the project on 2026-12-01 onto this host. A target page that is not stored yet is saved as a public diary when its title is a real calendar date written `YYYY-MM-DD`, and as a public article otherwise. `publishedAt` is the commit time. This run does not send an activity. A later run may replace a target page's body only when the local body still matches the last import and the source updated time is newer. A local edit is reported and left in place. A page created after that set is not stored. A link target that has no page is not stored either. A page titled `nippo-YYYY-MM` is not stored, except `nippo-2021-04` through `nippo-2021-12`, `nippo-2022-01`, and `nippo-2022-02`, which keep writing other than the day list. After the move, the owner does not update the public project. The replace rules remain.
+The owner uses the CLI to move the 7663 pages that were in the project on 2026-12-01 onto this host. A target page that is not stored yet is saved as a public diary when its title is a real calendar date written `YYYY-MM-DD`, and as a public article otherwise. `publishedAt` is the commit time. This run does not send an activity. A later run may replace a target page's body only when the local body still matches the last import and the source updated time is newer. A local edit is reported and left in place. A reconvert run the owner selects replaces a stored page of the selected kind whose title starts with the selected prefix when the local body still matches the last import, whether or not the source updated time is newer, and that replace converts the fetched text with the conversion of that run. A page created after that set is not stored. A link target that has no page is not stored either. A page titled `nippo-YYYY-MM` is not stored, except `nippo-2021-04` through `nippo-2021-12`, `nippo-2022-01`, and `nippo-2022-02`, which keep writing other than the day list. After the move, the owner does not update the public project. The replace rules remain.
 
 The parent product is [weblog.yamanoku.net](../../product.md). Writes use the validation and the entry-and-edge update boundary in [Owner writing](../owner-writing/requirements.md).
 
@@ -14,6 +14,7 @@ The parent product is [weblog.yamanoku.net](../../product.md). Writes use the va
 - Creating a public diary, when the title is a real calendar date written `YYYY-MM-DD`, or a public article otherwise, for a page among the 7663 pages that were in the project list on 2026-12-01, when that page is not stored yet. A title `nippo-YYYY-MM` is not created, except `nippo-2021-04` through `nippo-2021-12`, `nippo-2022-01`, and `nippo-2022-02`
 - Continuing an unfinished list walk, and rechecking the list after the walk has finished
 - Replacing a matching body, or reporting the Cosense page ID and leaving a local edit
+- Replacing, with the conversion of that run, a stored page whose body still matches the last import, when the owner selects its kind and title prefix, whether or not the source updated time is newer
 - Waiting and retrying when the source or the free store allowance does not accept the next page
 - Leaving Gyazo URLs and `scrapbox.io/files` URLs as text in the body
 
@@ -136,6 +137,36 @@ Scenario: When a public import has an empty body, that page is refused and the w
 - When: The owner runs the import.
 - Then: A create stores no entry. An update leaves the previous body and edges. The refusal is not reported as a local edit, and it is not an authentication failure. The command reports the Cosense page ID as a refused empty body. The walk continues with the next page. A body of only whitespace is not empty.
 
+### Reconvert a stored page with the current conversion
+
+As the owner, I want a stored page of the kind and title range I select to be converted again by the conversion of the run I execute, so that a page imported by an earlier conversion shows the text the current conversion produces. A local edit stays.
+
+**Acceptance criteria:**
+
+Scenario: A selected stored page whose body still matches is replaced although the source is not newer
+
+- Given: An entry stores the Cosense page ID, has kind diary, and its title starts with `2025-`. Its current body equals the last imported body. The source updated time is not newer than the time stored for that import. The fetched body is not empty.
+- When: The owner runs the import with the selection of kind `diary` and title prefix `2025-`.
+- Then: The body and title become the fetched text converted to Markdown by the conversion of that run. The immutable ID, kind, visibility, the bookmark URL, the Cosense page ID, and `publishedAt` stay as they were. Edges are rebuilt from that body in the same update. The last imported body becomes the Markdown just stored. The source updated time becomes the source time just read. No second entry is created, and the page ID is not reported as a local edit.
+
+Scenario: A selected page the owner edited locally stays and is reported
+
+- Given: An entry stores the Cosense page ID, has kind diary, and its title starts with `2025-`. Its current body differs from the last imported body. The source has another body.
+- When: The owner runs the import with that selection.
+- Then: The current body, title, edges, kind, and visibility stay. The fetched body is not stored. The command reports that Cosense page ID as a local edit. No second entry is created.
+
+Scenario: A page outside the selection follows the rules that apply without a selection
+
+- Given: Two entries are stored. One has kind diary and the title `2026-01-09`. The other has kind article and the title `2025-01-09`. Both bodies equal their last imported bodies, and neither source updated time is newer.
+- When: The owner runs the import with the selection of kind `diary` and title prefix `2025-`.
+- Then: Neither body is replaced, and neither page ID is reported as a local edit. The selection changes no other decision of that run: a page that is not stored yet is still created, and a stored page with a newer source time is still replaced.
+
+Scenario: When a selected page has an empty fetched body, that page is refused and the walk continues
+
+- Given: The fetched body is the empty string. The entry stores the Cosense page ID, has kind diary, and its title starts with `2025-`. Its current body equals the last imported body. The resulting visibility is public.
+- When: The owner runs the import with that selection.
+- Then: The previous body and edges stay. The refusal is not reported as a local edit. The command reports the Cosense page ID as a refused empty body. The walk continues with the next page. A body of only whitespace is not empty.
+
 ### Leave file URLs in the body
 
 As the owner, I want Gyazo and Cosense file URLs to remain text so that the import does not make a second copy of those files.
@@ -191,7 +222,7 @@ The migration set is the 7663 pages that were in that project list on 2026-12-01
 
 ##### The public project after the move
 
-After the move, the owner does not update the public project. The replace rules remain. A later run replaces the body when the source updated time is newer and the local body still matches the last import.
+After the move, the owner does not update the public project. The replace rules remain. A later run replaces the body when the source updated time is newer and the local body still matches the last import. When the owner selects a reconvert kind and title prefix, a stored page of that kind whose title starts with that prefix is replaced whenever the local body still matches the last import, whether or not the source updated time is newer.
 
 ##### Fields a create sets
 
@@ -244,7 +275,7 @@ When the write does not commit, the entry and its edges stay as they were. The p
 
 **Overview:** The CLI walks the project list. It stores only pages in the migration set. An unfinished walk continues. A finished walk can be run again from the start.
 
-**Input:** The owner starts the import from the CLI.
+**Input:** The owner starts the import from the CLI, optionally with a reconvert selection of a kind and a title prefix.
 
 **Output:** Stored pages, a continued or restarted walk, and the reported page IDs described below.
 
@@ -310,6 +341,7 @@ The report does not include the entry body, the last imported body, or the CLI t
 - **Cosense page ID:** The external identity of the source page. At most one entry holds a given page ID. The owner’s manual write does not clear it. This feature does not show it as a field the owner types. It remains for as long as that entry exists.
 - **Last imported body:** The line text committed by the last successful import of that page. It is kept so a later local edit can be recognized. It is replaced only when a later import commits. It is not a separate public page.
 - **Source updated time:** The updated time read from Cosense when the last successful import committed. It is compared as the source time, not as the entry's updated time. It is replaced only when a later import commits.
+- **Reconvert selection:** The kind and the title prefix the owner passes to one run. It is stored on no entry and is read for that run only.
 - **Walk cursor:** The last Cosense page ID completed in the current unfinished walk, and whether that walk has finished. An unfinished walk uses it to continue. A finished walk starts from the list head on the next run.
 
 ### Relationships
@@ -325,12 +357,12 @@ The report of page IDs is for the owner running the CLI. It is not a public resp
 ## External service dependencies
 
 - **Cosense, public project `https://scrapbox.io/yamanoku/`**
-  - **Related user stories:** Import a new page, Continue the list and recheck it, Keep a local edit, Leave file URLs in the body
+  - **Related user stories:** Import a new page, Continue the list and recheck it, Keep a local edit, Reconvert a stored page with the current conversion, Leave file URLs in the body
   - **Reason for dependency:** The pages and the plain-text bodies come from this project. The list does not include the body lines.
   - **Contractual and usage decisions:** The source is this public project only. This feature does not add a paid Cosense plan. HTTP 429 follows `Retry-After` when that header is present. A 429 without the header, and a 5xx response, wait 60 seconds and retry the same request. The app does not move itself onto a paid plan.
 
 - **Cloudflare D1, through the owner write**
-  - **Related user stories:** Import a new page, Continue the list and recheck it
+  - **Related user stories:** Import a new page, Continue the list and recheck it, Reconvert a stored page with the current conversion
   - **Reason for dependency:** Each stored page is a write of an entry and its edges.
   - **Contractual and usage decisions:** When the next page does not fit in the remaining free daily write allowance, or a write is refused because the allowance is exhausted, the page is not completed and the run waits until 00:00 UTC. Stored rows remain. The app does not move itself onto a paid plan.
 

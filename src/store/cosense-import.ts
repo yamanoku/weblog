@@ -8,9 +8,11 @@ import {
   isOmittedNippoSummary,
   normalizeImportedTitle,
   planAction,
+  reconvertMatches,
   writeWouldExceedAllowance,
   type PageOutcome,
   type PlanAction,
+  type ReconvertSelection,
 } from "../domain/cosense-import.ts";
 import { isReservedTitle } from "../domain/catalog.ts";
 import { pageLinkTitles } from "../domain/related-pages.ts";
@@ -44,6 +46,7 @@ export type ImportPageInput = {
   body: string | null;
   sourceCreatedAt?: number;
   advanceCursor: boolean;
+  reconvert?: ReconvertSelection | null;
 };
 
 export class ImportStoreError extends Error {
@@ -121,6 +124,7 @@ async function entryByPageId(
 export async function planImportPages(
   database: ImportDatabase,
   pages: { cosensePageId: string; sourceUpdatedAt: number }[],
+  selection: ReconvertSelection | null = null,
 ): Promise<{ cosensePageId: string; action: PlanAction }[]> {
   const ids = pages.map((page) => page.cosensePageId);
   const rows =
@@ -132,6 +136,8 @@ export async function planImportPages(
             body: entries.body,
             lastImportedBody: entries.lastImportedBody,
             sourceUpdatedAt: entries.sourceUpdatedAt,
+            kind: entries.kind,
+            title: entries.title,
           })
           .from(entries)
           .where(inArray(entries.cosensePageId, ids));
@@ -148,9 +154,12 @@ export async function planImportPages(
               body: row.body,
               lastImportedBody: row.lastImportedBody ?? null,
               sourceUpdatedAt: row.sourceUpdatedAt ?? null,
+              kind: row.kind,
+              title: row.title,
             }
           : null,
         page.sourceUpdatedAt,
+        selection,
       ),
     };
   });
@@ -245,7 +254,9 @@ export async function commitImportPage(
     return writePage(database, null, input, title, now);
   }
   if (entry.lastImportedBody === null || entry.body !== entry.lastImportedBody) return "local_edit";
-  if (entry.sourceUpdatedAt !== null && input.sourceUpdatedAt <= entry.sourceUpdatedAt)
+  const reconvert = input.reconvert ?? null;
+  const selected = reconvert !== null && reconvertMatches(entry, reconvert);
+  if (!selected && entry.sourceUpdatedAt !== null && input.sourceUpdatedAt <= entry.sourceUpdatedAt)
     return "unchanged";
   if (input.body === null) return "need_body";
   if (isEmptyImportBody(input.body)) return "empty_body";

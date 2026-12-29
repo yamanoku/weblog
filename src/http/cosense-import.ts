@@ -1,4 +1,4 @@
-import { IMPORT_PLAN_LIMIT } from "../domain/cosense-import.ts";
+import { IMPORT_PLAN_LIMIT, reconvertFromPayload } from "../domain/cosense-import.ts";
 import { editArticleDatabase } from "../store/edit-article.ts";
 import {
   authorizeImport,
@@ -62,6 +62,8 @@ export async function postImportPlan(request: ImportRequest): Promise<Response> 
       payload && typeof payload === "object" && "pages" in payload ? payload.pages : null;
     if (!Array.isArray(pages)) return text(422, "invalid_source_time");
     if (pages.length > IMPORT_PLAN_LIMIT) return text(422, "plan_too_large");
+    const reconvert = reconvertFromPayload(payload);
+    if (!reconvert.ok) return text(422, "invalid_reconvert");
     const parsed: { cosensePageId: string; sourceUpdatedAt: number }[] = [];
     for (const page of pages) {
       if (!page || typeof page !== "object") return text(422, "invalid_source_time");
@@ -71,7 +73,7 @@ export async function postImportPlan(request: ImportRequest): Promise<Response> 
         return text(422, "invalid_source_time");
       parsed.push({ cosensePageId: id, sourceUpdatedAt: time });
     }
-    const planned = await planImportPages(editArticleDatabase(), parsed);
+    const planned = await planImportPages(editArticleDatabase(), parsed, reconvert.selection);
     return json({ pages: planned });
   } catch (error) {
     return storeError(error);
@@ -97,6 +99,8 @@ export async function postImportPage(request: ImportRequest): Promise<Response> 
       return text(422, "invalid_source_time");
     }
     if (body !== null && typeof body !== "string") return text(422, "invalid_source_time");
+    const reconvert = reconvertFromPayload(payload);
+    if (!reconvert.ok) return text(422, "invalid_reconvert");
     let sourceCreatedAt: number | undefined;
     if ("sourceCreatedAt" in payload && payload.sourceCreatedAt !== undefined) {
       const created = integer(payload.sourceCreatedAt);
@@ -110,6 +114,7 @@ export async function postImportPage(request: ImportRequest): Promise<Response> 
       body,
       sourceCreatedAt,
       advanceCursor,
+      reconvert: reconvert.selection,
     });
     const status =
       outcome === "empty_body" || outcome === "edges_too_large" || outcome === "missing_title"
