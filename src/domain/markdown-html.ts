@@ -40,13 +40,34 @@ const videoExtensions = new Set(["mp4", "mov"]);
 
 function mediaHtml(url: string, alt: string): string {
   const extension = pathExtension(url);
+  const src = escapeHtml(encodeUrlParens(url));
   if (extension && videoExtensions.has(extension)) {
-    return `<video controls src="${escapeHtml(url)}"></video>`;
+    return `<video controls src="${src}"></video>`;
   }
   if (extension && isScrapboxAudioExtension(extension)) {
-    return `<audio controls preload="none" loading="lazy" src="${escapeHtml(url)}"></audio>`;
+    return `<audio controls preload="none" loading="lazy" src="${src}"></audio>`;
   }
-  return `<img src="${escapeHtml(url)}" alt="${escapeHtml(alt)}">`;
+  return `<img src="${src}" alt="${escapeHtml(alt)}">`;
+}
+
+// A written half-width parenthesis inside a URL would end the link at the first ")". Only those
+// characters are percent-encoded, and only in the HTML the body renders to. The label keeps them.
+function encodeUrlParens(url: string): string {
+  return url.replaceAll("(", "%28").replaceAll(")", "%29");
+}
+
+// Where a URL written in (…) ends: nested pairs count, and a space ends it without a link.
+function urlEndAt(source: string, start: number): number | null {
+  let depth = 0;
+  for (let cursor = start; cursor < source.length; cursor += 1) {
+    const char = source[cursor];
+    if (char === "(") depth += 1;
+    else if (char === ")") {
+      if (depth === 0) return cursor;
+      depth -= 1;
+    } else if (char !== undefined && /\s/.test(char)) return null;
+  }
+  return null;
 }
 
 function markdownLinkAt(
@@ -62,11 +83,29 @@ function markdownLinkAt(
     if (depth > 0) cursor += 1;
   }
   if (depth !== 0 || source[cursor + 1] !== "(") return null;
-  const urlEnd = source.indexOf(")", cursor + 2);
-  if (urlEnd === -1) return null;
+  const urlEnd = urlEndAt(source, cursor + 2);
+  if (urlEnd === null) return null;
   const url = safeUrl(source.slice(cursor + 2, urlEnd));
   if (!url) return null;
   return { label: source.slice(index + 1, cursor), url, end: urlEnd + 1 };
+}
+
+// A linked image: [![alt](src)](href). Both URLs end at their own balanced parenthesis.
+function linkedImageAt(
+  source: string,
+  index: number,
+): { alt: string; src: string; href: string; end: number } | null {
+  if (!source.startsWith("[![", index)) return null;
+  const altEnd = source.indexOf("]", index + 3);
+  if (altEnd === -1 || !source.startsWith("](", altEnd)) return null;
+  const srcEnd = urlEndAt(source, altEnd + 2);
+  if (srcEnd === null || !source.startsWith(")](", srcEnd)) return null;
+  const hrefEnd = urlEndAt(source, srcEnd + 3);
+  if (hrefEnd === null) return null;
+  const src = safeUrl(source.slice(altEnd + 2, srcEnd));
+  const href = safeUrl(source.slice(srcEnd + 3, hrefEnd));
+  if (!src || !href) return null;
+  return { alt: source.slice(index + 3, altEnd), src, href, end: hrefEnd + 1 };
 }
 
 function iconBracket(
@@ -137,23 +176,18 @@ function renderInline(
         continue;
       }
     }
-    if (source.startsWith("[![", index)) {
-      const linked = /^\[!\[([^\]]*)\]\(([^)\s]+)\)\]\(([^)\s]+)\)/.exec(source.slice(index));
-      const src = linked?.[2] ? safeUrl(linked[2]) : null;
-      const href = linked?.[3] ? safeUrl(linked[3]) : null;
-      if (linked && src && href) {
-        const alt = linked[1] ?? "";
-        const media = mediaHtml(src, alt);
-        html += `<a href="${escapeHtml(href)}">${media}</a>`;
-        index += linked[0].length;
-        continue;
-      }
+    const linked = linkedImageAt(source, index);
+    if (linked) {
+      const media = mediaHtml(linked.src, linked.alt);
+      html += `<a href="${escapeHtml(encodeUrlParens(linked.href))}">${media}</a>`;
+      index += linked.end;
+      continue;
     }
     if (source.startsWith("![", index)) {
       const labelEnd = source.indexOf("]", index + 2);
       if (labelEnd !== -1 && source[labelEnd + 1] === "(") {
-        const urlEnd = source.indexOf(")", labelEnd + 2);
-        if (urlEnd !== -1) {
+        const urlEnd = urlEndAt(source, labelEnd + 2);
+        if (urlEnd !== null) {
           const url = safeUrl(source.slice(labelEnd + 2, urlEnd));
           if (url) {
             const alt = source.slice(index + 2, labelEnd);
@@ -171,7 +205,7 @@ function renderInline(
         if (links) {
           // An X post embeds only as a bare URL. A Markdown link stays an anchor.
           const embed = mediaEmbedHtml(matched.url, matched.label, decks, "lazy", false);
-          html += embed ?? `<a href="${escapeHtml(matched.url)}">${text}</a>`;
+          html += embed ?? `<a href="${escapeHtml(encodeUrlParens(matched.url))}">${text}</a>`;
         } else {
           html += text;
         }

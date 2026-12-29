@@ -86,6 +86,33 @@ test("article markdown becomes html and raw html stays text", () => {
   assert.match(nested, /<del>gone<\/del>/);
 });
 
+test("half-width parentheses in a written URL are encoded and only there", () => {
+  const link = markdownToHtml("[Foo (bar)](https://en.wikipedia.org/wiki/Baz_(qux))");
+  assert.match(
+    link,
+    /<a href="https:\/\/en\.wikipedia\.org\/wiki\/Baz_%28qux%29">Foo \(bar\)<\/a>/,
+  );
+  assert.equal(link.includes("</a>)"), false);
+  assert.equal(markdownToHtml("[Foo (bar)](https://example.com/ok)").includes("%28"), false);
+
+  const image = markdownToHtml("![alt (x)](https://example.com/a(b))");
+  assert.match(image, /<img src="https:\/\/example\.com\/a%28b%29" alt="alt \(x\)">/);
+
+  const linked = markdownToHtml(
+    "[![alt (x)](https://example.com/i(1).png)](https://example.com/p(2))",
+  );
+  assert.match(
+    linked,
+    /<a href="https:\/\/example\.com\/p%282%29"><img src="https:\/\/example\.com\/i%281%29\.png" alt="alt \(x\)"><\/a>/,
+  );
+
+  const path = markdownToHtml("[Title (v2)](/Title_(v2))");
+  assert.match(path, /<a href="\/Title_%28v2%29">Title \(v2\)<\/a>/);
+
+  const spaced = markdownToHtml("[a](http://x y)");
+  assert.equal(spaced.includes("<a"), false);
+});
+
 test("ordered list lines become an ol and keep the first number", () => {
   const html = markdownToHtml(
     [
