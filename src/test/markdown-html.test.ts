@@ -110,7 +110,22 @@ test("half-width parentheses in a written URL are encoded and only there", () =>
   assert.match(path, /<a href="\/Title_%28v2%29">Title \(v2\)<\/a>/);
 
   const spaced = markdownToHtml("[a](http://x y)");
-  assert.equal(spaced.includes("<a"), false);
+  assert.match(spaced, /<a href="http:\/\/x%20y">a<\/a>/);
+
+  const pathSpace = markdownToHtml("[Vue Fes Japan 2026](/Vue Fes Japan 2026)");
+  assert.match(pathSpace, /<a href="\/Vue%20Fes%20Japan%202026">Vue Fes Japan 2026<\/a>/);
+
+  const imageSpace = markdownToHtml("![shot](/Vue Fes Japan 2026/a b.png)");
+  assert.match(imageSpace, /<img src="\/Vue%20Fes%20Japan%202026\/a%20b.png" alt="shot">/);
+
+  // A paragraph joins its lines with one space, so a destination wrapped across
+  // lines is one URL. A written tab is not part of a URL and leaves the text.
+  const wrapped = markdownToHtml("[a](/x\ny)");
+  assert.match(wrapped, /<a href="\/x%20y">a<\/a>/);
+
+  const tabbed = markdownToHtml("[a](/x\ty)");
+  assert.equal(tabbed.includes("<a"), false);
+  assert.match(tabbed, /\[a\]\(\/x/);
 });
 
 test("ordered list lines become an ol and keep the first number", () => {

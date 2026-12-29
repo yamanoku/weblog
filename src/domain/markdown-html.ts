@@ -40,7 +40,7 @@ const videoExtensions = new Set(["mp4", "mov"]);
 
 function mediaHtml(url: string, alt: string): string {
   const extension = pathExtension(url);
-  const src = escapeHtml(encodeUrlParens(url));
+  const src = escapeHtml(encodeUrlTarget(url));
   if (extension && videoExtensions.has(extension)) {
     return `<video controls src="${src}"></video>`;
   }
@@ -50,13 +50,15 @@ function mediaHtml(url: string, alt: string): string {
   return `<img src="${src}" alt="${escapeHtml(alt)}">`;
 }
 
-// A written half-width parenthesis inside a URL would end the link at the first ")". Only those
-// characters are percent-encoded, and only in the HTML the body renders to. The label keeps them.
-function encodeUrlParens(url: string): string {
-  return url.replaceAll("(", "%28").replaceAll(")", "%29");
+// A written half-width parenthesis inside a URL would end the link at the first ")", and a written
+// space is not valid inside a URL as such. Only those characters are percent-encoded, and only in
+// the HTML the body renders to. The label and the alt keep them.
+function encodeUrlTarget(url: string): string {
+  return url.replaceAll("(", "%28").replaceAll(")", "%29").replaceAll(" ", "%20");
 }
 
-// Where a URL written in (…) ends: nested pairs count, and a space ends it without a link.
+// Where a URL written in (…) ends: nested pairs count, and a tab or a line break ends it without a
+// link. A half-width space stays inside the URL and is encoded when the href or src is written.
 function urlEndAt(source: string, start: number): number | null {
   let depth = 0;
   for (let cursor = start; cursor < source.length; cursor += 1) {
@@ -65,7 +67,7 @@ function urlEndAt(source: string, start: number): number | null {
     else if (char === ")") {
       if (depth === 0) return cursor;
       depth -= 1;
-    } else if (char !== undefined && /\s/.test(char)) return null;
+    } else if (char !== undefined && char !== " " && /\s/.test(char)) return null;
   }
   return null;
 }
@@ -179,7 +181,7 @@ function renderInline(
     const linked = linkedImageAt(source, index);
     if (linked) {
       const media = mediaHtml(linked.src, linked.alt);
-      html += `<a href="${escapeHtml(encodeUrlParens(linked.href))}">${media}</a>`;
+      html += `<a href="${escapeHtml(encodeUrlTarget(linked.href))}">${media}</a>`;
       index += linked.end;
       continue;
     }
@@ -205,7 +207,7 @@ function renderInline(
         if (links) {
           // An X post embeds only as a bare URL. A Markdown link stays an anchor.
           const embed = mediaEmbedHtml(matched.url, matched.label, decks, "lazy", false);
-          html += embed ?? `<a href="${escapeHtml(encodeUrlParens(matched.url))}">${text}</a>`;
+          html += embed ?? `<a href="${escapeHtml(encodeUrlTarget(matched.url))}">${text}</a>`;
         } else {
           html += text;
         }
