@@ -47,7 +47,10 @@
   function editHref(item: any) {
     return `/edit/${item.id}`;
   }
-  function publicHref(item: any) {
+  // A draft preview stays on this host. The public host returns 404 for a draft,
+  // so the draft row gets a relative link and no publicBase prefix.
+  function moveHref(item: any) {
+    if (item.visibility === "draft") return `/e/${item.id}`;
     if (item.visibility !== "public") return null;
     const path = !item.viewPath ? `/e/${item.id}` : `/${encodeURIComponent(item.viewPath)}`;
     return `${publicBase}${path}`;
@@ -72,7 +75,7 @@
     id: item.id,
     label: label(item),
     editHref: editHref(item),
-    publicHref: publicHref(item),
+    moveHref: moveHref(item),
   }))}
   deleteAction={current.deleteAction}
   deleteName={current.deleteName}

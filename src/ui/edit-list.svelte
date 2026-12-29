@@ -18,7 +18,7 @@
     id: string;
     heading: string;
     empty: string;
-    rows: { id: string; label: string; editHref: string; publicHref: string | null }[];
+    rows: { id: string; label: string; editHref: string; moveHref: string | null }[];
     deleteAction?: string;
     deleteName?: string;
     showEdit?: boolean;
@@ -53,13 +53,13 @@
           {#each rows as row (row.id)}
             <tr>
               <th scope="row">{row.label}</th>
-              <td class:is-empty={!row.publicHref}>
-                {#if row.publicHref}
+              <td class:is-empty={!row.moveHref}>
+                {#if row.moveHref}
                   <Link
                     class="dads-button"
                     data-size="md"
                     data-type="solid-fill"
-                    href={row.publicHref}
+                    href={row.moveHref}
                   >
                     移動
                   </Link>

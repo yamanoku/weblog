@@ -232,6 +232,8 @@ test("the create form posts the markdown body to the article submit", () => {
   }
   const category = readRoot("ui/edit-category.svelte");
   assert.match(category, /return `\/edit\/\$\{item\.id\}`;/);
+  assert.match(category, /if \(item\.visibility === "draft"\) return `\/e\/\$\{item\.id\}`;/);
+  assert.match(category, /moveHref: moveHref\(item\),/);
   assert.match(category, /deleteAction: "\/edit\?deleteDiary"/);
   assert.match(category, /deleteAction: "\/edit\?deleteArticle"/);
   const table = readRoot("ui/edit-list.svelte");
@@ -239,7 +241,7 @@ test("the create form posts the markdown body to the article submit", () => {
   assert.match(table, /<table>/);
   assert.match(table, /ページタイトル・内容/);
   assert.equal(table.includes("<select"), false);
-  assert.match(table, /\{#if row\.publicHref\}/);
+  assert.match(table, /\{#if row\.moveHref\}/);
   assert.match(table, />\s*移動\s*<\/Link>/);
   assert.match(table, />\s*編集\s*<\/Link>/);
   assert.match(table, />\s*削除\s*<\/button>/);
