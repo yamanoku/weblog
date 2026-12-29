@@ -11,6 +11,15 @@ export const scrapboxObjectPrefix = "scrapbox-files";
 
 const imageExtensions = new Set(["png", "jpg", "jpeg", "gif", "webp"]);
 
+// Video containers. webm stays out: the host does not hold one that plays here.
+const videoExtensions = new Set(["mp4", "mov"]);
+
+// The files route answers a copied video with this type. `mp4` already has it
+// through the Gyazo map. A stored label is not the response type.
+const scrapboxVideoContentTypes: Readonly<Record<string, string>> = {
+  mov: "video/quicktime",
+};
+
 // Extensions whose name is audio, not a container that is also video.
 // webm, mp4, and mov stay out. wma is recognizable but browsers do not play it here.
 export const scrapboxAudioContentTypes: Readonly<Record<string, string>> = {
@@ -33,7 +42,9 @@ export function isScrapboxAudioExtension(extension: string): boolean {
 
 // GET /files uses this map. A stored HTML or SVG label is not the response type.
 export function scrapboxFileContentType(extension: string, stored?: string | null): string {
-  return scrapboxAudioContentTypes[extension.toLowerCase()] ?? gyazoContentType(extension, stored);
+  const key = extension.toLowerCase();
+  const video = scrapboxVideoContentTypes[key];
+  return scrapboxAudioContentTypes[key] ?? video ?? gyazoContentType(extension, stored);
 }
 
 export function scrapboxObjectKey(fileId: string, extension: string): string {
@@ -88,7 +99,7 @@ function replacement(original: string, index: ScrapboxFileIndex): string | null 
   const hostUrl = `${scrapboxFileOrigin}/files/${encodeURIComponent(parsed.fileId)}.${extension}`;
   if (
     imageExtensions.has(extension) ||
-    extension === "mp4" ||
+    videoExtensions.has(extension) ||
     isScrapboxAudioExtension(extension)
   ) {
     return `![${original}](${hostUrl})`;

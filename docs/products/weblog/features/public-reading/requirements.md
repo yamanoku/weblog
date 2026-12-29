@@ -685,7 +685,7 @@ Scenario: When the index can select one extension, public HTML refers to this ho
 
 - Given: A public body contains a `scrapbox.io/files` URL outside inline code and fenced code. The index can select one extension for that file id.
 - When: An unauthenticated client requests the entry HTML.
-- Then: An image extension or `mp4` is an image or video whose source is `https://weblog.yamanoku.net/files/{fileId}.{extension}`. An audio extension is an `audio` element with that same source. Any other selected extension is a link to that URL. The stored body still contains the original URL.
+- Then: An image extension, `mp4`, or `mov` is an image or video whose source is `https://weblog.yamanoku.net/files/{fileId}.{extension}`. An audio extension is an `audio` element with that same source. Any other selected extension is a link to that URL. The stored body still contains the original URL.
 
 Scenario: When the selected extension is audio, the page shows browser controls and does not play by itself
 
@@ -709,7 +709,7 @@ Scenario: When the index has the file id and extension, the host returns the byt
 
 - Given: The index has one object key for that file id and extension. The bucket already stores the object.
 - When: An unauthenticated client requests `GET /files/{fileId}.{extension}`.
-- Then: The response is the object's bytes. The host does not list the bucket. The content type is not taken from a stored HTML or SVG label.
+- Then: The response is the object's bytes. The host does not list the bucket. The content type is not taken from a stored HTML or SVG label. For `GET /files/{fileId}.mov` the content type is `video/quicktime`, so the `video` element can load it.
 
 Scenario: When the index has no such object, the response is 404
 
@@ -830,7 +830,7 @@ The first tag is `meta name="twitter:card"` with content `summary_large_image`. 
 
 A stored bracket `[/project]` or `[/project/page title]` is a link to `https://scrapbox.io/project` or `https://scrapbox.io/project/` plus the percent-encoded page title. The link text is the page title, or the project name when the bracket has no page. The project name is the first path segment. This link is not an edge on this host. A bracket `[Title.icon]` outside inline code and fenced code is that page's icon, as the page-icon story says. Formulas and lines that start with `$` or `%` that remain in the body stay source text. The order of HTML for those is decided when that rendering's requirements are written.
 
-A `i.gyazo.com` or `gyazo.com` URL uses the image rule below. A bracket that holds only that URL and one other `http` or `https` URL shows the image or video inside a link to the other URL. When the Gyazo URL does not identify one image or video, that bracket shows both URLs as links and shows no image. A `scrapbox.io/files` URL uses that same image rule when the scrapbox file index can select one extension. An image extension or `mp4` is an image or video on this host. An audio extension is an `audio` element on this host, with browser controls, and it does not play by itself. The audio extensions are `aac`, `aif`, `aiff`, `flac`, `m4a`, `mp3`, `oga`, `ogg`, `opus`, `wav`, and `wave`. Any other selected extension is a link to this host. When the index cannot select one extension, the HTML keeps the original URL string and does not turn it into a link. `[[URL]]` that contains only that file URL is the same rule. This feature does not copy the file. Copying a held file is [Scrapbox files](../scrapbox-files/requirements.md).
+A `i.gyazo.com` or `gyazo.com` URL uses the image rule below. A bracket that holds only that URL and one other `http` or `https` URL shows the image or video inside a link to the other URL. When the Gyazo URL does not identify one image or video, that bracket shows both URLs as links and shows no image. A `scrapbox.io/files` URL uses that same image rule when the scrapbox file index can select one extension. An image extension, `mp4`, or `mov` is an image or video on this host. An audio extension is an `audio` element on this host, with browser controls, and it does not play by itself. The audio extensions are `aac`, `aif`, `aiff`, `flac`, `m4a`, `mp3`, `oga`, `ogg`, `opus`, `wav`, and `wave`. Any other selected extension is a link to this host. When the index cannot select one extension, the HTML keeps the original URL string and does not turn it into a link. `[[URL]]` that contains only that file URL is the same rule. This feature does not copy the file. Copying a held file is [Scrapbox files](../scrapbox-files/requirements.md).
 
 ##### Empty pages
 

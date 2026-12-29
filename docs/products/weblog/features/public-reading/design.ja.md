@@ -249,7 +249,7 @@ href は、次のように決める。
 書き換えた URL のメディアは、次のとおりである。
 
 - `png`、`jpg`、`jpeg`、`gif`、`webp` は `img` にする。alt は元の URL である。
-- `mp4` は `controls` 付きの `video` にする。
+- `mp4` と `mov` は `controls` 付きの `video` にする。`GET /files/{fileId}.mov` は `video/quicktime` を使い、保存されたラベルは使わない。要素がバイト列を読めるようにするためである。
 - `aac`、`aif`、`aiff`、`flac`、`m4a`、`mp3`、`oga`、`ogg`、`opus`、`wav`、`wave` は、`controls`、`preload="none"`、`loading="lazy"` を持つ `audio` にする。自動再生はしない。これらの拡張子は音声である。`webm`、`mp4`、`mov` は入れない。拡張子が動画にもなるからである。`wma` も入れない。今のブラウザは、この要素では再生しない。複製した Scrapbox のファイルは、この要素を使う。Gyazo の URL は使わない。`GET /files/{fileId}.{拡張子}` は、これらの拡張子に `audio/aac`、`audio/aiff`、`audio/flac`、`audio/mp4`、`audio/mpeg`、`audio/ogg`、`audio/opus`、`audio/wav` を使う。保存された HTML または SVG のラベルは使わない。`GET /gyazo/` は、これらを `application/octet-stream` のままにする。
 - それ以外の拡張子は、このホストの URL へのアンカーにする。
 

@@ -46,6 +46,52 @@ test("an indexed scrapbox file url becomes an image on this host", () => {
   });
   assert.match(video, /<video controls src="https:\/\/weblog\.yamanoku\.net\/files\/abc\.mp4"/);
 
+  const mov = markdownToHtml("[https://scrapbox.io/files/abc.mov]", {}, {}, {}, null, null, {
+    abc: ["mov"],
+  });
+  assert.match(mov, /<video controls src="https:\/\/weblog\.yamanoku\.net\/files\/abc\.mov"/);
+  assert.equal(mov.includes("<a href"), false);
+  assert.equal(mov.includes("<img"), false);
+
+  const movBare = markdownToHtml("https://scrapbox.io/files/abc.mov", {}, {}, {}, null, null, {
+    abc: ["mov"],
+  });
+  assert.match(
+    movBare,
+    /^<p><video controls src="https:\/\/weblog\.yamanoku\.net\/files\/abc\.mov"/,
+  );
+
+  const movDoubled = markdownToHtml(
+    "[[https://scrapbox.io/files/abc.mov]]",
+    {},
+    {},
+    {},
+    null,
+    null,
+    { abc: ["mov"] },
+  );
+  assert.match(
+    movDoubled,
+    /<video controls src="https:\/\/weblog\.yamanoku\.net\/files\/abc\.mov"/,
+  );
+  assert.equal(movDoubled.includes("[["), false);
+
+  const movFenced = markdownToHtml(
+    "```\n[https://scrapbox.io/files/abc.mov]\n```",
+    {},
+    {},
+    {},
+    null,
+    null,
+    { abc: ["mov"] },
+  );
+  assert.equal(movFenced.includes("<video"), false);
+  assert.match(movFenced, /scrapbox\.io\/files\/abc\.mov/);
+
+  const movUnindexed = markdownToHtml("[https://scrapbox.io/files/abc.mov]");
+  assert.equal(movUnindexed.includes("<video"), false);
+  assert.match(movUnindexed, /\[https:\/\/scrapbox\.io\/files\/abc\.mov\]/);
+
   const pdf = markdownToHtml("[https://scrapbox.io/files/abc.pdf]", {}, {}, {}, null, null, {
     abc: ["pdf"],
   });
@@ -112,6 +158,8 @@ test("a scrapbox audio byte response uses the audio type, not a stored label", (
   assert.equal(scrapboxFileContentType("mp3", null), "audio/mpeg");
   assert.equal(scrapboxFileContentType("m4a", "application/octet-stream"), "audio/mp4");
   assert.equal(scrapboxFileContentType("ogg", null), "audio/ogg");
+  assert.equal(scrapboxFileContentType("mov", "text/html"), "video/quicktime");
+  assert.equal(scrapboxFileContentType("MOV", null), "video/quicktime");
   assert.equal(scrapboxFileContentType("pdf", "text/html"), "application/octet-stream");
   assert.equal(gyazoContentType("wav", "audio/wav"), "application/octet-stream");
 });

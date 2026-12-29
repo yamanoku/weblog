@@ -245,7 +245,7 @@ When the written URL's extension is in the index, the HTML uses `https://weblog.
 Media for a rewritten URL:
 
 - `png`, `jpg`, `jpeg`, `gif`, `webp`: an `img`. The alt text is the original URL.
-- `mp4`: a `video` with `controls`.
+- `mp4` and `mov`: a `video` with `controls`. `GET /files/{fileId}.mov` uses `video/quicktime` and ignores a stored label, so the frame can load the bytes.
 - `aac`, `aif`, `aiff`, `flac`, `m4a`, `mp3`, `oga`, `ogg`, `opus`, `wav`, and `wave`: an `audio` element with `controls`, `preload="none"`, and `loading="lazy"`. It does not autoplay. These extensions name audio. `webm`, `mp4`, and `mov` do not, because the extension can be video. `wma` is not in the set, because current browsers do not play it in this element. A copied Scrapbox file uses this element. A Gyazo URL does not. `GET /files/{fileId}.{extension}` uses `audio/aac`, `audio/aiff`, `audio/flac`, `audio/mp4`, `audio/mpeg`, `audio/ogg`, `audio/opus`, and `audio/wav` for those extensions, and ignores a stored HTML or SVG label. `GET /gyazo/` keeps `application/octet-stream` for them.
 - Any other extension: an anchor to the host URL.
 

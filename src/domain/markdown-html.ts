@@ -35,9 +35,14 @@ function pathExtension(url: string): string | null {
   }
 }
 
+// A URL whose path ends with one of these renders as a video with browser controls.
+const videoExtensions = new Set(["mp4", "mov"]);
+
 function mediaHtml(url: string, alt: string): string {
   const extension = pathExtension(url);
-  if (extension === "mp4") return `<video controls src="${escapeHtml(url)}"></video>`;
+  if (extension && videoExtensions.has(extension)) {
+    return `<video controls src="${escapeHtml(url)}"></video>`;
+  }
   if (extension && isScrapboxAudioExtension(extension)) {
     return `<audio controls preload="none" loading="lazy" src="${escapeHtml(url)}"></audio>`;
   }
