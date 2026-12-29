@@ -1,7 +1,12 @@
 import { HTTPException } from "hono/http-exception";
 import { defineHandler } from "void";
-import { catalogRelatedPages, catalogSameDayLinks, entryById } from "../../domain/catalog.ts";
-import { isDatedDiaryTitle } from "../../domain/home-calendar.ts";
+import {
+  catalogRelatedPages,
+  catalogSameDayLinks,
+  entryById,
+  publicEntryByTitle,
+} from "../../domain/catalog.ts";
+import { adjacentDiaryHref, isDatedDiaryTitle } from "../../domain/home-calendar.ts";
 import { articleShare } from "../../domain/article-share.ts";
 import { setDocumentCsp } from "../../domain/document-csp.ts";
 import { editHrefFor, requestHostRole } from "../../domain/hosts.ts";
@@ -16,6 +21,7 @@ import { pageIconsForBody } from "../../store/page-icons.ts";
 import {
   hasTombstone,
   listSameDayLinks,
+  readPublicEntryByPath,
   readStoredEntry,
   type StoredEntry,
 } from "../../store/entries.ts";
@@ -80,6 +86,12 @@ export const loader = defineHandler(async (c) => {
       draft: entry?.visibility === "draft",
       headTitle: publicDocumentTitle(entry),
       sameDay: date ? catalogSameDayLinks(date) : [],
+      adjacentDiaries: date
+        ? {
+            previous: await adjacentDiaryHref(date, -1, publicEntryByTitle),
+            next: await adjacentDiaryHref(date, 1, publicEntryByTitle),
+          }
+        : { previous: null, next: null },
       related: entry ? catalogRelatedPages(entry) : [],
       share: entry ? articleShare(entry, null) : null,
     };
@@ -100,6 +112,16 @@ export const loader = defineHandler(async (c) => {
       draft: stored.visibility === "draft",
       headTitle: publicDocumentTitle({ title: stored.title, id }),
       sameDay: date ? await listSameDayLinks(editArticleDatabase(), date) : [],
+      adjacentDiaries: date
+        ? {
+            previous: await adjacentDiaryHref(date, -1, (adjacentDate) =>
+              readPublicEntryByPath(editArticleDatabase(), adjacentDate),
+            ),
+            next: await adjacentDiaryHref(date, 1, (adjacentDate) =>
+              readPublicEntryByPath(editArticleDatabase(), adjacentDate),
+            ),
+          }
+        : { previous: null, next: null },
       related: await listRelatedPages(editArticleDatabase(), stored),
       share: articleShare(
         stored,

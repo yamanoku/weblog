@@ -2,7 +2,6 @@
   import { Link } from "@void/svelte";
   import { markdownToHtml } from "../domain/markdown-html.ts";
   import { entryClass } from "../domain/entry-kind-class.ts";
-  import { isDatedDiaryTitle } from "../domain/home-calendar.ts";
   import { publicOrigin } from "../domain/hosts.ts";
   import { missingTitleCreateHref, publicArticleHref } from "../domain/public-article.ts";
   import ArticleShare from "../ui/article-share.svelte";
@@ -10,6 +9,7 @@
   import Breadcrumb from "../ui/breadcrumb.svelte";
   import EntryHeading from "../ui/entry-heading.svelte";
   import EntryShare from "../ui/entry-share.svelte";
+  import EntryShareLinks from "../ui/entry-share-links.svelte";
   import MissingTitleCreate from "../ui/missing-title-create.svelte";
   import RelatedPages from "../ui/related-pages.svelte";
   import SameDay from "../ui/same-day.svelte";
@@ -56,7 +56,9 @@
       createdAt={entry.createdAt}
       {editHref}
       editOwnerVerified={owner}
-    />
+    >
+      <EntryShareLinks {entry} {adjacentDiaries} ariaLabel="日付の移動（上部）" />
+    </EntryHeading>
     <div class="entry-body e-content">
       {@html markdownToHtml(
         entry.body,
@@ -78,19 +80,7 @@
     <Webmentions target={`${publicOrigin}/e/${entry.id}`} />
     <SameDay links={sameDay} />
     <RelatedPages links={related} />
-    {#if isDatedDiaryTitle(entry) || adjacentDiaries.previous || adjacentDiaries.next}
-      <nav class="entry-share-links" aria-label="日付の移動">
-        {#if isDatedDiaryTitle(entry)}
-          <a href={`/?month=${entry.title.slice(0, 7)}`}>カレンダーを見る</a>
-        {/if}
-        {#if adjacentDiaries.previous}
-          <a href={adjacentDiaries.previous}>前日</a>
-        {/if}
-        {#if adjacentDiaries.next}
-          <a href={adjacentDiaries.next}>翌日</a>
-        {/if}
-      </nav>
-    {/if}
+    <EntryShareLinks {entry} {adjacentDiaries} ariaLabel="日付の移動（下部）" />
     <EntryShare
       title={entry.title || "weblog.yamanoku.net"}
       url={`https://weblog.yamanoku.net/e/${entry.id}`}

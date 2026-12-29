@@ -7,6 +7,7 @@
   import Breadcrumb from "../../ui/breadcrumb.svelte";
   import EntryHeading from "../../ui/entry-heading.svelte";
   import EntryShare from "../../ui/entry-share.svelte";
+  import EntryShareLinks from "../../ui/entry-share-links.svelte";
   import RelatedPages from "../../ui/related-pages.svelte";
   import SameDay from "../../ui/same-day.svelte";
   import Webmentions from "../../ui/webmentions.svelte";
@@ -20,6 +21,7 @@
     sameDay = [],
     related = [],
     share = null,
+    adjacentDiaries = { previous: null, next: null },
   } = $props();
 </script>
 
@@ -57,7 +59,9 @@
       createdAt={entry.createdAt}
       {editHref}
       editOwnerVerified={owner}
-    />
+    >
+      <EntryShareLinks {entry} {adjacentDiaries} ariaLabel="日付の移動（上部）" />
+    </EntryHeading>
     <div class="entry-body e-content">
       {@html markdownToHtml(
         entry.body,
@@ -79,6 +83,7 @@
     <Webmentions target={draft ? null : `${publicOrigin}/e/${entry.id}`} />
     <SameDay links={sameDay} />
     <RelatedPages links={related} />
+    <EntryShareLinks {entry} {adjacentDiaries} ariaLabel="日付の移動（下部）" />
     <EntryShare
       title={entry.title || "weblog.yamanoku.net"}
       url={`https://weblog.yamanoku.net/e/${entry.id}`}

@@ -92,6 +92,19 @@ export function adjacentDateTitle(title: string, delta: -1 | 1): string | null {
   return `${String(date.getUTCFullYear()).padStart(4, "0")}-${String(date.getUTCMonth() + 1).padStart(2, "0")}-${String(date.getUTCDate()).padStart(2, "0")}`;
 }
 
+export async function adjacentDiaryHref(
+  title: string,
+  delta: -1 | 1,
+  lookup: (
+    date: string,
+  ) => { kind: string; title: string } | null | Promise<{ kind: string; title: string } | null>,
+): Promise<string | null> {
+  const date = adjacentDateTitle(title, delta);
+  if (!date) return null;
+  const entry = await lookup(date);
+  return entry?.kind === "diary" && entry.title === date ? `/${date}` : null;
+}
+
 export function monthTitleBounds(month: YearMonth): { start: string; end: string } {
   const next = shiftMonth(month, 1);
   return {

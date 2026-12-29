@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { Snippet } from "svelte";
   import { Link } from "@void/svelte";
   import { loadDefaultJapaneseParser } from "budoux";
   import {
@@ -17,6 +18,7 @@
     createdAt = null,
     editHref = null,
     editOwnerVerified = false,
+    children,
   }: {
     title: string;
     bookmarkUrl?: string | null;
@@ -24,6 +26,7 @@
     createdAt?: string | null;
     editHref?: string | null;
     editOwnerVerified?: boolean;
+    children?: Snippet;
   } = $props();
   const parser = loadDefaultJapaneseParser();
   const titleSegments = $derived(parser.parse(title));
@@ -51,6 +54,7 @@
       {/if}
     {/if}
   </div>
+  {@render children?.()}
   {#if href && !embed}
     <p class="entry-heading__bookmark-url">
       <a class={reading ? "entry-heading__link" : "dads-link entry-heading__link"} {href} rel="external"

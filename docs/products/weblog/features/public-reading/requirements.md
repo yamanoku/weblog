@@ -222,29 +222,29 @@ Scenario: The share section appears only on an entry page
 - When: The reader opens each page.
 - Then: Each public entry page has one share section after its entry content. The home page and empty title page do not have one.
 
-Scenario: A dated diary shows its month calendar link above the sharing controls
+Scenario: A dated diary shows its month calendar link in the heading and above the sharing controls
 
 - Given: A public diary has the real date title `2026-12-19`.
 - When: An unauthenticated client opens its view path or canonical URL.
-- Then: A date-navigation nav immediately before EntryShare contains one link to `/?month=2026-12`. It appears before the share heading and button, opens the home calendar, and does not change the diary.
+- Then: Date-navigation navs appear in two places: immediately after `.entry-title` inside `.entry-heading`, and immediately before EntryShare. Each contains one link to `/?month=2026-12` before the share heading and button. The links open the home calendar and do not change the diary.
 
 Scenario: A non-date title or a non-diary page has no month calendar link
 
 - Given: A public entry has a title that is not a real date, or the entry is not a diary.
 - When: An unauthenticated client opens its page.
-- Then: The date-navigation nav has no month calendar link.
+- Then: No date-navigation nav appears.
 
 Scenario: Show links for adjacent days that have public diaries
 
 - Given: A public diary has the title `2026-12-19`, and public diaries also exist for `2026-12-18` and `2026-12-20`.
 - When: An unauthenticated client opens the `2026-12-19` page.
-- Then: Next to `カレンダーを見る`, `前日` links to `/2026-12-18` and `翌日` links to `/2026-12-20`.
+- Then: In both date-navigation navs, next to `カレンダーを見る`, `前日` links to `/2026-12-18` and `翌日` links to `/2026-12-20`.
 
 Scenario: Hide an adjacent-day link when that date has no public diary
 
 - Given: A dated public diary has no public diary on its previous day or next day.
 - When: An unauthenticated client opens that diary page.
-- Then: The corresponding `前日` or `翌日` link is absent. A link is still shown on the side where a public diary exists.
+- Then: The corresponding `前日` or `翌日` link is absent from both date-navigation navs. A link is still shown in both navs on the side where a public diary exists.
 
 ### Share an article page
 

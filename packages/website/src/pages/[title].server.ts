@@ -6,7 +6,7 @@ import {
   isReservedTitle,
   publicEntryByTitle,
 } from "../domain/catalog.ts";
-import { adjacentDateTitle, isDatedDiaryTitle } from "../domain/home-calendar.ts";
+import { adjacentDiaryHref, isDatedDiaryTitle } from "../domain/home-calendar.ts";
 import { articleShare } from "../domain/article-share.ts";
 import { setDocumentCsp } from "../domain/document-csp.ts";
 import { editHrefFor, requestHostRole } from "../domain/hosts.ts";
@@ -26,19 +26,6 @@ import {
 } from "../store/entries.ts";
 import { listEmptyPageSources, listRelatedPages } from "../store/related-pages.ts";
 import { readsDevCatalog } from "../store/read-source.ts";
-
-async function adjacentDiaryHref(
-  title: string,
-  delta: -1 | 1,
-  lookup: (
-    date: string,
-  ) => { kind: string; title: string } | null | Promise<{ kind: string; title: string } | null>,
-): Promise<string | null> {
-  const date = adjacentDateTitle(title, delta);
-  if (!date) return null;
-  const entry = await lookup(date);
-  return entry?.kind === "diary" && entry.title === date ? `/${date}` : null;
-}
 
 function editableKind(kind: string | undefined): boolean {
   return kind === "article" || kind === "diary" || kind === "bookmark" || kind === "page";
