@@ -266,12 +266,12 @@ id の読取は `WHERE image_id IN (...)` である。80 個ずつに分け、�
 文書の応答は `text/html; charset=utf-8` と `Cache-Control: no-cache` を使う。公開エントリの文書の Content-Security-Policy の値は、次のとおりである。
 
 ```text
-default-src 'none'; script-src 'self' https://webmention.io; style-src 'self' https://webmention.io; connect-src 'self' https://webmention.io https://weblog.yamanoku.app; img-src 'self' https:; media-src 'self'; frame-src https://www.youtube-nocookie.com https://open.spotify.com https://speakerdeck.com https://platform.twitter.com; base-uri 'none'; form-action 'none'
+default-src 'none'; script-src 'self' https://webmention.io; style-src 'self' https://webmention.io; connect-src 'self' https://webmention.io https://weblog.yamanoku.app; img-src 'self' https:; media-src 'self'; frame-src https://www.youtube-nocookie.com https://open.spotify.com https://speakerdeck.com https://platform.twitter.com; base-uri 'none'; form-action 'self'
 ```
 
 `script-src`、`style-src`、`connect-src` の `'self'` はこのホスト自身のアセットと経路である。同じ directive の `https://webmention.io` と、`img-src` の `https:` は、WebMention の受信が外部から部品とアバターを読むために足したものである。その定めは WebMention の受信の設計にある。`connect-src` の `https://weblog.yamanoku.app` は、所有者にだけ出す edit リンクと作成リンクのためにログイン状態を確認する接続先である。画像経路の `default-src 'none'` はこの値を使わない。
 
-すべての文書応答は `form-action 'none'` のままである。
+公開エントリの文書は `form-action 'self'` を使う。その文書のフォームは、このホストへだけ送信できる。タイトル検索のフォームが、エージェントの送信を含めて一覧を開くために必要である。他のオリジンは拒む。この許可は [エージェントのタイトル検索](../agent-search/requirements.ja.md) にある。
 
 文書の言語は `ja` である。次ページのアンカー文言は `次へ` である。公開記事のタイトルは BudouX で文節に分け、文節間に `<wbr>` を置く。記事のスタイルは日本語の禁則、句読点のぶら下げ、タイトルと見出しの字形、段落の折り返し、コード専用の空き調整を行う。注記の段落とリスト項目にはぶら下げインデントを使う。ルート文書の下線は `0.3em` 離し、小さなボタンラベルは切り詰めたテキストボックスと補償するブロック余白を使う。日本語の強調文字は斜体にせず中ウェイトにする。フォントフェイスと代替フォントのメトリクスはアプリケーションのスタイルで設定する。画面幅に対する受け入れ条件は Requirements の日本語文字組み規則に従う。これらの応答は Cookie で変えない。公開ホストの edit リンクと作成リンクは、最初の HTML に含めず、ブラウザが書き込みホストで所有者を確認できたときだけ足す。書き込みホストが所有者へ返す draft の応答は、所有者向けのキャッシュ規則に従う。
 

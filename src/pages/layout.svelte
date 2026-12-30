@@ -162,7 +162,7 @@
     </nav>
   </div>
   <div class="site-tools">
-    <TitleSearch />
+    <TitleSearch agentTool={face !== "write"} />
   </div>
 </header>
 

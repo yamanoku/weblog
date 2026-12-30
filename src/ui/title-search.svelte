@@ -1,8 +1,17 @@
 <script lang="ts">
   import { Link, useNavigation, usePageQuery } from "@void/svelte";
+  import {
+    agentSearchEmptyResult,
+    agentSearchOpensList,
+    agentSearchParamDescription,
+    agentSearchToolDescription,
+    agentSearchToolName,
+  } from "../domain/agent-search.ts";
   import { titleSearchTerm } from "../domain/title-search-term.ts";
   import type { TitleSearchItem } from "../domain/title-search.ts";
   import { useReading } from "./reading.ts";
+
+  let { agentTool = false } = $props();
 
   const pageQuery = usePageQuery();
   const navigation = useNavigation();
@@ -84,8 +93,32 @@
     scheduleSuggest(value);
   }
 
+  function abortSuggestions() {
+    if (suggestTimer) clearTimeout(suggestTimer);
+    suggestTimer = undefined;
+    suggestRequest?.abort();
+    suggestRequest = undefined;
+  }
+
+  function submittedFragment(event: SubmitEvent): string {
+    const form = event.currentTarget;
+    if (form instanceof HTMLFormElement) {
+      const field = form.elements.namedItem("q");
+      if (field instanceof HTMLInputElement) return field.value;
+    }
+    return shown;
+  }
+
   function onSubmit(event: SubmitEvent) {
-    if (titleSearchTerm(shown) == null) event.preventDefault();
+    abortSuggestions();
+    if (agentSearchOpensList(submittedFragment(event))) return;
+    event.preventDefault();
+    const agentSubmit = event as SubmitEvent & {
+      agentInvoked?: boolean;
+      respondWith?: (result: Promise<string>) => void;
+    };
+    if (agentSubmit.agentInvoked !== true) return;
+    agentSubmit.respondWith?.(Promise.resolve(agentSearchEmptyResult));
   }
 
   function composing(event: KeyboardEvent): boolean {
@@ -124,6 +157,9 @@
     data-size={reading ? undefined : "sm"}
     action="/search"
     method="get"
+    toolname={agentTool ? agentSearchToolName : undefined}
+    tooldescription={agentTool ? agentSearchToolDescription : undefined}
+    toolautosubmit={agentTool ? true : undefined}
     onsubmit={onSubmit}
   >
     <div class={reading ? "search-form__fields" : "dads-search-box__fields"}>
@@ -150,6 +186,7 @@
           aria-expanded={items.length > 0}
           aria-controls={items.length > 0 ? "title-search-list" : undefined}
           aria-activedescendant={active >= 0 ? `title-search-option-${active}` : undefined}
+          toolparamdescription={agentTool ? agentSearchParamDescription : undefined}
           enterkeyhint="search"
           autocorrect="off"
           autocapitalize="none"

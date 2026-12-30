@@ -74,7 +74,8 @@ test("the document CSP grants webmention.io, login status, and author avatars", 
   assert.ok(documentCsp.includes("media-src 'self'"));
   assert.ok(documentCsp.includes("frame-src https://www.youtube-nocookie.com"));
   assert.ok(documentCsp.includes("base-uri 'none'"));
-  assert.ok(documentCsp.endsWith("form-action 'none'"));
+  assert.ok(documentCsp.endsWith("form-action 'self'"));
+  assert.ok(documentCsp.includes("form-action 'none'") === false);
   assert.ok(documentCsp.includes("avatars.webmention.io") === false);
 });
 

@@ -9,6 +9,7 @@ Feature specifications go under `docs/products/weblog/features/`. Open questions
 - [Owner writing](products/weblog/features/owner-writing/requirements.md) and its [design](products/weblog/features/owner-writing/design.md)
 - [Public reading](products/weblog/features/public-reading/requirements.md) and its [design](products/weblog/features/public-reading/design.md)
 - [Title search](products/weblog/features/search/requirements.md) and its [design](products/weblog/features/search/design.md)
+- [Agent title search](products/weblog/features/agent-search/requirements.md) and its [design](products/weblog/features/agent-search/design.md)
 - [Install](products/weblog/features/install/requirements.md) and its [design](products/weblog/features/install/design.md)
 - [Cosense import](products/weblog/features/cosense-import/requirements.md) and its [design](products/weblog/features/cosense-import/design.md)
 - [Scrapbox files](products/weblog/features/scrapbox-files/requirements.md) and its [design](products/weblog/features/scrapbox-files/design.md)

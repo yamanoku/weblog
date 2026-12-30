@@ -105,14 +105,14 @@ source の検証は [XRay](https://github.com/aaronpk/XRay) が行う。その P
 公開エントリの文書応答は、次の Content-Security-Policy を持つ。
 
 ```text
-default-src 'none'; script-src 'self' https://webmention.io; style-src 'self' https://webmention.io; connect-src 'self' https://webmention.io https://weblog.yamanoku.app; img-src 'self' https:; media-src 'self'; frame-src https://www.youtube-nocookie.com https://open.spotify.com https://speakerdeck.com https://platform.twitter.com; base-uri 'none'; form-action 'none'
+default-src 'none'; script-src 'self' https://webmention.io; style-src 'self' https://webmention.io; connect-src 'self' https://webmention.io https://weblog.yamanoku.app; img-src 'self' https:; media-src 'self'; frame-src https://www.youtube-nocookie.com https://open.spotify.com https://speakerdeck.com https://platform.twitter.com; base-uri 'none'; form-action 'self'
 ```
 
 `script-src` と `style-src` は `'self'` と webmention.io を持つ。`connect-src` は、それらに `https://weblog.yamanoku.app` を足し、公開ページが所有者の edit リンクと作成リンクを出す前にログイン状態を確認できるようにする。`'self'` はこのホスト自身のアセットと経路であり、無ければ `default-src 'none'` が同じオリジンの CSS と JavaScript と fetch を拒む（2026-12-25 に、その欠落で読み物の面のスタイルが外れることを確かめた）。webmention.io は受信の部品のためである。アバター画像は `img-src 'self' https:` で受けた。レンダリングのスクリプトは `img.src = author.photo` で、著者が API に返した photo URL をそのまま画像にする。その URL は webmention.io の外にもあるため、許可を `https:` の範囲へ広げた。`http` の photo は https の文書では混合コンテンツとして読めないので、アバターが出ないことがある。これは許容する。文書に `<meta>` が出す referrer は `strict-origin-when-cross-origin` のままである。
 
 2026-12-25 の調査で、文書応答にこのヘッダを付けるコードは `src` にも `packages` のどちらにも無かった。値は公開閲覧の設計が記すだけで、実装されているのは画像経路の `default-src 'none'` である。この機能の実装は、上の値を文書応答に実際に付けるところまで含める。同じ変更で、公開閲覧の設計が記す CSP の値もこの値へ更新する。画像経路の `default-src 'none'` は変えない。
 
-この機能は `form-action` を変えない。
+WebMention の受信は `form-action` を選ばない。今の値は `'self'` であり、フォームはこのホストへだけ送信できる。他のオリジンは拒む。この許可は [エージェントのタイトル検索](../agent-search/requirements.ja.md) にある。
 
 ## 外部サービスとの連携方式
 

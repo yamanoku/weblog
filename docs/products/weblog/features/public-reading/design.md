@@ -262,12 +262,12 @@ On the view path and on the canonical HTML page, a bookmark's external URL that 
 Document responses use `text/html; charset=utf-8` and `Cache-Control: no-cache`. The Content-Security-Policy value of a public entry's document is:
 
 ```text
-default-src 'none'; script-src 'self' https://webmention.io; style-src 'self' https://webmention.io; connect-src 'self' https://webmention.io https://weblog.yamanoku.app; img-src 'self' https:; media-src 'self'; frame-src https://www.youtube-nocookie.com https://open.spotify.com https://speakerdeck.com https://platform.twitter.com; base-uri 'none'; form-action 'none'
+default-src 'none'; script-src 'self' https://webmention.io; style-src 'self' https://webmention.io; connect-src 'self' https://webmention.io https://weblog.yamanoku.app; img-src 'self' https:; media-src 'self'; frame-src https://www.youtube-nocookie.com https://open.spotify.com https://speakerdeck.com https://platform.twitter.com; base-uri 'none'; form-action 'self'
 ```
 
 The `'self'` in `script-src`, `style-src`, and `connect-src` is this host's own assets and routes. The `https://webmention.io` in those directives, and the `https:` in `img-src`, were added so that Receiving WebMention can read parts and avatars from outside. Its design holds that decision. The `https://weblog.yamanoku.app` in `connect-src` permits the login-status check that reveals owner-only edit and create links. The image routes' `default-src 'none'` does not use this value.
 
-Every document response keeps `form-action 'none'`.
+A public entry document uses `form-action 'self'`. A form on that document may submit only to this host, which is what lets the title search form open the list, including when an agent submits it. Other origins stay refused. That grant is [Agent title search](../agent-search/requirements.md).
 
 The document language is `ja`. The visible next-page anchor text is `次へ`. Public article titles are segmented with BudouX and receive `<wbr>` opportunities between segments. The article stylesheet applies Japanese line breaking, punctuation hanging, title and heading shaping, paragraph wrapping, and code-specific spacing controls; annotation paragraphs and list items use hanging indentation. The root document underlines offset by `0.3em`, and compact button labels use trimmed text boxes with compensating block padding. Japanese emphasis is upright medium weight. Font-face and fallback metrics are configured in the application styling. The responsive acceptance remains the requirements' Japanese typography rule. These responses do not vary on a cookie. The public host omits edit and create links from its first HTML and adds them in the browser only after the write host verifies the owner. Owner responses on the write host that contain drafts follow the owner-response cache rules.
 
