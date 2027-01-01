@@ -373,8 +373,8 @@ html:has(.reading) ::selection {
 
 .reading .entry-body {
   color: var(--ink);
-  font-size: 1.125rem;
-  line-height: 1.8;
+  font-size: 1rem;
+  line-height: 1.6;
   letter-spacing: 0.01em;
 }
 
