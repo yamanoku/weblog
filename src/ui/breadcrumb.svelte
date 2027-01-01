@@ -34,3 +34,10 @@
     {/each}
   </ol>
 </nav>
+
+
+<style>
+.crumb__separator-icon {
+  margin-inline-end: 4px;
+}
+</style>
