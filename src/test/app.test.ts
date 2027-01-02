@@ -104,6 +104,33 @@ test("the app manifest declares the Svelte Void packages", () => {
   assert.equal(/class="site-tools"[\s\S]*class="site-nav"/.test(layout), false);
 });
 
+test("a narrow console opens the side nav as a drawer and keeps list tables horizontal", () => {
+  const layout = readRoot("pages/layout.svelte");
+  const drawer = readRoot("ui/console-drawer.ts");
+  const css = readRoot("styles/console.css");
+  const list = readRoot("ui/edit-list.svelte");
+  assert.match(layout, /class="console-menu"/);
+  assert.match(layout, /aria-controls="console-drawer"/);
+  assert.match(layout, /aria-expanded="false"/);
+  assert.match(layout, />\s*操作\s*</);
+  assert.match(layout, /id="console-drawer"/);
+  assert.match(layout, /aria-label="閉じる"/);
+  assert.match(layout, /bindConsoleDrawer\(shell, window\)/);
+  assert.equal(layout.includes("popover="), false);
+  assert.match(drawer, /max-width: 48rem/);
+  assert.match(drawer, /popover", "manual"/);
+  assert.match(drawer, /hidePopover/);
+  assert.match(drawer, /Escape/);
+  assert.match(drawer, /inert = on/);
+  assert.match(css, /scroll-snap-type: x mandatory/);
+  assert.match(css, /console-drawer-ready .console-menu/);
+  assert.equal(list.includes("container-type"), false);
+  assert.equal(list.includes("@container"), false);
+  assert.match(list, /overflow: auto/);
+  assert.match(css, /\.console \.edit-list table/);
+  assert.match(css, /inline-size: max-content/);
+});
+
 test("Vite+ runs the app tasks and registers the Void Svelte plugins", () => {
   const manifest = readJson("package.json");
   for (const name of ["dev", "build", "preview", "test", "check"]) {

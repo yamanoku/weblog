@@ -390,6 +390,13 @@ html:has(.console) {
   inline-size: 100%;
 }
 
+.console .edit-list table {
+  border-collapse: separate;
+  border-spacing: 0;
+  inline-size: max-content;
+  min-inline-size: 100%;
+}
+
 .console :where(th, td) {
   padding: 0.55rem 0.7rem;
   border-block-end: 1px solid var(--line);
@@ -400,6 +407,17 @@ html:has(.console) {
   color: var(--muted);
   font-size: 0.875rem;
   font-weight: 600;
+}
+
+/* Wide sidebar: the drawer wrappers are not boxes. The close control stays out of the column. */
+.console-drawer-scroller,
+.console-drawer-sheet {
+  display: contents;
+}
+
+.console-menu,
+.console-drawer-close {
+  display: none;
 }
 
 @media (max-width: 48rem) {
@@ -419,9 +437,6 @@ html:has(.console) {
 
   .console-nav a {
     flex: none;
-  }
-
-  .console-nav a {
     border-inline-start: 0;
     border-block-end: 3px solid transparent;
   }
@@ -433,11 +448,166 @@ html:has(.console) {
   .console-main {
     padding-inline: 1rem;
   }
+
+  /* JS adds .console-drawer-ready at this width. Without it, the row above stays usable. */
+  .console.console-drawer-ready {
+    --drawer-width: min(15rem, 80dvw, 100dvw - 24px);
+    --drawer-backdrop: 0;
+  }
+
+  .console.console-drawer-ready .console-menu {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    justify-self: start;
+    min-inline-size: 2.75rem;
+    min-block-size: 2.75rem;
+    margin-block: max(0.75rem, env(safe-area-inset-top, 0px)) 0;
+    margin-inline: max(1rem, env(safe-area-inset-left, 0px))
+      max(1rem, env(safe-area-inset-right, 0px));
+    padding-inline: 0.75rem;
+    border: 1px solid var(--line);
+    border-radius: 0.5rem;
+    background: var(--surface);
+    color: var(--ink);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .console.console-drawer-ready .console-menu svg {
+    flex: none;
+  }
+
+  .console.console-drawer-ready .console-side {
+    inset: 0;
+    width: auto;
+    height: auto;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    overflow: visible;
+    color: var(--ink);
+  }
+
+  .console.console-drawer-ready .console-side::backdrop {
+    background: #000;
+    opacity: calc(var(--drawer-backdrop) / 2);
+  }
+
+  .console.console-drawer-ready .console-drawer-scroller {
+    position: relative;
+    display: grid;
+    grid-template-columns: var(--drawer-width) 100%;
+    block-size: 100%;
+    overflow-x: scroll;
+    overscroll-behavior: none;
+    scrollbar-width: none;
+    scroll-snap-type: x mandatory;
+  }
+
+  .console.console-drawer-ready .console-drawer-scroller::after {
+    content: "";
+    scroll-snap-align: end;
+    scroll-initial-target: nearest;
+  }
+
+  .console.console-drawer-ready .console-drawer-sheet {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    box-sizing: border-box;
+    block-size: 100svh;
+    padding-block: max(1rem, env(safe-area-inset-top, 0px))
+      max(1rem, env(safe-area-inset-bottom, 0px));
+    padding-inline: max(0.75rem, env(safe-area-inset-left, 0px))
+      max(0.75rem, env(safe-area-inset-right, 0px));
+    border-inline-end: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink);
+    overflow-y: auto;
+    scroll-snap-align: start;
+    scrollbar-width: none;
+  }
+
+  .console.console-drawer-ready .console-drawer-close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    align-self: start;
+    min-inline-size: 2.75rem;
+    min-block-size: 2.75rem;
+    margin: 0;
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: 0.5rem;
+    background: var(--surface);
+    color: var(--ink);
+    cursor: pointer;
+  }
+
+  .console.console-drawer-ready .console-nav {
+    flex-direction: column;
+    overflow-x: visible;
+  }
+
+  .console.console-drawer-ready .console-nav a {
+    border-inline-start: 3px solid transparent;
+    border-block-end: 0;
+  }
+
+  .console.console-drawer-ready .console-nav a[aria-current="page"] {
+    border-inline-start-color: var(--accent);
+    border-block-end-color: transparent;
+  }
+}
+
+@media (max-width: 48rem) and (prefers-reduced-motion: no-preference) {
+  .console.console-drawer-ready .console-drawer-scroller {
+    scroll-behavior: smooth;
+  }
+}
+
+@supports (animation-timeline: scroll()) {
+  @property --drawer-backdrop {
+    syntax: "<number>";
+    inherits: true;
+    initial-value: 0;
+  }
+
+  @keyframes fade-drawer-backdrop {
+    0% {
+      --drawer-backdrop: 1;
+    }
+    100% {
+      --drawer-backdrop: 0;
+    }
+  }
+
+  @media (max-width: 48rem) {
+    .console.console-drawer-ready .console-side {
+      timeline-scope: --drawer-fade;
+      animation: fade-drawer-backdrop linear both;
+      animation-timeline: --drawer-fade;
+    }
+
+    .console.console-drawer-ready .console-drawer-scroller {
+      scroll-timeline: --drawer-fade x;
+    }
+  }
 }
 
 @media (forced-colors: active) {
   .console-nav a[aria-current="page"] {
     outline: 2px solid Highlight;
+  }
+
+  .console.console-drawer-ready .console-side::backdrop {
+    background: CanvasText;
   }
 
   .console :focus-visible,

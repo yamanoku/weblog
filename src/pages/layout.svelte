@@ -2,6 +2,7 @@
   import { onMount, setContext } from "svelte";
   import { Link, useNavigation, useShared } from "@void/svelte";
   import { publicOrigin, publicReadingChrome, writeOrigin } from "../domain/hosts.ts";
+  import { bindConsoleDrawer } from "../ui/console-drawer.ts";
   import { renderXPosts } from "../ui/x-embeds.ts";
   import AuthorCard from "../ui/author-card.svelte";
   import "../styles/tokens.css";
@@ -34,6 +35,7 @@
     },
   });
   let ownerVerified = $state(false);
+  let shell: HTMLElement | null = $state(null);
   const loginHref = $derived(
     face === "public" ? `${writeOrigin}/login` : ownerVerified ? "/mypage" : "/login",
   );
@@ -81,6 +83,12 @@
     };
   });
 
+  // The console branch is absent on the reading face. Bind after that branch is in the document.
+  $effect(() => {
+    if (reading || !shell) return;
+    return bindConsoleDrawer(shell, window);
+  });
+
   function here(href: string): "page" | undefined {
     if (pathname === "") return undefined;
     if (href === "/") return pathname === "/" ? "page" : undefined;
@@ -116,7 +124,7 @@
   <AuthorCard />
 </div>
 
-<div class:reading class:console={!reading}>
+<div bind:this={shell} class:reading class:console={!reading}>
 {#if reading}
   <a class="skip" href="#content">本文へ</a>
   <header class="site-header">
@@ -179,8 +187,29 @@
 {:else}
   <a class="skip" href="#content">本文へ</a>
   <div class="console-shell">
-    <aside class="console-side">
-      <p class="console-brand">
+    <button
+      type="button"
+      class="console-menu"
+      aria-controls="console-drawer"
+      aria-expanded="false"
+    >
+      <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
+        <path fill="currentcolor" d="M3 6h18v2H3V6zm0 5h18v2H3v-2zm0 5h18v2H3v-2z" />
+      </svg>
+      操作
+    </button>
+    <aside class="console-side" id="console-drawer">
+      <div class="console-drawer-scroller">
+        <div class="console-drawer-sheet">
+          <button type="button" class="console-drawer-close" aria-label="閉じる" autofocus>
+            <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                fill="currentcolor"
+                d="M18.3 5.71 12 12l6.3 6.29-1.41 1.42L10.59 13.4 4.29 19.71 2.88 18.3 9.17 12 2.88 5.71 4.29 4.29l6.3 6.3 6.29-6.3z"
+              />
+            </svg>
+          </button>
+          <p class="console-brand">
         <svg width="28" height="28" viewBox="0 0 246 242" role="img" aria-label="yamanoku">
           <path
             fill-rule="evenodd"
@@ -204,6 +233,8 @@
           </ul>
         </div>
       </nav>
+        </div>
+      </div>
     </aside>
     <div class="console-work">
       <main class="console-main" id="content">

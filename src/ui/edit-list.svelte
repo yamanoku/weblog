@@ -53,7 +53,7 @@
           {#each rows as row (row.id)}
             <tr>
               <th scope="row">{row.label}</th>
-              <td class:is-empty={!row.moveHref}>
+              <td>
                 {#if row.moveHref}
                   <Link
                     class="console-button"
@@ -104,16 +104,13 @@
   .edit-list {
     overflow: auto;
     max-inline-size: 100%;
-    container-type: inline-size;
   }
 
   table {
     border-collapse: separate;
     border-spacing: 0;
-    inline-size: 100%;
-    --label-2: "移動";
-    --label-3: "編集";
-    --label-4: "削除";
+    inline-size: max-content;
+    min-inline-size: 100%;
   }
 
   th,
@@ -156,51 +153,6 @@
     z-index: 1;
     background: canvas;
     font-weight: 400;
-  }
-
-  @container (width < 600px) {
-    table,
-    thead,
-    tbody,
-    tr,
-    th,
-    td {
-      display: block;
-      inline-size: auto;
-      white-space: normal;
-    }
-
-    thead {
-      display: none;
-    }
-
-    tr {
-      margin-block-end: 1rem;
-      border: 1px solid var(--color-neutral-solid-gray-200);
-    }
-
-    tbody th {
-      position: sticky;
-      inset-block-start: 0;
-      z-index: 2;
-      font-weight: 700;
-    }
-
-    td:nth-child(2)::before {
-      content: var(--label-2) ": ";
-    }
-
-    td:nth-child(3)::before {
-      content: var(--label-3) ": ";
-    }
-
-    td.delete-cell::before {
-      content: var(--label-4) ": ";
-    }
-
-    td.is-empty {
-      display: none;
-    }
   }
 
   .edit-pages {
