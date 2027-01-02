@@ -124,6 +124,25 @@
     border-block-end: 1px solid var(--color-neutral-solid-gray-200);
   }
 
+  thead th:first-child,
+  tbody th {
+    inline-size: 100%;
+  }
+
+  thead th:not(:first-child),
+  td {
+    inline-size: 1%;
+    white-space: nowrap;
+  }
+
+  td :global(form),
+  td :global(.console-button) {
+    box-sizing: border-box;
+    inline-size: max-content;
+    block-size: auto;
+    min-block-size: 0;
+  }
+
   thead th {
     position: sticky;
     inset-block-start: 0;
@@ -147,6 +166,8 @@
     th,
     td {
       display: block;
+      inline-size: auto;
+      white-space: normal;
     }
 
     thead {

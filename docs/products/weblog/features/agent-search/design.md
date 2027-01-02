@@ -20,7 +20,7 @@ Suggestion timing, the covering index, and the list page stay in title search. E
 
 ## Approach
 
-The existing header search form is the tool. A page whose face is `public` or `local` renders that form as one declarative tool. The write host renders the same form for a person and does not render it as a tool. The face is already known when the first HTML is written, so the tool is present or absent in that first HTML. Client script does not add it later and does not remove it after paint.
+The existing header search form is the tool. A page whose face is `public` or `local` renders that form as one declarative tool. The write host does not render the form. The face is already known when the first HTML is written, so the tool is present or absent in that first HTML. Client script does not add it later and does not remove it after paint.
 
 An agent call fills the existing `q` field and submits the form. The browser then navigates, in the same tab, to the first title-search list for that field value. This page does not build a title list for the agent. A fragment that title search would refuse to submit cancels the submit and leaves the current page in place.
 

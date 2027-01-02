@@ -236,6 +236,7 @@ test("the header form and the results page follow the title-search contract", ()
   const page = readFileSync(join(rootDir, "pages/search/index.svelte"), "utf8");
   const suggest = readFileSync(join(rootDir, "routes/search/suggest.ts"), "utf8");
   assert.match(layout, /TitleSearch/);
+  assert.equal(/class="console-work"[\s\S]*TitleSearch/.test(layout), false);
   assert.match(form, /search-form/);
   assert.match(form, /action="\/search"/);
   assert.match(form, /method="get"/);

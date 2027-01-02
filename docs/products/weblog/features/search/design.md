@@ -20,7 +20,7 @@ The HTML of an opened entry, feeds, and the edit screen stay in the features tha
 
 ## Approach
 
-On a write screen, the header form is painted by the console face. On the public host, the same fields are painted by the reading face. The reader submits it with GET to the results page. While the field has a fragment, the browser asks for at most 8 titles and shows them under the field. The first HTML of a page does not include those titles.
+On the public host, the reading face paints the fields. The write host does not render the form. The reader submits the public form with GET to the results page. While the field has a fragment, the browser asks for at most 8 titles and shows them under the field. The first HTML of a page does not include those titles.
 
 The host compares the fragment with `instr` on `entries.title`. The read uses a covering index that stores the title and the columns the response needs, and does not store `body`. A suggestion and a results page use the same predicate. The results page returns 50 matches at a time.
 
@@ -60,11 +60,11 @@ The link is `/{view_path}` when `view_path` is present and is not a reserved com
 
 ### Header form
 
-On the public host, every HTML page renders the form outside the row of the mark and the login link. The mark is on the left and the login link is on the right. On a write screen, the form is in the console work-column header, and the mark and the account link are in the side nav. The form is `GET /search` with one field named `q`. It has no `data-size`. The magnifying-glass icon inside the field is `type="submit"`, and its accessible name is 検索. The field's accessible name is also 検索. There is no second button beside the field.
+On the public host, and on a local page that is not a write screen, the form sits outside the row of the mark and the login link. The mark is on the left and the login link is on the right. The write host does not render the form. The form is `GET /search` with one field named `q`. It has no `data-size`. The magnifying-glass icon inside the field is `type="submit"`, and its accessible name is 検索. The field's accessible name is also 検索. There is no second button beside the field.
 
 The browser does not request suggestions for the value already in the field when the page arrives. A request starts after the reader changes the field, waits 300 milliseconds from the last change, and drops a response for an older fragment. An empty field clears the list and does not send the request. Zero items leave the list out of the document. Enter submits the form. Enter while a suggestion is highlighted opens that suggestion. A keydown that is still an IME composition does not submit and does not open a suggestion.
 
-Each suggestion is an anchor with `role="option"`. `aria-selected="true"` is the keyboard highlight. The list does not move that state when the pointer enters an option, so hover is a separate paint. On a write screen, hover mixes 8% of the console ink into the console surface and adds an underline. Hover on the highlighted option keeps the accent fill and the accent text, and underlines in that text color. On the reading face, hover mixes 14% `--today` into `--paper`, keeps `--ink`, and underlines. Hover on the highlighted option keeps the `--today` fill and `--today-ink` text, and underlines in that text color. These hover rules are inside `@media (hover: hover)`, so a pointer that cannot hover does not keep a sticky highlight. Pressing an option is darker than hover: a 16% mix of the console ink into the console surface on a write screen, and a 28% mix of `--today` into `--paper` on the reading face. Forced colors paint hover and press with `Highlight` and `HighlightText`.
+Each suggestion is an anchor with `role="option"`. `aria-selected="true"` is the keyboard highlight. The list does not move that state when the pointer enters an option, so hover is a separate paint. On the reading face, hover mixes 14% `--today` into `--paper`, keeps `--ink`, and underlines. Hover on the highlighted option keeps the `--today` fill and `--today-ink` text, and underlines in that text color. These hover rules are inside `@media (hover: hover)`, so a pointer that cannot hover does not keep a sticky highlight. Pressing an option is darker than hover: a 28% mix of `--today` into `--paper` on the reading face. Forced colors paint hover and press with `Highlight` and `HighlightText`.
 
 ### `GET /search/suggest`
 

@@ -156,9 +156,11 @@
         </Link>
       </nav>
     </div>
-    <div class="site-tools">
-      <TitleSearch agentTool={face !== "write"} />
-    </div>
+    {#if face !== "write"}
+      <div class="site-tools">
+        <TitleSearch agentTool={face !== "write"} />
+      </div>
+    {/if}
   </header>
 
   <main class="site-main" id="content" tabindex="-1">
@@ -204,9 +206,6 @@
       </nav>
     </aside>
     <div class="console-work">
-      <header class="console-bar">
-        <TitleSearch agentTool={face !== "write"} />
-      </header>
       <main class="console-main" id="content">
         {@render children()}
       </main>

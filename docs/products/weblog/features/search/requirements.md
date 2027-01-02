@@ -8,7 +8,7 @@ A reader can look up a public entry by a fragment of its title. The parent produ
 
 ### Scope
 
-- A search form on every HTML page header. The mark and the login link share one row, with the mark on the left and the login link on the right, and the form is not in that row
+- A search form on the public host, and on a local page that is not a write screen. The mark and the login link share one row, with the mark on the left and the login link on the right, and the form is not in that row
 - Suggestions that appear after the reader types a title fragment
 - A results page for the same match, opened by submitting the form
 - Public articles, diaries, and bookmarks
@@ -20,6 +20,7 @@ A reader can look up a public entry by a fragment of its title. The parent produ
 - Drafts and any other kind
 - Listing every public title in the first HTML of a page
 - The owner's edit lists, feeds, and ActivityPub
+- A search form on HTML from `weblog.yamanoku.app`
 
 ## User stories
 
@@ -32,8 +33,14 @@ As a reader who is not logged in, I want a search form in the header so that I c
 Scenario: When a reader opens an HTML page, the header places the search form outside the mark and login row
 
 - Given: The reader has no owner credential.
-- When: The reader opens any HTML page on this host.
+- When: The reader opens the public host, or a local page that is not a write screen.
 - Then: The header places the mark and the login link in one row. The mark is on the left and the login link is on the right. The search form is not in that row, and it is not between the mark and the login link. The link shows an icon, and its accessible name is ログイン. The form has one text field. The magnifying-glass icon in that field submits the form, and its accessible name is 検索. That first HTML does not list public titles as suggestions.
+
+Scenario: The write host does not show the search form
+
+- Given: The host is `weblog.yamanoku.app`.
+- When: The owner opens an HTML page on that host.
+- Then: That HTML has no search form.
 
 Scenario: When the reader types a fragment, suggestions show matching public titles
 
@@ -162,7 +169,7 @@ The typed fragment is the reader's request. The host does not store it. A match 
 
 ## External service dependencies
 
-None. The match is read from titles this host already stores. On a write screen, the same fields are painted by the console face. On the public host, they are painted by the reading face. Neither face calls a design-system site at runtime.
+None. The match is read from titles this host already stores. On the public host, the reading face paints the fields. The write host does not render the form. Neither face calls a design-system site at runtime.
 
 ## Security considerations
 
