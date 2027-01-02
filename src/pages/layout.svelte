@@ -53,13 +53,18 @@
     // In-app moves call pushState after the click returns. The click itself is too early.
     const pushState = history.pushState.bind(history);
     const replaceState = history.replaceState.bind(history);
+    const notifyNavigate = () => {
+      shell?.dispatchEvent(new Event("console-navigate"));
+    };
     history.pushState = (data, unused, url) => {
       pushState(data, unused, url);
       sync();
+      notifyNavigate();
     };
     history.replaceState = (data, unused, url) => {
       replaceState(data, unused, url);
       sync();
+      notifyNavigate();
     };
     sync();
     if (face !== "public") {
@@ -75,11 +80,15 @@
           ownerVerified = false;
         });
     }
-    window.addEventListener("popstate", sync);
+    const onPopstate = () => {
+      sync();
+      notifyNavigate();
+    };
+    window.addEventListener("popstate", onPopstate);
     return () => {
       history.pushState = pushState;
       history.replaceState = replaceState;
-      window.removeEventListener("popstate", sync);
+      window.removeEventListener("popstate", onPopstate);
     };
   });
 
@@ -201,7 +210,7 @@
     <aside class="console-side" id="console-drawer">
       <div class="console-drawer-scroller">
         <div class="console-drawer-sheet">
-          <button type="button" class="console-drawer-close" aria-label="閉じる" autofocus>
+          <button type="button" class="console-drawer-close" aria-label="閉じる">
             <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
               <path
                 fill="currentcolor"
@@ -233,6 +242,7 @@
           </ul>
         </div>
       </nav>
+      <a class="console-public" href={publicOrigin}>weblog.yamanoku.net</a>
         </div>
       </div>
     </aside>

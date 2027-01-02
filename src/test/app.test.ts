@@ -95,6 +95,10 @@ test("the app manifest declares the Svelte Void packages", () => {
   assert.match(layout, /label: "Entries"/);
   assert.match(layout, /label: "Bookmarks"/);
   assert.match(layout, /class="console-subnav"/);
+  assert.match(
+    layout,
+    /class="console-nav"[\s\S]*<\/nav>\s*<a class="console-public" href=\{publicOrigin\}>weblog\.yamanoku\.net<\/a>/,
+  );
   assert.equal(layout.includes("console-foot"), false);
   assert.equal(layout.includes("console-account"), false);
   assert.equal(layout.includes("dads-"), false);
@@ -124,6 +128,10 @@ test("a narrow console opens the side nav as a drawer and keeps list tables hori
   assert.match(drawer, /inert = on/);
   assert.match(css, /scroll-snap-type: x mandatory/);
   assert.match(css, /console-drawer-ready .console-menu/);
+  assert.match(css, /console-drawer-ready \.console-side:not\(:popover-open\)/);
+  assert.match(css, /display: none;/);
+  assert.match(layout, /console-navigate/);
+  assert.equal(layout.includes("autofocus"), false);
   assert.equal(list.includes("container-type"), false);
   assert.equal(list.includes("@container"), false);
   assert.match(list, /overflow: auto/);

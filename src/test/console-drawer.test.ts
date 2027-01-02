@@ -192,6 +192,18 @@ test("a narrow console arms a manual popover and a wide one does not", () => {
   assert.equal(menu.inert, true);
   assert.equal(skip.inert, true);
 
+  const link = nest(sheet, element("link"));
+  click(sheet, link);
+  assert.equal(drawer.popoverOpen, false);
+  assert.equal(work.inert, false);
+
+  click(menu, menu);
+  assert.equal(drawer.popoverOpen, true);
+  for (const item of root.listeners.get("console-navigate") ?? []) {
+    item.listener({ preventDefault() {} });
+  }
+  assert.equal(drawer.popoverOpen, false);
+
   narrow = false;
   stop();
   assert.equal(drawer.getAttribute("popover"), null);

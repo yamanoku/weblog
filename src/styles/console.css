@@ -129,6 +129,17 @@ html:has(.console) {
   border-inline-start-color: var(--accent);
 }
 
+.console-public {
+  display: flex;
+  align-items: center;
+  margin-block-start: auto;
+  min-block-size: 2.75rem;
+  padding-inline: 0.75rem;
+  color: var(--accent);
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
 .console-work {
   box-sizing: border-box;
   display: flex;
@@ -492,6 +503,11 @@ html:has(.console) {
     background: transparent;
     overflow: visible;
     color: var(--ink);
+  }
+
+  /* .console-side is display:flex, which beats the UA popover hide. Closed must stay hidden. */
+  .console.console-drawer-ready .console-side:not(:popover-open) {
+    display: none;
   }
 
   .console.console-drawer-ready .console-side::backdrop {

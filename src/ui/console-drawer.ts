@@ -218,7 +218,12 @@ export function bindConsoleDrawer(root: DrawerElement, host: DrawerHost): () => 
     const target = event.target;
     if (!isElementTarget(target) || !target.closest("a")) return;
     restoreFocus = false;
-    closeDrawer();
+    // In-app navigation keeps this document. Waiting on the scroll observer leaves the panel up.
+    if (drawer.matches(":popover-open")) finishClose();
+  };
+  const onNavigate = () => {
+    restoreFocus = false;
+    if (drawer.matches(":popover-open")) finishClose();
   };
   const onScroll = () => {
     const width = sheet.offsetWidth;
@@ -231,6 +236,7 @@ export function bindConsoleDrawer(root: DrawerElement, host: DrawerHost): () => 
   drawer.addEventListener("click", onDrawerClick);
   host.document.addEventListener("keydown", onKey);
   sheet.addEventListener("click", onNavClick, true);
+  root.addEventListener("console-navigate", onNavigate);
   query.addEventListener("change", sync);
   if (!host.CSS.supports("animation-timeline", "scroll()")) {
     scroller.addEventListener("scroll", onScroll);
@@ -246,6 +252,7 @@ export function bindConsoleDrawer(root: DrawerElement, host: DrawerHost): () => 
     drawer.removeEventListener("click", onDrawerClick);
     host.document.removeEventListener("keydown", onKey);
     sheet.removeEventListener("click", onNavClick, true);
+    root.removeEventListener("console-navigate", onNavigate);
     query.removeEventListener("change", sync);
     scroller.removeEventListener("scroll", onScroll);
   };
