@@ -549,7 +549,7 @@ test("a missing title links the owner to a new article with that title", () => {
 
 test("an unverified public response does not render the edit link", () => {
   const { body } = render(OwnerEditLink, {
-    props: { href: "https://weblog.yamanoku.app/edit/a", reading: true },
+    props: { href: "https://weblog.yamanoku.app/edit/a" },
   });
   assert.doesNotMatch(body, />edit</);
   assert.doesNotMatch(body, /weblog\.yamanoku\.app\/edit/);
@@ -566,9 +566,10 @@ test("a public article or bookmark shows an edit link for the owner", () => {
   assert.match(heading, /class="entry-heading"[\s\S]*href=\{editHref\}>edit<\/Link>/);
   assert.match(
     heading,
-    /\{#if editOwnerVerified\}[\s\S]*<OwnerEditLink href=\{editHref\} \{reading\} \/>/,
+    /\{#if editOwnerVerified\}[\s\S]*<OwnerEditLink href=\{editHref\} \/>/,
   );
-  assert.match(heading, /dads-heading/);
+  assert.match(heading, /entry-title/);
+  assert.equal(heading.includes("dads-"), false);
   const reveal = readRoot("ui/owner-edit-link.svelte");
   assert.match(reveal, /let owner = \$state\(false\)/);
   assert.match(reveal, /writeOrigin\}\/login\/status/);

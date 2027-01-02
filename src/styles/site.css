@@ -1,6 +1,7 @@
-/* Page column and article body. Component looks stay in src/styles/dads/. */
+/* Page column and article body. The console face is src/styles/console.css. */
 
 html {
+  scrollbar-gutter: stable;
   color-scheme: light;
   text-underline-offset: 0.3em;
   background-color: var(--color-neutral-white);
@@ -10,6 +11,15 @@ html {
 
 html[lang="ja"] {
   font-kerning: none;
+}
+
+.visually-hidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 body {
   margin: 0;
@@ -84,18 +94,18 @@ html[lang="ja"] body {
   min-inline-size: 0;
 }
 
-.site-search .dads-search-box,
-.site-search .dads-search-box__fields,
-.site-search .dads-search-box__input,
-.site-search .dads-search-box__input > input {
+.site-search .search-form,
+.site-search .search-form__fields,
+.site-search .search-form__input,
+.site-search .search-form__input > input {
   min-inline-size: 0;
 }
 
-.site-search .dads-search-box {
+.site-search .search-form {
   column-gap: 0;
 }
 
-.site-search .dads-search-box__input > input {
+.site-search .search-form__input > input {
   inline-size: 100%;
 }
 
@@ -152,13 +162,13 @@ html[lang="ja"] body {
   padding: 0;
 }
 
-.site-suggest .dads-link {
+.site-suggest [role="option"] {
   display: block;
   padding: 0.5rem 0.75rem;
 }
 
-.site-suggest .dads-link[aria-selected="true"] {
-  background: var(--color-primitive-yellow-300);
+.site-suggest [role="option"][aria-selected="true"] {
+  background: var(--color-neutral-solid-gray-100);
 }
 
 @media (hover: hover) {
@@ -244,11 +254,6 @@ html[lang="ja"] body {
   }
 }
 
-.site-nav .dads-horizontal-menu {
-  flex-wrap: wrap;
-  border-bottom: 0;
-}
-
 .site-main {
   display: grid;
   gap: 2.5rem;
@@ -268,36 +273,20 @@ html[lang="ja"] body {
   }
 }
 
-.dads-heading,
-.dads-heading__heading {
+.console-heading,
+.entry-heading .p-name {
   overflow-wrap: anywhere;
 }
 
-.dads-button,
+.console-button,
 .site-login {
   text-box: trim-both cap alphabetic;
 }
 
 @supports (text-box: trim-both cap alphabetic) {
-  .dads-button,
+  .console-button,
   .site-login {
     padding-block: calc(0.5rem + 0.1em);
-  }
-}
-
-ol.dads-breadcrumb__list {
-  list-style: none;
-}
-
-.dads-breadcrumb__link[aria-current="page"] {
-  color: var(--color-neutral-solid-gray-900);
-  font-weight: bold;
-  text-decoration: none;
-}
-
-@media (forced-colors: active) {
-  .dads-breadcrumb__link[aria-current="page"] {
-    text-decoration: underline;
   }
 }
 
@@ -313,14 +302,12 @@ ol.dads-breadcrumb__list {
   align-items: center;
 }
 
-.dads-input-text__input,
-.dads-textarea__textarea,
-.dads-select__select {
+.field__input {
   width: 100%;
   font-size: max(1rem, 1em);
 }
 
-.dads-select__control {
+.field__select {
   width: min(100%, 20rem);
 }
 
@@ -336,7 +323,7 @@ ol.dads-breadcrumb__list {
   min-inline-size: 0;
 }
 
-.entry-heading .dads-heading {
+.entry-heading .entry-title {
   display: flex;
   flex-flow: row wrap;
   justify-content: space-between;
@@ -345,7 +332,7 @@ ol.dads-breadcrumb__list {
   row-gap: 0.25rem;
 }
 
-.entry-heading .dads-heading__heading,
+.entry-heading .p-name,
 .entry-heading__edit {
   min-inline-size: 0;
 }
@@ -366,15 +353,15 @@ ol.dads-breadcrumb__list {
   overflow-wrap: anywhere;
 }
 
-.entry-heading .dads-heading__heading {
+.entry-heading .p-name {
   word-break: keep-all;
   overflow-wrap: anywhere;
   text-wrap: balance;
   font-feature-settings: "palt";
 }
 
-.entry-heading .dads-heading__heading:lang(ja),
-.entry-heading .dads-heading__heading :lang(ja),
+.entry-heading .p-name:lang(ja),
+.entry-heading .p-name :lang(ja),
 .entry-body :is(h1, h2, h3, h4, h5, h6) {
   font-feature-settings: "palt";
 }
@@ -701,14 +688,6 @@ a:is([href^="http://" i], [href^="https://" i]):not(
       [href^="https://weblog.yamanoku.app?" i],
       [href^="https://weblog.yamanoku.app#" i]
     )
-  ),
-a.dads-link:is([href^="http://" i], [href^="https://" i]):not(
-    :where(
-      [href="https://weblog.yamanoku.app" i],
-      [href^="https://weblog.yamanoku.app/" i],
-      [href^="https://weblog.yamanoku.app?" i],
-      [href^="https://weblog.yamanoku.app#" i]
-    )
   ) {
   text-decoration-line: underline;
   text-decoration-style: dotted;
@@ -734,50 +713,6 @@ a.dads-link:is([href^="http://" i], [href^="https://" i]):not(
     :is(img, video, audio) {
       outline: calc(2 / 16 * 1rem) solid currentColor;
       outline-offset: calc(2 / 16 * 1rem);
-    }
-  }
-}
-
-@media (hover: hover) {
-  a.dads-link:is([href^="http://" i], [href^="https://" i]):not(
-      :where(
-        [href="https://weblog.yamanoku.app" i],
-        [href^="https://weblog.yamanoku.app/" i],
-        [href^="https://weblog.yamanoku.app?" i],
-        [href^="https://weblog.yamanoku.app#" i]
-      )
-    ):hover {
-    text-decoration-thickness: calc(3 / 16 * 1rem);
-  }
-}
-
-a.dads-utility-link:is([href^="http://" i], [href^="https://" i]):not(
-    :where(
-      [href="https://weblog.yamanoku.app" i],
-      [href^="https://weblog.yamanoku.app/" i],
-      [href^="https://weblog.yamanoku.app?" i],
-      [href^="https://weblog.yamanoku.app#" i]
-    )
-  ) {
-  .dads-utility-link__label {
-    text-decoration-line: underline;
-    text-decoration-style: dotted;
-    text-decoration-thickness: calc(2 / 16 * 1rem);
-    background-color: var(--color-primitive-yellow-100);
-    box-decoration-break: clone;
-  }
-
-  &:focus-visible .dads-utility-link__label {
-    background-color: transparent;
-  }
-
-  &:active .dads-utility-link__label {
-    text-decoration-thickness: calc(1 / 16 * 1rem);
-  }
-
-  @media (hover: hover) {
-    &:hover .dads-utility-link__label {
-      text-decoration-thickness: calc(3 / 16 * 1rem);
     }
   }
 }

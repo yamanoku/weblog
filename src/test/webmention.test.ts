@@ -133,7 +133,8 @@ test("entry markup carries the microformats a sender's link is verified against"
   assert.equal(canonical.match(/entry-body e-content/g)?.length, 1);
   assert.doesNotMatch(title, /<article class="entry-article">[\s\S]{0,40}h-entry/);
   const heading = read("../ui/entry-heading.svelte");
-  assert.ok(heading.includes('reading ? "p-name" : "dads-heading__heading p-name"'));
+  assert.ok(heading.includes('class="p-name"'));
+  assert.equal(heading.includes("dads-"), false);
 });
 
 test("the page carries an h-card so a received mention gets an author", () => {
@@ -141,7 +142,7 @@ test("the page carries an h-card so a received mention gets an author", () => {
   assert.ok(layout.includes('<div class="h-card" hidden>'), "the card is hidden from view");
   assert.ok(layout.includes("<AuthorCard />"));
   const card = layout.indexOf('class="h-card"');
-  const reading = layout.indexOf("<div class:reading>");
+  const reading = layout.indexOf("class:reading");
   assert.ok(card > 0 && reading > card, "the h-card is the first card on the page");
   const cardPart = read("../ui/author-card.svelte");
   assert.ok(cardPart.includes('<span class="p-name">Okuto Oyama</span>'));

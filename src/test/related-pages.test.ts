@@ -291,7 +291,8 @@ test("the sample catalog links articles to each other and the entry pages render
   assert.match(canonical, /<RelatedPages links=\{related\} \/>/);
   assert.match(section, /関連ページ/);
   assert.match(section, /id="related-pages-list"/);
-  assert.match(section, /dads-list/);
+  assert.match(section, /page-list/);
+  assert.equal(section.includes("dads-"), false);
   assert.match(section, /links\.slice\(0, visibleLimit\)/);
   assert.equal(section.includes("until-found"), false);
   assert.equal(section.includes("onbeforematch"), false);

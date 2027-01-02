@@ -3,7 +3,7 @@
   import { Link } from "@void/svelte";
   import { writeOrigin } from "../domain/hosts.ts";
 
-  let { href, reading }: { href: string; reading: boolean } = $props();
+  let { href }: { href: string } = $props();
   // Keep the public first HTML free of owner-only controls. Fail closed.
   let owner = $state(false);
 
@@ -28,6 +28,6 @@
 
 {#if owner}
   <p class="entry-heading__edit">
-    <Link class={reading ? undefined : "dads-link"} {href}>edit</Link>
+    <Link {href}>edit</Link>
   </p>
 {/if}

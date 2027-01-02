@@ -1,8 +1,6 @@
-/* Reading face for weblog.yamanoku.net.
+/* Reading face for weblog.yamanoku.net, and for draft preview.
    Tokens are a navy family around the identity color #36465d.
-   The write host does not have .reading, so these rules do not apply there.
-   Digital Agency rules still match some hooks; this file is later and more specific,
-   so those rules are not the used values on the public host. */
+   Write screens use .console, so these rules do not apply there. */
 
 html:has(.reading) {
   --paper: #ffffff;

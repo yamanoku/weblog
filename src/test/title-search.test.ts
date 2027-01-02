@@ -236,12 +236,12 @@ test("the header form and the results page follow the title-search contract", ()
   const page = readFileSync(join(rootDir, "pages/search/index.svelte"), "utf8");
   const suggest = readFileSync(join(rootDir, "routes/search/suggest.ts"), "utf8");
   assert.match(layout, /TitleSearch/);
-  assert.match(form, /dads-search-box/);
+  assert.match(form, /search-form/);
   assert.match(form, /action="\/search"/);
   assert.match(form, /method="get"/);
   assert.match(form, /class="site-search-icon" type="submit"/);
   assert.match(form, />検索</);
-  assert.equal(form.includes("dads-button"), false);
+  assert.equal(form.includes("dads-"), false);
   assert.match(form, /\/search\/suggest/);
   assert.match(form, /isComposing/);
   assert.match(form, /keyCode === 229/);

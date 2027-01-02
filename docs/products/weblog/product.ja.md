@@ -8,7 +8,7 @@ weblog.yamanoku.net は、yamanoku 一人が公開するハイパーテキスト
 
 人は公開ページと、人間向けのフィードを読める。ActivityPub は、他のインスタンスがアクターをフォローし、活動を受け取るための仕組みである。リモートのインスタンスは `acct:yamanoku@weblog.yamanoku.net` をフォローし、このホストが配送する公開エントリを受け取れる。配送するエントリは、公開された記事、日記、ブックマークである。日記は、日付の投稿である。Cosense から取り込んだページは、タイトルが実在する暦日の `YYYY-MM-DD` であるとき日記であり、それ以外は記事である。公開の日記は、公開の記事と同じ規則で配送対象になる。保存済みの page を diary へ付け替えても、活動は送らない。保存済みで、その日付ではない Cosense のページを diary から article へ移しても、活動は送らない。ホームの HTML は、公開閲覧が定める月のカレンダーである。
 
-公開ホストは `weblog.yamanoku.net` とする。所有者は `weblog.yamanoku.app` で書く。その名前は、二つ目の公開サイトでも、二つ目のアクターでもない。apex の `yamanoku.app` は、このプロダクトのホストではない。書く人は所有者だけで、登録は置かない。次は、このプロダクトに含めない。
+公開ホストは `weblog.yamanoku.net` とする。所有者は `weblog.yamanoku.app` で書く。そのホストの書き込み画面は、[書き込みの操作面](features/write-console/requirements.ja.md) の操作面を使う。公開ホストは読み物の面を使う。その書き込みの名前は、二つ目の公開サイトでも、二つ目のアクターでもない。apex の `yamanoku.app` は、このプロダクトのホストではない。書く人は所有者だけで、登録は置かない。ページ見出しに既にある印は、[インストール](features/install/requirements.ja.md) が必要な大きさで繰り返す。次は、このプロダクトに含めない。
 
 - 他のアクターをこちらからフォローすること
 - ActivityPub の返信、Boost、お気に入り
@@ -17,7 +17,6 @@ weblog.yamanoku.net は、yamanoku 一人が公開するハイパーテキスト
 - Cosense との双方向同期
 - 移行対象より後に Cosense で作られたページ。対象の定めは [Cosense からの取り込み](features/cosense-import/requirements.ja.md) にある
 - 既存の Mastodon や Misskey への投稿
-- 書き込みホストの新しい見た目。`weblog.yamanoku.app` は、フロントエンド設計に記録したデジタル庁のスニペットと `Gen Interface JP` を維持する。公開ホストは、同じ設計の読み物の面を使う。ページ見出しに既にある印は、[インストール](features/install/requirements.ja.md) が必要な大きさで繰り返す。
 
 ## 背景と解決する課題
 

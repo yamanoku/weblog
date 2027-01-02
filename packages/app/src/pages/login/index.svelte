@@ -14,11 +14,11 @@
   ]}
 />
 
-<h2 class="dads-heading" data-size="32">ページ作成・編集</h2>
+<h2 class="console-heading">ページ作成・編集</h2>
 
 <nav class="login-nav">
-  <Link class="dads-button" data-size="lg" data-type="outline" href="/new">新規</Link>
-  <Link class="dads-button" data-size="lg" data-type="outline" href="/edit">編集</Link>
+  <Link class="console-button" data-variant="outline" href="/new">新規</Link>
+  <Link class="console-button" data-variant="outline" href="/edit">編集</Link>
 </nav>
 
 <style>

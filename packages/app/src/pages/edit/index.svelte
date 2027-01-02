@@ -19,12 +19,12 @@
   ]}
 />
 
-<p><Link class="dads-button" data-size="lg" data-type="outline" href="/new">新規</Link></p>
+<p><Link class="console-button" data-variant="outline" href="/new">新規</Link></p>
 
 <nav aria-label="編集する種類">
   <ul>
     {#each categories as category}
-      <li><Link class="dads-link" href={category.href}>{category.label}</Link></li>
+      <li><Link class="console-link" href={category.href}>{category.label}</Link></li>
     {/each}
   </ul>
 </nav>

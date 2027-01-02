@@ -112,7 +112,7 @@ The browser already offers install UI when its own rules match. The requirements
 
 ### A new icon
 
-The product excludes a new visual system. The selected design repeats the default article share image at the two sizes installability asks for.
+Install excludes a new icon. The selected design repeats the default article share image at the two sizes installability asks for.
 
 ### A route handler that builds the JSON
 

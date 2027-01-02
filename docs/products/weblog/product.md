@@ -8,7 +8,7 @@ weblog.yamanoku.net is the public hypertext of one person, yamanoku. Hypertext h
 
 People can read the public pages and the human-readable feeds. ActivityPub is the protocol other instances use to follow an actor and receive activities. A remote instance can follow `acct:yamanoku@weblog.yamanoku.net` and receive the public entries this host delivers. Delivered entries are public articles, diaries, and bookmarks. A diary is a dated post. A page brought in from Cosense is a diary when its title is a real calendar date written `YYYY-MM-DD`, and an article otherwise. A public diary is deliverable on the same rule as a public article. Reclassifying an already stored page as diary does not send an activity. Moving an already stored Cosense page whose title is not that date from diary to article does not send an activity. The home HTML is the month calendar that public reading defines.
 
-The public host is `weblog.yamanoku.net`. The owner writes on `weblog.yamanoku.app`. That name is not a second public site and not a second actor. The apex `yamanoku.app` is not a host of this product. The only writer is the owner, and the product has no signup. The product does not include the following.
+The public host is `weblog.yamanoku.net`. The owner writes on `weblog.yamanoku.app`. Write screens on that host use the console face in [Write console](features/write-console/requirements.md). The public host keeps the reading face. That write name is not a second public site and not a second actor. The apex `yamanoku.app` is not a host of this product. The only writer is the owner, and the product has no signup. The header mark is still repeated at the sizes [Install](features/install/requirements.md) needs. The product does not include the following.
 
 - Following other actors
 - ActivityPub Reply activities, boosts, and favorites
@@ -17,7 +17,6 @@ The public host is `weblog.yamanoku.net`. The owner writes on `weblog.yamanoku.a
 - Two-way sync with Cosense
 - Cosense pages created after the migration set. The set is defined in [Cosense import](features/cosense-import/requirements.md)
 - Posting into an existing Mastodon or Misskey
-- A new visual system on the write host. `weblog.yamanoku.app` keeps the Digital Agency snippets and `Gen Interface JP` recorded in the frontend design. The public host uses the reading face in that same design. The header mark is still repeated at the sizes [Install](features/install/requirements.md) needs.
 
 ## Background and problems
 

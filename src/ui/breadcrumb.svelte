@@ -1,27 +1,24 @@
 <script lang="ts">
   import { Link } from "@void/svelte";
-  import { useReading } from "./reading.ts";
 
   let { items }: { items: { href: string; label: string; current?: boolean }[] } = $props();
-  const readingFace = useReading();
-  const reading = $derived(readingFace.current);
 </script>
 
-<nav class={reading ? "crumb" : "dads-breadcrumb"} aria-label="パンくず">
-  <ol class={reading ? "crumb__list" : "dads-breadcrumb__list"}>
+<nav class="crumb" aria-label="パンくず">
+  <ol class="crumb__list">
     {#each items as item, index (item.href)}
-      <li class={reading ? "crumb__item" : "dads-breadcrumb__item"}>
+      <li class="crumb__item">
         <Link
-          class={reading ? "crumb__link" : "dads-link dads-breadcrumb__link"}
+          class="crumb__link"
           href={item.href}
           aria-current={item.current ? "page" : undefined}
         >
           {item.label}
         </Link>
         {#if index < items.length - 1}
-          <span class={reading ? "crumb__separator" : "dads-breadcrumb__separator"} aria-hidden="true">
+          <span class="crumb__separator" aria-hidden="true">
             <svg
-              class={reading ? "crumb__separator-icon" : "dads-breadcrumb__separator-icon"}
+              class="crumb__separator-icon"
               width="12"
               height="12"
               viewBox="0 0 12 12"

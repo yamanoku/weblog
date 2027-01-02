@@ -5,7 +5,7 @@ on:
     paths-ignore:
       # Do not start when every changed path is outside the published Worker.
       # A push that also changes src/, packages/, public/, or Worker config still deploys.
-      # *.md matches repository-root Markdown only. src/styles/dads/NOTICE.md still deploys.
+      # *.md matches repository-root Markdown only. Markdown under src/ still deploys.
       - "docs/**"
       - "*.md"
       - "sdev.toml"

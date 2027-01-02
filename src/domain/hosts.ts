@@ -48,10 +48,10 @@ function writeScreen(path: string): boolean {
   );
 }
 
-// The public host, and local pages that are not write screens, use the reading face.
-// The write host keeps the Digital Agency chrome, including draft preview at /e/{id}.
+// The public host, local pages that are not write screens, and a write-host
+// draft preview use the reading face. Write screens use the console.
 export function publicReadingChrome(role: HostRole, path: string): boolean {
-  if (role === "write") return false;
+  if (role === "write") return previewPath(path);
   if (role === "public") return true;
   return !writeScreen(path);
 }

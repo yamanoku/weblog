@@ -165,20 +165,20 @@
     {#each items as item (item.id)}
       <div class="preview">
         <img src={item.previewUrl} alt={item.alt.trim()} />
-        <div class="dads-form-control-label" data-size="md">
-          <label class="dads-form-control-label__label" for="{inputId}-alt-{item.id}">
+        <div class="field">
+          <label class="field__label" for="{inputId}-alt-{item.id}">
             代替テキスト
           </label>
-          <p id="{inputId}-hint-{item.id}" class="dads-form-control-label__support-text">
+          <p id="{inputId}-hint-{item.id}" class="field__hint">
             空欄のままでも保存できます
           </p>
-          <div class="dads-form-control-label__field">
-            <span class="dads-input-text">
+          <div class="field__control">
+            <span class="field__box">
               <input
                 id="{inputId}-alt-{item.id}"
-                class="dads-input-text__input"
+                class="field__input"
                 type="text"
-                data-size="md"
+               
                 maxlength="1500"
                 bind:value={item.alt}
                 use:bindAlt={item.id}
@@ -194,7 +194,7 @@
               {#if overLimit(item.alt)}
                 <span
                   id="{inputId}-alt-error-{item.id}"
-                  class="dads-input-text__error-text"
+                  class="field__error"
                   role="alert"
                 >
                   代替テキストは 1500 字までです
@@ -205,18 +205,18 @@
         </div>
         <div class="button-row">
           <button
-            class="dads-button"
-            data-size="md"
-            data-type="outline"
+            class="console-button"
+           
+            data-variant="outline"
             type="button"
             onclick={() => insertImage(item)}
           >
             本文に入れる
           </button>
           <button
-            class="dads-button"
-            data-size="md"
-            data-type="outline"
+            class="console-button"
+           
+            data-variant="outline"
             type="button"
             onclick={() => removeImage(item.id)}
           >
@@ -243,13 +243,13 @@
   </div>
 {/if}
 {#if attachError || (serverCode && serverCode !== "image_alt_length")}
-  <p id="{inputId}-error" class="dads-input-text__error-text" role="alert">
+  <p id="{inputId}-error" class="field__error" role="alert">
     {fieldError(attachError || serverCode)}
   </p>
 {/if}
 <input
   id={inputId}
-  class="dads-u-visually-hidden"
+  class="visually-hidden"
   type="file"
   name="entryImage"
   accept="image/jpeg,image/png,image/gif,image/webp"
@@ -259,4 +259,4 @@
   bind:this={fileInput}
   onchange={onFile}
 />
-<label class="dads-button" data-size="md" data-type="outline" for={inputId}>画像を添付</label>
+<label class="console-button" data-variant="outline" for={inputId}>画像を添付</label>

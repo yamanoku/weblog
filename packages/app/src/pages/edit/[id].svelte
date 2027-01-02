@@ -48,8 +48,8 @@
   ]}
 />
 
-<div class="dads-heading" data-size="32">
-  <h1 id="edit-entry" class="dads-heading__heading">Edit {entry.title}</h1>
+<div class="console-heading">
+  <h1 id="edit-entry" class="console-heading">Edit {entry.title}</h1>
 </div>
 <Form
   class={entryClass("form-stack", entry.kind)}
@@ -58,31 +58,31 @@
   onpaste={(event) => entryImages.onPaste(event)}
 >
   {#if entry.kind === "bookmark"}
-    <div class="dads-form-control-label" data-size="md">
-      <label class="dads-form-control-label__label" for="edit-title">Title</label>
-      <div class="dads-form-control-label__field">
-        <span class="dads-input-text">
+    <div class="field">
+      <label class="field__label" for="edit-title">Title</label>
+      <div class="field__control">
+        <span class="field__box">
           <input
             id="edit-title"
-            class="dads-input-text__input"
+            class="field__input"
             name="title"
             type="text"
-            data-size="md"
+           
             bind:value={editForm.data.title}
           />
         </span>
       </div>
     </div>
-    <div class="dads-form-control-label" data-size="md">
-      <label class="dads-form-control-label__label" for="edit-url">URL</label>
-      <div class="dads-form-control-label__field">
-        <span class="dads-input-text">
+    <div class="field">
+      <label class="field__label" for="edit-url">URL</label>
+      <div class="field__control">
+        <span class="field__box">
           <input
             id="edit-url"
-            class="dads-input-text__input"
+            class="field__input"
             name="bookmarkUrl"
             type="url"
-            data-size="md"
+           
             inputmode="url"
             autocapitalize="none"
             autocorrect="off"
@@ -92,13 +92,13 @@
         </span>
       </div>
     </div>
-    <div class="dads-form-control-label" data-size="md">
-      <label class="dads-form-control-label__label" for="edit-body">Comment</label>
-      <div class="dads-form-control-label__field">
-        <span class="dads-textarea">
+    <div class="field">
+      <label class="field__label" for="edit-body">Comment</label>
+      <div class="field__control">
+        <span class="field__box">
           <textarea
             id="edit-body"
-            class="dads-textarea__textarea"
+            class="field__input"
             name="body"
             rows="8"
             bind:value={editForm.data.body}
@@ -108,28 +108,28 @@
       </div>
     </div>
   {:else}
-    <div class="dads-form-control-label" data-size="md">
-      <label class="dads-form-control-label__label" for="edit-title">Title</label>
-      <div class="dads-form-control-label__field">
-        <span class="dads-input-text">
+    <div class="field">
+      <label class="field__label" for="edit-title">Title</label>
+      <div class="field__control">
+        <span class="field__box">
           <input
             id="edit-title"
-            class="dads-input-text__input"
+            class="field__input"
             name="title"
             type="text"
-            data-size="md"
+           
             bind:value={editForm.data.title}
           />
         </span>
       </div>
     </div>
-    <div class="dads-form-control-label" data-size="md">
-      <label class="dads-form-control-label__label" for="edit-body">Markdown</label>
-      <div class="dads-form-control-label__field">
-        <span class="dads-textarea">
+    <div class="field">
+      <label class="field__label" for="edit-body">Markdown</label>
+      <div class="field__control">
+        <span class="field__box">
           <textarea
             id="edit-body"
-            class="dads-textarea__textarea"
+            class="field__input"
             name="body"
             rows="16"
             bind:value={editForm.data.body}
@@ -150,23 +150,23 @@
     serverCode={editForm.errors.entryImages ?? ""}
   />
   {#if entry.kind !== "page"}
-    <div class="dads-form-control-label" data-size="md">
-      <label class="dads-form-control-label__label" for="edit-visibility">Visibility</label>
-      <div class="dads-form-control-label__field">
-        <span class="dads-select">
-          <span class="dads-select__control">
+    <div class="field">
+      <label class="field__label" for="edit-visibility">Visibility</label>
+      <div class="field__control">
+        <span class="field__box">
+          <span class="field__select">
             <select
               id="edit-visibility"
-              class="dads-select__select"
+              class="field__input"
               name="visibility"
-              data-size="md"
+             
               bind:value={editForm.data.visibility}
             >
               <option value="draft">Draft</option>
               <option value="public">Public</option>
             </select>
             <svg
-              class="dads-select__chevron"
+              class="field__chevron"
               width="16"
               height="16"
               viewBox="0 0 24 24"
@@ -180,9 +180,9 @@
     </div>
   {/if}
   <button
-    class="dads-button"
-    data-size="md"
-    data-type="solid-fill"
+    class="console-button"
+   
+    data-variant="primary"
     type="submit"
     disabled={editForm.pending}
   >

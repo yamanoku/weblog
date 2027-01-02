@@ -37,11 +37,13 @@ test("login status allows credentials only from the public origin", () => {
   }
 });
 
-test("the reading face is the public host, not the write host", () => {
+test("the reading face is the public host and a write-host draft, not a write screen", () => {
   assert.equal(publicReadingChrome("public", "/"), true);
   assert.equal(publicReadingChrome("public", "/edit"), true);
   assert.equal(publicReadingChrome("write", "/"), false);
-  assert.equal(publicReadingChrome("write", "/e/entry"), false);
+  assert.equal(publicReadingChrome("write", "/edit"), false);
+  assert.equal(publicReadingChrome("write", "/e/entry"), true);
+  assert.equal(publicReadingChrome("write", "/e/entry/extra"), false);
   assert.equal(publicReadingChrome("local", "/"), true);
   assert.equal(publicReadingChrome("local", "/edit/1"), false);
   assert.equal(publicReadingChrome("local", "/mypage"), false);

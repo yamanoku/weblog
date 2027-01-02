@@ -33,8 +33,8 @@
 </script>
 
 <div>
-  <div class="dads-heading" data-size="24">
-    <h2 class="dads-heading__heading" id={headingId}>{heading}</h2>
+  <div class="console-heading">
+    <h2 class="console-heading" id={headingId}>{heading}</h2>
   </div>
   {#if rows.length === 0 && !firstHref}
     <p>{empty}</p>
@@ -56,9 +56,9 @@
               <td class:is-empty={!row.moveHref}>
                 {#if row.moveHref}
                   <Link
-                    class="dads-button"
-                    data-size="md"
-                    data-type="solid-fill"
+                    class="console-button"
+                   
+                    data-variant="primary"
                     href={row.moveHref}
                   >
                     移動
@@ -67,7 +67,7 @@
               </td>
               {#if showEdit}
                 <td>
-                  <Link class="dads-button" data-size="md" data-type="outline" href={row.editHref}>
+                  <Link class="console-button" data-variant="outline" href={row.editHref}>
                     編集
                   </Link>
                 </td>
@@ -76,7 +76,7 @@
                 {#if deleteAction && deleteName}
                   <form method="post" action={deleteAction}>
                     <input type="hidden" name={deleteName} value={row.id} />
-                    <button class="dads-button" data-size="md" data-type="outline" type="submit">
+                    <button class="console-button" data-variant="outline" type="submit">
                       削除
                     </button>
                   </form>
@@ -89,13 +89,13 @@
     </div>
   {/if}
   {#if firstHref}
-    <p><Link class="dads-link" href={firstHref}>最初のページ</Link></p>
+    <p><Link class="console-link" href={firstHref}>最初のページ</Link></p>
   {/if}
   {#if pages > 1}
     <nav class="edit-pages" aria-label="ページ">
-      {#if previousHref}<Link class="dads-link" href={previousHref}>前へ</Link>{/if}
+      {#if previousHref}<Link class="console-link" href={previousHref}>前へ</Link>{/if}
       <span>{page} / {pages}</span>
-      {#if nextHref}<Link class="dads-link" href={nextHref}>次へ</Link>{/if}
+      {#if nextHref}<Link class="console-link" href={nextHref}>次へ</Link>{/if}
     </nav>
   {/if}
 </div>
