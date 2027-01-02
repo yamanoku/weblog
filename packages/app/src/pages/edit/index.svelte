@@ -19,8 +19,6 @@
   ]}
 />
 
-<p><Link class="console-button" data-variant="outline" href="/new">新規</Link></p>
-
 <nav aria-label="編集する種類">
   <ul>
     {#each categories as category}

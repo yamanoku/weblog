@@ -140,8 +140,6 @@
   ]}
 />
 
-<p><Link class="console-button" data-variant="outline" href="/edit">編集</Link></p>
-
 <div class="create-tabs" onbeforematch={onBeforeMatch}>
   <div class="create-tabs__list" focusgroup="tablist nomemory" aria-label="Create">
     <button

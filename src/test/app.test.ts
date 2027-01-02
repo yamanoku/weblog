@@ -230,8 +230,10 @@ test("pages render the shipped mock and leave reserved keys off the title entry"
   assert.equal(existsSync(join(rootDir, "pages/pages.svelte")), false);
   assert.equal(existsSync(join(rootDir, "pages/pages.server.ts")), false);
   const editForm = readRoot("pages/edit/index.svelte");
-  assert.match(editForm, /href="\/new"/);
+  assert.equal(editForm.includes("href=\"/new\""), false);
   assert.equal(editForm.includes("useForm"), false);
+  assert.match(readRoot("pages/layout.svelte"), /href="\/new"/);
+  assert.equal(readRoot("pages/new/index.svelte").includes(">編集</Link>"), false);
   const newForm = readRoot("pages/new/index.svelte");
   assert.match(newForm, /useForm\("\/edit"/);
 });

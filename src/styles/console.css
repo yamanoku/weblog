@@ -1,6 +1,7 @@
 /* Write-screen desk. Zinc paper, one navy accent, no Digital Agency snippets. */
 
 html:has(.console) {
+  overflow-x: clip;
   --paper: #fafafa;
   --surface: #ffffff;
   --ink: #18181b;
@@ -41,26 +42,33 @@ html:has(.console) {
 }
 
 .console {
+  box-sizing: border-box;
   min-block-size: 100dvh;
+  max-inline-size: 100%;
   background: var(--paper);
   color: var(--ink);
 }
 
 .console :where(header, main, footer) {
-  max-inline-size: none;
-  padding-inline: 0;
+  box-sizing: border-box;
+  max-inline-size: 100%;
+  min-inline-size: 0;
 }
 
 .console-shell {
+  box-sizing: border-box;
   display: grid;
   grid-template-columns: 15rem minmax(0, 1fr);
   min-block-size: 100dvh;
+  max-inline-size: 100%;
 }
 
 .console-side {
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
+  min-inline-size: 0;
   padding: 1rem 0.75rem;
   border-inline-end: 1px solid var(--line);
   background: var(--surface);
@@ -96,7 +104,7 @@ html:has(.console) {
   flex-direction: column;
   gap: 0.15rem;
   margin: 0;
-  padding: 0;
+  padding-inline: .5rem 0;
   list-style: none;
 }
 
@@ -109,7 +117,6 @@ html:has(.console) {
   align-items: center;
   min-block-size: 2.75rem;
   padding-inline: 0.75rem;
-  border-radius: 0.5rem;
   border-inline-start: 3px solid transparent;
   color: var(--ink);
   text-decoration: none;
@@ -123,19 +130,25 @@ html:has(.console) {
 }
 
 .console-work {
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
   min-inline-size: 0;
+  max-inline-size: 100%;
 }
 
 .console-bar {
+  box-sizing: border-box;
+  min-inline-size: 0;
   padding: 0.75rem 1.25rem;
   border-block-end: 1px solid var(--line);
   background: var(--surface);
 }
 
 .console-main {
+  box-sizing: border-box;
   flex: 1 1 auto;
+  min-inline-size: 0;
   padding: 1.25rem 1.5rem 3rem;
 }
 
@@ -291,7 +304,7 @@ html:has(.console) {
   display: flex;
   flex-wrap: wrap;
   gap: 0.35rem;
-  margin: 0 0 1rem;
+  margin: 0 0 1.75rem;
   padding: 0;
   list-style: none;
   color: var(--muted);
