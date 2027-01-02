@@ -42,7 +42,7 @@
 
 <Breadcrumb
   items={[
-    { href: "/", label: "トップ" },
+    { href: "/mypage", label: "マイページ" },
     { href: "/edit", label: "編集" },
     { href: `/edit/${entry.id}`, label: entry.title || entry.id, current: true },
   ]}

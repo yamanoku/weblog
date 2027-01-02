@@ -23,8 +23,7 @@
   const reading = $derived(
     pathname === "" ? shared.reading === true : publicReadingChrome(face, pathname),
   );
-  const destinations = [
-    { href: "/new", label: "新規" },
+  const lists = [
     { href: "/edit/diaries", label: "Diaries" },
     { href: "/edit/entries", label: "Entries" },
     { href: "/edit/bookmarks", label: "Bookmarks" },
@@ -86,6 +85,15 @@
     if (pathname === "") return undefined;
     if (href === "/") return pathname === "/" ? "page" : undefined;
     return pathname === href || pathname.startsWith(`${href}/`) ? "page" : undefined;
+  }
+
+  function editCurrent(): "page" | undefined {
+    if (pathname === "/edit") return "page";
+    if (!pathname.startsWith("/edit/")) return undefined;
+    if (lists.some((item) => pathname === item.href || pathname.startsWith(`${item.href}/`))) {
+      return undefined;
+    }
+    return "page";
   }
 </script>
 
@@ -181,17 +189,19 @@
         <span>ウェブログ</span>
       </p>
       <nav class="console-nav" aria-label="操作">
-        {#each destinations as item (item.href)}
-          <Link href={item.href} aria-current={here(item.href)}>{item.label}</Link>
-        {/each}
+        <Link href={loginHref} aria-current={ownerVerified ? here("/mypage") : here("/login")}>
+          マイページ
+        </Link>
+        <Link href="/new" aria-current={here("/new")}>新規作成</Link>
+        <div class="console-group">
+          <Link id="console-edit" href="/edit" aria-current={editCurrent()}>編集</Link>
+          <ul class="console-subnav" aria-labelledby="console-edit">
+            {#each lists as item (item.href)}
+              <li><Link href={item.href} aria-current={here(item.href)}>{item.label}</Link></li>
+            {/each}
+          </ul>
+        </div>
       </nav>
-      <Link
-        class="console-account"
-        href={loginHref}
-        aria-current={ownerVerified ? here("/mypage") : here("/login")}
-      >
-        {ownerVerified ? "マイページ" : "ログイン"}
-      </Link>
     </aside>
     <div class="console-work">
       <header class="console-bar">
@@ -200,15 +210,6 @@
       <main class="console-main" id="content">
         {@render children()}
       </main>
-      <footer class="console-foot">
-        <p>© Copyright {year}, Okuto Oyama</p>
-        <p>
-          Source:
-          <a href="https://github.com/yamanoku/weblog" target="_blank" rel="noopener noreferrer"
-            >yamanoku/weblog</a
-          >
-        </p>
-      </footer>
     </div>
   </div>
 {/if}

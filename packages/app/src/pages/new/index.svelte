@@ -135,8 +135,8 @@
 
 <Breadcrumb
   items={[
-    { href: "/", label: "トップ" },
-    { href: "/new", label: "新規", current: true },
+    { href: "/mypage", label: "マイページ" },
+    { href: "/new", label: "新規作成", current: true },
   ]}
 />
 

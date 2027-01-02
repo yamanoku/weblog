@@ -88,11 +88,15 @@ test("the app manifest declares the Svelte Void packages", () => {
   assert.match(layout, /fetch\("\/login\/status"/);
   assert.match(layout, /aria-label="操作"/);
   assert.match(layout, /class="console-nav"/);
-  assert.match(layout, /label: "新規"/);
+  assert.match(layout, />\s*マイページ\s*</);
+  assert.match(layout, />新規作成</);
+  assert.match(layout, />編集</);
   assert.match(layout, /label: "Diaries"/);
   assert.match(layout, /label: "Entries"/);
   assert.match(layout, /label: "Bookmarks"/);
-  assert.match(layout, /\{item\.label\}/);
+  assert.match(layout, /class="console-subnav"/);
+  assert.equal(layout.includes("console-foot"), false);
+  assert.equal(layout.includes("console-account"), false);
   assert.equal(layout.includes("dads-"), false);
   assert.match(layout, /class="site-header"/);
   assert.match(layout, /class="site-bar"[\s\S]*class="site-brand"[\s\S]*class="site-nav"/);

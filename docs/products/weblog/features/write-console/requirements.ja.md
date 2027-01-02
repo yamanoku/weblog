@@ -32,7 +32,7 @@ Scenario: 書き込み画面は操作面であり、デジタル庁のスニペ�
 
 - Given: 要求は `/login`、`/mypage`、`/new`、`/edit`、またはその子である。ホストは `weblog.yamanoku.app` か、ローカルの開発サーバである。
 - When: 所有者がその画面を開く。
-- Then: 最初の HTML は、枠に `class` `console` を持ち、`class` `reading` を持たない。アクセス可能な名前が `操作` の `nav` がある。その nav は、見える文字が `新規`、`Diaries`、`Entries`、`Bookmarks`、および `ログイン` か `マイページ` のリンクを含む。今の画面のリンクは `aria-current="page"` を持つ。nav は閉じたディスクロージャーの中に無い。その nav を出すためのボタンは無い。`class` に `dads-` を含むものはない。応答は `design.digital.go.jp` のスタイルシートを要求しない。
+- Then: 最初の HTML は、枠に `class` `console` を持ち、`class` `reading` を持たない。フッターは無い。アクセス可能な名前が `操作` の `nav` がある。同じ階層のリンクは `マイページ`、`新規作成`、`編集` である。`Diaries`、`Entries`、`Bookmarks` は `編集` の配下にあり、最初の HTML で見える。nav の外に、もう一つの `マイページ` は無い。今の画面のリンクは `aria-current="page"` を持つ。nav は閉じたディスクロージャーの中に無い。その nav を出すためのボタンは無い。パンくずの起点は `マイページ` であり、`トップ` は無い。`class` に `dads-` を含むものはない。応答は `design.digital.go.jp` のスタイルシートを要求しない。一覧の `移動` は、文字と塗りが見え、下線は無い。
 
 Scenario: 狭い画面でも行き先が見える
 
@@ -81,7 +81,7 @@ Scenario: 下書きプレビューは読み物の面を使う
 
 #### 適用する条件
 
-nav のリンクは、`新規` が `/new`、`Diaries` が `/edit/diaries`、`Entries` が `/edit/entries`、`Bookmarks` が `/edit/bookmarks` である。アカウントのリンクは、ブラウザが所有者なら `マイページ` で `/mypage`、そうでなければ `ログイン` で `/login` である。`aria-current="page"` は、今の画面の経路、またはその親が四つの一覧経路の一つであるときに、そのリンクへ付く。`/edit/{id}` は `Diaries`、`Entries`、`Bookmarks` を現在にしない。`#content` へのスキップリンクがある。検索欄は、[タイトル検索](../search/requirements.ja.md) が求める `GET /search` の、名前 `q` の欄一つのままである。書き込み画面では、操作面のヘッダーに置き、デジタル庁の検索ボックスにはしない。
+nav の同じ階層は、`マイページ`、`新規作成` が `/new`、`編集` が `/edit` である。`マイページ` は、ブラウザが所有者なら `/mypage`、そうでなければ `/login` へ行く。`Diaries` は `/edit/diaries`、`Entries` は `/edit/entries`、`Bookmarks` は `/edit/bookmarks` であり、`編集` の配下に常に見える。nav の下に別のアカウントリンクは置かない。`aria-current="page"` は、今の画面のリンクへ付く。`/edit` ちょうどと、三つの一覧ではない `/edit/{id}` は `編集` を現在にする。三つの一覧は、その子だけを現在にする。作業面の幅は限らない。フッターは出さない。パンくずの最初は `マイページ` で `/mypage` へ行き、`トップ` は出さない。公開ホストのパンくずは変えない。`#content` へのスキップリンクがある。検索欄は、[タイトル検索](../search/requirements.ja.md) が求める `GET /search` の、名前 `q` の欄一つのままである。書き込み画面では、操作面のヘッダーに置き、デジタル庁の検索ボックスにはしない。一覧の `移動` は、外部の URL でも塗りと文字が見え、下線は無い。
 
 面は、システムの明るい配色か暗い配色に従う。別の切替は無い。部品の焦点は見える。今の nav は、色だけでは示さない。文字は、既に同梱する `Gen Interface JP` を使う。その書体を読めないときは、ブラウザが `sans-serif` を使う。
 

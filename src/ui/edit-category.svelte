@@ -62,7 +62,7 @@
 </svelte:head>
 <Breadcrumb
   items={[
-    { href: "/", label: "トップ" },
+    { href: "/mypage", label: "マイページ" },
     { href: "/edit", label: "編集" },
     { href: `/edit/${category}`, label: current.heading, current: true },
   ]}

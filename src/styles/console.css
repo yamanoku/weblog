@@ -86,8 +86,25 @@ html:has(.console) {
   gap: 0.15rem;
 }
 
-.console-nav a,
-.console-account {
+.console-group {
+  display: flex;
+  flex-direction: column;
+}
+
+.console-subnav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.console-subnav a {
+  padding-inline-start: 1.4rem;
+}
+
+.console-nav a {
   display: flex;
   align-items: center;
   min-block-size: 2.75rem;
@@ -105,18 +122,6 @@ html:has(.console) {
   border-inline-start-color: var(--accent);
 }
 
-.console-account {
-  margin-block-start: auto;
-  color: var(--muted);
-}
-
-.console-account[aria-current="page"] {
-  color: var(--ink);
-  font-weight: 700;
-  background: color-mix(in oklab, var(--accent) 12%, var(--surface));
-  box-shadow: inset 3px 0 0 var(--accent);
-}
-
 .console-work {
   display: flex;
   flex-direction: column;
@@ -132,22 +137,25 @@ html:has(.console) {
 .console-main {
   flex: 1 1 auto;
   padding: 1.25rem 1.5rem 3rem;
-  max-inline-size: 52rem;
 }
 
-.console-foot {
-  padding: 1rem 1.5rem 1.5rem;
-  color: var(--muted);
-  font-size: 0.875rem;
-}
-
-.console-foot a {
-  color: var(--ink);
-}
-
-.console a:is([href^="http://" i], [href^="https://" i]) {
+.console a:is([href^="http://" i], [href^="https://" i]):not(.console-button) {
   background: transparent;
   text-decoration-style: solid;
+}
+
+.console a.console-button,
+.console a.console-button:is(:hover, :active, :focus-visible) {
+  text-decoration: none;
+  background-color: var(--surface);
+  background-image: none;
+}
+
+.console a.console-button[data-variant="primary"],
+.console a.console-button[data-variant="primary"]:is(:hover, :active, :focus-visible) {
+  background-color: var(--accent);
+  color: var(--accent-ink);
+  text-decoration: none;
 }
 
 .console .skip {
@@ -345,8 +353,7 @@ html:has(.console) {
 }
 
 @media (hover: hover) {
-  .console .console-nav a:hover,
-  .console .console-account:hover {
+  .console .console-nav a:hover {
     background: color-mix(in oklab, var(--ink) 6%, var(--surface));
   }
 
@@ -409,19 +416,13 @@ html:has(.console) {
     flex: none;
   }
 
-  .console-nav a,
-  .console-account {
+  .console-nav a {
     border-inline-start: 0;
     border-block-end: 3px solid transparent;
   }
 
-  .console-nav a[aria-current="page"],
-  .console-account[aria-current="page"] {
+  .console-nav a[aria-current="page"] {
     border-block-end-color: var(--accent);
-  }
-
-  .console-account {
-    margin-block-start: 0;
   }
 
   .console-main {
@@ -430,10 +431,8 @@ html:has(.console) {
 }
 
 @media (forced-colors: active) {
-  .console-nav a[aria-current="page"],
-  .console-account[aria-current="page"] {
+  .console-nav a[aria-current="page"] {
     outline: 2px solid Highlight;
-    box-shadow: none;
   }
 
   .console :focus-visible,

@@ -9,7 +9,6 @@
 
 <Breadcrumb
   items={[
-    { href: "/", label: "トップ" },
     { href: "/mypage", label: "マイページ", current: true },
   ]}
 />
