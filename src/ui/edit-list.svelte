@@ -109,8 +109,7 @@
   table {
     border-collapse: separate;
     border-spacing: 0;
-    inline-size: max-content;
-    min-inline-size: 100%;
+    inline-size: 100%;
   }
 
   th,
@@ -121,9 +120,14 @@
     border-block-end: 1px solid var(--color-neutral-solid-gray-200);
   }
 
+  /* 0 keeps the title column to the width left after the action columns, so a long title ellipsizes instead of widening the table. */
   thead th:first-child,
   tbody th {
     inline-size: 100%;
+    max-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   thead th:not(:first-child),

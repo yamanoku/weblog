@@ -404,8 +404,7 @@ html:has(.console) {
 .console .edit-list table {
   border-collapse: separate;
   border-spacing: 0;
-  inline-size: max-content;
-  min-inline-size: 100%;
+  inline-size: 100%;
 }
 
 .console :where(th, td) {

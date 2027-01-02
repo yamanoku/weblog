@@ -135,8 +135,12 @@ test("a narrow console opens the side nav as a drawer and keeps list tables hori
   assert.equal(list.includes("container-type"), false);
   assert.equal(list.includes("@container"), false);
   assert.match(list, /overflow: auto/);
+  assert.match(list, /max-inline-size: 0/);
+  assert.match(list, /text-overflow: ellipsis/);
+  assert.match(list, /white-space: nowrap/);
   assert.match(css, /\.console \.edit-list table/);
-  assert.match(css, /inline-size: max-content/);
+  assert.equal(/\.console \.edit-list table[\s\S]*inline-size: max-content/.test(css), false);
+  assert.match(css, /\.console \.edit-list table \{[\s\S]*inline-size: 100%/);
 });
 
 test("Vite+ runs the app tasks and registers the Void Svelte plugins", () => {
