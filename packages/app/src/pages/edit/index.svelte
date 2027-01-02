@@ -19,10 +19,18 @@
   ]}
 />
 
-<nav aria-label="編集する種類">
-  <ul>
-    {#each categories as category}
-      <li><Link class="console-link" href={category.href}>{category.label}</Link></li>
-    {/each}
-  </ul>
+<h1 class="console-heading">編集</h1>
+
+<nav class="edit-nav" aria-label="編集する種類">
+  {#each categories as category}
+    <Link class="console-button" data-variant="outline" href={category.href}>{category.label}</Link>
+  {/each}
 </nav>
+
+<style>
+  .edit-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+</style>

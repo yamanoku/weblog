@@ -226,6 +226,10 @@ test("the create form posts the markdown body to the article submit", () => {
   assert.equal(server.includes("listArticlesForEdit("), false);
   const list = readRoot("pages/edit/index.svelte");
   assert.equal(list.includes("useForm"), false);
+  assert.match(list, /<h1\b[^>]*>編集<\/h1>/);
+  assert.match(list, /class="console-button"/);
+  assert.match(list, /class="edit-nav"/);
+  assert.equal(list.includes("<ul>"), false);
   for (const category of ["diaries", "entries", "bookmarks"]) {
     assert.match(list, new RegExp(`/edit/${category}`));
     assert.match(readRoot(`pages/edit/${category}.server.ts`), /list.*ForEdit/);

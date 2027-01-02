@@ -55,7 +55,7 @@ Worker は、タイトルの経路より前に固定の経路を一致させる�
 | `GET /login`                | Cloudflare Access のログイン画面。確認できた応答は `/edit` と `/new` へ進むリンクを出し、draft の本文は含まない。                                                |
 | `GET /search`               | タイトル検索の一覧。`q` は一部、`page` はページである。振る舞いは [タイトル検索](../../products/weblog/features/search/requirements.ja.md) にある。              |
 | `GET /mypage`               | ページ名「マイページ」の操作画面。`POST /edit/tokens` へ送るフォームがあり、トークンの値は出さない。draft の本文は無い。                                           |
-| `GET /edit`                 | diary、article、bookmark の一覧へのリンク。一覧データ、作成フォーム、CLI トークンのフォームは無い。                                                |
+| `GET /edit`                 | ページ見出しは「編集」。diary、article、bookmark の一覧へのリンクを、横並びの console-button で出す。一覧データ、作成フォーム、CLI トークンのフォームは無い。 |
 | `GET /new`                  | diary、記事、bookmark の作成フォーム。タブは一つずつ出す。一覧は無い。                                                                                            |
 | `GET /edit/{id}`            | その article、bookmark、または page の編集フォーム。                                                                                          |
 | `POST /edit`                | 送った公開状態で article を作成する。作成フォームの初期値は Public で、Draft も選べる。フォームは画像を何枚でも送れる。成功すると、そのエントリのページへ移る。  |

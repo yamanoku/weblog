@@ -55,7 +55,7 @@ These files live under `src/pages/`. The first response is HTML. After that, a m
 | `GET /login`                | The Cloudflare Access login page. A verified response links to `/edit` and `/new` and includes no draft body.                                                                 |
 | `GET /search`               | Title search results. `q` is the fragment and `page` is the page. The behavior is [Title search](../../products/weblog/features/search/requirements.md).                      |
 | `GET /mypage`               | Owner operation screen named マイページ. A form posts to `POST /edit/tokens` and does not show a token value. No draft body.                                                  |
-| `GET /edit`                 | Links to the diary, article, and bookmark lists. No list data, no create form, and no CLI token form.                                                    |
+| `GET /edit`                 | Page heading 編集. Horizontal console-button links to the diary, article, and bookmark lists. No list data, no create form, and no CLI token form. |
 | `GET /new`                  | Diary, article, and bookmark create forms, one tab at a time. No lists.                                                                                                        |
 | `GET /edit/{id}`            | Edit form for that article, bookmark, or page.                                                                                                              |
 | `POST /edit`                | Create an article at the submitted visibility. The create form starts on Public and can select Draft. The form may send many images. Success redirects to that entry's page.  |

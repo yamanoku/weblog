@@ -280,7 +280,6 @@ html:has(.console) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-block-size: 2.75rem;
   padding-inline: 0.9rem;
   border: 1px solid var(--line);
   border-radius: 0.5rem;
@@ -433,6 +432,7 @@ html:has(.console) {
 @media (max-width: 48rem) {
   .console-shell {
     grid-template-columns: 1fr;
+    min-block-size: auto;
   }
 
   .console-side {
